@@ -1,5 +1,96 @@
 # app — Team 4.1
 
-[Trang team](../../teams/team-4.1/README.md) · [Quy chuẩn chung](../README.md)
+[Trang team](../../teams/team-4.1/README.md) · [Quy chuẩn chung](../README.md) · [Spec nháp](SPEC.md)
 
-Chưa triển khai. Spec nháp: [SPEC.md](SPEC.md). Đặt app của Team 4.1 trong thư mục này; không sửa artifact của team khác nếu chưa thống nhất. Sản phẩm phát triển liên tục qua 5 tuần, không sao chép code theo tuần.
+Đặt app của Team 4.1 trong thư mục này; không sửa artifact của team khác nếu chưa thống nhất. Sản phẩm phát triển liên tục qua 5 tuần, không sao chép code theo tuần.
+
+**Initial status:** đã có cấu trúc thư mục tuần 1, chưa có code chạy được.
+
+## Stack (dự kiến, chốt trong ADR-0001)
+
+Python 3.11 · FastAPI · Supabase (PostgreSQL + pgvector; local qua Docker là tùy chọn, chỉ đổi `DATABASE_URL`) · BM25 tính trong Python · cài dependency bằng `pip install -r requirements.txt`.
+
+## Cấu trúc thư mục
+
+```text
+app/team-4.1/
+├── pyproject.toml              # Metadata + config cho ruff, pytest (pythonpath)
+├── requirements.txt            # Runtime, pin ==
+├── requirements-dev.txt        # + pytest, ruff
+├── .python-version
+├── .env.example                # Placeholder; copy thành .env
+├── docker-compose.yml          # Tùy chọn: Postgres 16 + pgvector local
+├── src/                        # Package gốc: from src.core import ...
+│   ├── core/                   # Hạ tầng dùng chung, không chứa logic nghiệp vụ
+│   │   ├── config.py           # Đọc configs/*.yaml + .env
+│   │   ├── logging.py
+│   │   └── errors.py
+│   ├── domain/                 # Model thuần, không import layer nào khác
+│   │   ├── documents.py        # Document, Chunk, Provenance
+│   │   └── citations.py
+│   ├── ingestion/              # fetch → parse → validate → chunk
+│   │   ├── fetchers/
+│   │   ├── parsers/            # pdf, markdown; html, csv (tuần 2)
+│   │   ├── chunkers/           # fixed-size; table-aware (tuần 3)
+│   │   ├── validate.py
+│   │   └── pipeline.py         # Ghép các bước lại
+│   ├── indexing/               # Ghi index: bm25.py, vector.py
+│   ├── retrieval/              # Đọc index: bm25.py, dense.py, hybrid.py (RRF)
+│   ├── generation/
+│   │   ├── llm/                # base.py (interface) + từng provider
+│   │   ├── prompts.py          # Load configs/prompts/*.vN.md
+│   │   └── citation.py
+│   ├── storage/                # db.py (engine/session) + repositories/
+│   └── api/                    # FastAPI
+│       ├── main.py
+│       ├── deps.py
+│       ├── routes/             # chat.py, ingest.py
+│       └── schemas/            # Request/response Pydantic (tách khỏi domain)
+├── scripts/                    # CLI: ingest.py, build_index.py, run_eval.py
+├── configs/
+│   ├── base.yaml               # Chunking, top_k, RRF, generation
+│   └── prompts/answer.v1.md    # Prompt có version
+├── migrations/versions/        # Alembic migration (thêm khi dựng schema)
+├── ui/                         # Giao diện chat + raw chunks
+├── tests/
+│   ├── unit/                   # Cấu trúc giống src/
+│   ├── integration/            # Cần DB (Supabase hoặc docker compose)
+│   └── fixtures/               # Tài liệu nhỏ, giả lập
+└── docs/adr/                   # ADR-0001: stack
+```
+
+Quy tắc import (chỉ đi theo chiều mũi tên; `core` dùng được ở mọi nơi; `domain` không import module nào khác):
+
+```text
+api       ─► retrieval, generation ─► storage ─► domain
+ingestion ─► indexing              ─► storage ─► domain
+```
+
+Thư mục liên quan ở cấp repo:
+
+- [data/team-4.1/manifest/sources.yaml](../../data/team-4.1/manifest/sources.yaml): danh sách nguồn (commit). Tài liệu gốc để trong `data/team-4.1/raw/`, đã gitignore.
+- [evals/team-4.1/datasets/](../../evals/team-4.1/datasets/): bộ câu hỏi ≥10 câu/bộ tài liệu, theo schema trong [docs/EVALUATION.md](../../docs/EVALUATION.md).
+- [evals/team-4.1/results/](../../evals/team-4.1/results/): kết quả Recall@5/MRR@5 theo commit + config.
+
+Cấu trúc trên là phạm vi tuần 1. Module sau tuần 1 chỉ thêm khi đến tuần tương ứng: `ingestion/dedup.py`, `ingestion/pii.py`, `indexing/snapshot.py` (tuần 2); `retrieval/filters.py` (tuần 3); `agent/`, `tools/`, `review/`, `tracing/` (tuần 4–5).
+
+## Setup (sẽ hoàn thiện khi có code)
+
+```bash
+cd app/team-4.1
+python -m venv .venv
+.venv\Scripts\activate          # Windows; Linux/macOS: source .venv/bin/activate
+pip install -r requirements-dev.txt
+copy .env.example .env          # Linux/macOS: cp — điền DATABASE_URL của Supabase
+```
+
+Database mặc định là Supabase: bật extension `vector` (Database → Extensions, hoặc `create extension if not exists vector;`), rồi lấy connection string **Session pooler** điền vào `DATABASE_URL`.
+
+Tùy chọn chạy local (offline hoặc test integration): `docker compose up -d`, rồi đổi `DATABASE_URL` sang dòng local trong `.env.example`.
+
+Mọi lệnh chạy từ `app/team-4.1/`; code import theo dạng `from src.<module> import ...`:
+
+```bash
+uvicorn src.api.main:app --reload   # API
+pytest                              # Test
+```

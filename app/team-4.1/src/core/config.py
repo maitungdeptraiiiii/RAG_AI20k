@@ -5,8 +5,11 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from src.domain.documents import RetrievalMethod
 
 
 class Settings(BaseSettings):
@@ -32,3 +35,20 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     """Settings dùng chung toàn app; đọc .env một lần."""
     return Settings()
+
+
+class RetrievalConfig(BaseModel):
+    """Mục `retrieval` trong configs/*.yaml."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    top_k: int = Field(default=5, ge=1)
+    methods: list[RetrievalMethod] = Field(default=["bm25", "dense", "hybrid_rrf"])
+    rrf_k: int = Field(default=60, ge=1)
+    candidates: int = Field(default=50, ge=1)  # Top mỗi method trước khi fusion (contract mục 4)
+
+
+def load_retrieval_config(path: Path) -> RetrievalConfig:
+    with path.open(encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
+    return RetrievalConfig.model_validate(data.get("retrieval") or {})

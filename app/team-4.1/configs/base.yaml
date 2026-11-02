@@ -10,5 +10,5 @@ retrieval:
   rrf_k: 60
 
 generation:
-  prompt: prompts/answer.v1.md
+  prompt: prompts/answer.v2.md
   max_context_chunks: 5

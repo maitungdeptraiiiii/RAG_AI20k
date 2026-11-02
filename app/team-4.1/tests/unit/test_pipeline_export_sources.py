@@ -8,7 +8,7 @@ import pytest
 import yaml
 
 from scripts.ingest import _upload_document, main
-from src.domain.documents import Chunk
+from src.domain.documents import Chunk, DocumentWriteResult
 from src.domain.ports import DocumentStore
 from src.ingestion.chunkers.fixed import FixedSizeChunker
 from src.ingestion.errors import IngestionError
@@ -18,33 +18,39 @@ from src.ingestion.manifest import load_manifest, source_path
 from src.ingestion.pipeline import IngestionPipeline
 
 
-def test_pipeline_commits_chunks_before_return(markdown_file, make_document):
+def successful_store():
     store = Mock(spec=DocumentStore)
-    store.add.return_value = True
+    store.write.side_effect = lambda document, chunks, **kwargs: DocumentWriteResult(
+        document=document, chunks=chunks, document_created=True, chunks_created=True
+    )
+    return store
+
+
+def test_pipeline_commits_chunks_before_return(markdown_file, make_document):
+    store = successful_store()
     document = make_document(markdown_file)
     result = IngestionPipeline(store, FixedSizeChunker()).ingest(markdown_file, document)
     assert not result.duplicate
-    assert result.num_pages == 2
+    assert result.num_pages == 3
     assert result.chunks
-    store.add.assert_called_once_with(document, result.chunks)
+    store.write.assert_called_once_with(document, result.chunks, update_metadata=False)
 
 
 def test_duplicate_returns_original_document_and_chunks(markdown_file, make_document):
     store = Mock(spec=DocumentStore)
     original = make_document(markdown_file)
     chunker = FixedSizeChunker()
-    first_store = Mock(spec=DocumentStore)
-    first_store.add.return_value = True
+    first_store = successful_store()
     original_chunks = IngestionPipeline(first_store, chunker).ingest(markdown_file, original).chunks
-    store.add.return_value = False
-    store.list_documents.return_value = [original]
-    store.list_chunks.return_value = original_chunks
-    incoming = original.model_copy(update={"doc_id": "another-id"})
-    result = IngestionPipeline(store, FixedSizeChunker(100, 10)).ingest(markdown_file, incoming)
+    store.write.return_value = DocumentWriteResult(
+        document=original, chunks=original_chunks, document_created=False, chunks_created=False
+    )
+    result = IngestionPipeline(store, chunker).ingest(markdown_file, original)
     assert result.duplicate
     assert result.document == original
     assert result.chunks == original_chunks
-    assert any("re-chunking" in warning for warning in result.warnings)
+    assert result.status == "duplicate"
+    store.list_documents.assert_not_called()
 
 
 def test_invalid_input_never_calls_store(markdown_file, make_document):
@@ -52,12 +58,11 @@ def test_invalid_input_never_calls_store(markdown_file, make_document):
     document = make_document(markdown_file, checksum_sha256="0" * 64)
     with pytest.raises(IngestionError, match="Checksum"):
         IngestionPipeline(store, FixedSizeChunker()).ingest(markdown_file, document)
-    store.add.assert_not_called()
+    store.write.assert_not_called()
 
 
 def test_export_roundtrip_and_stable_snapshot(tmp_path, markdown_file, make_document):
-    store = Mock(spec=DocumentStore)
-    store.add.return_value = True
+    store = successful_store()
     document = make_document(markdown_file)
     chunker = FixedSizeChunker()
     result = IngestionPipeline(store, chunker).ingest(markdown_file, document)
@@ -77,9 +82,59 @@ def test_export_roundtrip_and_stable_snapshot(tmp_path, markdown_file, make_docu
     loaded = [Chunk.model_validate_json(line) for line in payload.splitlines()]
     assert loaded == result.chunks
     assert json.loads((output / "snapshot.json").read_text())["num_chunks"] == len(loaded)
-    with pytest.raises(IngestionError, match="configs differ"):
+    with pytest.raises(IngestionError, match="Missing chunk config"):
         export_snapshot([document], result.chunks, FixedSizeChunker(500, 50), output)
     assert (output / "chunks.jsonl").read_bytes() == payload
+
+
+def test_export_selects_config_and_rejects_missing_sources(tmp_path, markdown_file, make_document):
+    document = make_document(markdown_file)
+    old_chunker, new_chunker = FixedSizeChunker(), FixedSizeChunker(50, 5)
+    old = IngestionPipeline(successful_store(), old_chunker).ingest(markdown_file, document)
+    new = IngestionPipeline(successful_store(), new_chunker).ingest(markdown_file, document)
+    snapshot = export_snapshot([document], old.chunks + new.chunks, new_chunker, tmp_path)
+    assert snapshot["num_chunks"] == len(new.chunks)
+    assert {
+        Chunk.model_validate_json(line).chunk_config_hash
+        for line in (tmp_path / "chunks.jsonl").read_text().splitlines()
+    } == {new_chunker.config_hash()}
+    another = document.model_copy(update={"doc_id": "missing-source"})
+    with pytest.raises(IngestionError, match="missing-source"):
+        export_snapshot([document, another], old.chunks + new.chunks, new_chunker, tmp_path)
+
+
+def test_metadata_changes_snapshot_identity(tmp_path, markdown_file, make_document):
+    document = make_document(markdown_file)
+    chunker = FixedSizeChunker()
+    result = IngestionPipeline(successful_store(), chunker).ingest(markdown_file, document)
+    before = export_snapshot([document], result.chunks, chunker, tmp_path)
+    changed = document.model_copy(update={"title": "Corrected title"})
+    after = export_snapshot([changed], result.chunks, chunker, tmp_path)
+    assert before["snapshot_id"] != after["snapshot_id"]
+
+
+def test_pipeline_metadata_update_and_rechunk_status(markdown_file, make_document):
+    document = make_document(markdown_file)
+    chunker = FixedSizeChunker()
+    initial = IngestionPipeline(successful_store(), chunker).ingest(markdown_file, document)
+    store = Mock(spec=DocumentStore)
+    store.write.return_value = DocumentWriteResult(
+        document=document,
+        chunks=initial.chunks,
+        document_created=False,
+        chunks_created=False,
+        metadata_updated=True,
+    )
+    result = IngestionPipeline(store, chunker).ingest(markdown_file, document, update_metadata=True)
+    assert result.status == "metadata_updated" and not result.duplicate
+    assert store.write.call_args.kwargs == {"update_metadata": True}
+    store.write.return_value = store.write.return_value.model_copy(
+        update={
+            "chunks_created": True,
+            "metadata_updated": False,
+        }
+    )
+    assert IngestionPipeline(store, chunker).ingest(markdown_file, document).status == "rechunked"
 
 
 def test_manifest_schema_and_duplicate_detection(tmp_path, markdown_file, make_document):

@@ -9,10 +9,11 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-CONTRACT_VERSION = "1.0"
+CONTRACT_VERSION = "2.0"
 
 DOC_ID_PATTERN = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
 CHUNK_ID_PATTERN = r"^[a-z0-9-]+#[0-9a-f]{8}#\d{5}$"
+SECTION_ID_PATTERN = r"^(?:\w+(?:-\w+)*(?:~[2-9][0-9]*|~1[0-9]+)?|~intro|~section-[1-9][0-9]*)$"
 
 
 class _Frozen(BaseModel):
@@ -62,11 +63,13 @@ class Document(_Frozen):
 
 
 class PageText(_Frozen):
-    """Text của một trang PDF (page 1-based, trang vật lý) hoặc một mục Markdown (page=None)."""
+    """A physical PDF page, or a Markdown region with one full heading path."""
 
     page: int | None = Field(default=None, ge=1)
     page_label: str | None = None  # Số in trên trang, nếu khác số vật lý
     section_path: list[str] = Field(default_factory=list)
+    section_id: str | None = Field(default=None, pattern=SECTION_ID_PATTERN)
+    warnings: list[str] = Field(default_factory=list)
     text: str
 
 
@@ -87,6 +90,7 @@ class Chunk(_Frozen):
     page_start: int | None = Field(default=None, ge=1)
     page_end: int | None = Field(default=None, ge=1)
     section_path: list[str] = Field(default_factory=list)
+    section_id: str | None = Field(default=None, pattern=SECTION_ID_PATTERN)
     chunker: str  # vd. "fixed"
     chunk_config_hash: str = Field(pattern=r"^[0-9a-f]{8}$")
     # Metadata lặp lại từ Document để filter mà không cần join
@@ -115,20 +119,42 @@ class Chunk(_Frozen):
                 evidence_unit(self.doc_id, page=p)
                 for p in range(self.page_start, self.page_end + 1)
             }
-        return {evidence_unit(self.doc_id, section=self.section_path[0])}
+        return {
+            evidence_unit(self.doc_id, section=self.section_path[0], section_id=self.section_id)
+        }
 
 
-def evidence_unit(doc_id: str, *, page: int | None = None, section: str | None = None) -> str:
-    """Key so khớp ground truth: "doc_id@p12" (PDF) hoặc "doc_id@s<slug-heading-cấp-1>" (Markdown)."""
+def evidence_unit(
+    doc_id: str,
+    *,
+    page: int | None = None,
+    section: str | None = None,
+    section_id: str | None = None,
+) -> str:
+    """Evidence key: doc_id@p12 for PDF, doc_id@s<section_id> for Markdown."""
     if page is not None:
         return f"{doc_id}@p{page}"
+    if section_id is not None:
+        if not re.fullmatch(SECTION_ID_PATTERN, section_id):
+            raise ValueError("Invalid section_id")
+        return f"{doc_id}@s{section_id}"
     if section:
-        return f"{doc_id}@s{_slug(section)}"
+        return f"{doc_id}@s{section_slug(section)}"
     raise ValueError("evidence_unit cần page hoặc section")
 
 
-def _slug(text: str) -> str:
+def section_slug(text: str) -> str:
     return re.sub(r"[^\w]+", "-", text.strip().lower()).strip("-")
+
+
+class DocumentWriteResult(_Frozen):
+    """Result of committing one complete chunk set and optional metadata changes."""
+
+    document: Document
+    chunks: list[Chunk]
+    document_created: bool
+    chunks_created: bool
+    metadata_updated: bool = False
 
 
 RetrievalMethod = Literal["bm25", "dense", "hybrid_rrf"]

@@ -48,6 +48,7 @@ chunks = Table(
     Column("page_start", Integer),
     Column("page_end", Integer),
     Column("section_path", ARRAY(Text), nullable=False, server_default=text("'{}'")),
+    Column("section_id", Text),
     Column("chunker", Text, nullable=False),
     Column("chunk_config_hash", CHAR(8), nullable=False),
     Column("doc_type", Text, nullable=False),

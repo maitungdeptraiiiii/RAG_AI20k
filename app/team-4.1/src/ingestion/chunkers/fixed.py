@@ -22,8 +22,9 @@ class FixedSizeChunker:
     def configuration(self) -> dict[str, str | int]:
         return {
             "chunker": self.name,
-            "version": 1,
-            "boundary": "page_or_h1",
+            "version": 2,
+            "processing_version": "nfc-nul-markdown-headings-v2",
+            "boundary": "page_or_heading_region",
             "chunk_size": self.chunk_size,
             "chunk_overlap": self.chunk_overlap,
         }
@@ -54,6 +55,7 @@ class FixedSizeChunker:
                             page_start=page.page,
                             page_end=page.page,
                             section_path=page.section_path,
+                            section_id=page.section_id,
                             chunker=self.name,
                             chunk_config_hash=config_hash,
                             doc_type=document.doc_type,

@@ -1,9 +1,11 @@
 import unicodedata
+from unittest.mock import Mock, patch
 
 import pytest
 from pypdf import PdfWriter
 
-from src.domain.documents import PageText, ParsedDocument
+from src.domain.documents import Chunk, PageText, ParsedDocument
+from src.domain.evaluation import Evidence
 from src.domain.ports import Chunker, Parser
 from src.ingestion.chunkers.fixed import FixedSizeChunker
 from src.ingestion.errors import IngestionError, UnsupportedFormatError
@@ -56,9 +58,16 @@ def test_markdown_h1_and_nested_headings(markdown_file, make_document):
     parser = MarkdownParser()
     assert isinstance(parser, Parser)
     parsed = parser.parse(markdown_file, make_document(markdown_file))
-    assert [page.section_path for page in parsed.pages] == [["An toàn"], ["Bảo dưỡng"]]
+    assert [page.section_path for page in parsed.pages] == [
+        ["An toàn"],
+        ["An toàn", "Kiểm tra"],
+        ["Bảo dưỡng"],
+    ]
     assert all(page.page is None for page in parsed.pages)
-    assert "## Kiểm tra" in parsed.pages[0].text
+    assert "## Kiểm tra" in parsed.pages[1].text
+    chunks = FixedSizeChunker().chunk(parsed)
+    assert chunks[1].section_path == ["An toàn", "Kiểm tra"]
+    assert chunks[0].evidence_units() == chunks[1].evidence_units()
     assert validate_parsed(parsed) == []
 
 
@@ -68,7 +77,7 @@ def test_markdown_fences_setext_and_unicode(tmp_path, make_document):
     path.write_text(unicodedata.normalize("NFD", source), encoding="utf-8")
     parsed = MarkdownParser().parse(path, make_document(path))
     assert [p.section_path[0] for p in parsed.pages] == [
-        "Tài liệu thử nghiệm",
+        "Phần mở đầu",
         "Tiêu đề",
         "Sau",
     ]
@@ -76,19 +85,113 @@ def test_markdown_fences_setext_and_unicode(tmp_path, make_document):
     assert all(unicodedata.is_normalized("NFC", p.text) for p in parsed.pages)
 
 
-def test_markdown_without_heading_uses_title(tmp_path, make_document):
+def test_markdown_without_heading_uses_intro(tmp_path, make_document):
     path = tmp_path / "plain.md"
     path.write_text("Nội dung không có heading", encoding="utf-8")
     parsed = MarkdownParser().parse(path, make_document(path))
-    assert parsed.pages[0].section_path == ["Tài liệu thử nghiệm"]
+    assert parsed.pages[0].section_path == ["Phần mở đầu"]
+    assert parsed.pages[0].section_id == "~intro"
 
 
-@pytest.mark.parametrize("content", ["#\ntext", "# Một\na\n# Một\nb", "# A B\na\n# A-B\nb"])
-def test_ambiguous_markdown_headings_rejected(tmp_path, make_document, content):
+@pytest.mark.parametrize(
+    "content",
+    [
+        "#\ntext\n#\nother",
+        "# Một\na\n# Một\nb",
+        "# A B\na\n# A-B\nb",
+        "# Pin\na\n# PIN\nb",
+        "# !!!\na\n# ???\nb",
+    ],
+)
+def test_ambiguous_markdown_headings_get_distinct_ids(tmp_path, make_document, content):
     path = tmp_path / "ambiguous.md"
     path.write_text(content, encoding="utf-8")
-    with pytest.raises(IngestionError):
-        validate_parsed(MarkdownParser().parse(path, make_document(path)))
+    parsed = MarkdownParser().parse(path, make_document(path))
+    validate_parsed(parsed)
+    assert len({p.section_id for p in parsed.pages}) == 2
+    for chunker in (FixedSizeChunker(20, 2), FixedSizeChunker(50, 5)):
+        chunks = chunker.chunk(parsed)
+        for page in parsed.pages:
+            expected = Evidence(doc_id=parsed.document.doc_id, section_id=page.section_id).unit()
+            assert any(expected in c.evidence_units() for c in chunks)
+
+
+def test_intro_does_not_collide_with_h1_title(tmp_path, make_document):
+    path = tmp_path / "intro.md"
+    path.write_text("badge\n\n# VF 8 Manual\ntext", encoding="utf-8")
+    parsed = MarkdownParser().parse(path, make_document(path, title="VF 8 Manual"))
+    validate_parsed(parsed)
+    assert [p.section_id for p in parsed.pages] == ["~intro", "vf-8-manual"]
+
+
+def test_heading_tree_resets_siblings_and_keeps_blockquote_code(tmp_path, make_document):
+    path = tmp_path / "tree.md"
+    path.write_text(
+        "# Root\n## A\n### X\ntext\n## B\ntext\n"
+        "> # Quoted heading\n\n```\n# Code\n```\n# Next\ntext",
+        encoding="utf-8",
+    )
+    parsed = MarkdownParser().parse(path, make_document(path))
+    assert [p.section_path for p in parsed.pages] == [
+        ["Root"],
+        ["Root", "A"],
+        ["Root", "A", "X"],
+        ["Root", "B"],
+        ["Next"],
+    ]
+    assert "# Code" in parsed.pages[3].text
+
+
+def test_setext_multiline_and_non_paragraph_blocks(tmp_path, make_document):
+    path = tmp_path / "setext.md"
+    path.write_text("Hướng dẫn sạc\nnhanh DC\n===\ntext", encoding="utf-8")
+    parsed = MarkdownParser().parse(path, make_document(path))
+    assert len(parsed.pages) == 1
+    assert parsed.pages[0].section_path == ["Hướng dẫn sạc nhanh DC"]
+    for text in ("## foo\n===\ntext", "- foo\n===\ntext"):
+        path.write_text(text, encoding="utf-8")
+        parsed = MarkdownParser().parse(path, make_document(path))
+        assert all(p.section_id == "~intro" for p in parsed.pages)
+
+
+def test_nul_cleaned_in_pdf_and_markdown(pdf_file, tmp_path, make_document):
+    reader = Mock(is_encrypted=False, page_labels=["1"])
+    reader.pages = [Mock(extract_text=Mock(return_value="Text\x00 value"))]
+    with patch("src.ingestion.parsers.pdf.PdfReader", return_value=reader):
+        parsed = PDFParser().parse(pdf_file, make_document(pdf_file))
+    assert parsed.pages[0].text == "Text value"
+    assert "PDF page 1" in validate_parsed(parsed)[0]
+    path = tmp_path / "nul.md"
+    path.write_bytes("# Pi\x00n\nSạ\x00c điện".encode())
+    parsed = MarkdownParser().parse(path, make_document(path))
+    assert parsed.pages[0].section_path == ["Pin"]
+    assert len(validate_parsed(parsed)) == 2
+    assert all("\x00" not in c.text for c in FixedSizeChunker().chunk(parsed))
+
+
+def test_validation_rejects_uncleaned_nul(markdown_file, make_document):
+    parsed = ParsedDocument(
+        document=make_document(markdown_file),
+        pages=[
+            PageText(section_path=["Root"], text="text\x00bad"),
+        ],
+    )
+    with pytest.raises(IngestionError, match="NUL"):
+        validate_parsed(parsed)
+
+
+def test_old_chunk_and_evidence_without_section_id_still_match():
+    chunk = Chunk(
+        chunk_id="legacy-manual#12345678#00000",
+        doc_id="legacy-manual",
+        seq=0,
+        text="old text",
+        section_path=["An toàn"],
+        chunker="fixed",
+        chunk_config_hash="12345678",
+        doc_type="manual",
+    )
+    assert chunk.evidence_units() == {Evidence(doc_id="legacy-manual", section="An toàn").unit()}
 
 
 @pytest.mark.parametrize("size,overlap", [(0, 0), (10, 10), (10, -1), (10, 11), (True, 0)])

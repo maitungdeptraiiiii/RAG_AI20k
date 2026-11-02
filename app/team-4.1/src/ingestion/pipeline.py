@@ -18,6 +18,16 @@ class IngestionResult:
     num_pages: int
     duplicate: bool
     warnings: list[str] = field(default_factory=list)
+    rechunked: bool = False
+    metadata_updated: bool = False
+
+    @property
+    def status(self) -> str:
+        if self.rechunked:
+            return "rechunked"
+        if self.metadata_updated:
+            return "metadata_updated"
+        return "duplicate" if self.duplicate else "stored"
 
 
 class IngestionPipeline:
@@ -28,42 +38,29 @@ class IngestionPipeline:
         self.chunker = chunker
         self.parsers = parsers if parsers is not None else (PDFParser(), MarkdownParser())
 
-    def ingest(self, path: Path, document: Document) -> IngestionResult:
+    def ingest(
+        self, path: Path, document: Document, *, update_metadata: bool = False
+    ) -> IngestionResult:
         validate_source(path, document)
         parser = next((p for p in self.parsers if document.format in p.formats), None)
         if parser is None:
             raise UnsupportedFormatError(f"No parser for {document.format}")
         parsed = parser.parse(path, document)
         warnings = validate_parsed(parsed)
-        if document.format == "markdown" and parsed.pages[0].section_path == [document.title]:
+        if document.format == "markdown" and any(p.section_id == "~intro" for p in parsed.pages):
             warnings.append(
-                "Markdown introductory text uses the document title as its root section"
+                "Markdown text before an H1 uses the separate introductory evidence unit ~intro"
             )
         chunks = self.chunker.chunk(parsed)
         if not chunks:
             raise IngestionError("No non-empty chunks produced")
-        stored = self.store.add(document, chunks)
-        if not stored:
-            existing = next(
-                (
-                    d
-                    for d in self.store.list_documents()
-                    if d.checksum_sha256 == document.checksum_sha256
-                ),
-                None,
-            )
-            if existing is None:
-                raise IngestionError("Duplicate document disappeared; retry ingestion")
-            document = existing
-            chunks = self.store.list_chunks(existing.doc_id)
-            if any(c.chunk_config_hash != self.chunker.config_hash() for c in chunks):
-                warnings.append(
-                    "Duplicate content retains existing chunks; re-chunking is not automatic"
-                )
+        written = self.store.write(document, chunks, update_metadata=update_metadata)
         return IngestionResult(
-            document=document,
-            chunks=chunks,
+            document=written.document,
+            chunks=written.chunks,
             num_pages=len(parsed.pages),
-            duplicate=not stored,
+            duplicate=not written.chunks_created and not written.metadata_updated,
             warnings=warnings,
+            rechunked=written.chunks_created and not written.document_created,
+            metadata_updated=written.metadata_updated,
         )

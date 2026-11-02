@@ -35,21 +35,42 @@ def export_snapshot(
     *,
     created_at: datetime | None = None,
 ) -> dict:
-    if not documents or not chunks:
+    if not documents:
         raise IngestionError("Cannot export an empty corpus")
     documents = sorted(documents, key=lambda d: d.doc_id)
-    chunks = sorted(chunks, key=lambda c: (c.doc_id, c.chunk_config_hash, c.seq))
+    chunks = sorted(
+        (c for c in chunks if c.chunk_config_hash == chunker.config_hash()),
+        key=lambda c: (c.doc_id, c.seq),
+    )
     doc_ids = {d.doc_id for d in documents}
-    if {c.doc_id for c in chunks} != doc_ids:
-        raise IngestionError("Snapshot documents and chunks do not match")
-    if any(c.chunk_config_hash != chunker.config_hash() for c in chunks):
+    missing = doc_ids - {c.doc_id for c in chunks}
+    if missing:
         raise IngestionError(
-            "Stored chunk configs differ from requested config; export with the original config. "
-            "Automatic re-chunking and mixed-config snapshots are outside week-1 scope"
+            f"Missing chunk config {chunker.config_hash()} for documents: "
+            f"{', '.join(sorted(missing))}. "
+            "Ingest these sources with the requested config before exporting"
         )
+    if {c.doc_id for c in chunks} - doc_ids:
+        raise IngestionError("Snapshot contains chunks without source documents")
+    documents_by_id = {d.doc_id: d for d in documents}
+    if len({c.chunk_id for c in chunks}) != len(chunks):
+        raise IngestionError("Snapshot contains duplicate chunk IDs")
+    for chunk in chunks:
+        document = documents_by_id[chunk.doc_id]
+        if any(
+            getattr(chunk, field) != getattr(document, field)
+            for field in ("doc_type", "model", "model_year", "language")
+        ):
+            raise IngestionError(f"Chunk metadata differs from document {document.doc_id}")
     content = "".join(chunk.model_dump_json() + "\n" for chunk in chunks)
-    source_entries = [{"doc_id": d.doc_id, "checksum_sha256": d.checksum_sha256} for d in documents]
-    identity = {"documents": source_entries, "chunking": chunker.configuration()}
+    # Include semantic metadata so corrections cannot reuse a previous snapshot identity.
+    source_entries = [d.model_dump(mode="json", exclude={"retrieved_at"}) for d in documents]
+    identity = {
+        "contract_version": CONTRACT_VERSION,
+        "documents": source_entries,
+        "chunking": chunker.configuration(),
+        "chunks_sha256": hashlib.sha256(content.encode("utf-8")).hexdigest(),
+    }
     digest = hashlib.sha256(
         json.dumps(identity, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()[:8]

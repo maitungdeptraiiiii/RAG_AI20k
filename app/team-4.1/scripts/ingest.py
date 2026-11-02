@@ -58,6 +58,11 @@ def build_parser() -> argparse.ArgumentParser:
     mode.add_argument("--export-only", action="store_true", help="Export the existing DB corpus")
     parser.add_argument("--metadata", type=Path, help="YAML/JSON Document metadata for --file")
     parser.add_argument("--fetch", action="store_true", help="Download manifest sources to raw/")
+    parser.add_argument(
+        "--update-metadata",
+        action="store_true",
+        help="Apply metadata corrections to existing documents and all their chunk configs",
+    )
     parser.add_argument("--env-file", type=Path, default=APP_DIR / ".env")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--data-dir", type=Path)
@@ -69,6 +74,8 @@ def run(args: argparse.Namespace) -> int:
         raise ValueError("--file and --metadata must be supplied together")
     if args.fetch and not args.manifest:
         raise ValueError("--fetch requires --manifest")
+    if args.update_metadata and args.export_only:
+        raise ValueError("--update-metadata requires --file or --manifest")
     environment = dict(dotenv_values(_app_path(args.env_file))) | dict(os.environ)
     database_url = environment.get("DATABASE_URL")
     if not database_url:
@@ -104,12 +111,13 @@ def run(args: argparse.Namespace) -> int:
         for path, document in inputs:
             if args.fetch:
                 fetch_source(document, path)
-            result = pipeline.ingest(path, document)
+            result = pipeline.ingest(path, document, update_metadata=args.update_metadata)
             print(
                 json.dumps(
                     {
                         "doc_id": result.document.doc_id,
-                        "status": "duplicate" if result.duplicate else "stored",
+                        "status": result.status,
+                        "metadata_updated": result.metadata_updated,
                         "num_pages": result.num_pages,
                         "num_chunks": len(result.chunks),
                         "warnings": result.warnings,
@@ -117,7 +125,7 @@ def run(args: argparse.Namespace) -> int:
                     ensure_ascii=False,
                 )
             )
-        documents, chunks = store.read_snapshot()
+        documents, chunks = store.read_snapshot(chunk_config_hash=chunker.config_hash())
         snapshot = export_snapshot(documents, chunks, chunker, data_dir / "processed")
         print(
             json.dumps(

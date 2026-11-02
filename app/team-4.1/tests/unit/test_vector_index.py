@@ -50,15 +50,15 @@ def test_duplicate_input_embedded_once():
     assert embedder.calls == [[chunk.text]]
 
 
-class WrongDimEmbedder(FakeEmbedder):
+class DroppingEmbedder(FakeEmbedder):
     def embed_documents(self, texts):
-        return [v[:-1] for v in super().embed_documents(texts)]
+        return super().embed_documents(texts)[:-1]
 
 
-def test_wrong_dimension_writes_nothing():
-    embedder = WrongDimEmbedder()
+def test_vector_count_mismatch_writes_nothing():
+    embedder = DroppingEmbedder()
     store = InMemoryVectorStore()
-    with pytest.raises(RetrievalError, match="chiều"):
+    with pytest.raises(RetrievalError, match="vector cho"):
         VectorIndexer(embedder, store).index(load_chunks())
     assert store.existing_ids(embedder.model_name) == set()
 
@@ -73,3 +73,26 @@ def test_delete_doc_then_reindex_embeds_again():
     embedder.calls.clear()
     indexer.index(chunks)
     assert sum(len(call) for call in embedder.calls) == len(removed)
+
+
+def test_changed_text_is_reembedded_and_returned():
+    embedder, store, indexer = _setup()
+    chunks = load_chunks()
+    indexer.index(chunks)
+    embedder.calls.clear()
+    edited = chunks[0].model_copy(update={"text": "nội dung đã sửa"})
+    indexer.index([edited, *chunks[1:]])
+    assert embedder.calls == [["nội dung đã sửa"]]
+    assert store.get_chunks(embedder.model_name)[edited.chunk_id] == edited
+
+
+def test_changed_metadata_updates_chunk_without_api_call():
+    embedder, store, indexer = _setup()
+    chunks = load_chunks()
+    indexer.index(chunks)
+    embedder.calls.clear()
+    page = (chunks[0].page_start or 0) + 1
+    moved = chunks[0].model_copy(update={"page_start": page, "page_end": page})
+    indexer.index([moved])
+    assert embedder.calls == []
+    assert store.get_chunks(embedder.model_name)[moved.chunk_id] == moved

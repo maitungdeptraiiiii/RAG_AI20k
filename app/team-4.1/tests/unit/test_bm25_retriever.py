@@ -143,3 +143,26 @@ def test_query_does_not_cross_languages(retriever):
     results = retriever.search("áp suất lốp khuyến nghị", top_k=50)
     assert results
     assert all(r.chunk.language == "vi" for r in results)
+
+
+def _with_texts(*texts: str) -> BM25Retriever:
+    base = _load_chunks()[: len(texts)]
+    index = BM25Index()
+    index.rebuild(c.model_copy(update={"text": t}) for c, t in zip(base, texts, strict=True))
+    return BM25Retriever(index)
+
+
+def test_match_with_zero_idf_is_returned():
+    # 'pin' có trong đúng 1/2 chunk → IDF = 0 → điểm 0, nhưng chunk vẫn khớp
+    retriever = _with_texts("pin cao áp", "đèn pha")
+    results = retriever.search("pin")
+    assert len(results) == 1
+    assert results[0].score == 0.0
+    assert results[0].chunk.text == "pin cao áp"
+
+
+def test_match_with_negative_idf_is_returned():
+    # Corpus 1 chunk → IDF âm
+    results = _with_texts("pin cao áp").search("pin")
+    assert len(results) == 1
+    assert results[0].score < 0

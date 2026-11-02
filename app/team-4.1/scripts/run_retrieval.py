@@ -24,7 +24,7 @@ from src.indexing.vector import VectorIndexer
 from src.indexing.vector_store import InMemoryVectorStore
 from src.retrieval.bm25 import BM25Retriever
 from src.retrieval.dense import DenseRetriever
-from src.retrieval.embedder import OpenRouterEmbedder
+from src.retrieval.embedder import CachingEmbedder, OpenRouterEmbedder
 from src.retrieval.hybrid import HybridRRFRetriever
 from src.retrieval.runfile import (
     load_chunks,
@@ -75,13 +75,18 @@ def main(argv: list[str] | None = None) -> int:
         if api_key is None or not api_key.get_secret_value():
             print("dense/hybrid_rrf cần OPENROUTER_API_KEY trong .env", file=sys.stderr)
             return 1
-        embedder = OpenRouterEmbedder(
-            api_key=api_key.get_secret_value(),
-            model_name=settings.embedding_model,
-            base_url=settings.embedding_base_url,
+        embedder = CachingEmbedder(
+            OpenRouterEmbedder(
+                api_key=api_key.get_secret_value(),
+                model_name=settings.embedding_model,
+                dim=settings.embedding_dim,
+                base_url=settings.embedding_base_url,
+            )
         )
         cache = args.embeddings_cache
         store = InMemoryVectorStore.load(cache) if cache.exists() else InMemoryVectorStore()
+        # Cache có thể còn chunk của lần chạy trước (chunk config cũ, doc đã xóa)
+        store.retain(embedder.model_name, {c.chunk_id for c in chunks})
         VectorIndexer(embedder, store).index(chunks)
         store.save(cache)
         retrievers["dense"] = DenseRetriever(embedder, store)
@@ -91,18 +96,27 @@ def main(argv: list[str] | None = None) -> int:
             candidates=config.candidates,
         )
 
+    exit_code = 0
     for method in methods:
-        records = run_queries(
+        run = run_queries(
             retrievers[method],
             questions,
             snapshot_id=args.snapshot_id,
             config_hash=config_hash,
             top_k=config.top_k,
         )
-        path = run_file_path(args.out_dir, args.snapshot_id, method, config_hash)
-        write_run_file(records, path)
-        print(f"{method}: {len(records)} câu → {path}")
-    return 0
+        partial = bool(run.failed_qids)
+        path = run_file_path(args.out_dir, args.snapshot_id, method, config_hash, partial=partial)
+        write_run_file(run.records, path)
+        print(f"{method}: {len(run.records)} câu → {path}")
+        if partial:
+            exit_code = 1
+            print(f"{method}: {len(run.failed_qids)} câu lỗi: {run.failed_qids}", file=sys.stderr)
+        else:
+            # Lần chạy đủ câu thay cho file partial cũ (nếu có) của cùng config
+            stale = run_file_path(args.out_dir, args.snapshot_id, method, config_hash, partial=True)
+            stale.unlink(missing_ok=True)
+    return exit_code
 
 
 if __name__ == "__main__":

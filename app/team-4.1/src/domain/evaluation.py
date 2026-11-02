@@ -53,6 +53,9 @@ class EvalQuestion(_Frozen):
     reviewer: str
 
 
+MAX_RUN_HITS = 50  # Số hit tối đa mỗi câu trong run file; RetrievalConfig.top_k không được vượt quá
+
+
 class RunHit(_Frozen):
     rank: int = Field(ge=1)
     chunk_id: str
@@ -68,5 +71,5 @@ class RunRecord(_Frozen):
     method: RetrievalMethod
     snapshot_id: str
     config_hash: str
-    hits: list[RunHit] = Field(max_length=50)
+    hits: list[RunHit] = Field(max_length=MAX_RUN_HITS)
     latency_ms: int = Field(ge=0)

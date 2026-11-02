@@ -17,7 +17,13 @@ class VectorStore(Protocol):
 
     def existing_ids(self, model: str) -> set[str]: ...
 
+    def get_chunks(self, model: str) -> dict[str, Chunk]: ...
+
     def add(self, model: str, items: list[tuple[Chunk, list[float]]]) -> None: ...
+
+    def update_chunks(self, model: str, chunks: list[Chunk]) -> None: ...
+
+    def retain(self, model: str, chunk_ids: set[str]) -> None: ...
 
     def delete_doc(self, doc_id: str) -> None: ...
 
@@ -39,12 +45,27 @@ class InMemoryVectorStore:
     def existing_ids(self, model: str) -> set[str]:
         return set(self._rows.get(model, {}))
 
+    def get_chunks(self, model: str) -> dict[str, Chunk]:
+        return {chunk_id: c for chunk_id, (c, _) in self._rows.get(model, {}).items()}
+
     def add(self, model: str, items: list[tuple[Chunk, list[float]]]) -> None:
-        """Chunk đã có embedding cùng model thì giữ bản cũ (như `on conflict do nothing`)."""
+        """Upsert theo chunk_id: chunk đã có thì ghi đè cả chunk lẫn vector."""
         rows = self._rows.setdefault(model, {})
         for chunk, vector in items:
-            if chunk.chunk_id not in rows:
-                rows[chunk.chunk_id] = (chunk, _unit(vector))
+            rows[chunk.chunk_id] = (chunk, _unit(vector))
+
+    def update_chunks(self, model: str, chunks: list[Chunk]) -> None:
+        """Thay metadata chunk, giữ vector cũ. Chunk chưa có embedding thì bỏ qua."""
+        rows = self._rows.get(model, {})
+        for chunk in chunks:
+            if chunk.chunk_id in rows:
+                rows[chunk.chunk_id] = (chunk, rows[chunk.chunk_id][1])
+
+    def retain(self, model: str, chunk_ids: set[str]) -> None:
+        """Xóa embedding của chunk không còn trong `chunk_ids` (snapshot chunk hiện tại)."""
+        rows = self._rows.get(model, {})
+        for chunk_id in [k for k in rows if k not in chunk_ids]:
+            del rows[chunk_id]
 
     def delete_doc(self, doc_id: str) -> None:
         for rows in self._rows.values():

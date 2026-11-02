@@ -6,7 +6,8 @@ from openai import OpenAIError
 
 from src.core.errors import RetrievalError
 from src.domain.ports import Embedder
-from src.retrieval.embedder import OPENROUTER_BASE_URL, OpenRouterEmbedder
+from src.retrieval.embedder import OPENROUTER_BASE_URL, CachingEmbedder, OpenRouterEmbedder
+from tests.unit.fakes import FakeEmbedder
 
 
 class FakeClient:
@@ -96,3 +97,22 @@ def test_api_error_maps_to_retrieval_error():
         embedder.embed_query("pin")
     assert exc.value.code == "retrieval_error"
     assert isinstance(exc.value.__cause__, OpenAIError)
+
+
+def test_caching_embedder_embeds_each_query_once():
+    inner = FakeEmbedder()
+    embedder = CachingEmbedder(inner)
+    assert isinstance(embedder, Embedder)
+    assert (embedder.model_name, embedder.dim) == (inner.model_name, inner.dim)
+    first = embedder.embed_query("Pin cao áp")
+    # Cùng câu dạng NFD vẫn trúng cache
+    assert embedder.embed_query(unicodedata.normalize("NFD", "Pin cao áp")) == first
+    assert inner.calls == [["Pin cao áp"]]
+
+
+def test_caching_embedder_passes_documents_through():
+    inner = FakeEmbedder()
+    embedder = CachingEmbedder(inner)
+    embedder.embed_documents(["a", "b"])
+    embedder.embed_documents(["a", "b"])
+    assert inner.calls == [["a", "b"], ["a", "b"]]

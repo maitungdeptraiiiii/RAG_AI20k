@@ -31,12 +31,11 @@ def _print_overlap(chunks: list[dict], query_text: str, top: int) -> None:
     query = set(tokenize(query_text))
     print(f"query tokens: {sorted(query)}\n")
     scored = sorted(
-        ((len(query & set(tokenize(c["text"]))), c) for c in chunks),
-        key=lambda x: (-x[0], x[1]["chunk_id"]),
+        ((sorted(query & set(tokenize(c["text"]))), c) for c in chunks),
+        key=lambda x: (-len(x[0]), x[1]["chunk_id"]),
     )
-    for rank, (overlap, c) in enumerate(scored[:top], start=1):
-        matched = sorted(query & set(tokenize(c["text"])))
-        print(f"{rank}. [{overlap}] {c['chunk_id']}\n   khớp: {matched}\n   {c['text']}")
+    for rank, (matched, c) in enumerate(scored[:top], start=1):
+        print(f"{rank}. [{len(matched)}] {c['chunk_id']}\n   khớp: {matched}\n   {c['text']}")
 
 
 def _print_bm25(

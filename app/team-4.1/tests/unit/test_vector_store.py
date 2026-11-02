@@ -29,10 +29,28 @@ def test_add_and_existing_ids(chunks):
     assert store.existing_ids("other/model") == set()
 
 
-def test_add_keeps_existing_vector(chunks):
+def test_add_overwrites_existing_vector(chunks):
     store = _store(chunks)
-    store.add(MODEL, [(chunks[0], [0.0, 1.0, 0.0, 0.0])])
-    assert store.search(MODEL, [1.0, 0.0, 0.0, 0.0], top_k=1)[0][0] == chunks[0]
+    store.add(MODEL, [(chunks[0], [0.0, 0.0, 0.0, 1.0])])
+    hits = store.search(MODEL, [0.0, 0.0, 0.0, 1.0], top_k=2)
+    assert {hits[0][0].chunk_id, hits[1][0].chunk_id} == {chunks[0].chunk_id, chunks[3].chunk_id}
+    assert hits[0][1] == pytest.approx(1.0) and hits[1][1] == pytest.approx(1.0)
+
+
+def test_update_chunks_keeps_vector(chunks):
+    store = _store(chunks)
+    moved = chunks[0].model_copy(update={"page_start": 99, "page_end": 99})
+    store.update_chunks(MODEL, [moved])
+    top = store.search(MODEL, [1.0, 0.0, 0.0, 0.0], top_k=1)[0]
+    assert top[0] == moved
+    assert top[1] == pytest.approx(1.0)
+
+
+def test_retain_drops_other_chunks(chunks):
+    store = _store(chunks)
+    store.retain(MODEL, {chunks[1].chunk_id})
+    assert store.existing_ids(MODEL) == {chunks[1].chunk_id}
+    assert [c for c, _ in store.search(MODEL, [1.0, 0.0, 0.0, 0.0], top_k=4)] == [chunks[1]]
 
 
 def test_search_scores_are_cosine_similarity(chunks):

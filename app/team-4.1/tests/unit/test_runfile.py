@@ -6,6 +6,7 @@ import pytest
 
 from scripts.run_retrieval import main as run_retrieval_main
 from src.core.config import RetrievalConfig, load_retrieval_config
+from src.core.errors import RetrievalError
 from src.domain.evaluation import RunRecord
 from src.indexing.bm25 import BM25Index
 from src.retrieval.bm25 import BM25Retriever
@@ -58,9 +59,9 @@ def test_config_hash_is_stable_and_sensitive():
 
 
 def test_run_queries_one_record_per_question(retriever, questions):
-    records = run_queries(
-        retriever, questions, snapshot_id=SNAPSHOT, config_hash="a1b2c3d4", top_k=5
-    )
+    run = run_queries(retriever, questions, snapshot_id=SNAPSHOT, config_hash="a1b2c3d4", top_k=5)
+    records = run.records
+    assert run.failed_qids == []
     assert [r.qid for r in records] == [q.id for q in questions]
     assert all(r.method == "bm25" and r.snapshot_id == SNAPSHOT for r in records)
     assert all(r.latency_ms >= 0 and len(r.hits) <= 5 for r in records)
@@ -69,7 +70,7 @@ def test_run_queries_one_record_per_question(retriever, questions):
 def test_hits_carry_evidence_units(retriever, questions):
     record = run_queries(
         retriever, questions[:1], snapshot_id=SNAPSHOT, config_hash="a1b2c3d4", top_k=5
-    )[0]
+    ).records[0]
     top = record.hits[0]
     assert top.rank == 1
     assert top.chunk_id.startswith(top.doc_id + "#")
@@ -86,13 +87,48 @@ def test_snapshot_mismatch_logs_warning(retriever, questions, caplog):
 def test_write_run_file_roundtrip(retriever, questions, tmp_path):
     records = run_queries(
         retriever, questions, snapshot_id=SNAPSHOT, config_hash="a1b2c3d4", top_k=5
-    )
+    ).records
     path = run_file_path(tmp_path / "runs", SNAPSHOT, "bm25", "a1b2c3d4")
     assert path.name == "snap-fixture-0001__bm25__a1b2c3d4.jsonl"
     write_run_file(records, path)
     lines = path.read_text(encoding="utf-8").splitlines()
     assert [RunRecord.model_validate_json(line) for line in lines] == records
     assert not path.with_suffix(".tmp").exists()
+
+
+class FlakyRetriever:
+    """Raise RetrievalError ở câu thứ `fail_at` (đếm từ 0), các câu khác chuyển xuống BM25."""
+
+    def __init__(self, inner, fail_at: int) -> None:
+        self._inner = inner
+        self._fail_at = fail_at
+        self._n = 0
+        self.method = inner.method
+
+    def search(self, query, top_k=5, filters=None):
+        n, self._n = self._n, self._n + 1
+        if n == self._fail_at:
+            raise RetrievalError("429 hết retry")
+        return self._inner.search(query, top_k=top_k, filters=filters)
+
+
+def test_failed_question_skipped_and_reported(retriever, questions, caplog):
+    with caplog.at_level(logging.ERROR):
+        run = run_queries(
+            FlakyRetriever(retriever, fail_at=1),
+            questions,
+            snapshot_id=SNAPSHOT,
+            config_hash="a1b2c3d4",
+            top_k=5,
+        )
+    assert run.failed_qids == [questions[1].id]
+    assert [r.qid for r in run.records] == [questions[0].id, *[q.id for q in questions[2:]]]
+    assert questions[1].id in caplog.text
+
+
+def test_partial_run_file_path(tmp_path):
+    path = run_file_path(tmp_path, SNAPSHOT, "dense", "a1b2c3d4", partial=True)
+    assert path.name == "snap-fixture-0001__dense__a1b2c3d4.partial.jsonl"
 
 
 def test_cli_bm25_without_api_key(tmp_path, capsys):

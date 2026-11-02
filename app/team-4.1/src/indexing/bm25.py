@@ -14,6 +14,7 @@ from src.retrieval.tokenize import tokenize
 @dataclass(frozen=True)
 class _Snapshot:
     chunks: tuple[Chunk, ...]
+    tokens: tuple[frozenset[str], ...]  # Token của từng chunk, cùng thứ tự với `chunks`
     bm25: BM25Okapi | None  # None khi chưa có chunk nào có token
 
 
@@ -27,7 +28,7 @@ class BM25Index:
     def __init__(self, k1: float = 1.5, b: float = 0.75) -> None:
         self.k1 = k1
         self.b = b
-        self._snap = _Snapshot(chunks=(), bm25=None)
+        self._snap = _Snapshot(chunks=(), tokens=(), bm25=None)
 
     def __len__(self) -> int:
         return len(self._snap.chunks)
@@ -52,14 +53,22 @@ class BM25Index:
 
     def get_scores(self, query: str) -> list[tuple[Chunk, float]]:
         """Điểm BM25 của mọi chunk, theo thứ tự `chunk_id`. Lọc, xếp hạng do retriever làm."""
+        return _scores(self._snap, tokenize(query))
+
+    def get_matches(self, query: str) -> list[tuple[Chunk, float]]:
+        """Như `get_scores` nhưng chỉ giữ chunk có ít nhất một token trùng với query.
+
+        Không lọc theo điểm: IDF của rank_bm25 bằng 0 khi token có trong đúng N/2 chunk
+        và âm khi có trong hơn nửa corpus, nên chunk khớp thật vẫn có thể có điểm <= 0.
+        """
         snap = self._snap
-        if snap.bm25 is None:
-            return [(c, 0.0) for c in snap.chunks]
-        tokens = tokenize(query)
-        if not tokens:
-            return [(c, 0.0) for c in snap.chunks]
-        scores = snap.bm25.get_scores(tokens)
-        return [(c, float(s)) for c, s in zip(snap.chunks, scores, strict=True)]
+        query_tokens = tokenize(query)
+        wanted = set(query_tokens)
+        return [
+            (c, s)
+            for (c, s), tokens in zip(_scores(snap, query_tokens), snap.tokens, strict=True)
+            if wanted & tokens
+        ]
 
     def idf(self, token: str) -> float:
         """IDF của một token đã tokenize, 0.0 nếu không có trong corpus. Dùng để debug điểm."""
@@ -69,7 +78,16 @@ class BM25Index:
     def _build(self, chunks: Iterable[Chunk]) -> _Snapshot:
         ordered = tuple(sorted(chunks, key=lambda c: c.chunk_id))
         corpus = [tokenize(c.text) for c in ordered]
+        tokens = tuple(frozenset(t) for t in corpus)
         # BM25Okapi chia cho độ dài trung bình: corpus rỗng hoặc toàn chunk không token sẽ lỗi.
         if not any(corpus):
-            return _Snapshot(chunks=ordered, bm25=None)
-        return _Snapshot(chunks=ordered, bm25=BM25Okapi(corpus, k1=self.k1, b=self.b))
+            return _Snapshot(chunks=ordered, tokens=tokens, bm25=None)
+        bm25 = BM25Okapi(corpus, k1=self.k1, b=self.b)
+        return _Snapshot(chunks=ordered, tokens=tokens, bm25=bm25)
+
+
+def _scores(snap: _Snapshot, tokens: list[str]) -> list[tuple[Chunk, float]]:
+    if snap.bm25 is None or not tokens:
+        return [(c, 0.0) for c in snap.chunks]
+    scores = snap.bm25.get_scores(tokens)
+    return [(c, float(s)) for c, s in zip(snap.chunks, scores, strict=True)]

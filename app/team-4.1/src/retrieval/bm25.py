@@ -21,16 +21,13 @@ class BM25Retriever:
         if top_k <= 0:
             return []
 
-        scored = self._index.get_scores(query)
+        scored = self._index.get_matches(query)
         allowed = allowed_doc_ids(filters, self.method)
         if allowed is not None:
             scored = [(c, s) for c, s in scored if c.doc_id in allowed]
 
-        # Chunk điểm 0 không trùng token nào với query; query rỗng cũng rơi vào đây
-        ranked = sorted(
-            ((c, s) for c, s in scored if s > 0),
-            key=lambda x: (-x[1], x[0].chunk_id),
-        )
+        # Chỉ có chunk trùng token với query (query rỗng → không có); điểm có thể <= 0
+        ranked = sorted(scored, key=lambda x: (-x[1], x[0].chunk_id))
         return [
             RetrievedChunk(chunk=c, rank=rank, score=s, method=self.method)
             for rank, (c, s) in enumerate(ranked[:top_k], start=1)

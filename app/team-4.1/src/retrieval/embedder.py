@@ -7,6 +7,7 @@ import unicodedata
 from openai import OpenAI, OpenAIError
 
 from src.core.errors import RetrievalError
+from src.domain.ports import Embedder
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "openai/text-embedding-3-small"
@@ -64,3 +65,26 @@ class OpenRouterEmbedder:
             if len(v) != self.dim:
                 raise RetrievalError(f"vector {len(v)} chiều, cần {self.dim} ({self.model_name})")
         return vectors
+
+
+class CachingEmbedder:
+    """Implement `Embedder`: bọc embedder khác, nhớ vector của `embed_query` theo text (NFC).
+
+    Dense và hybrid_rrf (qua dense con) cùng embed một câu hỏi; bọc lại để mỗi câu chỉ
+    gọi API một lần. `embed_documents` chuyển thẳng xuống, không cache.
+    """
+
+    def __init__(self, inner: Embedder) -> None:
+        self._inner = inner
+        self.model_name = inner.model_name
+        self.dim = inner.dim
+        self._queries: dict[str, list[float]] = {}
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return self._inner.embed_documents(texts)
+
+    def embed_query(self, text: str) -> list[float]:
+        key = unicodedata.normalize("NFC", text)
+        if key not in self._queries:
+            self._queries[key] = self._inner.embed_query(text)
+        return self._queries[key]

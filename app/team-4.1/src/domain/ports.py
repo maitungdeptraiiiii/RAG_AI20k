@@ -56,7 +56,11 @@ class DocumentStore(Protocol):
 
 @runtime_checkable
 class Embedder(Protocol):
-    """Owner: Retrieval. Dùng chung cho indexing (ghi) và dense retrieval (đọc)."""
+    """Owner: Retrieval. Dùng chung cho indexing (ghi) và dense retrieval (đọc).
+
+    Mỗi vector trả về phải có đúng `dim` chiều; implementation tự kiểm tra và raise
+    `RetrievalError`, `VectorIndexer` không kiểm tra lại.
+    """
 
     model_name: str
     dim: int

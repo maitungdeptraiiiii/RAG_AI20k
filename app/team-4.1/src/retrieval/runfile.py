@@ -7,9 +7,11 @@ import json
 import logging
 import os
 import time
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from src.core.config import RetrievalConfig
+from src.core.errors import RetrievalError
 from src.domain.documents import Chunk
 from src.domain.evaluation import EvalQuestion, RunHit, RunRecord
 from src.domain.ports import Retriever
@@ -42,6 +44,12 @@ def retrieval_config_hash(config: RetrievalConfig, embedding_model: str) -> str:
     return hashlib.sha256(raw).hexdigest()[:8]
 
 
+@dataclass
+class QueryRun:
+    records: list[RunRecord] = field(default_factory=list)
+    failed_qids: list[str] = field(default_factory=list)  # Câu bị RetrievalError, không có record
+
+
 def run_queries(
     retriever: Retriever,
     questions: list[EvalQuestion],
@@ -49,16 +57,25 @@ def run_queries(
     snapshot_id: str,
     config_hash: str,
     top_k: int,
-) -> list[RunRecord]:
-    """Mỗi câu hỏi một RunRecord, cả câu `abstain` (Evaluation tự loại khi tính Recall/MRR)."""
+) -> QueryRun:
+    """Mỗi câu hỏi một RunRecord, cả câu `abstain` (Evaluation tự loại khi tính Recall/MRR).
+
+    Câu nào lỗi (vd. API embed hết retry) thì ghi vào `failed_qids` và chạy tiếp câu sau,
+    không ghi record `hits=[]` vì Evaluation sẽ tính đó là miss.
+    """
     mismatched = sorted({q.snapshot_id for q in questions} - {snapshot_id})
     if mismatched:
         logger.warning("câu hỏi gán snapshot %s, khác snapshot chạy %s", mismatched, snapshot_id)
 
-    records = []
+    run = QueryRun()
     for q in questions:
         start = time.perf_counter()
-        results = retriever.search(q.question, top_k=top_k)
+        try:
+            results = retriever.search(q.question, top_k=top_k)
+        except RetrievalError as e:
+            logger.error("%s %s: %s", retriever.method, q.id, e)
+            run.failed_qids.append(q.id)
+            continue
         latency_ms = round((time.perf_counter() - start) * 1000)
         hits = [
             RunHit(
@@ -70,7 +87,7 @@ def run_queries(
             )
             for r in results
         ]
-        records.append(
+        run.records.append(
             RunRecord(
                 qid=q.id,
                 method=retriever.method,
@@ -80,11 +97,15 @@ def run_queries(
                 latency_ms=latency_ms,
             )
         )
-    return records
+    return run
 
 
-def run_file_path(out_dir: Path, snapshot_id: str, method: str, config_hash: str) -> Path:
-    return out_dir / f"{snapshot_id}__{method}__{config_hash}.jsonl"
+def run_file_path(
+    out_dir: Path, snapshot_id: str, method: str, config_hash: str, *, partial: bool = False
+) -> Path:
+    """`partial=True`: run thiếu câu do lỗi, đuôi `.partial.jsonl` để không bị lấy nhầm."""
+    suffix = ".partial.jsonl" if partial else ".jsonl"
+    return out_dir / f"{snapshot_id}__{method}__{config_hash}{suffix}"
 
 
 def write_run_file(records: list[RunRecord], path: Path) -> Path:

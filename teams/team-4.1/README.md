@@ -8,11 +8,11 @@ Team gồm **5 thành viên**, tự xây một sản phẩm xuyên suốt 5 tu�
 
 | Ký hiệu trong team | Họ tên |
 |---|---|
-| A | Chưa điền |
-| B | Chưa điền |
-| C | Chưa điền |
-| D | Chưa điền |
-| E | Chưa điền |
+| A | Cuong |
+| B | Dung |
+| C | Duong |
+| D | Huy|
+| E | Minh |
 
 Mentor: chưa điền. Lĩnh vực: chưa chọn. Lịch: chưa chốt.
 

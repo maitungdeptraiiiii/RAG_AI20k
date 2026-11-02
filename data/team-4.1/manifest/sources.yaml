@@ -1,0 +1,3 @@
+# Danh sách tài liệu nguồn. Commit file này; tài liệu gốc tải về data/team-4.1/raw/ (đã gitignore).
+# Mỗi mục: id, url, doc_type, model, model_year, language, retrieved_at, checksum (sha256), license_note
+sources: []

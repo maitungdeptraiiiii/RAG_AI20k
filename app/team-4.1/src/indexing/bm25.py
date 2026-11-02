@@ -51,7 +51,7 @@ class BM25Index:
         self._snap = self._build(c for c in self._snap.chunks if c.doc_id != doc_id)
 
     def get_scores(self, query: str) -> list[tuple[Chunk, float]]:
-        """Điểm BM25 của mọi chunk, theo thứ tự `chunk_id`. Lọc và xếp hạng là việc của retriever."""
+        """Điểm BM25 của mọi chunk, theo thứ tự `chunk_id`. Lọc, xếp hạng do retriever làm."""
         snap = self._snap
         if snap.bm25 is None:
             return [(c, 0.0) for c in snap.chunks]

@@ -29,9 +29,10 @@ def test_empty_index_returns_no_scores():
 
 
 def test_rebuild_and_top_hit():
+    chunks = _load_chunks()
     index = BM25Index()
-    index.rebuild(_load_chunks())
-    assert len(index) == 16
+    index.rebuild(chunks)
+    assert len(index) == len(chunks)
     assert _top(index, "Pin cao áp được bảo hành bao lâu?") == WARRANTY_BATTERY
 
 
@@ -59,11 +60,12 @@ def test_index_upserts_by_chunk_id():
 
 
 def test_delete_doc():
+    chunks = _load_chunks()
     index = BM25Index()
-    index.rebuild(_load_chunks())
+    index.rebuild(chunks)
     index.delete_doc("fx-vf6-warranty-vi")
     assert all(c.doc_id != "fx-vf6-warranty-vi" for c in index.chunks)
-    assert len(index) == 12
+    assert len(index) == sum(c.doc_id != "fx-vf6-warranty-vi" for c in chunks)
 
 
 def test_query_without_tokens_scores_zero():

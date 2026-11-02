@@ -2,15 +2,9 @@
 
 from __future__ import annotations
 
-import logging
-
 from src.domain.documents import RetrievalMethod, RetrievedChunk, SearchFilter
 from src.indexing.bm25 import BM25Index
-
-logger = logging.getLogger(__name__)
-
-# Tuần 1 chỉ hỗ trợ doc_ids; các trường còn lại của SearchFilter dùng từ tuần 3
-_UNSUPPORTED_FILTERS = ("doc_type", "model", "model_year", "language")
+from src.retrieval.filters import allowed_doc_ids
 
 
 class BM25Retriever:
@@ -28,15 +22,9 @@ class BM25Retriever:
             return []
 
         scored = self._index.get_scores(query)
-
-        if filters is not None:
-            ignored = [f for f in _UNSUPPORTED_FILTERS if getattr(filters, f) is not None]
-            if ignored:
-                logger.warning("BM25 chưa hỗ trợ filter %s, bỏ qua", ignored)
-            if filters.doc_ids is not None:
-                # doc_ids=[] nghĩa là không cho tìm trong tài liệu nào → kết quả rỗng
-                allowed = set(filters.doc_ids)
-                scored = [(c, s) for c, s in scored if c.doc_id in allowed]
+        allowed = allowed_doc_ids(filters, self.method)
+        if allowed is not None:
+            scored = [(c, s) for c, s in scored if c.doc_id in allowed]
 
         # Chunk điểm 0 không trùng token nào với query; query rỗng cũng rơi vào đây
         ranked = sorted(

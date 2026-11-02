@@ -1,0 +1,66 @@
+"""Embedder gọi OpenRouter qua OpenAI SDK (endpoint /embeddings tương thích OpenAI)."""
+
+from __future__ import annotations
+
+import unicodedata
+
+from openai import OpenAI, OpenAIError
+
+from src.core.errors import RetrievalError
+
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+DEFAULT_MODEL = "openai/text-embedding-3-small"
+DEFAULT_DIM = 1536
+
+
+class OpenRouterEmbedder:
+    """Implement `Embedder`. Dùng chung cho indexing (ghi) và dense retrieval (đọc).
+
+    Retry dùng cơ chế sẵn của OpenAI SDK: 429, 5xx, timeout, lỗi kết nối được thử lại với
+    exponential backoff tối đa `max_retries` lần. Lỗi còn lại sau đó → `RetrievalError`.
+    """
+
+    def __init__(
+        self,
+        api_key: str,
+        model_name: str = DEFAULT_MODEL,
+        dim: int = DEFAULT_DIM,
+        base_url: str = OPENROUTER_BASE_URL,
+        batch_size: int = 128,
+        max_retries: int = 5,
+        timeout: float = 60.0,
+        client: OpenAI | None = None,
+    ) -> None:
+        self.model_name = model_name
+        self.dim = dim
+        self._batch_size = batch_size
+        self._client = client or OpenAI(
+            api_key=api_key, base_url=base_url, max_retries=max_retries, timeout=timeout
+        )
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        vectors: list[list[float]] = []
+        for i in range(0, len(texts), self._batch_size):
+            vectors.extend(self._embed_batch(texts[i : i + self._batch_size]))
+        return vectors
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._embed_batch([text])[0]
+
+    def _embed_batch(self, texts: list[str]) -> list[list[float]]:
+        batch = [unicodedata.normalize("NFC", t) for t in texts]
+        try:
+            # Không truyền `dimensions`: model trả đúng số chiều gốc (1536)
+            resp = self._client.embeddings.create(model=self.model_name, input=batch)
+        except OpenAIError as e:
+            raise RetrievalError(f"embedding thất bại ({self.model_name}): {e}") from e
+
+        data = resp.data or []
+        if len(data) != len(batch):
+            raise RetrievalError(f"embedding trả {len(data)} vector cho {len(batch)} input")
+        # API không cam kết thứ tự: sắp lại theo `index` để vector khớp đúng text
+        vectors = [d.embedding for d in sorted(data, key=lambda d: d.index)]
+        for v in vectors:
+            if len(v) != self.dim:
+                raise RetrievalError(f"vector {len(v)} chiều, cần {self.dim} ({self.model_name})")
+        return vectors

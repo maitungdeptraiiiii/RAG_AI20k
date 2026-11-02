@@ -1,4 +1,4 @@
-"""Lưu và tìm vector. Tuần 1 dùng InMemoryVectorStore (numpy); PgVectorStore thêm khi có DB."""
+"""Lưu và tìm vector: InMemoryVectorStore (numpy, file .npz) và PgVectorStore (pgvector)."""
 
 from __future__ import annotations
 
@@ -7,8 +7,32 @@ from pathlib import Path
 from typing import Protocol, runtime_checkable
 
 import numpy as np
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import Column, ForeignKey, Table, Text, delete, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, sessionmaker
 
+from src.core.errors import RetrievalError
 from src.domain.documents import Chunk
+from src.storage.models import chunks as chunks_table
+from src.storage.models import metadata
+
+# Số chiều cột `embedding`, khớp migration 0002; đổi model khác chiều cần migration mới
+EMBEDDING_DIM = 1536
+
+chunk_embeddings = Table(
+    "chunk_embeddings",
+    metadata,
+    Column(
+        "chunk_id",
+        Text,
+        ForeignKey("chunks.chunk_id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    Column("embedding_model", Text, primary_key=True),
+    Column("embedding", Vector(EMBEDDING_DIM), nullable=False),
+)
 
 
 @runtime_checkable
@@ -119,6 +143,102 @@ class InMemoryVectorStore:
                 }
                 i += 1
         return store
+
+
+class PgVectorStore:
+    """Vector ở bảng `chunk_embeddings`, nội dung chunk join từ bảng `chunks` của Ingestion.
+
+    Chunk phải được ingest trước khi `add`. `chunk_config_hash` giới hạn đọc/tìm/retain trong
+    một bộ chunk: vector của config khác vẫn giữ (đổi lại config không phải embed lại) nhưng
+    không lẫn vào kết quả. Score và thứ tự giống InMemoryVectorStore (câu SQL `<=>` của contract).
+    """
+
+    def __init__(
+        self, sessions: sessionmaker[Session], *, chunk_config_hash: str | None = None
+    ) -> None:
+        self._sessions = sessions
+        self._chunk_config_hash = chunk_config_hash
+
+    def _scoped(self, statement, model: str):
+        statement = statement.select_from(chunks_table.join(chunk_embeddings)).where(
+            chunk_embeddings.c.embedding_model == model
+        )
+        if self._chunk_config_hash is not None:
+            statement = statement.where(chunks_table.c.chunk_config_hash == self._chunk_config_hash)
+        return statement
+
+    def existing_ids(self, model: str) -> set[str]:
+        with self._sessions() as session:
+            return set(session.scalars(self._scoped(select(chunks_table.c.chunk_id), model)))
+
+    def get_chunks(self, model: str) -> dict[str, Chunk]:
+        with self._sessions() as session:
+            rows = session.execute(self._scoped(select(chunks_table), model)).mappings()
+            return {row["chunk_id"]: Chunk.model_validate(dict(row)) for row in rows}
+
+    def add(self, model: str, items: list[tuple[Chunk, list[float]]]) -> None:
+        """Upsert theo (chunk_id, model). Chunk trùng trong `items` thì lấy vector sau cùng."""
+        rows = {
+            chunk.chunk_id: {"chunk_id": chunk.chunk_id, "embedding_model": model, "embedding": v}
+            for chunk, v in items
+        }
+        if not rows:
+            return
+        for row in rows.values():
+            if len(row["embedding"]) != EMBEDDING_DIM:
+                raise RetrievalError(
+                    f"vector {len(row['embedding'])} chiều, cột embedding cần {EMBEDDING_DIM}"
+                )
+        statement = insert(chunk_embeddings)
+        statement = statement.on_conflict_do_update(
+            index_elements=[chunk_embeddings.c.chunk_id, chunk_embeddings.c.embedding_model],
+            set_={"embedding": statement.excluded.embedding},
+        )
+        try:
+            with self._sessions.begin() as session:
+                session.execute(statement, list(rows.values()))
+        except IntegrityError as e:
+            raise RetrievalError("có chunk chưa nằm trong bảng chunks; chạy ingest trước") from e
+
+    def update_chunks(self, model: str, chunks: list[Chunk]) -> None:
+        """Không làm gì: metadata chunk đọc thẳng từ bảng `chunks`, không có bản sao."""
+
+    def retain(self, model: str, chunk_ids: set[str]) -> None:
+        statement = delete(chunk_embeddings).where(
+            chunk_embeddings.c.embedding_model == model,
+            chunk_embeddings.c.chunk_id.not_in(chunk_ids),
+        )
+        if self._chunk_config_hash is not None:
+            in_scope = select(chunks_table.c.chunk_id).where(
+                chunks_table.c.chunk_config_hash == self._chunk_config_hash
+            )
+            statement = statement.where(chunk_embeddings.c.chunk_id.in_(in_scope))
+        with self._sessions.begin() as session:
+            session.execute(statement)
+
+    def delete_doc(self, doc_id: str) -> None:
+        """Xóa vector của doc ở mọi model và mọi chunk config, như InMemoryVectorStore."""
+        of_doc = select(chunks_table.c.chunk_id).where(chunks_table.c.doc_id == doc_id)
+        with self._sessions.begin() as session:
+            session.execute(delete(chunk_embeddings).where(chunk_embeddings.c.chunk_id.in_(of_doc)))
+
+    def search(
+        self, model: str, query: list[float], top_k: int, doc_ids: set[str] | None = None
+    ) -> list[tuple[Chunk, float]]:
+        if top_k <= 0 or doc_ids == set():
+            return []
+        distance = chunk_embeddings.c.embedding.cosine_distance(query)
+        statement = self._scoped(select(chunks_table, (1 - distance).label("score")), model)
+        if doc_ids is not None:
+            statement = statement.where(chunks_table.c.doc_id.in_(doc_ids))
+        statement = statement.order_by(distance, chunks_table.c.chunk_id).limit(top_k)
+        with self._sessions() as session:
+            rows = session.execute(statement).mappings().all()
+        columns = [c.name for c in chunks_table.columns]
+        return [
+            (Chunk.model_validate({k: row[k] for k in columns}), float(row["score"]))
+            for row in rows
+        ]
 
 
 def _unit(vector: list[float] | np.ndarray) -> np.ndarray:

@@ -1,11 +1,13 @@
+import hashlib
 import json
 import logging
 from pathlib import Path
 
 import pytest
 
+from scripts.ask import main as ask_main
 from scripts.run_retrieval import main as run_retrieval_main
-from src.core.config import RetrievalConfig, load_retrieval_config
+from src.core.config import RetrievalConfig, get_settings, load_retrieval_config
 from src.core.errors import RetrievalError
 from src.domain.evaluation import RunRecord
 from src.indexing.bm25 import BM25Index
@@ -13,11 +15,13 @@ from src.retrieval.bm25 import BM25Retriever
 from src.retrieval.runfile import (
     load_chunks,
     load_questions,
+    load_snapshot,
     retrieval_config_hash,
     run_file_path,
     run_queries,
     write_run_file,
 )
+from tests.unit.fakes import FakeEmbedder
 
 APP = Path(__file__).parents[2]
 CONTRACT = APP / "tests" / "fixtures" / "contract"
@@ -148,3 +152,109 @@ def test_cli_bm25_without_api_key(tmp_path, capsys):
     rows = [json.loads(line) for line in files[0].read_text(encoding="utf-8").splitlines()]
     assert len(rows) == 3
     assert "bm25: 3 câu" in capsys.readouterr().out
+
+
+def _write_snapshot(directory: Path, payload: bytes, snapshot_id: str = SNAPSHOT) -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "chunks.jsonl").write_bytes(payload)
+    meta = {
+        "snapshot_id": snapshot_id,
+        "chunks_file": "chunks.jsonl",
+        "chunks_sha256": hashlib.sha256(payload).hexdigest(),
+    }
+    (directory / "snapshot.json").write_text(json.dumps(meta), encoding="utf-8")
+    return directory
+
+
+def test_load_snapshot_reads_id_and_chunks(tmp_path):
+    payload = (CONTRACT / "chunks.jsonl").read_bytes()
+    snapshot = load_snapshot(_write_snapshot(tmp_path / "processed", payload))
+    assert snapshot.snapshot_id == SNAPSHOT
+    assert snapshot.chunks == load_chunks(CONTRACT / "chunks.jsonl")
+
+
+def test_load_snapshot_rejects_chunks_changed_after_export(tmp_path):
+    directory = _write_snapshot(tmp_path / "processed", (CONTRACT / "chunks.jsonl").read_bytes())
+    # Mô phỏng export mới đã ghi chunks.jsonl nhưng chưa kịp ghi snapshot.json
+    with (directory / "chunks.jsonl").open("ab") as f:
+        f.write(b"\n")
+    with pytest.raises(ValueError, match="chunks_sha256"):
+        load_snapshot(directory)
+
+
+def test_cli_reads_snapshot_dir(tmp_path, capsys):
+    directory = _write_snapshot(tmp_path / "processed", (CONTRACT / "chunks.jsonl").read_bytes())
+    code = run_retrieval_main(
+        [
+            "--snapshot-dir", str(directory),
+            "--questions", str(CONTRACT / "eval_questions.jsonl"),
+            "--methods", "bm25",
+            "--config", str(APP / "configs" / "base.yaml"),
+            "--out-dir", str(tmp_path / "runs"),
+        ]
+    )  # fmt: skip
+    assert code == 0
+    assert len(list((tmp_path / "runs").glob(f"{SNAPSHOT}__bm25__*.jsonl"))) == 1
+
+
+def test_cli_missing_snapshot_returns_error(tmp_path, capsys):
+    code = run_retrieval_main(
+        [
+            "--snapshot-dir", str(tmp_path / "missing"),
+            "--questions", str(CONTRACT / "eval_questions.jsonl"),
+            "--methods", "bm25",
+            "--out-dir", str(tmp_path / "runs"),
+        ]
+    )  # fmt: skip
+    assert code == 1
+    assert "snapshot.json" in capsys.readouterr().err
+    assert not (tmp_path / "runs").exists()
+
+
+def test_cli_chunks_requires_snapshot_id(tmp_path):
+    with pytest.raises(SystemExit) as exc:
+        run_retrieval_main(
+            [
+                "--chunks", str(CONTRACT / "chunks.jsonl"),
+                "--questions", str(CONTRACT / "eval_questions.jsonl"),
+            ]
+        )  # fmt: skip
+    assert exc.value.code == 2
+
+
+def test_cli_pg_store_requires_database_url(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("DATABASE_URL", "")
+    monkeypatch.setattr(
+        "src.retrieval.factory.make_embedder", lambda settings: FakeEmbedder(dim=1536)
+    )
+    get_settings.cache_clear()
+    try:
+        code = run_retrieval_main(
+            [
+                "--chunks", str(CONTRACT / "chunks.jsonl"),
+                "--snapshot-id", SNAPSHOT,
+                "--questions", str(CONTRACT / "eval_questions.jsonl"),
+                "--methods", "dense",
+                "--vector-store", "pg",
+                "--out-dir", str(tmp_path / "runs"),
+            ]
+        )  # fmt: skip
+    finally:
+        get_settings.cache_clear()
+    assert code == 1
+    assert "DATABASE_URL" in capsys.readouterr().err
+    assert not (tmp_path / "runs").exists()
+
+
+def test_ask_bm25_prints_ranked_chunks(tmp_path, capsys):
+    directory = _write_snapshot(tmp_path / "processed", (CONTRACT / "chunks.jsonl").read_bytes())
+    question = "Đèn cảnh báo áp suất lốp màu vàng"
+    assert ask_main([question, "--method", "bm25", "--snapshot-dir", str(directory)]) == 0
+    out = capsys.readouterr().out
+    assert f"{SNAPSHOT} · bm25" in out
+    assert "1. [" in out and "fx-vf8-2024-manual-vi · trang 42" in out
+
+
+def test_ask_without_snapshot_returns_error(tmp_path, capsys):
+    assert ask_main(["câu hỏi", "--method", "bm25", "--snapshot-dir", str(tmp_path)]) == 1
+    assert "chạy scripts.ingest trước" in capsys.readouterr().err

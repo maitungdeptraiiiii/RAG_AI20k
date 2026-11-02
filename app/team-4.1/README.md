@@ -4,9 +4,12 @@
 
 Đặt app của Team 4.1 trong thư mục này; không sửa artifact của team khác nếu chưa thống nhất. Sản phẩm phát triển liên tục qua 5 tuần, không sao chép code theo tuần.
 
-**Trạng thái:** đã triển khai ingestion PDF/Markdown, PostgreSQL storage, migration `0001`,
-CLI và export JSONL/snapshot. Xem [hướng dẫn ingestion](docs/INGESTION.md) để chạy bằng
-Docker local hoặc Supabase. Retrieval, generation và API/UI vẫn là khung để các owner tích hợp.
+**Trạng thái:** đã triển khai ingestion PDF/Markdown, PostgreSQL storage, export JSONL/snapshot,
+retrieval BM25 / dense (pgvector) / hybrid RRF và run file cho Eval (migration `0001`–`0002`).
+**Bắt đầu từ [Quickstart](docs/QUICKSTART.md)**: cài đặt và tạo dữ liệu mẫu chung cho cả team.
+Gọi retrieval từ code: [docs/RETRIEVAL.md](docs/RETRIEVAL.md). Chi tiết ingestion:
+[docs/INGESTION.md](docs/INGESTION.md).
+Generation và API/UI vẫn là khung để các owner tích hợp.
 
 ## Stack (dự kiến, chốt trong ADR-0001)
 
@@ -37,7 +40,7 @@ app/team-4.1/
 │   │   ├── validate.py
 │   │   └── pipeline.py         # Ghép các bước lại
 │   ├── indexing/               # Ghi index: bm25.py, vector.py
-│   ├── retrieval/              # Đọc index: bm25.py, dense.py, hybrid.py (RRF)
+│   ├── retrieval/              # Đọc index: bm25.py, dense.py, hybrid.py (RRF), factory.py
 │   ├── generation/
 │   │   ├── llm/                # base.py (interface) + từng provider
 │   │   ├── prompts.py          # Load configs/prompts/*.vN.md
@@ -48,7 +51,7 @@ app/team-4.1/
 │       ├── deps.py
 │       ├── routes/             # chat.py, ingest.py
 │       └── schemas/            # Request/response Pydantic (tách khỏi domain)
-├── scripts/                    # CLI: ingest.py, build_index.py, run_eval.py
+├── scripts/                    # CLI: ingest, build_index, run_retrieval, ask, run_eval
 ├── configs/
 │   ├── base.yaml               # Chunking, top_k, RRF, generation
 │   └── prompts/answer.v1.md    # Prompt có version
@@ -95,7 +98,7 @@ Tùy chọn chạy local (offline hoặc test integration): `docker compose up -
 Mọi lệnh chạy từ `app/team-4.1/`; code import theo dạng `from src.<module> import ...`:
 
 ```bash
-python -m alembic upgrade head       # Schema documents/chunks
+python -m alembic upgrade head       # Schema documents, chunks, chunk_embeddings
 python -m scripts.ingest --help      # CLI ingestion
 python -m pytest tests/unit -q       # Không cần DB
 ```

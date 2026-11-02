@@ -29,6 +29,29 @@ def load_questions(path: Path) -> list[EvalQuestion]:
         return [EvalQuestion.model_validate_json(line) for line in f if line.strip()]
 
 
+@dataclass(frozen=True)
+class Snapshot:
+    snapshot_id: str
+    chunks: list[Chunk]
+
+
+def load_snapshot(processed_dir: Path) -> Snapshot:
+    """Đọc snapshot.json + chunks.jsonl do Ingestion export (data/team-4.1/processed/).
+
+    Ingestion ghi chunks.jsonl trước, snapshot.json sau: đọc trúng lúc đang export thì mã băm
+    lệch → ValueError, không chạy eval trên bộ chunk không khớp snapshot_id.
+    """
+    meta = json.loads((processed_dir / "snapshot.json").read_text(encoding="utf-8"))
+    payload = (processed_dir / meta["chunks_file"]).read_bytes()
+    if hashlib.sha256(payload).hexdigest() != meta["chunks_sha256"]:
+        raise ValueError(
+            f"{meta['chunks_file']} không khớp chunks_sha256 trong snapshot.json; export lại"
+        )
+    lines = payload.decode("utf-8").splitlines()
+    chunks = [Chunk.model_validate_json(line) for line in lines if line.strip()]
+    return Snapshot(snapshot_id=meta["snapshot_id"], chunks=chunks)
+
+
 def retrieval_config_hash(config: RetrievalConfig, embedding_model: str) -> str:
     """8 hex đầu của sha256(JSON config retrieval + model embedding, sort keys).
 

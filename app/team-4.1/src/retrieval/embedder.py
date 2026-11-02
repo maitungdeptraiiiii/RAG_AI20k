@@ -6,6 +6,7 @@ import unicodedata
 
 from openai import OpenAI, OpenAIError
 
+from src.core.config import Settings
 from src.core.errors import RetrievalError
 from src.domain.ports import Embedder
 
@@ -65,6 +66,19 @@ class OpenRouterEmbedder:
             if len(v) != self.dim:
                 raise RetrievalError(f"vector {len(v)} chiều, cần {self.dim} ({self.model_name})")
         return vectors
+
+
+def make_embedder(settings: Settings) -> OpenRouterEmbedder:
+    """Embedder theo .env, dùng chung cho build_index (ghi) và run_retrieval (đọc)."""
+    api_key = settings.openrouter_api_key
+    if api_key is None or not api_key.get_secret_value():
+        raise RetrievalError("cần OPENROUTER_API_KEY trong .env")
+    return OpenRouterEmbedder(
+        api_key=api_key.get_secret_value(),
+        model_name=settings.embedding_model,
+        dim=settings.embedding_dim,
+        base_url=settings.embedding_base_url,
+    )
 
 
 class CachingEmbedder:

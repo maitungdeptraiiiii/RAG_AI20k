@@ -3,12 +3,15 @@ from pathlib import Path
 
 import pytest
 
+from scripts.ask import main as ask_main
+from src.core.config import get_settings
 from src.core.errors import LLMError
 from src.domain.documents import RetrievedChunk
 from src.domain.ports import LLMResponse
 from src.generation.answer import answer_question
 from src.generation.citation import NO_EVIDENCE
 from src.generation.prompts import load_prompt
+from tests.unit.fakes import write_snapshot
 
 APP_DIR = Path(__file__).parents[2]
 CONTRACT = APP_DIR / "tests" / "fixtures" / "contract"
@@ -98,3 +101,33 @@ def test_empty_context_abstains_without_calling_llm():
 def test_llm_error_propagates():
     with pytest.raises(LLMError):
         _ask(FailingLLM(), _retrieved())
+
+
+@pytest.fixture
+def snapshot_dir(tmp_path):
+    return write_snapshot(tmp_path / "processed", (CONTRACT / "chunks.jsonl").read_bytes())
+
+
+def test_ask_answer_prints_answer_and_citations(snapshot_dir, monkeypatch, capsys):
+    monkeypatch.setattr("scripts.ask.make_llm", lambda settings: FakeLLM())
+    question = "Đèn cảnh báo áp suất lốp màu vàng"
+    args = [question, "--method", "bm25", "--snapshot-dir", str(snapshot_dir), "--answer"]
+    assert ask_main(args) == 0
+    out = capsys.readouterr().out
+    assert "--- answer · fake/llm-served · answer.v2" in out
+    assert "Đèn vàng nghĩa là áp suất lốp thấp [1]." in out
+    assert "[1] fx-vf8-2024-manual-vi · trang 42: " in out
+
+
+def test_ask_answer_requires_llm_config_before_retrieval(snapshot_dir, monkeypatch, capsys):
+    monkeypatch.setenv("LLM_MODEL", "")
+    monkeypatch.setattr(
+        "scripts.ask.load_retrievers", lambda *a, **k: pytest.fail("không được chạy retrieval")
+    )
+    get_settings.cache_clear()
+    try:
+        args = ["câu hỏi", "--method", "bm25", "--snapshot-dir", str(snapshot_dir), "--answer"]
+        assert ask_main(args) == 1
+    finally:
+        get_settings.cache_clear()
+    assert "LLM_MODEL" in capsys.readouterr().err

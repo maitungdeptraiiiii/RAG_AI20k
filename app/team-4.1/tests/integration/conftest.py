@@ -1,4 +1,4 @@
-"""PostgreSQL tests opt in through TEST_DATABASE_URL and use a disposable unique schema."""
+"""PostgreSQL tests opt in through TEST_DATABASE_URL (env or .env) and use a disposable schema."""
 
 import os
 import uuid
@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
+from dotenv import dotenv_values
 from sqlalchemy.engine import make_url
 from sqlalchemy.schema import CreateSchema, DropSchema
 
@@ -16,9 +17,12 @@ from src.storage.repositories.documents import PostgresDocumentStore
 
 @pytest.fixture
 def postgres_store(monkeypatch):
-    database_url = os.environ.get("TEST_DATABASE_URL")
+    app_dir = Path(__file__).resolve().parents[2]
+    database_url = os.environ.get("TEST_DATABASE_URL") or dotenv_values(app_dir / ".env").get(
+        "TEST_DATABASE_URL"
+    )
     if not database_url:
-        pytest.skip("Set TEST_DATABASE_URL to run PostgreSQL integration tests")
+        pytest.skip("Set TEST_DATABASE_URL (env or .env) to run PostgreSQL integration tests")
     schema = f"ingestion_test_{uuid.uuid4().hex}"
     admin = make_engine(database_url)
     engine = None
@@ -30,11 +34,18 @@ def postgres_store(monkeypatch):
             {"options": f"-csearch_path={schema},public"}
         )
         test_url = url.render_as_string(hide_password=False)
+        engine = make_engine(test_url)
+        # Chặn trước alembic: pooler bỏ qua search_path thì downgrade sẽ xóa bảng ở public.
+        with engine.connect() as connection:
+            current = connection.exec_driver_sql("SELECT current_schema()").scalar()
+        if current != schema:
+            pytest.fail(
+                f"search_path không áp dụng (current_schema={current!r}, cần {schema!r}); "
+                "TEST_DATABASE_URL phải trỏ Postgres local, không dùng Supabase pooler"
+            )
         monkeypatch.setenv("DATABASE_URL", test_url)
-        app_dir = Path(__file__).resolve().parents[2]
         config = Config(str(app_dir / "alembic.ini"))
         command.upgrade(config, "ingestion_v2_sections")
-        engine = make_engine(test_url)
         yield PostgresDocumentStore(make_session_factory(engine)), engine, config
     finally:
         if engine is not None:

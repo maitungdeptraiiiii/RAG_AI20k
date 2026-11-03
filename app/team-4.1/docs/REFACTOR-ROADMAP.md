@@ -42,7 +42,7 @@ load_retrievers (chỉ đọc) ──► BM25 từ snapshot · dense từ pgvect
 - [ ] `ruff check .` sạch
 - [ ] `python -m pytest tests/unit -q` pass
 - [ ] Integration test pass trên **Postgres local** (`docker compose up -d`; không trỏ `TEST_DATABASE_URL` vào Supabase pooler — xem [QUICKSTART](QUICKSTART.md))
-- [ ] Smoke test của Phase 0 pass
+- [ ] Smoke test của Phase 0 pass: `python -m pytest tests -q -m smoke` (cần `TEST_DATABASE_URL` như trên — xem [INGESTION](INGESTION.md))
 - [ ] Docs liên quan (`INGESTION.md`, `RETRIEVAL.md`, `QUICKSTART.md`, `README.md`) khớp với code
 - [ ] Đã chạy `/simplify` trên diff
 
@@ -54,8 +54,8 @@ load_retrievers (chỉ đọc) ──► BM25 từ snapshot · dense từ pgvect
 
 - [ ] Chạy unit test, ghi lại số test pass/fail hiện tại vào mô tả PR
 - [ ] Chạy integration test trên Postgres local, ghi lại kết quả
-- [ ] Thêm smoke test end-to-end (đánh dấu `integration`): ingest file mẫu → `export_snapshot` → `load_snapshot` → `load_retrievers(methods=["bm25"])` → search trả đúng chunk mong đợi
-- [ ] Thêm smoke test không cần DB: `load_snapshot` trên fixture → BM25 search → kiểm tra rank đầu
+- [x] Thêm smoke test end-to-end (đánh dấu `integration`): ingest file mẫu → `export_snapshot` → `load_snapshot` → `load_retrievers(methods=["bm25"])` → search trả đúng chunk mong đợi — [`tests/integration/test_smoke_ingest_retrieval.py`](../tests/integration/test_smoke_ingest_retrieval.py)
+- [x] Thêm smoke test không cần DB: `load_snapshot` trên fixture → BM25 search → kiểm tra rank đầu — [`tests/unit/test_smoke_snapshot_bm25.py`](../tests/unit/test_smoke_snapshot_bm25.py)
 
 **Xong khi:** smoke test chạy được trên `main` hiện tại, không sửa code production.
 
@@ -107,6 +107,7 @@ load_retrievers (chỉ đọc) ──► BM25 từ snapshot · dense từ pgvect
 
 - [ ] [`build_index.py`](../scripts/build_index.py): embed chunk của **snapshot** (`load_snapshot`), không dùng `list_chunks` từ DB
 - [ ] [`factory.py`](../src/retrieval/factory.py): `load_retrievers` chỉ đọc — kiểm tra độ phủ vector, thiếu → `RetrievalError("chạy build_index")`, dư → `RetrievalError("export lại snapshot")`; bỏ gọi `VectorIndexer` khi load
+- [ ] Kiểm tra độ phủ vector chỉ chạy khi `methods` có `dense`/`hybrid_rrf`; `load_retrievers(methods=["bm25"])` vẫn không cần DB (smoke test Phase 0 dựa vào điều này)
 - [ ] Bỏ tham số `vector_store`, `embeddings_cache` khỏi `load_retrievers`; bỏ flag `--vector-store`, `--embeddings-cache` khỏi [`ask.py`](../scripts/ask.py), [`run_retrieval.py`](../scripts/run_retrieval.py)
 - [ ] [`vector_store.py`](../src/indexing/vector_store.py): bỏ Protocol `VectorStore`, `InMemoryVectorStore`, các method `retain`, `update_chunks`, `save`, `load`
 - [ ] [`vector.py`](../src/indexing/vector.py): `VectorIndexer` bỏ nhánh `changed_meta` (pgvector đọc metadata thẳng từ bảng `chunks`)
@@ -144,6 +145,7 @@ load_retrievers (chỉ đọc) ──► BM25 từ snapshot · dense từ pgvect
 **Mục tiêu:** mỗi module một việc, mỗi kiểm tra một chỗ.
 
 - [ ] Chuyển `Snapshot`, `load_snapshot`, `load_chunks` từ [`runfile.py`](../src/retrieval/runfile.py) sang `src/ingestion/snapshot.py` (đọc cạnh ghi); `runfile.py` chỉ còn chạy câu hỏi và ghi run file
+- [ ] Cập nhật import `load_snapshot` trong smoke test Phase 0 (`tests/unit/test_smoke_snapshot_bm25.py`, `tests/integration/test_smoke_ingest_retrieval.py`) và `tests/unit/test_runfile.py`
 - [ ] Kiểm tra "metadata chunk khớp document": giữ ở store (biên ghi DB), bỏ ở [`export.py`](../src/ingestion/export.py)
 - [ ] Kiểm tra số chiều vector: giữ ở embedder, bỏ ở `PgVectorStore.add` (khớp docstring của `Embedder` trong `ports.py`)
 - [ ] Thống nhất ngôn ngữ comment / thông báo lỗi sang tiếng Việt

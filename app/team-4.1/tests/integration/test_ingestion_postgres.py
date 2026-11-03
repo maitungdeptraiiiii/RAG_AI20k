@@ -28,7 +28,7 @@ def test_store_roundtrip_duplicate_conflict_and_delete(
     document = make_document(markdown_file)
     pipeline = IngestionPipeline(store, FixedSizeChunker())
     result = pipeline.ingest(markdown_file, document)
-    assert not result.duplicate
+    assert result.status == "stored"
     assert store.get_document(document.doc_id) == document
     assert store.get_chunk(result.chunks[0].chunk_id) == result.chunks[0]
     assert store.list_documents() == [document]
@@ -36,7 +36,7 @@ def test_store_roundtrip_duplicate_conflict_and_delete(
     assert store.list_chunks("missing") == []
     assert store.get_chunk("missing") is None
     assert store.get_document("missing") is None
-    assert pipeline.ingest(markdown_file, document).duplicate
+    assert pipeline.ingest(markdown_file, document).status == "duplicate"
     assert len(store.list_chunks()) == len(result.chunks)
     with pytest.raises(ValueError, match="different content"):
         store.add(document.model_copy(update={"checksum_sha256": "0" * 64}), result.chunks)
@@ -64,7 +64,7 @@ def test_concurrent_duplicate_only_inserts_once(postgres_store, markdown_file, m
     pipeline = IngestionPipeline(store, FixedSizeChunker())
     with ThreadPoolExecutor(max_workers=2) as executor:
         results = list(executor.map(lambda _: pipeline.ingest(markdown_file, document), range(2)))
-    assert sorted(r.duplicate for r in results) == [False, True]
+    assert sorted(r.status for r in results) == ["duplicate", "stored"]
     assert len(store.list_documents()) == 1
     assert len(store.list_chunks()) == len(results[0].chunks)
 

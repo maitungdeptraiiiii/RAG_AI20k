@@ -1,5 +1,6 @@
-"""PostgreSQL tables owned by ingestion; names follow data contract v1.0."""
+"""PostgreSQL tables; names follow data contract v1.0."""
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     CHAR,
     Column,
@@ -8,6 +9,7 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     MetaData,
+    PrimaryKeyConstraint,
     Table,
     Text,
     UniqueConstraint,
@@ -56,4 +58,17 @@ chunks = Table(
     Column("model_year", Integer),
     Column("language", Text, nullable=False),
     UniqueConstraint("doc_id", "chunk_config_hash", "seq", name="uq_chunks_document_config_seq"),
+)
+
+# Số chiều cột `embedding`, khớp migration 0002; đổi model khác chiều cần migration mới
+EMBEDDING_DIM = 1536
+
+# Retrieval sở hữu bảng này; vector join với `chunks` theo chunk_id
+chunk_embeddings = Table(
+    "chunk_embeddings",
+    metadata,
+    Column("chunk_id", Text, ForeignKey("chunks.chunk_id", ondelete="CASCADE")),
+    Column("embedding_model", Text),
+    Column("embedding", Vector(EMBEDDING_DIM), nullable=False),
+    PrimaryKeyConstraint("chunk_id", "embedding_model", name="pk_chunk_embeddings"),
 )

@@ -6,6 +6,7 @@ import yaml
 
 from src.domain.documents import Document
 from src.ingestion.errors import IngestionError
+from src.ingestion.validate import SUPPORTED_SUFFIXES
 
 
 def load_manifest(path: Path) -> list[Document]:
@@ -23,7 +24,7 @@ def load_manifest(path: Path) -> list[Document]:
 
 
 def source_path(raw_dir: Path, document: Document) -> Path:
-    suffix = {"pdf": ".pdf", "markdown": ".md"}.get(document.format)
-    if suffix is None:
+    suffixes = SUPPORTED_SUFFIXES.get(document.format)
+    if suffixes is None:
         raise IngestionError("Week-1 manifest supports PDF and Markdown only")
-    return raw_dir / f"{document.doc_id}{suffix}"
+    return raw_dir / f"{document.doc_id}{suffixes[0]}"

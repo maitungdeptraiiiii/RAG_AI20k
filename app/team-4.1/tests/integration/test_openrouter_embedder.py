@@ -11,7 +11,7 @@ from src.domain.documents import SearchFilter
 from src.indexing.vector import VectorIndexer
 from src.indexing.vector_store import InMemoryVectorStore
 from src.retrieval.dense import DenseRetriever
-from src.retrieval.embedder import OpenRouterEmbedder
+from src.retrieval.embedder import OpenRouterEmbedder, make_embedder
 from tests.unit.fakes import load_chunks
 
 SETTINGS = Settings()
@@ -24,17 +24,13 @@ TIRE_PRESSURE_EN = {"fx-vf6-2025-manual-en#a1b2c3d4#00001", "fx-vf6-2025-manual-
 
 @pytest.fixture(scope="module")
 def embedder() -> OpenRouterEmbedder:
-    return OpenRouterEmbedder(
-        api_key=API_KEY,
-        model_name=SETTINGS.embedding_model,
-        base_url=SETTINGS.embedding_base_url,
-    )
+    return make_embedder(SETTINGS)
 
 
-def test_returns_1536_dimensions(embedder):
+def test_returns_configured_dimensions(embedder):
     vectors = embedder.embed_documents(["Đèn cảnh báo áp suất lốp", "tire pressure warning"])
     assert len(vectors) == 2
-    assert all(len(v) == 1536 for v in vectors)
+    assert all(len(v) == SETTINGS.embedding_dim for v in vectors)
 
 
 def test_vietnamese_query_finds_english_chunk(embedder):

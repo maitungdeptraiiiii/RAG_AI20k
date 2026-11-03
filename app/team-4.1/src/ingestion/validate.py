@@ -7,6 +7,7 @@ from pathlib import Path
 from src.domain.documents import Document, ParsedDocument, SourceFormat
 from src.ingestion.errors import IngestionError, UnsupportedFormatError
 
+# The first suffix is the canonical raw/ filename (manifest.source_path).
 SUPPORTED_SUFFIXES = {SourceFormat.PDF: (".pdf",), SourceFormat.MARKDOWN: (".md", ".markdown")}
 
 

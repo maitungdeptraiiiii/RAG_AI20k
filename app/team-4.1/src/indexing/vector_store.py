@@ -7,32 +7,15 @@ from pathlib import Path
 from typing import Protocol, runtime_checkable
 
 import numpy as np
-from pgvector.sqlalchemy import Vector
-from sqlalchemy import Column, ForeignKey, Table, Text, delete, select
+from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from src.core.errors import RetrievalError
 from src.domain.documents import Chunk
+from src.storage.models import EMBEDDING_DIM, chunk_embeddings
 from src.storage.models import chunks as chunks_table
-from src.storage.models import metadata
-
-# Số chiều cột `embedding`, khớp migration 0002; đổi model khác chiều cần migration mới
-EMBEDDING_DIM = 1536
-
-chunk_embeddings = Table(
-    "chunk_embeddings",
-    metadata,
-    Column(
-        "chunk_id",
-        Text,
-        ForeignKey("chunks.chunk_id", ondelete="CASCADE"),
-        primary_key=True,
-    ),
-    Column("embedding_model", Text, primary_key=True),
-    Column("embedding", Vector(EMBEDDING_DIM), nullable=False),
-)
 
 
 @runtime_checkable

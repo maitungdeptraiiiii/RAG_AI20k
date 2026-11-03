@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from src.domain.documents import Chunk, Document
+from src.domain.documents import Chunk, Document, WriteStatus
 from src.domain.ports import Chunker, DocumentStore, Parser
 from src.ingestion.errors import IngestionError, UnsupportedFormatError
 from src.ingestion.parsers.markdown import MarkdownParser
@@ -16,18 +16,9 @@ class IngestionResult:
     document: Document
     chunks: list[Chunk]
     num_pages: int
-    duplicate: bool
+    status: WriteStatus
     warnings: list[str] = field(default_factory=list)
-    rechunked: bool = False
     metadata_updated: bool = False
-
-    @property
-    def status(self) -> str:
-        if self.rechunked:
-            return "rechunked"
-        if self.metadata_updated:
-            return "metadata_updated"
-        return "duplicate" if self.duplicate else "stored"
 
 
 class IngestionPipeline:
@@ -59,8 +50,7 @@ class IngestionPipeline:
             document=written.document,
             chunks=written.chunks,
             num_pages=len(parsed.pages),
-            duplicate=not written.chunks_created and not written.metadata_updated,
+            status=written.status,
             warnings=warnings,
-            rechunked=written.chunks_created and not written.document_created,
             metadata_updated=written.metadata_updated,
         )

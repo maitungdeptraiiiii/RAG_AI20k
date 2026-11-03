@@ -23,7 +23,7 @@ class PostgresDocumentStore:
         self.sessions = sessions
 
     def add(self, document: Document, chunks: list[Chunk]) -> bool:
-        return self.write(document, chunks).chunks_created
+        return self.write(document, chunks).status in ("stored", "rechunked")
 
     def write(
         self, document: Document, chunks: list[Chunk], *, update_metadata: bool = False
@@ -93,11 +93,18 @@ class PostgresDocumentStore:
                         )
                 else:
                     session.execute(insert(chunks_table), [chunk.model_dump() for chunk in chunks])
+                if created:
+                    status = "stored"
+                elif not existing_chunks:
+                    status = "rechunked"
+                elif changes:
+                    status = "metadata_updated"
+                else:
+                    status = "duplicate"
                 return DocumentWriteResult(
                     document=stored,
                     chunks=existing_chunks or chunks,
-                    document_created=created,
-                    chunks_created=not existing_chunks,
+                    status=status,
                     metadata_updated=bool(changes),
                 )
         except IntegrityError as exc:

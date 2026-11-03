@@ -147,13 +147,18 @@ def section_slug(text: str) -> str:
     return re.sub(r"[^\w]+", "-", text.strip().lower()).strip("-")
 
 
+WriteStatus = Literal["stored", "duplicate", "rechunked", "metadata_updated"]
+
+
 class DocumentWriteResult(_Frozen):
-    """Result of committing one complete chunk set and optional metadata changes."""
+    """Result of committing one complete chunk set and optional metadata changes.
+
+    `metadata_updated` stays separate: a rechunk can also apply metadata corrections.
+    """
 
     document: Document
     chunks: list[Chunk]
-    document_created: bool
-    chunks_created: bool
+    status: WriteStatus
     metadata_updated: bool = False
 
 

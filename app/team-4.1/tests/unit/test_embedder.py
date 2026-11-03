@@ -4,9 +4,10 @@ from types import SimpleNamespace
 import pytest
 from openai import OpenAIError
 
+from src.core.config import Settings
 from src.core.errors import RetrievalError
 from src.domain.ports import Embedder
-from src.retrieval.embedder import OPENROUTER_BASE_URL, CachingEmbedder, OpenRouterEmbedder
+from src.retrieval.embedder import CachingEmbedder, OpenRouterEmbedder, make_embedder
 from tests.unit.fakes import FakeEmbedder
 
 
@@ -32,20 +33,33 @@ class FakeClient:
         return SimpleNamespace(data=list(reversed(data))[self.drop :])
 
 
-def _embedder(client: FakeClient, **kwargs) -> OpenRouterEmbedder:
-    return OpenRouterEmbedder(api_key="test", dim=client.dim, client=client, **kwargs)
+def _embedder(client: FakeClient | None, **kwargs) -> OpenRouterEmbedder:
+    """client=None dựng OpenAI client thật (không gọi mạng khi khởi tạo)."""
+    kwargs = {
+        "model_name": "test/model",
+        "dim": client.dim if client else 4,
+        "base_url": "https://example.test/v1",
+        **kwargs,
+    }
+    return OpenRouterEmbedder(api_key="test", client=client, **kwargs)
 
 
 def test_implements_embedder_protocol():
     assert isinstance(_embedder(FakeClient()), Embedder)
 
 
-def test_default_client_points_to_openrouter_with_retries():
-    embedder = OpenRouterEmbedder(api_key="test", max_retries=7)
-    assert str(embedder._client.base_url).rstrip("/") == OPENROUTER_BASE_URL
-    assert embedder._client.max_retries == 7
-    assert embedder.model_name == "openai/text-embedding-3-small"
-    assert embedder.dim == 1536
+def test_make_embedder_uses_settings(monkeypatch):
+    for name in ("EMBEDDING_MODEL", "EMBEDDING_DIM", "EMBEDDING_BASE_URL"):
+        monkeypatch.delenv(name, raising=False)
+    settings = Settings(_env_file=None, openrouter_api_key="test")
+    embedder = make_embedder(settings)
+    assert str(embedder._client.base_url).rstrip("/") == settings.embedding_base_url
+    assert embedder.model_name == settings.embedding_model
+    assert embedder.dim == settings.embedding_dim
+
+
+def test_client_retries_configurable():
+    assert _embedder(None, max_retries=7)._client.max_retries == 7
 
 
 def test_reorders_by_index():
@@ -65,7 +79,7 @@ def test_does_not_send_dimensions_param():
     client = FakeClient()
     _embedder(client).embed_query("pin cao áp")
     assert "dimensions" not in client.calls[0]
-    assert client.calls[0]["model"] == "openai/text-embedding-3-small"
+    assert client.calls[0]["model"] == "test/model"
 
 
 def test_normalizes_input_to_nfc():
@@ -81,7 +95,7 @@ def test_empty_list_makes_no_call():
 
 
 def test_wrong_dimension_raises():
-    embedder = OpenRouterEmbedder(api_key="test", dim=1536, client=FakeClient(dim=4))
+    embedder = _embedder(FakeClient(dim=4), dim=1536)
     with pytest.raises(RetrievalError, match="4 chiều"):
         embedder.embed_query("pin")
 

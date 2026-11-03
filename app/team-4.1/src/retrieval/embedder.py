@@ -10,13 +10,11 @@ from src.core.config import Settings
 from src.core.errors import RetrievalError
 from src.domain.ports import Embedder
 
-OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-DEFAULT_MODEL = "openai/text-embedding-3-small"
-DEFAULT_DIM = 1536
-
 
 class OpenRouterEmbedder:
     """Implement `Embedder`. Dùng chung cho indexing (ghi) và dense retrieval (đọc).
+
+    Model, số chiều và base URL mặc định nằm ở `Settings`; tạo qua `make_embedder`.
 
     Retry dùng cơ chế sẵn của OpenAI SDK: 429, 5xx, timeout, lỗi kết nối được thử lại với
     exponential backoff tối đa `max_retries` lần. Lỗi còn lại sau đó → `RetrievalError`.
@@ -25,9 +23,9 @@ class OpenRouterEmbedder:
     def __init__(
         self,
         api_key: str,
-        model_name: str = DEFAULT_MODEL,
-        dim: int = DEFAULT_DIM,
-        base_url: str = OPENROUTER_BASE_URL,
+        model_name: str,
+        dim: int,
+        base_url: str,
         batch_size: int = 128,
         max_retries: int = 5,
         timeout: float = 60.0,

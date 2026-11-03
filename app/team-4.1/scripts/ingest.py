@@ -17,7 +17,7 @@ from src.ingestion.export import export_snapshot
 from src.ingestion.fetchers.http import fetch_source
 from src.ingestion.manifest import load_manifest, source_path
 from src.ingestion.pipeline import IngestionPipeline
-from src.ingestion.validate import checksum_file
+from src.ingestion.validate import SUPPORTED_SUFFIXES, checksum_file
 from src.storage.db import make_engine, make_session_factory
 from src.storage.repositories.documents import PostgresDocumentStore
 
@@ -33,7 +33,9 @@ def _upload_document(path: Path, metadata_path: Path) -> Document:
     metadata = yaml.safe_load(metadata_path.read_text(encoding="utf-8"))
     if not isinstance(metadata, dict):
         raise ValueError("Metadata file must contain an object")
-    suffix_format = {".pdf": "pdf", ".md": "markdown", ".markdown": "markdown"}
+    suffix_format = {
+        suffix: fmt for fmt, suffixes in SUPPORTED_SUFFIXES.items() for suffix in suffixes
+    }
     if path.suffix.lower() not in suffix_format:
         raise ValueError("Week 1 supports PDF and Markdown only")
     checksum = checksum_file(path)

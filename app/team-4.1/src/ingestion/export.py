@@ -38,10 +38,10 @@ def export_snapshot(
     if not documents:
         raise IngestionError("Cannot export an empty corpus")
     documents = sorted(documents, key=lambda d: d.doc_id)
-    chunks = sorted(
-        (c for c in chunks if c.chunk_config_hash == chunker.config_hash()),
-        key=lambda c: (c.doc_id, c.seq),
-    )
+    # read_snapshot already selects one config; reject rather than mislabel the snapshot.
+    if any(c.chunk_config_hash != chunker.config_hash() for c in chunks):
+        raise IngestionError(f"Chunks must all use chunk config {chunker.config_hash()}")
+    chunks = sorted(chunks, key=lambda c: (c.doc_id, c.seq))
     doc_ids = {d.doc_id for d in documents}
     missing = doc_ids - {c.doc_id for c in chunks}
     if missing:
@@ -81,13 +81,11 @@ def export_snapshot(
     snapshot_id = f"snap-{acquisition_date}-{digest}"
     result = {
         "snapshot_id": snapshot_id,
-        "contract_version": CONTRACT_VERSION,
         "created_at": (created_at or datetime.now(UTC)).isoformat(),
         **identity,
         "chunk_config_hash": chunker.config_hash(),
         "num_documents": len(documents),
         "num_chunks": len(chunks),
-        "chunks_sha256": hashlib.sha256(content.encode("utf-8")).hexdigest(),
         "chunks_file": "chunks.jsonl",
     }
     output_dir.mkdir(parents=True, exist_ok=True)

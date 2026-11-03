@@ -1,7 +1,7 @@
 """Add nullable Markdown H1 evidence IDs without rewriting existing chunks.
 
-Uses a descriptive revision to avoid claiming retrieval's reserved 0002 number.
-If retrieval 0002 also branches from 0001, integrate with an Alembic merge revision.
+Uses a descriptive revision to avoid claiming retrieval's reserved 0002 number;
+retrieval 0002 chains after this revision, so there is a single head.
 """
 
 import sqlalchemy as sa

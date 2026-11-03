@@ -21,16 +21,12 @@ from src.core.errors import RetrievalError
 from src.domain.documents import Document
 from src.domain.evaluation import RunRecord
 from src.indexing.vector import VectorIndexer
-from src.indexing.vector_store import (
-    EMBEDDING_DIM,
-    InMemoryVectorStore,
-    PgVectorStore,
-    VectorStore,
-)
+from src.indexing.vector_store import InMemoryVectorStore, PgVectorStore, VectorStore
 from src.ingestion.chunkers.fixed import FixedSizeChunker
 from src.ingestion.export import export_snapshot
 from src.ingestion.pipeline import IngestionPipeline
 from src.retrieval.dense import DenseRetriever
+from src.storage.models import EMBEDDING_DIM
 from tests.unit.fakes import FakeEmbedder, load_chunks
 
 pytestmark = pytest.mark.integration

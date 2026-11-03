@@ -216,7 +216,8 @@ engine = make_engine(database_url)
 store = PostgresDocumentStore(make_session_factory(engine))
 pipeline = IngestionPipeline(store, FixedSizeChunker(chunk_size=800, chunk_overlap=100))
 result = pipeline.ingest(Path(upload_path), document)
-# result.document, result.chunks, result.num_pages, result.duplicate, result.warnings
+# result.document, result.chunks, result.num_pages, result.status, result.warnings
+# status: stored | duplicate | rechunked | metadata_updated
 ```
 
 `document` là model `Document` đã hợp lệ; API chuyển upload metadata và tính checksum

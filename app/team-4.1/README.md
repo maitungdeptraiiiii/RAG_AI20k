@@ -9,7 +9,8 @@ retrieval BM25 / dense (pgvector) / hybrid RRF và run file cho Eval (migration 
 **Bắt đầu từ [Quickstart](docs/QUICKSTART.md)**: cài đặt và tạo dữ liệu mẫu chung cho cả team.
 Gọi retrieval từ code: [docs/RETRIEVAL.md](docs/RETRIEVAL.md). Chi tiết ingestion:
 [docs/INGESTION.md](docs/INGESTION.md).
-Generation và API/UI vẫn là khung để các owner tích hợp.
+Generation (OpenAI / OpenRouter / Gemini, prompt `answer.v2`, citation `[n]`) đã có:
+[docs/GENERATION.md](docs/GENERATION.md). API/UI vẫn là khung để owner tích hợp.
 
 ## Stack (dự kiến, chốt trong ADR-0001)
 
@@ -42,9 +43,10 @@ app/team-4.1/
 │   ├── indexing/               # Ghi index: bm25.py, vector.py
 │   ├── retrieval/              # Đọc index: bm25.py, dense.py, hybrid.py (RRF), factory.py
 │   ├── generation/
-│   │   ├── llm/                # base.py (interface) + từng provider
-│   │   ├── prompts.py          # Load configs/prompts/*.vN.md
-│   │   └── citation.py
+│   │   ├── llm/                # openai_compat.py: OpenAI / OpenRouter / Gemini
+│   │   ├── prompts.py          # Load configs/prompts/*.vN.md, format context [n]
+│   │   ├── citation.py         # Parse marker [n] → Citation, quyết định behavior
+│   │   └── answer.py           # answer_question: context → Answer
 │   ├── storage/                # db.py (engine/session) + repositories/
 │   └── api/                    # FastAPI
 │       ├── main.py

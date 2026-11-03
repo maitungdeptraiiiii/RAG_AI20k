@@ -49,11 +49,12 @@ Chạy lại hai lệnh không tạo dữ liệu trùng và không gọi API emb
 python -m scripts.ask "Khởi động xe bằng chìa khóa thông minh như thế nào?"
 ```
 
-Thấy danh sách chunk kèm số trang (có trang 35) là xong.
+Thấy danh sách chunk kèm số trang (có trang 35) là xong. Điền `LLM_*` trong `.env` rồi thêm `--answer` để xem câu trả lời có citation ([docs/GENERATION.md](GENERATION.md)).
 
 ## Tiếp theo
 
 - Generation, UI, API: [docs/RETRIEVAL.md](RETRIEVAL.md): gọi retrieval từ code, trường dùng cho citation, giới hạn hiện tại.
+- UI, API, Eval: [docs/GENERATION.md](GENERATION.md): cấu hình LLM, gọi `answer_question`, quy tắc `behavior`.
 - Eval: [evals/team-4.1/README.md](../../../evals/team-4.1/README.md): định dạng câu hỏi, quy tắc gán nhãn, run file.
 - Thêm tài liệu khác: [docs/INGESTION.md](INGESTION.md).
 
@@ -64,6 +65,7 @@ Thấy danh sách chunk kèm số trang (có trang 35) là xong.
 | `connection refused` / `Database operation failed` | `docker compose up -d`; kiểm tra `DATABASE_URL` trỏ localhost |
 | `relation "chunk_embeddings" does not exist` | `python -m alembic upgrade head` |
 | `cần OPENROUTER_API_KEY trong .env` | Điền key; hoặc thử `python -m scripts.ask "..." --method bm25` |
+| `cần LLM_MODEL` / `cần LLM_API_KEY trong .env` | Điền `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` ([GENERATION](GENERATION.md)) |
 | `không đọc được snapshot` / `DB chưa có chunk config` | Chạy lại bước 2 |
 | `DB có N chunk đã embed ngoài snapshot` | Đã ingest thêm tài liệu sau lần export: `python -m scripts.ingest --export-only` |
 | `Downloaded checksum mismatch` | File trên website VinFast đã đổi; báo owner Ingestion cập nhật `sample.yaml` |

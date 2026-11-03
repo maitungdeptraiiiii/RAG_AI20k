@@ -18,7 +18,7 @@ from src.core.config import get_settings, load_generation_config
 from src.core.errors import LLMError, RetrievalError
 from src.generation.answer import answer_question
 from src.generation.llm.openai_compat import make_llm
-from src.generation.prompts import load_prompt
+from src.generation.prompts import format_pages, load_prompt
 from src.retrieval.factory import load_retrievers
 from src.retrieval.runfile import load_snapshot
 
@@ -26,10 +26,7 @@ from src.retrieval.runfile import load_snapshot
 def _where(page_start: int | None, page_end: int | None, section_path: list[str]) -> str:
     if page_start is None:
         return " > ".join(section_path)
-    where = f"trang {page_start}"
-    if page_end not in (None, page_start):
-        where += f"-{page_end}"
-    return where
+    return format_pages(page_start, page_end)
 
 
 def main(argv: list[str] | None = None) -> int:

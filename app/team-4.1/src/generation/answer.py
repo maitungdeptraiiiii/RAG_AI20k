@@ -35,7 +35,7 @@ def answer_question(
             behavior="abstain",
             llm_model=llm.model,
             prompt_version=prompt_version,
-            latency_ms=int((time.perf_counter() - start) * 1000),
+            latency_ms=0,
         )
 
     prompt = template.format(context=format_context(context), question=question)

@@ -28,13 +28,11 @@ class OpenAICompatibleLLM:
         api_key: str,
         model: str,
         base_url: str,
-        max_retries: int = 3,
-        timeout: float = 60.0,
         client: OpenAI | None = None,
     ) -> None:
         self.model = model
         self._client = client or OpenAI(
-            api_key=api_key, base_url=base_url, max_retries=max_retries, timeout=timeout
+            api_key=api_key, base_url=base_url, max_retries=3, timeout=60.0
         )
 
     def complete(

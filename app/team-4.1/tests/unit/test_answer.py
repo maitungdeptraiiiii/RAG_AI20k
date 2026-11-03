@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 
 import pytest
@@ -6,39 +5,12 @@ import pytest
 from scripts.ask import main as ask_main
 from src.core.config import get_settings
 from src.core.errors import LLMError
-from src.domain.documents import RetrievedChunk
-from src.domain.ports import LLMResponse
 from src.generation.answer import answer_question
 from src.generation.citation import NO_EVIDENCE
 from src.generation.prompts import load_prompt
-from tests.unit.fakes import write_snapshot
+from tests.unit.fakes import CONTRACT, FakeLLM, load_retrieved, write_snapshot
 
 APP_DIR = Path(__file__).parents[2]
-CONTRACT = APP_DIR / "tests" / "fixtures" / "contract"
-
-
-class FakeLLM:
-    """Implement `LLMClient`: trả text cho trước, ghi lại prompt đã nhận."""
-
-    model = "fake/llm"
-
-    def __init__(self, text: str = "Đèn vàng nghĩa là áp suất lốp thấp [1].") -> None:
-        self.text = text
-        self.prompts: list[str] = []
-
-    def complete(self, prompt: str, *, temperature: float = 0.0, max_tokens: int = 1024):
-        self.prompts.append(prompt)
-        return LLMResponse(text=self.text, model="fake/llm-served", input_tokens=7, output_tokens=2)
-
-
-class FailingLLM(FakeLLM):
-    def complete(self, prompt: str, **kwargs):
-        raise LLMError("boom")
-
-
-def _retrieved() -> list[RetrievedChunk]:
-    data = json.loads((CONTRACT / "retrieved.json").read_text(encoding="utf-8"))
-    return [RetrievedChunk.model_validate(r) for r in data]
 
 
 def _ask(llm, context, max_context_chunks: int = 5):
@@ -56,7 +28,7 @@ def _ask(llm, context, max_context_chunks: int = 5):
 
 def test_answer_with_citation_usage_and_metadata():
     llm = FakeLLM()
-    context = _retrieved()
+    context = load_retrieved()
     answer = _ask(llm, context)
     assert answer.behavior == "answer"
     assert answer.answer == "Đèn vàng nghĩa là áp suất lốp thấp [1]."
@@ -70,7 +42,7 @@ def test_answer_with_citation_usage_and_metadata():
 
 def test_prompt_contains_question_and_numbered_context():
     llm = FakeLLM()
-    _ask(llm, _retrieved())
+    _ask(llm, load_retrieved())
     prompt = llm.prompts[0]
     assert "Câu hỏi: Đèn cảnh báo áp suất lốp màu vàng nghĩa là gì?" in prompt
     assert "[1] (fx-vf8-2024-manual-vi, trang 42, An toàn > Giám sát áp suất lốp)" in prompt
@@ -79,14 +51,14 @@ def test_prompt_contains_question_and_numbered_context():
 
 def test_context_truncated_to_max_chunks():
     llm = FakeLLM("Trả lời [1][2].")
-    answer = _ask(llm, _retrieved(), max_context_chunks=2)
+    answer = _ask(llm, load_retrieved(), max_context_chunks=2)
     assert len(answer.context) == 2
     assert "[2] (" in llm.prompts[0]
     assert "[3] (" not in llm.prompts[0]  # Prompt có ví dụ "[1][3]", chỉ xét dòng context
 
 
 def test_marker_beyond_truncated_context_is_dropped():
-    answer = _ask(FakeLLM("Phanh tự động [3]."), _retrieved(), max_context_chunks=2)
+    answer = _ask(FakeLLM("Phanh tự động [3]."), load_retrieved(), max_context_chunks=2)
     assert (answer.behavior, answer.answer, answer.citations) == ("abstain", NO_EVIDENCE, [])
 
 
@@ -100,7 +72,7 @@ def test_empty_context_abstains_without_calling_llm():
 
 def test_llm_error_propagates():
     with pytest.raises(LLMError):
-        _ask(FailingLLM(), _retrieved())
+        _ask(FakeLLM(error=LLMError("boom")), load_retrieved())
 
 
 @pytest.fixture

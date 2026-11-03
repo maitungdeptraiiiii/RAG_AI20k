@@ -6,13 +6,12 @@ import logging
 import re
 from collections.abc import Mapping
 
-from src.domain.citations import Behavior, Citation
+from src.domain.citations import QUOTE_MAX_CHARS, Behavior, Citation
 from src.domain.documents import RetrievedChunk
 
 logger = logging.getLogger(__name__)
 
 MARKER = re.compile(r"\[(\d+)\]")
-QUOTE_MAX_CHARS = 300  # Khớp Citation.quote
 NO_EVIDENCE = "Tài liệu hiện có không đủ bằng chứng để trả lời câu hỏi này."
 _PREFIXES: dict[str, Behavior] = {"CLARIFY:": "clarify", "ABSTAIN:": "abstain"}
 
@@ -32,15 +31,23 @@ def parse_answer(
             behavior, answer = kind, answer[len(prefix) :].strip()
             break
 
-    invalid = sorted({int(m) for m in MARKER.findall(answer) if not 1 <= int(m) <= len(context)})
+    valid: dict[int, None] = {}  # Giữ thứ tự xuất hiện, không trùng
+    invalid: set[int] = set()
+
+    def keep(m: re.Match[str]) -> str:
+        n = int(m.group(1))
+        if 1 <= n <= len(context):
+            valid.setdefault(n)
+            return m.group(0)
+        invalid.add(n)
+        return ""
+
+    answer = MARKER.sub(keep, answer).strip()
     if invalid:
-        logger.warning("bỏ marker ngoài khoảng 1..%d: %s", len(context), invalid)
-        answer = MARKER.sub(
-            lambda m: "" if int(m.group(1)) in invalid else m.group(0), answer
-        ).strip()
+        logger.warning("bỏ marker ngoài khoảng 1..%d: %s", len(context), sorted(invalid))
 
     citations: list[Citation] = []
-    for n in dict.fromkeys(int(m) for m in MARKER.findall(answer)):
+    for n in valid:
         chunk = context[n - 1].chunk
         source = documents.get(chunk.doc_id, {})
         citations.append(

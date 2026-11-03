@@ -11,3 +11,9 @@ class RetrievalError(AppError):
     """Embedding/vector store lỗi sau khi đã retry (API trả 502)."""
 
     code = "retrieval_error"
+
+
+class LLMError(AppError):
+    """Gọi LLM lỗi sau khi đã retry, hoặc thiếu cấu hình LLM (API trả 502)."""
+
+    code = "llm_error"

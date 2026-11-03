@@ -20,7 +20,7 @@ class Settings(BaseSettings):
 
     database_url: str | None = None
 
-    llm_provider: str = ""
+    llm_provider: str = "openrouter"  # openai | openrouter | gemini, kiểm tra ở make_llm
     llm_model: str = ""
     llm_api_key: SecretStr | None = None
 
@@ -61,3 +61,19 @@ def load_retrieval_config(path: Path) -> RetrievalConfig:
     with path.open(encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
     return RetrievalConfig.model_validate(data.get("retrieval") or {})
+
+
+class GenerationConfig(BaseModel):
+    """Mục `generation` trong configs/*.yaml."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    prompt: Path = Path("prompts/answer.v2.md")  # Tương đối theo thư mục file config
+    max_context_chunks: int = Field(default=5, ge=1)
+
+
+def load_generation_config(path: Path) -> GenerationConfig:
+    with path.open(encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
+    config = GenerationConfig.model_validate(data.get("generation") or {})
+    return config.model_copy(update={"prompt": path.parent / config.prompt})

@@ -33,6 +33,9 @@ def load_questions(path: Path) -> list[EvalQuestion]:
 class Snapshot:
     snapshot_id: str
     chunks: list[Chunk]
+    # doc_id → thông tin tài liệu trong snapshot.json (title, source_uri, ...); Generation dùng
+    # cho citation. Rỗng nếu snapshot.json không có mục `documents`.
+    documents: dict[str, dict] = field(default_factory=dict)
 
 
 def load_snapshot(processed_dir: Path) -> Snapshot:
@@ -49,7 +52,8 @@ def load_snapshot(processed_dir: Path) -> Snapshot:
         )
     lines = payload.decode("utf-8").splitlines()
     chunks = [Chunk.model_validate_json(line) for line in lines if line.strip()]
-    return Snapshot(snapshot_id=meta["snapshot_id"], chunks=chunks)
+    documents = {d["doc_id"]: d for d in meta.get("documents", [])}
+    return Snapshot(snapshot_id=meta["snapshot_id"], chunks=chunks, documents=documents)
 
 
 def retrieval_config_hash(config: RetrievalConfig, embedding_model: str) -> str:

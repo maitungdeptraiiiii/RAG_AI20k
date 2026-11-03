@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.domain.citations import Behavior
-from src.domain.documents import DOC_ID_PATTERN, RetrievalMethod, evidence_unit
+from src.domain.documents import DOC_ID_PATTERN, SECTION_ID_PATTERN, RetrievalMethod, evidence_unit
 
 TaskGroup = Literal[
     "manual",
@@ -31,10 +31,13 @@ class Evidence(_Frozen):
     doc_id: str = Field(pattern=DOC_ID_PATTERN)
     page: int | None = Field(default=None, ge=1)
     section: str | None = None  # Heading cấp 1 của Markdown khi không có trang
+    section_id: str | None = Field(default=None, pattern=SECTION_ID_PATTERN)
     quote: str | None = None  # Câu gốc, copy nguyên văn (NFC) để người review đối chiếu
 
     def unit(self) -> str:
-        return evidence_unit(self.doc_id, page=self.page, section=self.section)
+        return evidence_unit(
+            self.doc_id, page=self.page, section=self.section, section_id=self.section_id
+        )
 
 
 class EvalQuestion(_Frozen):
@@ -53,6 +56,9 @@ class EvalQuestion(_Frozen):
     reviewer: str
 
 
+MAX_RUN_HITS = 50  # Số hit tối đa mỗi câu trong run file; RetrievalConfig.top_k không được vượt quá
+
+
 class RunHit(_Frozen):
     rank: int = Field(ge=1)
     chunk_id: str
@@ -62,11 +68,11 @@ class RunHit(_Frozen):
 
 
 class RunRecord(_Frozen):
-    """Một dòng trong run file (evals/team-4.1/results/runs/*.jsonl). Retrieval ghi, Evaluation đọc."""
+    """Một dòng run file: Retrieval ghi, Evaluation đọc (evals/team-4.1/results/runs/)."""
 
     qid: str
     method: RetrievalMethod
     snapshot_id: str
     config_hash: str
-    hits: list[RunHit] = Field(max_length=50)
+    hits: list[RunHit] = Field(max_length=MAX_RUN_HITS)
     latency_ms: int = Field(ge=0)

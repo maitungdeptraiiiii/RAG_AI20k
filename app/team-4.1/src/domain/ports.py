@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict
 from src.domain.documents import (
     Chunk,
     Document,
+    DocumentWriteResult,
     ParsedDocument,
     RetrievalMethod,
     RetrievedChunk,
@@ -41,7 +42,11 @@ class Chunker(Protocol):
 class DocumentStore(Protocol):
     """Owner: Ingestion. Implement chính: PostgresDocumentStore (Supabase)."""
 
-    def add(self, document: Document, chunks: list[Chunk]) -> bool: ...  # False nếu trùng checksum
+    def add(self, document: Document, chunks: list[Chunk]) -> bool: ...  # True nếu tạo bộ chunk
+
+    def write(
+        self, document: Document, chunks: list[Chunk], *, update_metadata: bool = False
+    ) -> DocumentWriteResult: ...
 
     def get_document(self, doc_id: str) -> Document | None: ...
 
@@ -49,14 +54,20 @@ class DocumentStore(Protocol):
 
     def get_chunk(self, chunk_id: str) -> Chunk | None: ...
 
-    def list_chunks(self, doc_id: str | None = None) -> list[Chunk]: ...
+    def list_chunks(
+        self, doc_id: str | None = None, *, chunk_config_hash: str | None = None
+    ) -> list[Chunk]: ...
 
     def delete_doc(self, doc_id: str) -> None: ...
 
 
 @runtime_checkable
 class Embedder(Protocol):
-    """Owner: Retrieval. Dùng chung cho indexing (ghi) và dense retrieval (đọc)."""
+    """Owner: Retrieval. Dùng chung cho indexing (ghi) và dense retrieval (đọc).
+
+    Mỗi vector trả về phải có đúng `dim` chiều; implementation tự kiểm tra và raise
+    `RetrievalError`, `VectorIndexer` không kiểm tra lại.
+    """
 
     model_name: str
     dim: int

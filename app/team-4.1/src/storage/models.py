@@ -1,0 +1,59 @@
+"""PostgreSQL tables owned by ingestion; names follow data contract v1.0."""
+
+from sqlalchemy import (
+    CHAR,
+    Column,
+    Date,
+    DateTime,
+    ForeignKey,
+    Integer,
+    MetaData,
+    Table,
+    Text,
+    UniqueConstraint,
+    text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY
+
+metadata = MetaData()
+
+documents = Table(
+    "documents",
+    metadata,
+    Column("doc_id", Text, primary_key=True),
+    Column("title", Text, nullable=False),
+    Column("source_uri", Text, nullable=False),
+    Column("format", Text, nullable=False),
+    Column("doc_type", Text, nullable=False),
+    Column("brand", Text, nullable=False, server_default="VinFast"),
+    Column("model", Text),
+    Column("model_year", Integer),
+    Column("trim", Text),
+    Column("market", Text, nullable=False, server_default="VN"),
+    Column("language", Text, nullable=False, server_default="vi"),
+    Column("effective_date", Date),
+    Column("version", Text),
+    Column("checksum_sha256", CHAR(64), nullable=False, unique=True),
+    Column("retrieved_at", DateTime(timezone=True), nullable=False),
+    Column("license_note", Text, nullable=False, server_default=""),
+)
+
+chunks = Table(
+    "chunks",
+    metadata,
+    Column("chunk_id", Text, primary_key=True),
+    Column("doc_id", Text, ForeignKey("documents.doc_id", ondelete="CASCADE"), nullable=False),
+    Column("seq", Integer, nullable=False),
+    Column("text", Text, nullable=False),
+    Column("page_start", Integer),
+    Column("page_end", Integer),
+    Column("section_path", ARRAY(Text), nullable=False, server_default=text("'{}'")),
+    Column("section_id", Text),
+    Column("chunker", Text, nullable=False),
+    Column("chunk_config_hash", CHAR(8), nullable=False),
+    Column("doc_type", Text, nullable=False),
+    Column("model", Text),
+    Column("model_year", Integer),
+    Column("language", Text, nullable=False),
+    UniqueConstraint("doc_id", "chunk_config_hash", "seq", name="uq_chunks_document_config_seq"),
+)

@@ -17,6 +17,19 @@ def load_chunks() -> list[Chunk]:
         return [Chunk.model_validate(json.loads(line)) for line in f if line.strip()]
 
 
+def write_snapshot(directory: Path, payload: bytes, snapshot_id: str = "snap-fixture-0001") -> Path:
+    """Ghi chunks.jsonl + snapshot.json đúng định dạng `load_snapshot` đọc."""
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "chunks.jsonl").write_bytes(payload)
+    meta = {
+        "snapshot_id": snapshot_id,
+        "chunks_file": "chunks.jsonl",
+        "chunks_sha256": hashlib.sha256(payload).hexdigest(),
+    }
+    (directory / "snapshot.json").write_text(json.dumps(meta), encoding="utf-8")
+    return directory
+
+
 class FakeEmbedder:
     """Vector tất định kiểu bag-of-words: mỗi token cộng 1 vào ô hash(token) % dim.
 

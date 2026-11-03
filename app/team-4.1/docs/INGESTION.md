@@ -176,6 +176,9 @@ Integration tests cần DB PostgreSQL + pgvector local đã chạy. Tests tạo 
 chạy migration rồi xóa **schema test đó** sau mỗi case; không xóa bảng app của bạn.
 Role cần quyền tạo schema và extension `vector` phải sẵn có hoặc tạo được.
 
+Đặt `TEST_DATABASE_URL` trong `.env` (xem `.env.example`), hoặc export trong shell (ưu tiên
+hơn `.env`). Biến này tách khỏi `DATABASE_URL` vì test tạo/xóa schema.
+
 Linux/macOS:
 
 ```bash
@@ -194,6 +197,10 @@ Các case kiểm tra migration up/down/up, lưu/đọc/xóa, duplicate đồng t
 rollback khi ghi chunk thất bại, snapshot và CLI PDF + Markdown → JSONL.
 Nếu không đặt `TEST_DATABASE_URL`, integration tests được **skip**, không coi là đã pass.
 Fixtures là dữ liệu giả lập; không thay thế baseline evaluation trên nguồn VinFast thật.
+
+Smoke test luồng ingest → export → retrieval BM25 (lưới an toàn khi refactor, xem
+[REFACTOR-ROADMAP](REFACTOR-ROADMAP.md)): `python -m pytest tests -q -m smoke`. Một test chạy
+không cần DB; test còn lại cần `TEST_DATABASE_URL` như trên.
 
 ## 8. Tích hợp với B và E
 

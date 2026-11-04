@@ -31,10 +31,6 @@ TOPICS = [
         ],
     ),
 ]
-ABSTAIN_TEXT = (
-    "Mình chưa tìm thấy thông tin này trong các tài liệu hiện có, nên không muốn trả lời "
-    "sai. Bạn thử diễn đạt khác, hoặc tải thêm tài liệu ở mục **Tài liệu** nhé."
-)
 
 
 def _stream(text: str) -> Iterator[str]:
@@ -57,7 +53,11 @@ def _render_assistant(msg: dict, technical: bool, *, stream: bool = False) -> No
     behavior = msg.get("behavior")
     if behavior == "abstain":
         st.warning("Chưa tìm thấy bằng chứng phù hợp")
-        st.markdown(ABSTAIN_TEXT)
+        text = msg["answer"].removeprefix("ABSTAIN:").strip()
+        if stream:
+            st.write_stream(_stream(text))
+        else:
+            st.markdown(text)
     else:
         if behavior == "clarify":
             st.info("Cần bổ sung thông tin")

@@ -12,6 +12,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from src.domain.documents import RetrievalMethod
 from src.domain.evaluation import MAX_RUN_HITS
 
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"  # Dùng chung cho embedding và LLM
+
 
 class Settings(BaseSettings):
     """Biến môi trường, xem `.env.example`. Tên field = tên biến viết thường."""
@@ -26,7 +28,7 @@ class Settings(BaseSettings):
 
     embedding_model: str = "openai/text-embedding-3-small"
     embedding_dim: int = Field(default=1536, ge=1)  # Phải khớp số chiều gốc của embedding_model
-    embedding_base_url: str = "https://openrouter.ai/api/v1"
+    embedding_base_url: str = OPENROUTER_BASE_URL
     openrouter_api_key: SecretStr | None = None
 
     data_dir: Path = Path("../../data/team-4.1")

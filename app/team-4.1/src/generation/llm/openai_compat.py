@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from openai import OpenAI, OpenAIError
 
-from src.core.config import Settings
+from src.core.config import OPENROUTER_BASE_URL, Settings
 from src.core.errors import LLMError
 from src.domain.ports import LLMResponse
 
 # Provider → base URL; cả ba nhận cùng request /chat/completions của OpenAI SDK
 BASE_URLS = {
     "openai": "https://api.openai.com/v1",
-    "openrouter": "https://openrouter.ai/api/v1",
+    "openrouter": OPENROUTER_BASE_URL,
     "gemini": "https://generativelanguage.googleapis.com/v1beta/openai/",
 }
 

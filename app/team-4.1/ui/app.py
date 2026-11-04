@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import sys
-from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -13,7 +12,6 @@ import streamlit as st  # noqa: E402
 from src.core.config import get_settings  # noqa: E402
 from ui import tab_chat, tab_compare, tab_documents  # noqa: E402
 from ui.client import ApiClient  # noqa: E402
-from ui.components import METHOD_LABELS  # noqa: E402
 
 st.set_page_config(page_title="Trợ lý mua & dùng xe", page_icon="🚗", layout="wide")
 
@@ -67,20 +65,8 @@ CSS = """
 """
 
 VIEWS = {"chat": "💬 Hỏi đáp", "compare": "🔎 So sánh truy xuất", "docs": "📄 Tài liệu"}
-VINFAST_MODELS = (
-    "Fadil",
-    "Lux A2.0",
-    "Lux SA2.0",
-    "President",
-    "VF e34",
-    "VF 3",
-    "VF 5",
-    "VF 6",
-    "VF 7",
-    "VF 8",
-    "VF 9",
-)
-FIRST_MODEL_YEAR = 2018
+DEFAULT_METHOD = "hybrid_rrf"
+DEFAULT_TOP_K = 5
 
 
 @st.cache_resource
@@ -115,52 +101,14 @@ def _sidebar(client: ApiClient) -> tuple[str, dict]:
                 docs = client.documents()
             except Exception:
                 docs = []
-        labels = {d["doc_id"]: d["title"] for d in docs}
-
-        with st.expander("Tùy chọn"):
-            doc_ids = st.multiselect(
-                "Giới hạn theo tài liệu",
-                list(labels),
-                format_func=labels.get,
-                help="Để trống = tìm trong tất cả tài liệu",
-            )
-            models = sorted({*VINFAST_MODELS, *(d["model"] for d in docs if d["model"])})
-            model = st.selectbox(
-                "Mẫu xe",
-                [None, *models],
-                format_func=lambda value: value or "Tất cả mẫu xe",
-                help=(
-                    "Chọn một mẫu để lọc. Chỉ tài liệu đã nạp mới có thể làm bằng chứng; "
-                    "tài liệu không gắn mẫu xe vẫn được xem là dùng chung."
-                ),
-            )
-            document_years = {d["model_year"] for d in docs if d["model_year"] is not None}
-            years = sorted({*range(FIRST_MODEL_YEAR, datetime.now().year + 1), *document_years})
-            model_year = st.selectbox(
-                "Đời xe",
-                [None, *years],
-                format_func=lambda value: str(value) if value is not None else "Tất cả đời xe",
-                help=(
-                    "Chọn một đời xe. Chỉ tài liệu đã nạp mới có thể làm bằng chứng; "
-                    "tài liệu không ghi đời xe vẫn được xem là dùng chung."
-                ),
-            )
-            method = st.radio(
-                "Phương pháp truy xuất",
-                list(METHOD_LABELS),
-                index=2,
-                format_func=METHOD_LABELS.get,
-            )
-            top_k = st.slider("Số đoạn lấy về (top-k)", 1, 20, 5)
-            technical = st.toggle("Chế độ kỹ thuật", help="Hiện score, chunk_id, trace_id, model…")
     return view, {
         "api_ok": api_ok,
-        "doc_ids": doc_ids or None,
-        "model": model,
-        "model_year": model_year,
-        "method": method,
-        "top_k": top_k,
-        "technical": technical,
+        "doc_ids": None,
+        "model": None,
+        "model_year": None,
+        "method": DEFAULT_METHOD,
+        "top_k": DEFAULT_TOP_K,
+        "technical": False,
         "num_docs": len(docs),
         "num_chunks": sum(d["num_chunks"] for d in docs),
     }

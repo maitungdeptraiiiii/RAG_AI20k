@@ -117,4 +117,4 @@ USE_FAKES=1 uvicorn src.api.main:app --reload     # Windows PowerShell: $env:USE
 streamlit run ui/app.py
 ```
 
-UI có 3 tab: **Hỏi đáp** (chat + trạng thái trả lời + nguồn dẫn và bằng chứng), **So sánh truy xuất** (BM25 | Dense | RRF cạnh nhau), **Tài liệu** (upload + danh sách). Bộ lọc mẫu xe/đời xe trong **Tùy chọn** hiện chỉ có tác dụng ở chế độ `USE_FAKES=1`; retriever thật mới lọc theo tài liệu. Quyết định stack UI: [ADR-0002](docs/adr/0002-ui-streamlit.md).
+UI có 3 tab: **Hỏi đáp** (chat + trạng thái trả lời + nguồn dẫn và bằng chứng), **So sánh truy xuất** (BM25 | Dense | RRF cạnh nhau), **Tài liệu** (upload + danh sách). Quyết định stack UI: [ADR-0002](docs/adr/0002-ui-streamlit.md).

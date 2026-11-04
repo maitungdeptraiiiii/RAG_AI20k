@@ -12,8 +12,14 @@ from src.generation.llm.openai_compat import BASE_URLS, OpenAICompatibleLLM, mak
 class FakeClient:
     """Giả `OpenAI` client: trả một choice với `content` cho trước, ghi lại tham số gọi."""
 
-    def __init__(self, content: str | None = "Trả lời [1]", error: Exception | None = None):
+    def __init__(
+        self,
+        content: str | None = "Trả lời [1]",
+        error: Exception | None = None,
+        finish_reason: str = "stop",
+    ):
         self.content = content
+        self.finish_reason = finish_reason
         self.error = error
         self.calls: list[dict] = []
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
@@ -24,7 +30,7 @@ class FakeClient:
             raise self.error
         message = SimpleNamespace(content=self.content)
         return SimpleNamespace(
-            choices=[SimpleNamespace(message=message)],
+            choices=[SimpleNamespace(message=message, finish_reason=self.finish_reason)],
             model="provider/served-model",
             usage=SimpleNamespace(prompt_tokens=12, completion_tokens=3),
         )
@@ -64,6 +70,14 @@ def test_sdk_error_becomes_llm_error():
 def test_empty_content_is_llm_error():
     with pytest.raises(LLMError, match="rỗng"):
         _llm(FakeClient(content=None)).complete("prompt")
+
+
+@pytest.mark.parametrize(
+    ("finish_reason", "message"), [("length", "max_tokens=1024"), ("content_filter", "filter")]
+)
+def test_truncated_or_filtered_output_is_llm_error(finish_reason, message):
+    with pytest.raises(LLMError, match=message):
+        _llm(FakeClient(finish_reason=finish_reason)).complete("prompt")
 
 
 @pytest.mark.parametrize("provider", sorted(BASE_URLS))

@@ -12,6 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
+import yaml
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.core.config import get_settings, load_generation_config
@@ -46,7 +47,8 @@ def main(argv: list[str] | None = None) -> int:
             gen_config = load_generation_config(settings.config_path)
             prompt_version, template = load_prompt(gen_config.prompt)
             llm = make_llm(settings)
-        except (LLMError, OSError) as e:
+        except (LLMError, OSError, ValueError, yaml.YAMLError) as e:
+            # ValueError gồm pydantic ValidationError của mục `generation`
             print(f"{e}", file=sys.stderr)
             return 1
 

@@ -257,3 +257,20 @@ def test_ask_bm25_prints_ranked_chunks(tmp_path, capsys):
 def test_ask_without_snapshot_returns_error(tmp_path, capsys):
     assert ask_main(["câu hỏi", "--method", "bm25", "--snapshot-dir", str(tmp_path)]) == 1
     assert "chạy scripts.ingest trước" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("config", ["generation:\n  max_context_chunks: 0\n", "generation: [\n"])
+def test_ask_answer_with_bad_generation_config_returns_error(tmp_path, monkeypatch, capsys, config):
+    path = tmp_path / "base.yaml"
+    path.write_text(config, encoding="utf-8")
+    monkeypatch.setenv("CONFIG_PATH", str(path))
+    get_settings.cache_clear()
+    try:
+        code = ask_main(
+            ["câu hỏi", "--method", "bm25", "--answer", "--snapshot-dir", str(tmp_path)]
+        )
+    finally:
+        get_settings.cache_clear()
+    assert code == 1
+    err = capsys.readouterr().err
+    assert err and "snapshot" not in err  # Dừng ở bước kiểm tra config, trước retrieval

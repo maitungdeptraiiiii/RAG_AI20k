@@ -46,7 +46,7 @@ answer = answer_question(
 )
 ```
 
-Lỗi gọi LLM hoặc thiếu `LLM_*` là `LLMError` (`code = "llm_error"`, API trả 502).
+Lỗi gọi LLM, thiếu `LLM_*`, hoặc output bị cắt ở `max_tokens` / bị content filter chặn là `LLMError` (`code = "llm_error"`, API trả 502).
 
 ## Quy tắc `behavior`
 

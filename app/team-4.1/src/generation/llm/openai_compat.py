@@ -48,7 +48,13 @@ class OpenAICompatibleLLM:
         except OpenAIError as e:
             raise LLMError(f"gọi LLM thất bại ({self.model}): {e}") from e
 
-        text = resp.choices[0].message.content if resp.choices else None
+        choice = resp.choices[0] if resp.choices else None
+        # Câu trả lời bị cắt giữa chừng vẫn có thể chứa marker [n]: không coi là trả lời đủ
+        if choice and choice.finish_reason == "length":
+            raise LLMError(f"LLM dừng vì chạm max_tokens={max_tokens} ({self.model})")
+        if choice and choice.finish_reason == "content_filter":
+            raise LLMError(f"LLM chặn nội dung bởi content filter ({self.model})")
+        text = choice.message.content if choice else None
         if not text:
             raise LLMError(f"LLM trả nội dung rỗng ({self.model})")
         usage = resp.usage

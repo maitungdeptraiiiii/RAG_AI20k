@@ -53,10 +53,11 @@ Lỗi gọi LLM hoặc thiếu `LLM_*` là `LLMError` (`code = "llm_error"`, API
 | Điều kiện | `behavior` | `answer` |
 |---|---|---|
 | `context` rỗng | `abstain` | Câu báo thiếu bằng chứng; **không gọi LLM** |
-| LLM trả bắt đầu bằng `CLARIFY:` / `ABSTAIN:` | `clarify` / `abstain` | Phần sau tiền tố |
+| LLM trả bắt đầu bằng `CLARIFY:` / `ABSTAIN:` (không phân biệt hoa thường, chịu `**…**`) | `clarify` / `abstain` | Phần sau tiền tố |
 | Còn lại, có ít nhất một marker hợp lệ | `answer` | Nguyên văn LLM |
 | Còn lại, không có marker hợp lệ | `abstain` | Câu báo thiếu bằng chứng; bản gốc chỉ ghi vào log warning |
 
-- Marker `[n]` ngoài `1..len(context)` bị xóa khỏi `answer` và ghi warning.
+- Nhóm marker `[1, 3]`, `[1-3]` được tách thành `[1][3]`, `[1][2][3]` trong `answer`.
+- Marker `[n]` ngoài `1..len(context)` bị xóa khỏi `answer` (cùng khoảng trắng phía trước) và ghi warning. Số trong ngoặc từ 3 chữ số trở lên (`[2021]`, `[2021-2023]`) là nội dung, giữ nguyên.
 - Mỗi marker một `Citation`, theo thứ tự xuất hiện; `quote` là 300 ký tự đầu của `chunk.text`, không lấy từ LLM.
 - `title`, `source_uri` lấy từ `snapshot.documents`; thiếu thì `title = doc_id`, `source_uri = ""`.

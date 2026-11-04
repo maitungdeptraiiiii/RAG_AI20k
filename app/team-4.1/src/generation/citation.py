@@ -11,9 +11,24 @@ from src.domain.documents import RetrievedChunk
 
 logger = logging.getLogger(__name__)
 
-MARKER = re.compile(r"\[(\d+)\]")
+# Nhóm marker [1], [1, 3], [1-3]: LLM hay gộp dù prompt yêu cầu [1][3]. Bắt kèm khoảng
+# trắng phía trước để xóa marker không để lại khoảng trắng thừa. Tối đa 2 chữ số: [2021]
+# là nội dung (năm, mã), không phải marker.
+MARKER = re.compile(r"([ \t]*)\[(\d{1,2}(?:\s*[,;–-]\s*\d{1,2})*)\]")
+_NUMBER_OR_RANGE = re.compile(r"(\d+)(?:\s*[–-]\s*(\d+))?")
 NO_EVIDENCE = "Tài liệu hiện có không đủ bằng chứng để trả lời câu hỏi này."
-_PREFIXES: dict[str, Behavior] = {"CLARIFY:": "clarify", "ABSTAIN:": "abstain"}
+# Tiền tố đầu output, chịu hoa thường và markdown đậm/nghiêng (`**Clarify:**`)
+_PREFIX = re.compile(r"\A[*_\s]*(clarify|abstain)[*_\s]*:[*_\s]*", re.IGNORECASE)
+_PREFIX_BEHAVIORS: dict[str, Behavior] = {"clarify": "clarify", "abstain": "abstain"}
+
+
+def _marker_numbers(group: str) -> list[int]:
+    """`1, 3-4` → [1, 3, 4]."""
+    numbers: list[int] = []
+    for m in _NUMBER_OR_RANGE.finditer(group):
+        start, end = int(m.group(1)), int(m.group(2) or m.group(1))
+        numbers.extend(range(start, end + 1) if start <= end else (start, end))
+    return numbers
 
 
 def parse_answer(
@@ -22,25 +37,26 @@ def parse_answer(
     """Output LLM → (behavior, answer, citations).
 
     `documents`: doc_id → thông tin nguồn (`title`, `source_uri`) từ snapshot; thiếu thì
-    title = doc_id. Marker [n] ngoài 1..len(context) bị bỏ khỏi answer và ghi warning.
+    title = doc_id. Nhóm marker được tách về dạng `[1][3]`; marker ngoài 1..len(context)
+    bị bỏ khỏi answer và ghi warning.
     """
     answer = text.strip()
     behavior: Behavior = "answer"
-    for prefix, kind in _PREFIXES.items():
-        if answer.startswith(prefix):
-            behavior, answer = kind, answer[len(prefix) :].strip()
-            break
+    if m := _PREFIX.match(answer):
+        behavior, answer = _PREFIX_BEHAVIORS[m.group(1).lower()], answer[m.end() :].strip()
 
     valid: dict[int, None] = {}  # Giữ thứ tự xuất hiện, không trùng
     invalid: set[int] = set()
 
     def keep(m: re.Match[str]) -> str:
-        n = int(m.group(1))
-        if 1 <= n <= len(context):
-            valid.setdefault(n)
-            return m.group(0)
-        invalid.add(n)
-        return ""
+        kept = []
+        for n in _marker_numbers(m.group(2)):
+            if 1 <= n <= len(context):
+                valid.setdefault(n)
+                kept.append(f"[{n}]")
+            else:
+                invalid.add(n)
+        return m.group(1) + "".join(kept) if kept else ""
 
     answer = MARKER.sub(keep, answer).strip()
     if invalid:

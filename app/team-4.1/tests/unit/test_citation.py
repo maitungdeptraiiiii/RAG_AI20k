@@ -1,3 +1,5 @@
+import pytest
+
 from src.domain.citations import QUOTE_MAX_CHARS
 from src.generation.citation import NO_EVIDENCE, parse_answer
 from tests.unit.fakes import load_documents, load_retrieved
@@ -32,7 +34,7 @@ def test_quote_truncated_from_chunk_text():
 def test_out_of_range_marker_dropped_from_answer_and_citations(caplog):
     behavior, answer, citations = parse_answer("Trả lời [1] và [9][0].", load_retrieved(), {})
     assert behavior == "answer"
-    assert answer == "Trả lời [1] và ."
+    assert answer == "Trả lời [1] và."
     assert [c.marker for c in citations] == [1]
     assert "[0, 9]" in caplog.text
 
@@ -68,3 +70,40 @@ def test_answer_without_valid_citation_becomes_abstain(caplog):
 
 def test_empty_context_has_no_valid_marker():
     assert parse_answer("Trả lời [1]", [], {}) == ("abstain", NO_EVIDENCE, [])
+
+
+def test_grouped_and_range_markers_split_into_single_markers():
+    behavior, answer, citations = parse_answer(
+        "Áp suất 200 kPa [1, 2]. Giảm tốc [2-3]; phanh [3,1].", load_retrieved(), {}
+    )
+    assert behavior == "answer"
+    assert answer == "Áp suất 200 kPa [1][2]. Giảm tốc [2][3]; phanh [3][1]."
+    assert [c.marker for c in citations] == [1, 2, 3]
+
+
+def test_group_keeps_only_in_range_markers(caplog):
+    _, answer, citations = parse_answer("Trả lời [1, 9].", load_retrieved(), {})
+    assert answer == "Trả lời [1]."
+    assert [c.marker for c in citations] == [1]
+    assert "[9]" in caplog.text
+
+
+@pytest.mark.parametrize(
+    "text", ["Áp dụng cho đời xe [2021] [1].", "Áp dụng cho đời xe [2021-2023] [1]."]
+)
+def test_long_bracketed_number_is_content_not_marker(text):
+    _, answer, citations = parse_answer(text, load_retrieved(), {})
+    assert answer == text
+    assert [c.marker for c in citations] == [1]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "**CLARIFY:** Bạn dùng xe đời nào?",
+        "Clarify: Bạn dùng xe đời nào?",
+        "**CLARIFY**: Bạn dùng xe đời nào?",
+    ],
+)
+def test_clarify_prefix_tolerates_case_and_markdown(text):
+    assert parse_answer(text, load_retrieved(), {}) == ("clarify", "Bạn dùng xe đời nào?", [])

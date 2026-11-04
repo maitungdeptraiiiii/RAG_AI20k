@@ -158,6 +158,18 @@ def test_load_snapshot_reads_id_and_chunks(tmp_path):
     snapshot = load_snapshot(write_snapshot(tmp_path / "processed", payload))
     assert snapshot.snapshot_id == SNAPSHOT
     assert snapshot.chunks == load_chunks(CONTRACT / "chunks.jsonl")
+    assert snapshot.documents == {}
+
+
+def test_load_snapshot_reads_documents_by_id(tmp_path):
+    directory = write_snapshot(tmp_path / "processed", (CONTRACT / "chunks.jsonl").read_bytes())
+    meta = json.loads((directory / "snapshot.json").read_text(encoding="utf-8"))
+    meta["documents"] = [
+        {"doc_id": "fx-vf8-2024-manual-vi", "title": "Sách VF 8", "source_uri": "upload://a.pdf"}
+    ]
+    (directory / "snapshot.json").write_text(json.dumps(meta), encoding="utf-8")
+    documents = load_snapshot(directory).documents
+    assert documents["fx-vf8-2024-manual-vi"]["title"] == "Sách VF 8"
 
 
 def test_load_snapshot_rejects_chunks_changed_after_export(tmp_path):

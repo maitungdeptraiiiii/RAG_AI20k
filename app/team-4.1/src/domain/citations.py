@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from src.domain.documents import RetrievedChunk
 
 Behavior = Literal["answer", "clarify", "abstain"]
+QUOTE_MAX_CHARS = 300
 
 
 class _Frozen(BaseModel):
@@ -25,7 +26,7 @@ class Citation(_Frozen):
     page_start: int | None = None
     page_end: int | None = None
     section_path: list[str] = Field(default_factory=list)
-    quote: str = Field(max_length=300)  # Đoạn ngắn trích từ chunk.text
+    quote: str = Field(max_length=QUOTE_MAX_CHARS)  # Đoạn ngắn trích từ chunk.text
     source_uri: str
 
 

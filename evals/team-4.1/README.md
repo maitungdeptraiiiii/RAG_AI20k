@@ -2,7 +2,14 @@
 
 [Trang team](../../teams/team-4.1/README.md) · [Quy chuẩn chung](../README.md) · [Evaluation guidelines](../../docs/EVALUATION.md) · [Quickstart](../../app/team-4.1/docs/QUICKSTART.md)
 
-> Bản nháp do Retrieval viết để Eval bắt đầu; owner Eval chốt lại quy tắc gán nhãn. Không sửa artifact của team khác nếu chưa thống nhất.
+Dataset/rubric đã được Nguyễn Quang Huy duyệt. Retrieval đã chấm; generation Hybrid đã chạy đủ 24 câu, điểm nội dung/citation đã được Nguyễn Quang Huy review và chấp thuận.
+
+- [Báo cáo evaluation tuần 1](../../reports/week-01/team-4.1/evaluation.md).
+- [Failure analysis](results/REVIEW-NOTES.md).
+- [Bảng chấm 24 câu và output](results/generation-review.md).
+- [Dataset đã duyệt](datasets/snap-20261102-e41ee057.jsonl).
+
+Không sửa artifact của team khác nếu chưa thống nhất.
 
 ```text
 evals/team-4.1/

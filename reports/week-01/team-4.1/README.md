@@ -7,7 +7,7 @@ Copy [mẫu báo cáo](../../../templates/WEEKLY-REPORT.md) thành `report.md` t
 | Artifact | Đường dẫn | Commit/snapshot |
 |---|---|---|
 | Báo cáo | Chưa có | — |
-| Evaluation/config | Chưa có | — |
+| Evaluation/config | [Evaluation phần D](evaluation.md) — đã review bởi Nguyễn Quang Huy | snap-20261102-e41ee057 / b78f0058 |
 | Slides | Chưa có | — |
 | Demo/video | Chưa có | — |
 

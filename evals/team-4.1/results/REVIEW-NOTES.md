@@ -79,3 +79,7 @@ Nguyễn Quang Huy đã hoàn tất review và giữ điểm chấm hiện tại
 - q-manual-016: marker cuối danh sách hỗ trợ cả cặp áp suất.
 
 Phần đánh giá đã hoàn tất cho baseline đã đo. Hướng sửa trong bảng chưa được thử nghiệm; sửa A/B/C và kiểm thử UI được theo dõi riêng. Provenance retrieval quá khứ còn thiếu commit/model thực tế và không được suy ra từ HEAD lúc chấm.
+
+## Debug bổ sung với raw output
+
+[Run behavior-debug-01](generation/behavior-debug-01/README.md) chạy lại q-manual-005, q-manual-012 và q-maintenance-003. Cả ba raw_text đều bắt đầu bằng ABSTAIN:, parser trả abstain đúng contract. Trong lần chạy này, prefix sai do LLM phát ra; chưa sửa prompt/parser. Không hồi suy raw prefix baseline cũ, không thay điểm baseline đã review.

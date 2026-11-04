@@ -12,10 +12,33 @@ from src.core.config import get_settings, load_generation_config
 from src.core.errors import LLMError
 from src.domain.documents import RetrievedChunk
 from src.domain.evaluation import EvalQuestion, RunRecord
+from src.domain.ports import LLMClient, LLMResponse
 from src.generation.answer import answer_question
 from src.generation.llm.openai_compat import make_llm
 from src.generation.prompts import load_prompt
 from src.retrieval.runfile import load_snapshot
+
+
+def code_fingerprints(app_dir: Path) -> dict[str, str]:
+    paths = [app_dir / "scripts/run_generation_eval.py"]
+    paths.extend(sorted((app_dir / "src/generation").rglob("*.py")))
+    return {
+        p.relative_to(app_dir).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths
+    }
+
+
+class RecordingLLM:
+    def __init__(self, llm: LLMClient):
+        self.llm = llm
+        self.model = llm.model
+        self.raw_text: str | None = None
+
+    def complete(
+        self, prompt: str, *, temperature: float = 0.0, max_tokens: int = 1024
+    ) -> LLMResponse:
+        response = self.llm.complete(prompt, temperature=temperature, max_tokens=max_tokens)
+        self.raw_text = response.text
+        return response
 
 
 def main():
@@ -23,11 +46,17 @@ def main():
     parser.add_argument("--questions", type=Path, required=True)
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
+    parser.add_argument("--qids", nargs="+", help="Run only these question IDs")
     args = parser.parse_args()
     settings = get_settings()
     questions = read_jsonl(args.questions, EvalQuestion)
     records = read_jsonl(args.run, RunRecord)
     score_run(questions, records)
+    if args.qids:
+        unknown = set(args.qids) - {q.id for q in questions}
+        if unknown:
+            parser.error(f"Unknown question IDs: {sorted(unknown)}")
+        questions = [q for q in questions if q.id in args.qids]
     snapshot = load_snapshot(settings.data_dir / "processed")
     if snapshot.snapshot_id != questions[0].snapshot_id:
         raise ValueError("Snapshot mismatch")
@@ -51,6 +80,8 @@ def main():
     args.out_dir.mkdir(parents=True, exist_ok=True)
     manifest = args.out_dir / "manifest.json"
     identity = {
+        "schema_version": 2,
+        "qids": [q.id for q in questions],
         "dataset_sha256": hashlib.sha256(args.questions.read_bytes()).hexdigest(),
         "run_sha256": hashlib.sha256(args.run.read_bytes()).hexdigest(),
         "snapshot_id": snapshot.snapshot_id,
@@ -60,11 +91,7 @@ def main():
         "prompt_version": version,
         "prompt_sha256": hashlib.sha256(template.encode()).hexdigest(),
         "max_context_chunks": config.max_context_chunks,
-        "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
-        "code_sha256": {
-            str(p): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in [Path(__file__), *sorted(Path("src/generation").rglob("*.py"))]
-        },
+        "code_sha256": code_fingerprints(Path(__file__).resolve().parents[1]),
     }
     if manifest.exists():
         if json.loads(manifest.read_text())["identity"] != identity:
@@ -74,6 +101,9 @@ def main():
             json.dumps(
                 {
                     "identity": identity,
+                    "commit": subprocess.check_output(
+                        ["git", "rev-parse", "HEAD"], text=True
+                    ).strip(),
                     "created_at": datetime.now(UTC).isoformat(),
                     "temperature": 0.0,
                     "max_tokens": 1024,
@@ -84,7 +114,7 @@ def main():
             )
             + "\n"
         )
-    llm = make_llm(settings)
+    llm = None
     for q in questions:
         target = args.out_dir / f"{q.id}.json"
         if target.exists():
@@ -93,6 +123,9 @@ def main():
                 raise ValueError("Invalid cached answer")
             print(f"{q.id}: cached", flush=True)
             continue
+        if llm is None:
+            llm = RecordingLLM(make_llm(settings))
+        llm.raw_text = None
         try:
             answer = answer_question(
                 q.question,
@@ -109,6 +142,7 @@ def main():
         payload = {
             "qid": q.id,
             "generated_at": datetime.now(UTC).isoformat(),
+            "raw_text": llm.raw_text,
             "answer": answer.model_dump(mode="json"),
         }
         temp = target.with_suffix(".tmp")

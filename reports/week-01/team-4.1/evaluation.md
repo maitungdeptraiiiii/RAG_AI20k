@@ -45,14 +45,30 @@ python -m scripts.run_eval \
          ../../evals/team-4.1/results/runs/snap-20261102-e41ee057__hybrid_rrf__b78f0058.jsonl
 ```
 
-Generation cần LLM_* trong .env và snapshot/chunks local. Lệnh sau dùng lại output cùng run nếu đã có; muốn một thí nghiệm mới hãy đổi out-dir:
+Generation cần LLM_* trong .env và snapshot/chunks local. Baseline `hybrid-02` là artifact lịch sử: xem JSON để đối chiếu, không dùng thư mục đó để resume với runner/code mới.
+
+Lệnh dưới tạo run mới. Chỉ resume trong cùng out-dir nếu identity v2 khớp: dataset/run/prompt/model, danh sách qids, giới hạn context và hash code. Đường dẫn code tương đối theo app/team-4.1; đổi vị trí clone hoặc commit không làm đổi identity nếu các nội dung trên giữ nguyên. Thay code generation hoặc runner sau merge vẫn phải dùng out-dir mới. Manifest cũ không được tự chuyển đổi hay ghi đè.
 
 ```bash
 python -m scripts.run_generation_eval \
   --questions ../../evals/team-4.1/datasets/snap-20261102-e41ee057.jsonl \
   --run ../../evals/team-4.1/results/runs/snap-20261102-e41ee057__hybrid_rrf__b78f0058.jsonl \
-  --out-dir ../../evals/team-4.1/results/generation/hybrid-02
+  --out-dir ../../evals/team-4.1/results/generation/hybrid-v2-01
 ```
+
+Mỗi output mới có `raw_text` nguyên văn trước parse (null khi context rỗng và không gọi LLM). Wrapper ghi lại phản hồi, giữ nguyên logic `answer_question` và parser. Baseline cũ không có raw_text; không thể khôi phục prefix quá khứ từ một lần chạy mới.
+
+Chạy riêng ba câu debug trên cùng retrieval đã lưu:
+
+```bash
+python -m scripts.run_generation_eval \
+  --questions ../../evals/team-4.1/datasets/snap-20261102-e41ee057.jsonl \
+  --run ../../evals/team-4.1/results/runs/snap-20261102-e41ee057__hybrid_rrf__b78f0058.jsonl \
+  --out-dir ../../evals/team-4.1/results/generation/behavior-debug-01 \
+  --qids q-manual-005 q-manual-012 q-maintenance-003
+```
+
+[Kết quả debug 3 câu](../../../evals/team-4.1/results/generation/behavior-debug-01/README.md): cả ba raw_text có prefix `ABSTAIN:` do LLM phát ra, parser giữ đúng prefix. Kết luận áp dụng cho lần chạy mới, không khôi phục raw baseline cũ.
 
 Chấm nội dung/citation là đánh giá đọc rubric và cited chunks, chưa phải một automated judge tái lập điểm ngữ nghĩa. [Assessment JSON](../../../evals/team-4.1/results/generation/hybrid-02/assessment.json) lưu từng phán định đã review và hash output để đối chiếu. Không gọi rerun với model khác rồi dùng lại điểm cũ.
 

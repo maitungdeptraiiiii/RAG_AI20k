@@ -14,7 +14,7 @@ Generation (OpenAI / OpenRouter / Gemini, prompt `answer.v2`, citation `[n]`) đ
 
 ## Stack (dự kiến, chốt trong ADR-0001)
 
-Python 3.11 · FastAPI · Supabase (PostgreSQL + pgvector; local qua Docker là tùy chọn, chỉ đổi `DATABASE_URL`) · BM25 tính trong Python · cài dependency bằng `pip install -r requirements.txt`.
+Python 3.11 · FastAPI · Streamlit (UI) · Supabase (PostgreSQL + pgvector; local qua Docker là tùy chọn, chỉ đổi `DATABASE_URL`) · BM25 tính trong Python · cài dependency bằng `pip install -r requirements.txt`.
 
 ## Cấu trúc thư mục
 
@@ -102,9 +102,19 @@ Mọi lệnh chạy từ `app/team-4.1/`; code import theo dạng `from src.<mod
 ```bash
 python -m alembic upgrade head       # Schema documents, chunks, chunk_embeddings
 python -m scripts.ingest --help      # CLI ingestion
+uvicorn src.api.main:app --reload   # API
+streamlit run ui/app.py             # UI (terminal khác), mở http://localhost:8501
 python -m pytest tests/unit -q       # Không cần DB
 ```
 
-API chưa có app FastAPI chạy được; lệnh uvicorn sẽ bổ sung khi E triển khai.
 Lệnh ingest file, manifest và kiểm thử PostgreSQL nằm trong
 [docs/INGESTION.md](docs/INGESTION.md).
+
+Chạy demo UI không cần DB hay API key (service giả đọc `tests/fixtures/contract/`):
+
+```bash
+USE_FAKES=1 uvicorn src.api.main:app --reload     # Windows PowerShell: $env:USE_FAKES=1
+streamlit run ui/app.py
+```
+
+UI có 3 tab: **Hỏi đáp** (chat + trạng thái trả lời + nguồn dẫn và bằng chứng), **So sánh truy xuất** (BM25 | Dense | RRF cạnh nhau), **Tài liệu** (upload + danh sách). Bộ lọc mẫu xe/đời xe trong **Tùy chọn** hiện chỉ có tác dụng ở chế độ `USE_FAKES=1`; retriever thật mới lọc theo tài liệu. Quyết định stack UI: [ADR-0002](docs/adr/0002-ui-streamlit.md).

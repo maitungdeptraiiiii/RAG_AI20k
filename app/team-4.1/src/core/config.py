@@ -32,6 +32,12 @@ class Settings(BaseSettings):
     data_dir: Path = Path("../../data/team-4.1")
     config_path: Path = Path("configs/base.yaml")
 
+    # True: API dùng service giả đọc fixture (không cần DB, không cần API key).
+    use_fakes: bool = False
+    # Địa chỉ API mà UI gọi.
+    api_base_url: str = "http://localhost:8000/api/v1"
+    max_upload_mb: int = Field(default=25, ge=1)
+
 
 @lru_cache
 def get_settings() -> Settings:

@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from openai import OpenAI, OpenAIError
 
-from src.core.config import Settings
+from src.core.config import OPENROUTER_BASE_URL, Settings
 from src.core.errors import LLMError
 from src.domain.ports import LLMResponse
 
 # Provider → base URL; cả ba nhận cùng request /chat/completions của OpenAI SDK
 BASE_URLS = {
     "openai": "https://api.openai.com/v1",
-    "openrouter": "https://openrouter.ai/api/v1",
+    "openrouter": OPENROUTER_BASE_URL,
     "gemini": "https://generativelanguage.googleapis.com/v1beta/openai/",
 }
 
@@ -48,7 +48,13 @@ class OpenAICompatibleLLM:
         except OpenAIError as e:
             raise LLMError(f"gọi LLM thất bại ({self.model}): {e}") from e
 
-        text = resp.choices[0].message.content if resp.choices else None
+        choice = resp.choices[0] if resp.choices else None
+        # Câu trả lời bị cắt giữa chừng vẫn có thể chứa marker [n]: không coi là trả lời đủ
+        if choice and choice.finish_reason == "length":
+            raise LLMError(f"LLM dừng vì chạm max_tokens={max_tokens} ({self.model})")
+        if choice and choice.finish_reason == "content_filter":
+            raise LLMError(f"LLM chặn nội dung bởi content filter ({self.model})")
+        text = choice.message.content if choice else None
         if not text:
             raise LLMError(f"LLM trả nội dung rỗng ({self.model})")
         usage = resp.usage

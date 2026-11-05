@@ -10,9 +10,9 @@ retrieval BM25 / dense (pgvector) / hybrid RRF và run file cho Eval (migration 
 Gọi retrieval từ code: [docs/RETRIEVAL.md](docs/RETRIEVAL.md). Chi tiết ingestion:
 [docs/INGESTION.md](docs/INGESTION.md).
 Generation (OpenAI / OpenRouter / Gemini, prompt `answer.v2`, citation `[n]`) đã có:
-[docs/GENERATION.md](docs/GENERATION.md). API/UI vẫn là khung để owner tích hợp.
+[docs/GENERATION.md](docs/GENERATION.md). API (FastAPI) và UI (Streamlit) đã nối service thật; cách chạy ở phần dưới.
 
-## Stack (dự kiến, chốt trong ADR-0001)
+## Stack
 
 Python 3.11 · FastAPI · Streamlit (UI) · Supabase (PostgreSQL + pgvector; local qua Docker là tùy chọn, chỉ đổi `DATABASE_URL`) · BM25 tính trong Python · cài dependency bằng `pip install -r requirements.txt`.
 
@@ -63,7 +63,7 @@ app/team-4.1/
 │   ├── unit/                   # Cấu trúc giống src/
 │   ├── integration/            # Cần DB (Supabase hoặc docker compose)
 │   └── fixtures/               # Tài liệu nhỏ, giả lập
-└── docs/adr/                   # ADR-0001: stack
+└── docs/adr/                   # Quyết định kỹ thuật, ví dụ ADR-0002: UI Streamlit
 ```
 
 Quy tắc import (chỉ đi theo chiều mũi tên; `core` dùng được ở mọi nơi; `domain` không import module nào khác):

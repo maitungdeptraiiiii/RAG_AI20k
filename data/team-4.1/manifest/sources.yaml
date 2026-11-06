@@ -6,4 +6,35 @@
 # effective_date (null nếu không biết), version, license_note.
 # File cache: raw/<doc_id>.pdf hoặc raw/<doc_id>.md.
 # Chỉ thêm nguồn đã xác minh URL, checksum, ngày tải và quyền sử dụng.
-sources: []
+sources:
+  - doc_id: vinfast-vf3-emergency-response-vi-v4
+    title: Hướng dẫn ứng phó khẩn cấp VinFast VF 3 EV
+    source_uri: https://static-cms-prod.vinfastauto.com/VF3-ERG_VN_V4.pdf
+    format: pdf
+    doc_type: manual
+    brand: VinFast
+    model: VF 3
+    model_year: null
+    market: VN
+    language: vi
+    effective_date: null
+    version: V4 # Theo tên file nguồn; chưa xác minh số phiên bản trong nội dung.
+    checksum_sha256: 25720c345c53aa83e90ea2ba3f7004b070698287e52f0ff47efb16d33154d004
+    retrieved_at: "2026-11-04T18:17:54+07:00"
+    license_note: Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ. Hướng dẫn dành cho nhân viên cứu hộ và ứng phó khẩn cấp đã qua đào tạo.
+
+  - doc_id: vinfast-vf3-warranty-policy-vi-v1-5
+    title: Sổ bảo hành VinFast VF 3
+    source_uri: https://static-cms-prod.vinfastauto.com/250618_vf3_vn_vi_1.5_svc69000164aa.pdf
+    format: pdf
+    doc_type: warranty_policy
+    brand: VinFast
+    model: VF 3
+    model_year: null
+    market: VN
+    language: vi
+    effective_date: null
+    version: "1.5"
+    checksum_sha256: dcd1e2b912608650c5480e0d3340c60c376e9ee449379c18bcd91ab3512553d8
+    retrieved_at: "2026-11-04T18:17:55+07:00"
+    license_note: Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ. Mã tài liệu SVC69000164AA.

@@ -3,10 +3,16 @@
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     CHAR,
+    BigInteger,
+    Boolean,
+    CheckConstraint,
     Column,
     Date,
     DateTime,
+    Double,
     ForeignKey,
+    Identity,
+    Index,
     Integer,
     MetaData,
     PrimaryKeyConstraint,
@@ -15,9 +21,42 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 
 metadata = MetaData()
+
+locations = Table(
+    "locations",
+    metadata,
+    Column("id", BigInteger, Identity(always=True), primary_key=True),
+    Column("source", Text, nullable=False),
+    Column("entity_id", Text, nullable=False),
+    Column("name", Text, nullable=False),
+    Column("address", Text),
+    Column("type_codes", ARRAY(Text), nullable=False),
+    Column("latitude", Double),
+    Column("longitude", Double),
+    Column("hotline", Text),
+    Column("service_hotline", Text),
+    Column("is_active", Boolean),
+    Column("hours", JSONB, nullable=False, server_default=text("'{}'::jsonb")),
+    Column("attributes", JSONB, nullable=False, server_default=text("'{}'::jsonb")),
+    Column("source_admin_codes", JSONB, nullable=False, server_default=text("'{}'::jsonb")),
+    Column("source_url", Text, nullable=False),
+    Column("source_updated_at", DateTime(timezone=True)),
+    Column("retrieved_at", DateTime(timezone=True), nullable=False),
+    Column("content_hash", CHAR(64), nullable=False),
+    Column("needs_review", Boolean, nullable=False, server_default=text("false")),
+    Column("quality_issues", JSONB, nullable=False, server_default=text("'[]'::jsonb")),
+    Column("raw_payload", JSONB, nullable=False),
+    UniqueConstraint("source", "entity_id", name="uq_locations_source_entity"),
+    CheckConstraint("latitude BETWEEN -90 AND 90", name="ck_locations_latitude"),
+    CheckConstraint("longitude BETWEEN -180 AND 180", name="ck_locations_longitude"),
+    CheckConstraint(
+        "(latitude IS NULL) = (longitude IS NULL)", name="ck_locations_coordinate_pair"
+    ),
+)
+Index("ix_locations_type_codes", locations.c.type_codes, postgresql_using="gin")
 
 documents = Table(
     "documents",

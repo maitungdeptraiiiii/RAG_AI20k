@@ -1,13 +1,14 @@
 """CLI: tải locator VinFast từ CDN, tách theo nhóm và lọc theo thành phố.
 
 Chạy từ app/team-4.1:
-    python -m scripts.scrape_locators                         # Hà Nội + TP.HCM, bản mới nhất
-    python -m scripts.scrape_locators --city hanoi
-    python -m scripts.scrape_locators --input path/locators.json --out path/output
+    python -m scripts.scrape locators                         # Hà Nội + TP.HCM, bản mới nhất
+    python -m scripts.scrape locators --city hanoi
+    python -m scripts.scrape locators --input path/locators.json --out path/output
 
 Chỉ gọi file tĩnh trên CDN. Nguồn trả lỗi hoặc chặn thì dừng, không tìm cách vượt.
 province_id trong nguồn khá nhiễu nên thành phố được suy ra từ mã, toạ độ và địa chỉ; dòng không
 chắc chắn có needs_review=True.
+Raw được lưu tại DATA_DIR/raw/vinfast_locators/.
 """
 
 from __future__ import annotations
@@ -15,7 +16,6 @@ from __future__ import annotations
 import argparse
 import collections
 import csv
-import gzip
 import hashlib
 import io
 import json
@@ -28,7 +28,9 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 from src.core.config import get_settings
+from src.domain.locations import LOCATION_GROUPS as GROUPS
 from src.ingestion.export import _atomic_write
+from src.ingestion.locations import load_rows, locator_provenance_path, parse_point
 
 CDN = "https://static-cms-prod.vinfastauto.com/locators/"
 USER_AGENT = "Team4.1-Scraper/1.0"
@@ -54,18 +56,6 @@ _PROVINCES = (
 )
 OTHER_PROVINCE = re.compile(rf"{_PROVINCES}|biên ho[àa]|đồng phú|vĩnh yên", re.I)
 STREET_NAME = re.compile(rf"(xa lộ|đường|phố|quốc lộ|ql)\s*(hà nội|bình dương|{_PROVINCES})", re.I)
-GROUPS = {
-    "showrooms": {"2471": "car", "2472": "escooter"},
-    "service_workshops": {
-        "2473": "car",
-        "2474": "escooter",
-        "2479": "car_partner",
-        "2480": "bus",
-        "2481": "gsm",
-    },
-    "charging_stations": {"2444": "car", "2445": "escooter"},
-    "battery_swap_stations": {"5841": "battery_swap"},
-}
 FIELDS = [
     "entity_id", "city", "match_basis", "needs_review", "subtypes", "name", "address", "lat", "lng",
     "province_id", "district_id", "hotline", "hotline_xdv", "code", "store_id", "status",
@@ -79,28 +69,6 @@ FIELDS = [
 def fetch(url: str) -> bytes:
     with urlopen(Request(url, headers={"User-Agent": USER_AGENT}), timeout=TIMEOUT) as response:
         return response.read()
-
-
-def load_rows(raw: bytes) -> list[dict]:
-    """Tên file có đuôi .gz nhưng CDN đang trả JSON thuần, nên nhận cả hai dạng."""
-    text = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
-    rows = json.loads(text)["data"]
-    if not isinstance(rows, list) or not rows:
-        raise ValueError("nguồn không có bản ghi nào trong 'data'")
-    return rows
-
-
-def parse_point(row: dict) -> tuple[float, float] | None:
-    """Trả (lat, lng) hợp lệ tại Việt Nam, tự sửa dòng bị đảo lat/lng."""
-    try:
-        lat, lng = float(row["lat"]), float(row["lng"])
-    except (KeyError, TypeError, ValueError):
-        return None
-    if 8 <= lat <= 24 and 102 <= lng <= 110:
-        return lat, lng
-    if 8 <= lng <= 24 and 102 <= lat <= 110:
-        return lng, lat
-    return None
 
 
 def in_city_box(point: tuple[float, float] | None) -> bool:
@@ -235,7 +203,7 @@ def main(argv: list[str] | None = None) -> int:
             source = f"{CDN}{meta['full']}"
             raw = fetch(source)
         rows = load_rows(raw)
-    except (OSError, URLError, KeyError, ValueError) as e:
+    except (OSError, URLError, KeyError, ValueError, EOFError) as e:
         print(f"không lấy được dữ liệu locator: {e}; dừng lại", file=sys.stderr)
         return 1
     if not args.input and len(rows) != meta["count"]:
@@ -244,9 +212,27 @@ def main(argv: list[str] | None = None) -> int:
 
     args.out.mkdir(parents=True, exist_ok=True)
     if not args.input:
-        raw_dir = settings.data_dir / "raw"
+        raw_dir = settings.data_dir / "raw" / "vinfast_locators"
         raw_dir.mkdir(parents=True, exist_ok=True)
-        _atomic_write(raw_dir / f"vinfast-locators-{meta['generation']}.json", raw.decode("utf-8"))
+        suffix = ".json.gz" if raw[:2] == b"\x1f\x8b" else ".json"
+        raw_path = raw_dir / f"vinfast-locators-{meta['generation']}{suffix}"
+        _atomic_write(raw_path, raw)
+        _atomic_write(
+            locator_provenance_path(raw_path),
+            json.dumps(
+                {
+                    "source": source,
+                    "source_rows": len(rows),
+                    "generation": meta["generation"],
+                    "checksum_sha256": hashlib.sha256(raw).hexdigest(),
+                    "retrieved_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+        )
+        print(f"Raw: {raw_path}")
 
     groups = split_groups(rows, args.city)
     counts = {}

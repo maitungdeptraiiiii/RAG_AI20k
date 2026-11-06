@@ -24,7 +24,13 @@ def fetch_source(
             temporary = output.name
             digest = hashlib.sha256()
             size = 0
-            request = Request(document.source_uri, headers={"User-Agent": "Team4.1-Ingestion/1.0"})
+            headers = {"User-Agent": "Team4.1-Ingestion/1.0"}
+            if url.hostname == "om.vinfastauto.com":
+                headers = {
+                    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+                    "Referer": "https://om.vinfastauto.com/",
+                }
+            request = Request(document.source_uri, headers=headers)
             with urlopen(request, timeout=timeout) as response:
                 if urlsplit(response.geturl()).scheme not in {"http", "https"}:
                     raise IngestionError("Download redirected to a non-HTTP(S) URL")

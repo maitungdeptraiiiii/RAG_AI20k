@@ -1,4 +1,4 @@
-"""Manifest entries have exactly the Document schema; raw filenames are derived from IDs."""
+"""Load Document entries and resolve their local source artifact paths."""
 
 from pathlib import Path
 
@@ -27,4 +27,17 @@ def source_path(raw_dir: Path, document: Document) -> Path:
     suffixes = SUPPORTED_SUFFIXES.get(document.format)
     if suffixes is None:
         raise IngestionError("Week-1 manifest supports PDF and Markdown only")
-    return raw_dir / f"{document.doc_id}{suffixes[0]}"
+    filename = f"{document.doc_id}{suffixes[0]}"
+    if document.format == "pdf" and document.doc_type == "spec_sheet":
+        return raw_dir / "brochures" / filename
+    if document.format == "pdf" and document.doc_type == "manual":
+        return raw_dir / "manuals" / filename
+    if document.format == "markdown" and document.doc_type == "manual":
+        return raw_dir.parent / "derived" / "manuals" / filename
+    if document.format == "markdown" and document.doc_type == "warranty_policy":
+        return raw_dir.parent / "derived" / "warranty-policies" / filename
+    if document.format == "pdf" and document.doc_type == "sales_policy":
+        if not document.version or not document.version.isdigit():
+            raise IngestionError("sales_policy PDF requires a numeric year in version")
+        return raw_dir / "sales-policies" / document.version / filename
+    return raw_dir / filename

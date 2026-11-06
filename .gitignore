@@ -30,5 +30,6 @@ data/indexes/
 
 # Per-team local datasets and indexes
 data/team-*/raw/
+data/team-*/derived/
 data/team-*/processed/
 data/team-*/indexes/

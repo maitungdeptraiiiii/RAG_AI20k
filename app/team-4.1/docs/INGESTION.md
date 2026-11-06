@@ -1,5 +1,9 @@
 # Ingestion tuần 1 — Team 4.1, owner A
 
+> Resolver của `scripts.ingest` đọc brochure từ `raw/brochures/`, PDF hướng dẫn
+> từ `raw/manuals/`, Markdown hướng dẫn từ `derived/manuals/` và chính sách
+> bảo hành từ `derived/warranty-policies/`.
+
 [README](../README.md) · [Data contract](DATA-CONTRACT.md)
 
 Pipeline đã triển khai PDF có text và Markdown → chunk → PostgreSQL → JSONL/snapshot.
@@ -89,6 +93,74 @@ Manifest nằm ở `data/team-4.1/manifest/sources.yaml`, tính từ root repo.
 Mỗi entry khớp **toàn bộ model `Document`**, không có trường `id`, `url`, `checksum`
 hay `local_path`. Các trường bắt buộc:
 
+### Tải tự động từ URL và điền checksum
+
+Để không phải tải từng tệp thủ công, khai báo metadata cho từng tài liệu trong
+`sources.yaml`. Khi mới khai báo, có thể để `checksum_sha256: null` và
+`retrieved_at: null`; không bỏ các trường metadata bắt buộc khác. Ghi nguồn/trạng
+thái khảo sát trong `data/team-4.1/manifest/catalog.yaml` như trước.
+
+Từ thư mục `app/team-4.1/`, chạy:
+
+```bash
+python -m scripts.download_sources
+```
+
+Script tải brochure vào `data/team-4.1/raw/brochures/<doc_id>.pdf`, nhận diện
+PDF hướng dẫn trong `raw/manuals/`, Markdown hướng dẫn trong `derived/manuals/`
+và bản chính sách trong `derived/warranty-policies/`. Script
+kiểm tra URL HTTPS theo allowlist VinFast, kiểm tra PDF/UTF-8, tính SHA-256 và ghi
+`checksum_sha256` cùng `retrieved_at` trở lại `sources.yaml`. Nếu manifest đã có
+checksum, checksum tải về phải khớp; thay đổi nội dung cần dùng `doc_id` mới để
+giữ phiên bản cũ. Mỗi lần tải thành công, script lưu file và cập nhật manifest
+ngay để có thể chạy lại nếu một nguồn khác lỗi. File raw đã có và khớp checksum
+sẽ được giữ nguyên, không tải lại.
+
+Sau khi các file nguồn đã có đủ, ingest theo manifest:
+
+```bash
+python -m scripts.ingest --manifest ../../data/team-4.1/manifest/sources.yaml
+```
+
+### Chính sách bảo hành trích từ sổ bảo hành
+
+Danh sách sổ PDF, checksum PDF gốc và dải trang của riêng mục **Chính sách bảo hành**
+nằm trong `data/team-4.1/manifest/warranty_books.yaml`. Chạy từ thư mục app:
+
+```bash
+python -m scripts.extract_warranty_policies --fetch
+```
+
+Lệnh lưu PDF gốc vào `raw/warranty-books/`, xác minh checksum, rồi tạo một file
+`derived/warranty-policies/<slug>-warranty-policy-vi.md` cho mỗi xe. Các bản
+Markdown đã được đăng ký trong `sources.yaml` với `format: markdown`,
+`source_uri` là URL PDF chính thức và
+checksum của bản trích. Nếu file Markdown bị mất, chạy lại lệnh trích xuất trước
+khi chạy `scripts.download_sources` hoặc `scripts.ingest`.
+
+Ví dụ phần nguồn trước lần chạy downloader:
+
+```yaml
+sources:
+  - doc_id: vf6-brochure-vi-2026
+    title: Brochure VinFast VF 6
+    source_uri: https://static-cms-prod.vinfastauto.com/example.pdf
+    format: pdf
+    doc_type: spec_sheet
+    model: VF 6
+    language: vi
+    checksum_sha256: null
+    retrieved_at: null
+```
+
+`catalog.yaml` dùng để theo dõi trang đầu mối và trạng thái khảo sát; downloader
+đọc `sources.yaml`, nơi chứa từng tài liệu cần tải. Thêm một brochure vào catalog
+không tự động tải brochure đó cho đến khi có mục tài liệu tương ứng trong
+`sources.yaml`. Dùng cùng `doc_id` ở mục `documents` trong catalog và mục nguồn
+trong manifest để liên kết hai bản ghi.
+
+### Các trường manifest sau khi tải
+
 ```yaml
 sources:
   - doc_id: vf8-2024-manual-vi
@@ -107,13 +179,16 @@ sources:
 
 Ví dụ trên chỉ minh họa schema, **không phải nguồn chạy được**. Với Markdown,
 dùng `format: markdown`. Xác minh checksum bằng `sha256sum /duong/dan/file`.
-Đặt file vào `data/team-4.1/raw/<doc_id>.pdf` hoặc `<doc_id>.md` rồi chạy:
+Đặt file vào đúng thư mục theo `doc_type` và `format` như đầu tài liệu rồi chạy:
 
 ```bash
 python -m scripts.ingest --manifest ../../data/team-4.1/manifest/sources.yaml
 ```
 
-Hoặc tải trực tiếp từ URL đã xác minh trong manifest:
+Lệnh ingestion cũng có tuỳ chọn tải trực tiếp PDF từ URL khi checksum đã có sẵn.
+Các bản Markdown trong `derived/` phải được tạo trước bằng script trích xuất;
+`--fetch` sẽ dùng file Markdown tại chỗ. Dùng downloader ở trên khi cần tính
+checksum tự động:
 
 ```bash
 python -m scripts.ingest --manifest ../../data/team-4.1/manifest/sources.yaml --fetch
@@ -123,7 +198,7 @@ Tải có timeout, giới hạn mặc định 100 MB và xác minh checksum trư
 Không tự cập nhật checksum nếu nguồn thay đổi. Mỗi tài liệu là một transaction:
 nếu tài liệu tiếp theo lỗi, tài liệu trước đó đã commit vẫn còn trong DB.
 CLI dừng với exit code 1; có thể chạy lại sau khi sửa hoặc dùng `--export-only`
-để export phần đã lưu. Manifest hiện rỗng cho đến khi nhóm bổ sung nguồn thật.
+để export phần đã lưu.
 
 ## 5. Dữ liệu bàn giao
 

@@ -23,6 +23,7 @@ class _Frozen(BaseModel):
 class DocType(StrEnum):
     MANUAL = "manual"
     WARRANTY_POLICY = "warranty_policy"
+    SALES_POLICY = "sales_policy"
     PRICE_LIST = "price_list"
     SPEC_SHEET = "spec_sheet"
     MAINTENANCE_SCHEDULE = "maintenance_schedule"

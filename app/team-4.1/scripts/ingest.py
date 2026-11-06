@@ -112,7 +112,13 @@ def run(args: argparse.Namespace) -> int:
             inputs = []
         for path, document in inputs:
             if args.fetch:
-                fetch_source(document, path)
+                if document.format == "pdf":
+                    fetch_source(document, path)
+                elif not path.is_file():
+                    raise ValueError(
+                        f"{document.doc_id}: Markdown được tạo tại {path}; "
+                        "hãy chạy script trích xuất tương ứng trước khi ingest"
+                    )
             result = pipeline.ingest(path, document, update_metadata=args.update_metadata)
             print(
                 json.dumps(

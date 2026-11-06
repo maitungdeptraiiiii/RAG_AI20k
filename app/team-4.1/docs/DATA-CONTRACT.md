@@ -63,6 +63,7 @@ Khớp 1-1 với mục trong [sources.yaml](../../../data/team-4.1/manifest/sour
 | `page_start`, `page_end` | Có cả hai hoặc không có cả hai; chunk vắt qua trang thì `page_end > page_start` |
 | `section_path` | Bắt buộc nếu không có trang |
 | `doc_type`, `model`, `model_year`, `language` | Copy từ `Document` để filter không cần join |
+| `chunker` | `fixed`: text tài liệu. `figure_vlm`: mô tả hình do AI sinh, xem mục 3.5 |
 
 Ví dụ (1 dòng JSONL):
 
@@ -78,6 +79,8 @@ Dùng Supabase ngay từ tuần 1. Kết nối qua `DATABASE_URL` (Session poole
 |---|---|---|
 | `documents`, `chunks` | Supabase, migration Alembic `0001` | A |
 | `chunk_embeddings` (pgvector) | Supabase, migration Alembic `0002` | B |
+| `figures` | Supabase, migration Alembic `0003` | A |
+| `icons` | Supabase, migration Alembic `0004` | A |
 | BM25 | RAM, build lại từ bảng `chunks` khi khởi động hoặc sau mỗi lần ingest | B |
 
 Tên cột trùng tên trường Pydantic:
@@ -130,6 +133,36 @@ Quy ước:
 - A vẫn export `data/team-4.1/processed/chunks.jsonl` (đã gitignore) để chạy eval và debug offline không cần DB.
 - **Môi trường:** mỗi người dùng một Supabase project free riêng (hoặc `docker compose up -d`) khi phát triển, để không ghi đè dữ liệu của nhau. Project chung của team do E tạo, dùng cho tích hợp và demo; `DATABASE_URL` gửi riêng, không commit.
 - Unit test không cần DB: dùng fixture JSONL. Test cần DB đặt trong `tests/integration/`.
+
+### 3.5 `Figure` — hình trong PDF
+
+Bật bằng `ingestion.figures.enabled` trong `configs/*.yaml`. Một `Figure` tách nội dung nguồn khỏi phần AI sinh:
+
+| Trường | Nguồn | Quy ước |
+|---|---|---|
+| `figure_id` | Code | `<doc_id>#fig-<trang PDF 3 chữ số>-<thứ tự 2 chữ số>` |
+| `bbox`, `pdf_page` | Code | Point PDF, số trang vật lý |
+| `image_path` | Code | PNG gốc, tương đối với `DATA_DIR`, không commit |
+| `callouts` | Nội dung nguồn | Nhãn trong hình ghép với dòng `X. ...` bằng code, không qua LLM |
+| `callout_issues` | Code | Nhãn thiếu chú giải, nhãn trùng, nhãn VLM thêm hoặc bỏ sót |
+| `description` | **AI sinh** | Mô tả, vị trí và hình dáng theo nhãn, chữ trong hình. Không phải nguồn đã xác minh |
+| `status` | Người duyệt | `draft → approved / rejected → published` (SPEC mục 6) |
+
+Mỗi hình tạo một chunk `chunker="figure_vlm"`, dòng đầu là `[Mô tả do AI sinh, chưa xác minh]`, kèm `figure_id` để tra ngược ảnh. Không trộn mô tả vào chunk `fixed`. Prompt `answer.v3` chỉ cho dùng chunk này để nhận ra hình, không làm căn cứ cho ý nghĩa đèn, thông số, quy trình.
+
+`Icon` là từ điển biểu tượng, trích từ bảng trong tài liệu, không qua VLM và không tạo chunk vì chữ của bảng đã có trong chunk `fixed`:
+
+| Trường | Quy ước |
+|---|---|
+| `icon_id` | `<doc_id>#icon-<4 ký tự đầu của perceptual hash>` |
+| `name_vi`, `description_vi` | Nội dung nguồn, lấy từ các ô cùng hàng; bảng hai cột lấy tên từ dòng `X. ...` ngay trên bảng |
+| `image_path` | PNG cắt từ ô bảng, tương đối với `DATA_DIR/processed` |
+| `occurrences` | Các lần xuất hiện đã gộp bằng perceptual hash |
+| `callout_refs` | Nhãn chỉ thị khớp tên trong hình, ví dụ HMI |
+
+Icon không có tên bị bỏ, vì không có căn cứ từ nguồn. Bảng `icons` được ghi lại trọn vẹn mỗi lần ingest.
+
+Bảng `figures` cũng là cache VLM theo `image_sha256 + prompt_version + vlm_model`, nên ingest lại ra đúng chunk cũ. Đổi prompt hoặc model thì ra `chunk_config_hash` mới.
 
 ## 4. Retrieval (B → C, E, D)
 

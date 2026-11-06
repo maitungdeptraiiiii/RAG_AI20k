@@ -11,6 +11,8 @@ from src.domain.documents import Chunk, ParsedDocument
 class FixedSizeChunker:
     chunk_size: int = 800
     chunk_overlap: int = 100
+    # Bật xử lý hình: thêm vào config để ra hash mới, đổi prompt/model không gây conflict chunk
+    figure_processing: str | None = None
     name = "fixed"
 
     def __post_init__(self) -> None:
@@ -20,7 +22,7 @@ class FixedSizeChunker:
             raise ValueError("Require chunk_size > 0 and 0 <= chunk_overlap < chunk_size")
 
     def configuration(self) -> dict[str, str | int]:
-        return {
+        configuration: dict[str, str | int] = {
             "chunker": self.name,
             "version": 2,
             "processing_version": "nfc-nul-markdown-headings-v2",
@@ -28,6 +30,9 @@ class FixedSizeChunker:
             "chunk_size": self.chunk_size,
             "chunk_overlap": self.chunk_overlap,
         }
+        if self.figure_processing is not None:
+            configuration["figure_processing"] = self.figure_processing
+        return configuration
 
     def config_hash(self) -> str:
         payload = json.dumps(self.configuration(), sort_keys=True, separators=(",", ":"))

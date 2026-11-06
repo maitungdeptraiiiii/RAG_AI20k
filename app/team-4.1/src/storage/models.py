@@ -6,7 +6,9 @@ from sqlalchemy import (
     Column,
     Date,
     DateTime,
+    Float,
     ForeignKey,
+    Index,
     Integer,
     MetaData,
     PrimaryKeyConstraint,
@@ -15,7 +17,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 
 metadata = MetaData()
 
@@ -71,4 +73,37 @@ chunk_embeddings = Table(
     Column("embedding_model", Text),
     Column("embedding", Vector(EMBEDDING_DIM), nullable=False),
     PrimaryKeyConstraint("chunk_id", "embedding_model", name="pk_chunk_embeddings"),
+)
+
+# Hình của tài liệu; không phụ thuộc chunk config. Cũng là cache VLM (xem migration 0003)
+figures = Table(
+    "figures",
+    metadata,
+    Column("figure_id", Text, primary_key=True),
+    Column("doc_id", Text, ForeignKey("documents.doc_id", ondelete="CASCADE"), nullable=False),
+    Column("pdf_page", Integer, nullable=False),
+    Column("bbox", ARRAY(Float), nullable=False),
+    Column("image_path", Text, nullable=False),
+    Column("image_sha256", CHAR(64), nullable=False),
+    Column("callouts", JSONB, nullable=False),
+    Column("callout_issues", JSONB, nullable=False),
+    Column("description", JSONB, nullable=False),
+    Column("status", Text, nullable=False, server_default="draft"),
+    Column("vlm_model", Text, nullable=False),
+    Column("prompt_version", Text, nullable=False),
+    Index("ix_figures_description_cache", "image_sha256", "prompt_version", "vlm_model"),
+)
+
+# Từ điển icon của tài liệu; tên và mô tả lấy từ bảng trong tài liệu, không qua VLM
+icons = Table(
+    "icons",
+    metadata,
+    Column("icon_id", Text, primary_key=True),
+    Column("doc_id", Text, ForeignKey("documents.doc_id", ondelete="CASCADE"), nullable=False),
+    Column("phash", Text, nullable=False),
+    Column("image_path", Text, nullable=False),
+    Column("name_vi", Text, nullable=False),
+    Column("description_vi", Text, nullable=False),
+    Column("occurrences", JSONB, nullable=False),
+    Column("callout_refs", JSONB, nullable=False),
 )

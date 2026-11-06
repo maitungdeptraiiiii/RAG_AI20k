@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
@@ -13,6 +15,7 @@ from src.domain.documents import RetrievalMethod
 from src.domain.evaluation import MAX_RUN_HITS
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"  # Dùng chung cho embedding và LLM
+_PROMPT_HEADER_COMMENT = re.compile(r"\A\s*<!--.*?-->\s*", re.DOTALL)
 
 
 class Settings(BaseSettings):
@@ -69,6 +72,56 @@ def load_retrieval_config(path: Path) -> RetrievalConfig:
     with path.open(encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
     return RetrievalConfig.model_validate(data.get("retrieval") or {})
+
+
+class FigureConfig(BaseModel):
+    """Mục `ingestion.figures` trong configs/*.yaml."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    enabled: bool = False
+    prompt: Path = Path("prompts/figure.v1.md")  # Tương đối theo thư mục file config
+    vlm_model: str | None = None  # None: dùng LLM_MODEL. Model trả lời có thể yếu về đọc hình
+    min_size_pt: float = Field(default=40, gt=0)  # Bỏ cụm nét nhỏ hơn: icon lẻ, dấu gạch
+    bbox_padding_pt: float = Field(default=15, ge=0)
+    render_dpi: int = Field(default=200, ge=72)
+    margin_top_pt: float = Field(default=30, ge=0)  # Dải header, footer không chứa hình
+    margin_bottom_pt: float = Field(default=34, ge=0)
+    vlm_workers: int = Field(default=4, ge=1)  # Gọi song song; PDF có vài chục hình
+
+
+class IngestionConfig(BaseModel):
+    """Mục `ingestion` trong configs/*.yaml."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    chunker: Literal["fixed"] = "fixed"
+    chunk_size: int = 800
+    chunk_overlap: int = 100
+    figures: FigureConfig = FigureConfig()
+
+
+def load_ingestion_config(path: Path, default_vlm_model: str = "") -> IngestionConfig:
+    """Prompt tính theo thư mục file config; `figures.vlm_model` đã chốt, mặc định `LLM_MODEL`."""
+    with path.open(encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
+    config = IngestionConfig.model_validate(data.get("ingestion") or {})
+    model = config.figures.vlm_model or default_vlm_model
+    if config.figures.enabled and not model:
+        raise ValueError("ingestion.figures cần vlm_model hoặc LLM_MODEL, hoặc enabled: false")
+    figures = config.figures.model_copy(
+        update={"prompt": path.parent / config.figures.prompt, "vlm_model": model}
+    )
+    return config.model_copy(update={"figures": figures})
+
+
+def load_prompt(path: Path) -> tuple[str, str]:
+    """Trả (version, template). version = tên file bỏ đuôi (`answer.v2`).
+
+    Bỏ comment HTML đầu file: đó là ghi chú cho người sửa prompt, không gửi cho LLM.
+    """
+    text = path.read_text(encoding="utf-8")
+    return path.stem, _PROMPT_HEADER_COMMENT.sub("", text, count=1)
 
 
 class GenerationConfig(BaseModel):

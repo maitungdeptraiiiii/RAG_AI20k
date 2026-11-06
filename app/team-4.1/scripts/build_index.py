@@ -22,23 +22,10 @@ from src.core.config import get_settings
 from src.core.errors import RetrievalError
 from src.indexing.vector import VectorIndexer
 from src.indexing.vector_store import PgVectorStore
-from src.ingestion.chunkers.fixed import FixedSizeChunker
+from src.ingestion.wiring import make_chunker
 from src.retrieval.embedder import make_embedder
 from src.storage.db import make_engine, make_session_factory
 from src.storage.repositories.documents import PostgresDocumentStore
-
-
-def chunk_config_hash(config_path: Path) -> str:
-    """Hash chunk config giống scripts.ingest tạo ra với cùng file config."""
-    config = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
-    ingestion = config.get("ingestion") or {}
-    if ingestion.get("chunker", "fixed") != "fixed":
-        raise ValueError("Tuần 1 chỉ có fixed chunker")
-    chunker = FixedSizeChunker(
-        chunk_size=ingestion.get("chunk_size", 800),
-        chunk_overlap=ingestion.get("chunk_overlap", 100),
-    )
-    return chunker.config_hash()
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -52,7 +39,9 @@ def main(argv: list[str] | None = None) -> int:
         print("cần DATABASE_URL trong .env", file=sys.stderr)
         return 1
     try:
-        config_hash = chunk_config_hash(args.config)
+        config_hash = make_chunker(
+            settings.model_copy(update={"config_path": args.config})
+        ).config_hash()
     except (OSError, ValueError, yaml.YAMLError) as e:
         print(f"không đọc được config: {e}", file=sys.stderr)
         return 1

@@ -9,7 +9,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-CONTRACT_VERSION = "2.0"
+CONTRACT_VERSION = "2.1"
 
 DOC_ID_PATTERN = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
 CHUNK_ID_PATTERN = r"^[a-z0-9-]+#[0-9a-f]{8}#\d{5}$"
@@ -62,6 +62,13 @@ class Document(_Frozen):
     license_note: str = ""
 
 
+class TextBlock(_Frozen):
+    """Các đoạn cùng đề mục hoặc một nhóm của bảng; `header` là ngữ cảnh, lặp lại ở mỗi chunk."""
+
+    header: str
+    rows: list[str]
+
+
 class PageText(_Frozen):
     """A physical PDF page, or a Markdown region with one full heading path."""
 
@@ -71,6 +78,7 @@ class PageText(_Frozen):
     section_id: str | None = Field(default=None, pattern=SECTION_ID_PATTERN)
     warnings: list[str] = Field(default_factory=list)
     text: str
+    blocks: list[TextBlock] = Field(default_factory=list)  # Nội dung theo cấu trúc, nếu parser có
 
 
 class ParsedDocument(_Frozen):

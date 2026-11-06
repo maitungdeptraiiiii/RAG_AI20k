@@ -54,6 +54,7 @@ Khớp 1-1 với mục trong [sources.yaml](../../../data/team-4.1/manifest/sour
 - PDF: một `PageText` mỗi trang, `page` là **số trang vật lý 1-based** (trang đầu file = 1). Số in trên trang nếu khác thì để vào `page_label`.
 - Markdown: một `PageText` mỗi heading cấp 1, `page = null`, `section_path = ["Heading 1", "Heading 2", ...]`.
 - Text chuẩn hóa **Unicode NFC** (tiếng Việt dựng sẵn). Không lowercase, không bỏ dấu — tokenize là việc của Retrieval.
+- `blocks` (optional, từ contract 2.1): `StructuredPDFParser` trả nội dung thành các `TextBlock`, gồm đoạn cùng đề mục hoặc một nhóm của bảng. `header` là ngữ cảnh (chương, đề mục, tiêu đề bảng), `rows` là các dòng tự đủ nghĩa. `PDFParser` và Markdown để rỗng.
 
 ### 3.3 `Chunk`
 
@@ -63,7 +64,7 @@ Khớp 1-1 với mục trong [sources.yaml](../../../data/team-4.1/manifest/sour
 | `page_start`, `page_end` | Có cả hai hoặc không có cả hai; chunk vắt qua trang thì `page_end > page_start` |
 | `section_path` | Bắt buộc nếu không có trang |
 | `doc_type`, `model`, `model_year`, `language` | Copy từ `Document` để filter không cần join |
-| `chunker` | `fixed`: text tài liệu. `figure_vlm`: mô tả hình do AI sinh, xem mục 3.5 |
+| `chunker` | `fixed`, `structured`: text tài liệu (`structured` cắt theo `blocks`, mỗi chunk lặp lại `header`). `figure_vlm`: mô tả hình do AI sinh, xem mục 3.5 |
 
 Ví dụ (1 dòng JSONL):
 

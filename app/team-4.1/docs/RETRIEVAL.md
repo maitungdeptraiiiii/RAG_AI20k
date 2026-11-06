@@ -65,6 +65,4 @@ Tuần 1 chỉ có `doc_ids`. Các trường `doc_type`, `model`, `model_year`, 
 
 Thấy trên tài liệu Theon, sẽ cải thiện ở các tuần sau:
 
-- Text trích từ PDF đôi khi tách dấu tiếng Việt (`N ếu`, `s ự`), làm BM25 khớp kém hơn.
-- Header và số trang lẫn vào đầu chunk (`BẢO DƯỠNG VÀ ĐIỀU CHỈNH ĐỊNH KỲ 52 ...`).
-- Bảng thông số bị chunk thành dãy số liền nhau: câu hỏi tra số liệu xếp hạng thấp (câu áp suất lốp ở hạng 4 với hybrid, ngoài top 5 với BM25/dense riêng lẻ).
+- Chunker `fixed` (pypdf): text đôi khi tách dấu tiếng Việt (`N ếu`, `s ự`), header và số trang lẫn vào đầu chunk, bảng thành dãy số liền nhau. Chunker `structured` (mặc định) xử lý ba lỗi này; `fixed` giữ để tái lập snapshot cũ.

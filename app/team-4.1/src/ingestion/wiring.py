@@ -7,13 +7,17 @@ from collections.abc import Callable
 from src.core.config import IngestionConfig, Settings, load_ingestion_config, load_prompt
 from src.domain.ports import DocumentStore, ImageDescriber
 from src.ingestion.chunkers.fixed import FixedSizeChunker
+from src.ingestion.chunkers.structured import StructuredChunker
 from src.ingestion.figures import FigureProcessor, figure_processing_key
+from src.ingestion.parsers.markdown import MarkdownParser
+from src.ingestion.parsers.pdf_structured import StructuredPDFParser
 from src.ingestion.pipeline import IngestionPipeline
 
 
 def _chunker(config: IngestionConfig) -> FixedSizeChunker:
     figures = config.figures
-    return FixedSizeChunker(
+    chunker = StructuredChunker if config.chunker == "structured" else FixedSizeChunker
+    return chunker(
         chunk_size=config.chunk_size,
         chunk_overlap=config.chunk_overlap,
         figure_processing=(
@@ -46,4 +50,8 @@ def build_ingestion(
             store=store,
             output_dir=settings.data_dir / "processed",
         )
-    return IngestionPipeline(store, _chunker(config), figures=processor)
+    parsers = None
+    if config.chunker == "structured":
+        pdf = StructuredPDFParser(figures.margin_top_pt, figures.margin_bottom_pt)
+        parsers = (pdf, MarkdownParser())
+    return IngestionPipeline(store, _chunker(config), parsers, figures=processor)

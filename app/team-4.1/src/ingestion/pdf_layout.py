@@ -17,6 +17,7 @@ THIN_PT = 2  # Nét kẻ bảng: một chiều không quá 2pt
 SNAP_PT = 2  # Gộp các tọa độ đường kẻ gần nhau
 BUCKET_PT = 50  # Ô lưới không gian khi gom nét kẻ thành khung bảng
 LEGEND = re.compile(r"^([A-Z]|\d{1,2})\.\s+(.+)$")
+LABEL = re.compile(r"^([A-Z]|\d{1,2})$")  # Nhãn đơn lẻ trong hình: `A`, `12`
 
 
 def grow(rect: pymupdf.Rect, distance: float) -> pymupdf.Rect:

@@ -95,7 +95,7 @@ class IngestionConfig(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    chunker: Literal["fixed"] = "fixed"
+    chunker: Literal["fixed", "structured"] = "fixed"
     chunk_size: int = 800
     chunk_overlap: int = 100
     figures: FigureConfig = FigureConfig()

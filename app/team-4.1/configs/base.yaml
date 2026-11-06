@@ -1,6 +1,6 @@
 # Config mặc định. Mỗi lần chạy evaluation ghi lại file config cùng commit và snapshot.
 ingestion:
-  chunker: fixed
+  chunker: structured    # fixed: tái lập snapshot cũ; structured: PyMuPDF, theo đề mục và bảng
   chunk_size: 800        # ký tự
   chunk_overlap: 100
   figures:               # Tìm hình trong PDF và mô tả bằng VLM lúc ingest (cần LLM_*)

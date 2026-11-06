@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -39,6 +38,7 @@ from src.ingestion.icons import (
 )
 from src.ingestion.normalize import normalize_text
 from src.ingestion.pdf_layout import (
+    LABEL,
     LEGEND,
     TABLE_PAD_PT,
     PageLayout,
@@ -52,7 +52,6 @@ from src.ingestion.pdf_layout import (
 PROCESSING_VERSION = "figure-v2"  # Đổi cách tìm hoặc tạo chunk thì tăng để ra config hash mới
 MERGE_GAP_PT = 5  # Sơ đồ vector hay bị tách thành nhiều cụm sát nhau
 FULL_WIDTH_RATIO = 0.8  # Nét thẳng gần hết bề ngang là đường kẻ trang, không phải hình
-LABEL = re.compile(r"^([A-Z]|\d{1,2})$")
 
 
 def _merge(rects: list[pymupdf.Rect]) -> list[pymupdf.Rect]:

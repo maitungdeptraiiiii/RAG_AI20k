@@ -2,9 +2,10 @@
 
 import hashlib
 import json
+from collections.abc import Iterator
 from dataclasses import dataclass
 
-from src.domain.documents import Chunk, ParsedDocument
+from src.domain.documents import Chunk, PageText, ParsedDocument
 
 
 @dataclass(frozen=True)
@@ -38,38 +39,42 @@ class FixedSizeChunker:
         payload = json.dumps(self.configuration(), sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:8]
 
+    def _contents(self, page: PageText) -> Iterator[str]:
+        start = 0
+        while start < len(page.text):
+            end = min(start + self.chunk_size, len(page.text))
+            content = page.text[start:end]
+            if content.strip():
+                yield content
+            if end == len(page.text):
+                break
+            start = end - self.chunk_overlap
+
     def chunk(self, parsed: ParsedDocument) -> list[Chunk]:
         result: list[Chunk] = []
         config_hash = self.config_hash()
         document = parsed.document
         for page in parsed.pages:
-            start = 0
-            while start < len(page.text):
-                end = min(start + self.chunk_size, len(page.text))
-                content = page.text[start:end]
-                if content.strip():
-                    seq = len(result)
-                    if seq > 99999:
-                        raise ValueError("Document exceeds the contract's 5-digit chunk sequence")
-                    result.append(
-                        Chunk(
-                            chunk_id=f"{document.doc_id}#{config_hash}#{seq:05d}",
-                            doc_id=document.doc_id,
-                            seq=seq,
-                            text=content,
-                            page_start=page.page,
-                            page_end=page.page,
-                            section_path=page.section_path,
-                            section_id=page.section_id,
-                            chunker=self.name,
-                            chunk_config_hash=config_hash,
-                            doc_type=document.doc_type,
-                            model=document.model,
-                            model_year=document.model_year,
-                            language=document.language,
-                        )
+            for content in self._contents(page):
+                seq = len(result)
+                if seq > 99999:
+                    raise ValueError("Document exceeds the contract's 5-digit chunk sequence")
+                result.append(
+                    Chunk(
+                        chunk_id=f"{document.doc_id}#{config_hash}#{seq:05d}",
+                        doc_id=document.doc_id,
+                        seq=seq,
+                        text=content,
+                        page_start=page.page,
+                        page_end=page.page,
+                        section_path=page.section_path,
+                        section_id=page.section_id,
+                        chunker=self.name,
+                        chunk_config_hash=config_hash,
+                        doc_type=document.doc_type,
+                        model=document.model,
+                        model_year=document.model_year,
+                        language=document.language,
                     )
-                if end == len(page.text):
-                    break
-                start = end - self.chunk_overlap
+                )
         return result

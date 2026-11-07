@@ -10,13 +10,11 @@ import yaml
 from scripts.scape.common.catalog import SourceEntry, write_source_manifest
 from scripts.scape.common.http import download_source, is_vinfast_url
 from scripts.scape.common.paths import source_path
+from src.core.config import get_settings
 from src.domain.documents import Document
 from src.ingestion.validate import SUPPORTED_SUFFIXES
 
 APP_DIR = Path(__file__).resolve().parents[1]
-REPO_DIR = APP_DIR.parents[1]
-DEFAULT_MANIFEST = REPO_DIR / "data/team-4.1/manifest/sources.yaml"
-DEFAULT_DATA_DIR = REPO_DIR / "data/team-4.1"
 
 
 def _local_path(data_dir: Path, source: dict) -> Path:
@@ -38,15 +36,20 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Download official VinFast sources and populate checksum metadata"
     )
-    parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
-    parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
+    parser.add_argument("--manifest", type=Path, help="Default: DATA_DIR/manifest/sources.yaml")
+    parser.add_argument("--data-dir", type=Path, help="Override DATA_DIR from settings")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    manifest_path = args.manifest if args.manifest.is_absolute() else APP_DIR / args.manifest
-    data_dir = args.data_dir if args.data_dir.is_absolute() else APP_DIR / args.data_dir
+    configured = args.data_dir or get_settings().data_dir
+    data_dir = configured if configured.is_absolute() else APP_DIR / configured
+    manifest_path = (
+        (args.manifest if args.manifest.is_absolute() else APP_DIR / args.manifest)
+        if args.manifest
+        else data_dir / "manifest/sources.yaml"
+    )
     payload = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
     if isinstance(payload, dict) and "discovery" in payload:
         raise ValueError("Use scripts.scrape sales/warranty collect for combined catalogs")
@@ -101,6 +104,7 @@ def main(argv: list[str] | None = None) -> int:
         Document.model_validate(source)
         write_source_manifest(manifest_path, payload)
         print(f"downloaded {doc_id}: {local_path} sha256={checksum} retrieved_at={retrieved_at}")
+    return 0
 
 
 if __name__ == "__main__":

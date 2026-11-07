@@ -11,9 +11,8 @@ from pathlib import Path
 
 import yaml
 
-from scripts.scape.common.catalog import write_source_manifest
+from scripts.scape.common.catalog import SourceEntry, write_source_manifest
 from scripts.scape.common.paths import artifact_path
-from scripts.scape.inputs import load_manifest
 from src.domain.documents import DOC_ID_PATTERN, Document
 from src.ingestion.validate import checksum_file
 
@@ -101,10 +100,26 @@ def validate_survey(payload: dict) -> dict:
 def load_documents(path: Path) -> dict:
     if not path.exists():
         return {"sources": []}
-    documents = load_manifest(path)
-    if any(doc.doc_type != "manual" or doc.format not in {"pdf", "markdown"} for doc in documents):
+    payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if (
+        not isinstance(payload, dict)
+        or set(payload) != {"sources"}
+        or not isinstance(payload["sources"], list)
+    ):
+        raise ValueError("manuals.yaml must contain only a sources list")
+    entries = [SourceEntry.model_validate(item) for item in payload["sources"]]
+    if any(entry.checksum_sha256 is None or entry.retrieved_at is None for entry in entries):
+        raise ValueError(
+            "manuals.yaml only registers completed documents; "
+            "pending entries belong in manual_survey.yaml"
+        )
+    if any(doc.doc_type != "manual" or doc.format not in {"pdf", "markdown"} for doc in entries):
         raise ValueError("manuals.yaml only accepts PDF/Markdown manual documents")
-    return {"sources": [doc.model_dump(mode="json", exclude_unset=True) for doc in documents]}
+    if len({doc.doc_id for doc in entries}) != len(entries):
+        raise ValueError("Duplicate manual doc_id")
+    if len({doc.checksum_sha256 for doc in entries}) != len(entries):
+        raise ValueError("Duplicate manual checksum")
+    return payload
 
 
 def migrate_artifact(old: Path, new: Path, expected: str | None) -> None:

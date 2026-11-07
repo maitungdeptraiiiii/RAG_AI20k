@@ -144,6 +144,8 @@ HTML ghép thành một `.md` trong `raw/manuals/html/`. JSON từng chương ch
 trong `processed/manuals/cache/`, không đi qua ingestion. Không dùng `derived/`
 cho nhóm hướng dẫn. Report từng lượt ở `processed/manuals/<run_id>/report.json`.
 Giữ nguyên tài liệu đã đăng ký khi lần thu thập mới lỗi hoặc đổi checksum.
+`manuals.yaml` chỉ chứa tài liệu hoàn tất. Mục pending thuộc `manual_survey.yaml`;
+collector từ chối catalog chưa hoàn tất trước khi thu thập, không lọc bỏ rồi ghi đè nguồn.
 PDF tối đa 200 MB có thể thu thập bằng CLI manuals. Tải bằng collector trước,
 sau đó ingest file local.
 
@@ -161,6 +163,8 @@ python -m scripts.ingest --manifest ../../data/team-4.1/manifest/sources.yaml
 Downloader và ingestion dùng chung resolver đường dẫn. Checksum và thời điểm tải
 được cập nhật sau mỗi tài liệu thành công; nguồn thay đổi checksum cần được kiểm
 tra và đăng ký phiên bản mới.
+`download_sources` đọc `DATA_DIR` qua settings; `--data-dir` ghi đè cấu hình.
+Nếu không truyền `--manifest`, catalog mặc định là `DATA_DIR/manifest/sources.yaml`.
 
 ### Sổ bảo hành: catalog gộp, đầu ra chỉ PDF
 

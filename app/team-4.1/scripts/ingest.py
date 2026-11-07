@@ -11,11 +11,10 @@ import yaml
 from dotenv import dotenv_values
 from sqlalchemy.exc import SQLAlchemyError
 
+from scripts.scape.inputs import load_local_inputs
 from src.domain.documents import Document
 from src.ingestion.chunkers.fixed import FixedSizeChunker
 from src.ingestion.export import export_snapshot
-from src.ingestion.fetchers.http import fetch_source
-from src.ingestion.manifest import load_manifest, source_path
 from src.ingestion.pipeline import IngestionPipeline
 from src.ingestion.validate import SUPPORTED_SUFFIXES, checksum_file
 from src.storage.db import make_engine, make_session_factory
@@ -59,7 +58,6 @@ def build_parser() -> argparse.ArgumentParser:
     mode.add_argument("--file", type=Path, help="Local PDF/Markdown, paired with --metadata")
     mode.add_argument("--export-only", action="store_true", help="Export the existing DB corpus")
     parser.add_argument("--metadata", type=Path, help="YAML/JSON Document metadata for --file")
-    parser.add_argument("--fetch", action="store_true", help="Download manifest sources to raw/")
     parser.add_argument(
         "--update-metadata",
         action="store_true",
@@ -74,8 +72,6 @@ def build_parser() -> argparse.ArgumentParser:
 def run(args: argparse.Namespace) -> int:
     if bool(args.file) != bool(args.metadata):
         raise ValueError("--file and --metadata must be supplied together")
-    if args.fetch and not args.manifest:
-        raise ValueError("--fetch requires --manifest")
     if args.update_metadata and args.export_only:
         raise ValueError("--update-metadata requires --file or --manifest")
     environment = dict(dotenv_values(_app_path(args.env_file))) | dict(os.environ)
@@ -94,25 +90,23 @@ def run(args: argparse.Namespace) -> int:
         chunk_overlap=ingestion.get("chunk_overlap", 100),
     )
     data_dir = _app_path(args.data_dir or environment.get("DATA_DIR") or "../../data/team-4.1")
+    if args.manifest:
+        inputs = load_local_inputs(_app_path(args.manifest), data_dir)
+        if not inputs:
+            raise ValueError(
+                "Manifest is empty or has no downloaded sources; "
+                "run the collector or use --file with --metadata"
+            )
+    elif args.file:
+        path = _app_path(args.file)
+        inputs = [(path, _upload_document(path, _app_path(args.metadata)))]
+    else:
+        inputs = []
     engine = make_engine(database_url)
     try:
         store = PostgresDocumentStore(make_session_factory(engine))
         pipeline = IngestionPipeline(store, chunker)
-        if args.manifest:
-            documents = load_manifest(_app_path(args.manifest))
-            if not documents:
-                raise ValueError(
-                    "Manifest is empty; add verified sources or use --file with --metadata"
-                )
-            inputs = [(source_path(data_dir / "raw", doc), doc) for doc in documents]
-        elif args.file:
-            path = _app_path(args.file)
-            inputs = [(path, _upload_document(path, _app_path(args.metadata)))]
-        else:
-            inputs = []
         for path, document in inputs:
-            if args.fetch:
-                fetch_source(document, path)
             result = pipeline.ingest(path, document, update_metadata=args.update_metadata)
             print(
                 json.dumps(

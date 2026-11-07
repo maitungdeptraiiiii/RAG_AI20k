@@ -33,15 +33,21 @@ python -m alembic upgrade head
 ## 2. Tạo dữ liệu mẫu
 
 ```bash
-python -m scripts.ingest --manifest ../../data/team-4.1/manifest/sample.yaml --fetch
+python -m scripts.download_sources --manifest ../../data/team-4.1/manifest/sample.yaml
+python -m scripts.ingest --manifest ../../data/team-4.1/manifest/sample.yaml
 python -m scripts.build_index
 ```
 
-`ingest` tải PDF, kiểm tra checksum, chunk, ghi DB và export snapshot ra `data/team-4.1/processed/`; in ra `"num_chunks": 127` và `"snapshot_id": "snap-20261102-e41ee057"`. Hai cảnh báo `Empty source unit 2/6` là trang ảnh, bình thường.
+`download_sources` tải PDF vào `raw/manuals/pdf/` và kiểm tra checksum.
+`ingest` đọc file local, kiểm tra checksum, chunk, ghi DB và export snapshot ra
+`data/team-4.1/processed/`; in ra `"num_chunks": 127` và
+`"snapshot_id": "snap-20261102-e41ee057"`. Hai cảnh báo `Empty source unit 2/6`
+là trang ảnh, bình thường. Ingestion không tải mạng; tùy chọn `--fetch` đã bỏ.
 
 `build_index` embed chunk vào pgvector; in ra `127/127 chunk có vector`.
 
-Chạy lại hai lệnh không tạo dữ liệu trùng và không gọi API embed lại.
+Chạy lại các lệnh không tạo dữ liệu trùng; file PDF hợp lệ được giữ nguyên và
+không gọi API embed lại.
 
 ## 3. Kiểm tra
 

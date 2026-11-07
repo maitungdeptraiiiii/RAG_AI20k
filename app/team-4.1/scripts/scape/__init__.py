@@ -1,1 +1,1 @@
-"""Các scraper theo nhóm dữ liệu, được gọi qua scripts.scrape."""
+"""Collectors exposed by python -m scripts.scrape."""

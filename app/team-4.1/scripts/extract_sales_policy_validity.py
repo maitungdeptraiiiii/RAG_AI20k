@@ -28,6 +28,11 @@ import yaml
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
+from scripts.scape.common.paths import source_path
+from scripts.scape.sales.schema import SalesManifest, SalesSource, load_sales_manifest
+from src.core.config import get_settings
+from src.ingestion.validate import checksum_file
+
 APP_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = APP_DIR.parents[1] / "data/team-4.1"
 MANIFEST = DATA_DIR / "manifest/sales_policies.yaml"
@@ -73,9 +78,7 @@ SECTION_RE = re.compile(
 UNNUMBERED_SECTIONS = {
     "nguyen tac ap dung cac chinh sach": "Nguyên tắc áp dụng các chính sách",
     "thoi gian ap dung chinh sach": "Thời gian áp dụng chính sách",
-    "chinh sach duoc tai tro va thuc hien boi": (
-        "Chính sách được tài trợ và thực hiện bởi"
-    ),
+    "chinh sach duoc tai tro va thuc hien boi": ("Chính sách được tài trợ và thực hiện bởi"),
 }
 
 TRIGGER_PHRASES = (
@@ -458,6 +461,9 @@ def _extract_document(item: dict) -> dict:
     if not pdf_path.is_file():
         result["error"] = f"PDF does not exist: {pdf_path}"
         return result
+    if checksum_file(pdf_path) != item.get("checksum_sha256"):
+        result["error"] = "PDF checksum differs from the catalog; collect or inspect the source"
+        return result
     try:
         reader = PdfReader(pdf_path)
         pages: list[str] = []
@@ -487,7 +493,9 @@ def _extract_document(item: dict) -> dict:
 
 
 def _merge_previous_review(new_document: dict, old_document: dict | None) -> dict:
-    if not old_document:
+    if not old_document or old_document.get("checksum_sha256") != new_document.get(
+        "checksum_sha256"
+    ):
         return new_document
     old_periods = {
         period.get("period_id"): period
@@ -530,10 +538,23 @@ def _merge_previous_review(new_document: dict, old_document: dict | None) -> dic
 
 
 def extract(year: int, doc_id: str | None, limit: int | None) -> int:
-    manifest = _load_yaml(MANIFEST)
-    documents = manifest.get("documents")
-    if not isinstance(documents, list):
-        raise ValueError(f"Invalid documents list in {MANIFEST}")
+    catalog = load_sales_manifest(MANIFEST)
+    documents = []
+    for source in catalog.sources:
+        occurrences = catalog.discovery.documents[source.doc_id].occurrences
+        location = next((row for row in occurrences if row.archive_year == year), None)
+        if location is None:
+            continue
+        documents.append(
+            source.model_dump(mode="json")
+            | {
+                "archive_year": year,
+                "local_path": str(source_path(DATA_DIR / "raw", source).relative_to(DATA_DIR)),
+                "status": "downloaded"
+                if source.checksum_sha256 and source.retrieved_at
+                else "pending",
+            }
+        )
     selected = [
         item
         for item in documents
@@ -801,41 +822,35 @@ def apply_review(year: int, doc_id: str | None, dry_run: bool) -> int:
     if not review_documents:
         raise ValueError("No documents are marked review_status: reviewed")
 
-    approved_by_id: dict[str, list[dict]] = {}
-    for item in review_documents:
-        approved_by_id[str(item["doc_id"])] = _validated_reviewed_periods(item)
-
     manifest = _load_yaml(MANIFEST)
-    manifest_documents = manifest.get("documents")
-    if not isinstance(manifest_documents, list):
-        raise ValueError(f"Invalid documents list in {MANIFEST}")
-    found: set[str] = set()
-    applied_at = _now()
-    for item in manifest_documents:
-        if not isinstance(item, dict) or item.get("doc_id") not in approved_by_id:
-            continue
-        item["validity_review_status"] = "reviewed"
-        item["validity_reviewed_at"] = applied_at
-        item["effective_periods"] = approved_by_id[str(item["doc_id"])]
-        found.add(str(item["doc_id"]))
-    missing = set(approved_by_id) - found
-    if missing:
-        raise ValueError(f"Reviewed doc_id missing from manifest: {', '.join(sorted(missing))}")
+    SalesManifest.model_validate(manifest)
+    sources = {source["doc_id"]: source for source in manifest["sources"]}
+    approved_by_id = {}
+    for document in review_documents:
+        identity = document["doc_id"]
+        source = sources.get(identity)
+        if source is None or source["checksum_sha256"] != document.get("checksum_sha256"):
+            raise ValueError(f"Reviewed checksum no longer matches the source: {identity}")
+        path = source_path(DATA_DIR / "raw", SalesSource.model_validate(source))
+        if not path.is_file() or checksum_file(path) != source["checksum_sha256"]:
+            raise ValueError(f"PDF is missing or changed since review: {identity}")
+        approved_by_id[identity] = _validated_reviewed_periods(document)
 
     period_count = sum(len(periods) for periods in approved_by_id.values())
     if dry_run:
-        print(
-            f"Dry run OK: {len(approved_by_id)} documents and {period_count} reviewed periods "
-            "would be applied"
-        )
+        print(f"Dry run OK: {len(approved_by_id)} documents and {period_count} reviewed periods")
         return 0
-
-    _write_yaml(
-        MANIFEST,
-        manifest,
-        "# PDF chính sách bán hàng ô tô VinFast; "
-        "năm là nhóm trên website, không phải ngày hiệu lực.",
-    )
+    applied_at = _now()
+    manifest.setdefault("validity", {})
+    for identity, periods in approved_by_id.items():
+        manifest["validity"][identity] = {
+            "checksum_sha256": sources[identity]["checksum_sha256"],
+            "validity_review_status": "reviewed",
+            "validity_reviewed_at": applied_at,
+            "effective_periods": periods,
+        }
+    SalesManifest.model_validate(manifest)
+    _write_yaml(MANIFEST, manifest, "# Catalog PDF chính sách bán hàng; thời hạn trong validity.")
     print(f"Applied {period_count} periods to {len(approved_by_id)} documents in {MANIFEST}")
     return 0
 
@@ -864,7 +879,14 @@ def main() -> int:
     review_parser.add_argument("--year", type=int, default=2026)
     review_parser.add_argument("--doc-id", help="Review one document")
 
+    for command in (extract_parser, apply_parser, review_parser):
+        command.add_argument("--data-dir", type=Path, help="Override DATA_DIR")
     args = parser.parse_args()
+    global DATA_DIR, MANIFEST, REVIEW_FILE
+    configured = args.data_dir or get_settings().data_dir
+    DATA_DIR = configured if configured.is_absolute() else APP_DIR / configured
+    MANIFEST = DATA_DIR / "manifest/sales_policies.yaml"
+    REVIEW_FILE = DATA_DIR / "manifest/sales_policy_validity_review.yaml"
     if args.action == "extract":
         if args.limit is not None and args.limit < 1:
             parser.error("--limit must be at least 1")

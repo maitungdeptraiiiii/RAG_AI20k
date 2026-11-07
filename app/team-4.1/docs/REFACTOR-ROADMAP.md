@@ -67,7 +67,7 @@ load_retrievers (chỉ đọc) ──► BM25 từ snapshot · dense từ pgvect
 
 - [x] [`export.py`](../src/ingestion/export.py): tính `chunks_sha256` một lần; bỏ key trùng (đã có trong `**identity`)
 - [x] [`export.py`](../src/ingestion/export.py): bỏ lọc lại chunk theo config hash (`read_snapshot` đã lọc)
-- [x] Map suffix ↔ format chỉ ở `validate.SUPPORTED_SUFFIXES`; [`scripts/ingest.py`](../scripts/ingest.py) và [`manifest.py`](../src/ingestion/manifest.py) import từ đó
+- [x] Map suffix ↔ format chỉ ở `validate.SUPPORTED_SUFFIXES`; [`scripts/ingest.py`](../scripts/ingest.py) và [`paths.py`](../scripts/scape/common/paths.py) import từ đó
 - [x] Chuyển khai báo bảng `chunk_embeddings` từ [`vector_store.py`](../src/indexing/vector_store.py) sang [`storage/models.py`](../src/storage/models.py)
 - [x] Model / số chiều / base URL embedding mặc định chỉ khai báo trong `Settings`; bỏ `DEFAULT_MODEL`, `DEFAULT_DIM`, `OPENROUTER_BASE_URL` trùng trong [`embedder.py`](../src/retrieval/embedder.py) (migration `0002` giữ hằng riêng — migration phải bất biến)
 - [x] `DocumentWriteResult` trả `status` (`stored` / `duplicate` / `rechunked` / `metadata_updated`) thay cho 3 boolean; [`pipeline.py`](../src/ingestion/pipeline.py) dùng thẳng

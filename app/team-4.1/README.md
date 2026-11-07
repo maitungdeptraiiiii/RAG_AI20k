@@ -34,8 +34,7 @@ app/team-4.1/
 │   ├── domain/                 # Model thuần, không import layer nào khác
 │   │   ├── documents.py        # Document, Chunk, Provenance
 │   │   └── citations.py
-│   ├── ingestion/              # fetch → parse → validate → chunk
-│   │   ├── fetchers/
+│   ├── ingestion/              # file local → validate → parse → chunk
 │   │   ├── parsers/            # pdf, markdown; html, csv (tuần 2)
 │   │   ├── chunkers/           # fixed-size; table-aware (tuần 3)
 │   │   ├── validate.py
@@ -53,7 +52,19 @@ app/team-4.1/
 │       ├── deps.py
 │       ├── routes/             # chat.py, ingest.py
 │       └── schemas/            # Request/response Pydantic (tách khỏi domain)
-├── scripts/                    # CLI: ingest, build_index, run_retrieval, ask, run_eval
+├── scripts/
+│   ├── scrape.py               # CLI thu thập 4 nhóm
+│   ├── ingest.py               # Ghép adapter file local với pipeline
+│   └── scape/
+│       ├── inputs.py           # Catalog → (Path, Document), chỉ đọc local
+│       ├── common/             # HTTP, SourceEntry, catalog atomic, đường dẫn raw
+│       │   ├── http.py
+│       │   ├── catalog.py
+│       │   └── paths.py
+│       ├── brochures.py
+│       ├── manuals/            # cli.py, api.py, discovery.py, pdf.py, html.py, storage.py
+│       ├── warranty/           # cli.py, schema.py, discovery.py, download.py
+│       └── sales/              # cli.py, schema.py, discovery.py, download.py
 ├── configs/
 │   ├── base.yaml               # Chunking, top_k, RRF, generation
 │   └── prompts/answer.v1.md    # Prompt có version
@@ -75,11 +86,22 @@ ingestion ─► indexing              ─► storage ─► domain
 
 Thư mục liên quan ở cấp repo:
 
-- [data/team-4.1/manifest/sources.yaml](../../data/team-4.1/manifest/sources.yaml): danh sách nguồn (commit). Tài liệu gốc để trong `data/team-4.1/raw/`, đã gitignore.
+- [data/team-4.1/manifest/brochures.yaml](../../data/team-4.1/manifest/brochures.yaml): brochure PDF riêng; chạy `python -m scripts.scrape brochures`.
+- [data/team-4.1/manifest/manuals.yaml](../../data/team-4.1/manifest/manuals.yaml): hướng dẫn PDF/HTML; chạy `python -m scripts.scrape manuals collect`.
+- [data/team-4.1/manifest/warranty_books.yaml](../../data/team-4.1/manifest/warranty_books.yaml): sổ bảo hành PDF; chạy `python -m scripts.scrape warranty collect`.
+- [data/team-4.1/manifest/sales_policies.yaml](../../data/team-4.1/manifest/sales_policies.yaml): chính sách bán hàng PDF theo nhóm/năm; chạy `python -m scripts.scrape sales discover` rồi `sales collect`.
+- [data/team-4.1/manifest/sources.yaml](../../data/team-4.1/manifest/sources.yaml): manifest tương thích (hiện trống). Tài liệu gốc để trong `data/team-4.1/raw/`, đã gitignore.
 - [evals/team-4.1/datasets/](../../evals/team-4.1/datasets/): bộ câu hỏi ≥10 câu/bộ tài liệu, theo schema trong [docs/EVALUATION.md](../../docs/EVALUATION.md).
 - [evals/team-4.1/results/](../../evals/team-4.1/results/): kết quả Recall@5/MRR@5 theo commit + config.
 
 Cấu trúc trên là phạm vi tuần 1. Module sau tuần 1 chỉ thêm khi đến tuần tương ứng: `ingestion/dedup.py`, `ingestion/pii.py`, `indexing/snapshot.py` (tuần 2); `retrieval/filters.py` (tuần 3); `agent/`, `tools/`, `review/`, `tracing/` (tuần 4–5).
+
+Thu thập nguồn ngoài do `scripts/scape/` quản lý: discovery, HTTP/browser, tải file,
+ghép HTML thành Markdown và cập nhật catalog. Adapter `scripts/scape/inputs.py`
+validate catalog, báo các nguồn chưa sẵn sàng và bàn giao file local cùng `Document`
+cho ingestion. `src/ingestion/` không import collector hoặc HTTP client.
+`scripts.ingest` chỉ đọc file đã có; tùy chọn `--fetch` đã bỏ. File thiếu cần chạy
+collector trước. Cấu trúc raw và các manifest theo nhóm được giữ nguyên.
 
 <a id="setup-sẽ-hoàn-thiện-khi-có-code"></a>
 

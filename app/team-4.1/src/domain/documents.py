@@ -43,7 +43,7 @@ class Language(StrEnum):
 
 
 class Document(_Frozen):
-    """Một tài liệu nguồn. Trường khớp 1-1 với mục trong data/team-4.1/manifest/sources.yaml."""
+    """Metadata tài liệu đã sẵn sàng, dùng chung cho collector, ingestion và storage."""
 
     doc_id: str = Field(pattern=DOC_ID_PATTERN, max_length=80)
     title: str

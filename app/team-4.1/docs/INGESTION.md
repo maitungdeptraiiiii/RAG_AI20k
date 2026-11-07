@@ -1,8 +1,8 @@
 # Ingestion tuần 1 — Team 4.1, owner A
 
 > Resolver của `scripts.ingest` đọc brochure từ `raw/brochures/`, PDF hướng dẫn
-> từ `raw/manuals/`, Markdown hướng dẫn từ `derived/manuals/` và chính sách
-> bảo hành từ `derived/warranty-policies/`.
+> từ `raw/manuals/pdf/`, Markdown hướng dẫn từ `raw/manuals/html/` và sổ
+> bảo hành PDF nguyên bản từ `raw/warranty/`.
 
 [README](../README.md) · [Data contract](DATA-CONTRACT.md)
 
@@ -89,75 +89,128 @@ Sau đó CLI export toàn bộ corpus và in `snapshot_id`.
 
 ## 4. Ingest theo manifest
 
-Manifest nằm ở `data/team-4.1/manifest/sources.yaml`, tính từ root repo.
+Thu thập nguồn ngoài nằm trong `scripts/scape/`. Các schema catalog bảo hành và
+bán hàng ở `scripts/scape/{warranty,sales}/schema.py`; HTTP, ghi catalog atomic
+và resolver đường dẫn ở `scripts/scape/common/`. Adapter `scripts/scape/inputs.py`
+validate toàn bộ catalog, báo nguồn thiếu checksum/ngày tải rồi chọn tài liệu
+sẵn sàng. `load_local_inputs()` chỉ đọc, không gọi mạng hoặc sửa catalog.
+File local thiếu/rỗng được báo trước khi mở kết nối DB, kèm hướng dẫn chạy collector.
+
+`scripts/ingest.py` ghép adapter với pipeline. `src/ingestion/` chỉ nhận file local
+và `Document` để kiểm tra checksum, parse, chuẩn hóa và chunk; không import
+collector hoặc HTTP client. Storage/export giữ luồng hiện tại. `ingest --fetch`
+đã bỏ; chạy thu thập và ingest thành hai lệnh riêng.
+
+Manifest brochure ở `data/team-4.1/manifest/brochures.yaml`, hướng dẫn sử dụng
+ở `data/team-4.1/manifest/manuals.yaml`; sổ bảo hành ở
+`data/team-4.1/manifest/warranty_books.yaml`; bán hàng ở
+`data/team-4.1/manifest/sales_policies.yaml`, tính từ root repo.
 Mỗi entry khớp **toàn bộ model `Document`**, không có trường `id`, `url`, `checksum`
 hay `local_path`. Các trường bắt buộc:
 
-### Tải tự động từ URL và điền checksum
+### Brochure: thu thập và ingest riêng
 
-Để không phải tải từng tệp thủ công, khai báo metadata cho từng tài liệu trong
-`sources.yaml`. Khi mới khai báo, có thể để `checksum_sha256: null` và
-`retrieved_at: null`; không bỏ các trường metadata bắt buộc khác. Ghi nguồn/trạng
-thái khảo sát trong `data/team-4.1/manifest/catalog.yaml` như trước.
+Brochure được khai báo trong `brochures.yaml`, không lặp lại trong `sources.yaml`.
+Manifest dùng khóa `sources:` và metadata `Document`; trước lần tải đầu,
+`checksum_sha256` và `retrieved_at` có thể để `null`. Collector chỉ chấp nhận PDF
+`spec_sheet`, kiểm tra URL VinFast, định dạng PDF, kích thước và checksum.
 
-Từ thư mục `app/team-4.1/`, chạy:
+Từ `app/team-4.1/`, chạy:
+
+```bash
+python -m scripts.scrape brochures --dry-run
+python -m scripts.scrape brochures
+python -m scripts.ingest --manifest ../../data/team-4.1/manifest/brochures.yaml
+```
+
+PDF và provenance nằm ở `raw/brochures/<doc_id>.pdf` và `<doc_id>.meta.json`.
+Báo cáo từng lượt ở `processed/brochures/<run_id>/report.json`. Collector cập nhật
+metadata vào `brochures.yaml`; lỗi từng tài liệu được ghi báo cáo và không làm bỏ
+qua các brochure còn lại. File hợp lệ đã có được giữ nguyên cùng ngày tải.
+Xem [hướng dẫn brochure](../../../data/team-4.1/README.md#thu-thập-brochure-pdf).
+
+### Hướng dẫn sử dụng: PDF và HTML chuyển thành Markdown
+
+```bash
+python -m scripts.scrape manuals discover
+python -m scripts.scrape manuals collect --dry-run
+python -m scripts.scrape manuals collect
+python -m scripts.ingest --manifest ../../data/team-4.1/manifest/manuals.yaml
+```
+
+Survey nằm ở `manual_survey.yaml`; collector tự đăng ký tài liệu hoàn tất vào
+`manuals.yaml` theo schema `Document`. PDF nằm trong `raw/manuals/pdf/`; hướng dẫn
+HTML ghép thành một `.md` trong `raw/manuals/html/`. JSON từng chương chỉ là cache
+trong `processed/manuals/cache/`, không đi qua ingestion. Không dùng `derived/`
+cho nhóm hướng dẫn. Report từng lượt ở `processed/manuals/<run_id>/report.json`.
+Giữ nguyên tài liệu đã đăng ký khi lần thu thập mới lỗi hoặc đổi checksum.
+PDF tối đa 200 MB có thể thu thập bằng CLI manuals. Tải bằng collector trước,
+sau đó ingest file local.
+
+### Tải tài liệu thuộc các nhóm còn lại
+
+`sources.yaml` hiện là manifest tương thích còn trống. Có thể khai báo tài liệu
+ngoài bốn nhóm trong file này; không sao chép các nguồn đã có manifest riêng. Downloader chung vẫn có thể tải PDF
+và kiểm tra các bản Markdown đã được tạo bằng collector/trích xuất tương ứng:
 
 ```bash
 python -m scripts.download_sources
-```
-
-Script tải brochure vào `data/team-4.1/raw/brochures/<doc_id>.pdf`, nhận diện
-PDF hướng dẫn trong `raw/manuals/`, Markdown hướng dẫn trong `derived/manuals/`
-và bản chính sách trong `derived/warranty-policies/`. Script
-kiểm tra URL HTTPS theo allowlist VinFast, kiểm tra PDF/UTF-8, tính SHA-256 và ghi
-`checksum_sha256` cùng `retrieved_at` trở lại `sources.yaml`. Nếu manifest đã có
-checksum, checksum tải về phải khớp; thay đổi nội dung cần dùng `doc_id` mới để
-giữ phiên bản cũ. Mỗi lần tải thành công, script lưu file và cập nhật manifest
-ngay để có thể chạy lại nếu một nguồn khác lỗi. File raw đã có và khớp checksum
-sẽ được giữ nguyên, không tải lại.
-
-Sau khi các file nguồn đã có đủ, ingest theo manifest:
-
-```bash
 python -m scripts.ingest --manifest ../../data/team-4.1/manifest/sources.yaml
 ```
 
-### Chính sách bảo hành trích từ sổ bảo hành
+Downloader và ingestion dùng chung resolver đường dẫn. Checksum và thời điểm tải
+được cập nhật sau mỗi tài liệu thành công; nguồn thay đổi checksum cần được kiểm
+tra và đăng ký phiên bản mới.
 
-Danh sách sổ PDF, checksum PDF gốc và dải trang của riêng mục **Chính sách bảo hành**
-nằm trong `data/team-4.1/manifest/warranty_books.yaml`. Chạy từ thư mục app:
+### Sổ bảo hành: catalog gộp, đầu ra chỉ PDF
 
 ```bash
-python -m scripts.extract_warranty_policies --fetch
+python -m scripts.scrape warranty discover
+python -m scripts.scrape warranty collect --dry-run
+python -m scripts.scrape warranty collect
+python -m scripts.ingest --manifest ../../data/team-4.1/manifest/warranty_books.yaml
 ```
 
-Lệnh lưu PDF gốc vào `raw/warranty-books/`, xác minh checksum, rồi tạo một file
-`derived/warranty-policies/<slug>-warranty-policy-vi.md` cho mỗi xe. Các bản
-Markdown đã được đăng ký trong `sources.yaml` với `format: markdown`,
-`source_uri` là URL PDF chính thức và
-checksum của bản trích. Nếu file Markdown bị mất, chạy lại lệnh trích xuất trước
-khi chạy `scripts.download_sources` hoặc `scripts.ingest`.
+`warranty_books.yaml` là catalog duy nhất: `sources` theo `Document`, `discovery`
+chứa ba trang đầu mối và metadata thu thập. Collector tải sổ nguyên bản vào
+`raw/warranty/<doc_id>.pdf`; không trích dải trang hay xuất Markdown. Ngày tải và
+checksum được cập nhật sau từng PDF thành công. Loader chỉ chuyển các mục đã có
+checksum/ngày tải thành `Document`; các mục pending không được đưa vào ingestion.
+Catalog vẫn được validate đầy đủ trước khi lọc.
 
-Ví dụ phần nguồn trước lần chạy downloader:
+Report ở `processed/warranty/<run_id>/report.json`. Dùng CLI warranty để thu thập;
+`download_sources` không xử lý catalog discovery. Ingestion lấy toàn bộ sổ PDF và
+trích dẫn theo trang. PDF scan cần OCR riêng. ID PDF khác ID Markdown trích đoạn
+trước đây; không tái sử dụng ID cũ cho checksum mới hoặc tự xóa dữ liệu DB cũ.
 
-```yaml
-sources:
-  - doc_id: vf6-brochure-vi-2026
-    title: Brochure VinFast VF 6
-    source_uri: https://static-cms-prod.vinfastauto.com/example.pdf
-    format: pdf
-    doc_type: spec_sheet
-    model: VF 6
-    language: vi
-    checksum_sha256: null
-    retrieved_at: null
+`catalog.yaml` theo dõi trang đầu mối và trạng thái khảo sát. Các collector dùng
+manifest riêng theo nhóm; brochure đọc `brochures.yaml`, hướng dẫn đọc `manuals.yaml`, bảo hành đọc `warranty_books.yaml`, bán hàng đọc
+`sales_policies.yaml`. Dùng cùng `doc_id` trong
+catalog và manifest để liên kết hai bản ghi. Thêm URL vào catalog chưa tự tải file.
+
+### Chính sách bán hàng: discovery theo nhóm/năm, chỉ PDF
+
+```bash
+python -m scripts.scrape sales discover
+python -m scripts.scrape sales collect --dry-run
+python -m scripts.scrape sales collect
+python -m scripts.ingest --manifest ../../data/team-4.1/manifest/sales_policies.yaml
 ```
 
-`catalog.yaml` dùng để theo dõi trang đầu mối và trạng thái khảo sát; downloader
-đọc `sources.yaml`, nơi chứa từng tài liệu cần tải. Thêm một brochure vào catalog
-không tự động tải brochure đó cho đến khi có mục tài liệu tương ứng trong
-`sources.yaml`. Dùng cùng `doc_id` ở mục `documents` trong catalog và mục nguồn
-trong manifest để liên kết hai bản ghi.
+Mặc định chỉ thu thập mục năm 2026 cho ô tô và xe máy điện. Catalog gộp
+`sales_policies.yaml` giữ `sources`, `discovery` và `validity` đã duyệt. Năm
+lưu trữ lấy từ nhóm/mục trên trang, độc lập với ngày hiệu lực trong PDF.
+Đầu ra chỉ có `raw/sale-policies/<doc_id>.pdf`; trạng thái nằm trong catalog,
+không xuất thêm HTML, Markdown, sidecar hay report. Metadata và thời hạn cũ
+được giữ nguyên; tải PDF không tự trích xuất hoặc áp dụng thời hạn mới.
+
+Dùng `--vehicle-group cars|motorcycles`, `--year 2026` để lọc phạm vi;
+`collect --doc-id ID`, `--limit N` để chọn tài liệu. `discover --browser`
+(dùng Chrome/Playwright đã cài), hoặc `--html-file PATH` để đọc trang đã lưu khi
+HTTP bị chặn. Với HTML không còn heading nhóm/năm, chỉ định đúng một nhóm/một
+năm. Discovery báo thiếu phạm vi sẽ trả exit code 1 và giữ các bản ghi cũ.
+Loader ingest chỉ đọc mục đủ checksum và ngày tải. `download_sources` không
+xử lý catalog gộp. Xem [hướng dẫn sales](../../../data/team-4.1/README.md#thu-thập-chính-sách-bán-hàng-sales).
 
 ### Các trường manifest sau khi tải
 
@@ -185,17 +238,18 @@ dùng `format: markdown`. Xác minh checksum bằng `sha256sum /duong/dan/file`.
 python -m scripts.ingest --manifest ../../data/team-4.1/manifest/sources.yaml
 ```
 
-Lệnh ingestion cũng có tuỳ chọn tải trực tiếp PDF từ URL khi checksum đã có sẵn.
-Các bản Markdown trong `derived/` phải được tạo trước bằng script trích xuất;
-`--fetch` sẽ dùng file Markdown tại chỗ. Dùng downloader ở trên khi cần tính
-checksum tự động:
+Với manifest thông thường, dùng downloader riêng để tải PDF hoặc nguồn Markdown
+trực tiếp trước khi ingest. Markdown ghép từ HTML phải được collector tương ứng
+tạo sẵn. Các catalog gộp bảo hành/bán hàng dùng `scripts.scrape GROUP collect`:
 
 ```bash
-python -m scripts.ingest --manifest ../../data/team-4.1/manifest/sources.yaml --fetch
+python -m scripts.download_sources --manifest ../../data/team-4.1/manifest/sources.yaml
+python -m scripts.ingest --manifest ../../data/team-4.1/manifest/sources.yaml
 ```
 
-Tải có timeout, giới hạn mặc định 100 MB và xác minh checksum trước khi thay file cache.
-Không tự cập nhật checksum nếu nguồn thay đổi. Mỗi tài liệu là một transaction:
+Downloader có timeout, giới hạn mặc định 100 MB và xác minh checksum trước khi
+thay file cache. Ingestion xác minh lại bytes local trước khi parse; nguồn thay
+đổi checksum cần đăng ký phiên bản mới. Mỗi tài liệu là một transaction:
 nếu tài liệu tiếp theo lỗi, tài liệu trước đó đã commit vẫn còn trong DB.
 CLI dừng với exit code 1; có thể chạy lại sau khi sửa hoặc dùng `--export-only`
 để export phần đã lưu.

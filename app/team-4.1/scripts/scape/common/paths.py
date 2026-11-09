@@ -4,7 +4,7 @@ from pathlib import Path
 
 from scripts.scape.common.catalog import SourceEntry
 from src.domain.documents import Document
-from src.ingestion.validate import SUPPORTED_SUFFIXES
+from src.ingestion.validate import SUPPORTED_SUFFIXES, UNSUPPORTED_FORMAT
 
 
 def source_path(raw_dir: Path, document: Document | SourceEntry) -> Path:
@@ -19,7 +19,7 @@ def artifact_path(
     """Resolve collector paths and local inputs using the same artifact layout."""
     suffixes = SUPPORTED_SUFFIXES.get(file_format)
     if suffixes is None:
-        raise ValueError("Week-1 manifest supports PDF and Markdown only")
+        raise ValueError(UNSUPPORTED_FORMAT)
     filename = f"{doc_id}{suffixes[0]}"
     if file_format == "pdf" and doc_type == "spec_sheet":
         return raw_dir / "brochures" / filename

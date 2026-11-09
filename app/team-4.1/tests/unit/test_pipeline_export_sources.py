@@ -32,7 +32,9 @@ def test_pipeline_commits_chunks_before_return(markdown_file, make_document):
     assert result.status == "stored"
     assert result.num_pages == 3
     assert result.chunks
-    store.write.assert_called_once_with(document, result.chunks, update_metadata=False)
+    store.write.assert_called_once_with(
+        document, result.chunks, figures=[], icons=[], update_metadata=False
+    )
 
 
 def test_duplicate_returns_original_document_and_chunks(markdown_file, make_document):
@@ -121,7 +123,7 @@ def test_pipeline_metadata_update_and_rechunk_status(markdown_file, make_documen
     )
     result = IngestionPipeline(store, chunker).ingest(markdown_file, document, update_metadata=True)
     assert result.status == "metadata_updated" and result.metadata_updated
-    assert store.write.call_args.kwargs == {"update_metadata": True}
+    assert store.write.call_args.kwargs == {"figures": [], "icons": [], "update_metadata": True}
     store.write.return_value = store.write.return_value.model_copy(
         update={"status": "rechunked", "metadata_updated": False}
     )

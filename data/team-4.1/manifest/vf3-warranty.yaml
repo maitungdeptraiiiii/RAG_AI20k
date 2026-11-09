@@ -1,0 +1,16 @@
+# Sổ bảo hành VF 3. Đời xe áp dụng chưa được xác nhận nên để null.
+sources:
+  - doc_id: vinfast-vf3-warranty-vi
+    title: Sổ bảo hành xe VinFast VF 3
+    source_uri: https://static-cms-prod.vinfastauto.com/250618_vf3_vn_vi_1.5_svc69000164aa.pdf
+    format: pdf
+    doc_type: warranty_policy
+    brand: VinFast
+    model: VF 3
+    model_year: null
+    vehicle_group: MINICAR
+    language: vi
+    version: SVC69000164AA v1.5
+    checksum_sha256: dcd1e2b912608650c5480e0d3340c60c376e9ee449379c18bcd91ab3512553d8
+    retrieved_at: "2026-11-06T15:05:00+07:00"
+    license_note: Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ

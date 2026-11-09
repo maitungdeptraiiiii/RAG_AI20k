@@ -1,5 +1,7 @@
 """Transactional PostgreSQL document/chunk-set storage (contract v2)."""
 
+from collections.abc import Sequence
+
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
@@ -7,8 +9,11 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from src.domain.documents import Chunk, Document, DocumentWriteResult
 from src.domain.errors import DocumentConflictError, MetadataConflictError
+from src.domain.figures import Figure, FigureDescription, Icon
 from src.storage.models import chunks as chunks_table
 from src.storage.models import documents
+from src.storage.models import figures as figures_table
+from src.storage.models import icons as icons_table
 
 CHUNK_METADATA = ("doc_type", "model", "model_year", "language")
 MUTABLE_METADATA = tuple(
@@ -26,7 +31,13 @@ class PostgresDocumentStore:
         return self.write(document, chunks).status in ("stored", "rechunked")
 
     def write(
-        self, document: Document, chunks: list[Chunk], *, update_metadata: bool = False
+        self,
+        document: Document,
+        chunks: list[Chunk],
+        *,
+        figures: Sequence[Figure] = (),
+        icons: Sequence[Icon] = (),
+        update_metadata: bool = False,
     ) -> DocumentWriteResult:
         self._validate_chunks(document, chunks)
         try:
@@ -93,6 +104,10 @@ class PostgresDocumentStore:
                         )
                 else:
                     session.execute(insert(chunks_table), [chunk.model_dump() for chunk in chunks])
+                if figures:
+                    self._upsert_figures(session, figures)
+                if icons:
+                    self._replace_icons(session, stored.doc_id, icons)
                 if created:
                     status = "stored"
                 elif not existing_chunks:
@@ -115,6 +130,42 @@ class PostgresDocumentStore:
                     "use a new version ID"
                 ) from exc
             raise
+
+    @staticmethod
+    def _upsert_figures(session: Session, figures: Sequence[Figure]) -> None:
+        """Ghi đè phần xử lý lại được, giữ `status` đã duyệt."""
+        statement = insert(figures_table).values([f.model_dump(mode="json") for f in figures])
+        updated = {
+            column.name: statement.excluded[column.name]
+            for column in figures_table.columns
+            if column.name not in ("figure_id", "status")
+        }
+        session.execute(
+            statement.on_conflict_do_update(
+                index_elements=[figures_table.c.figure_id], set_=updated
+            )
+        )
+
+    @staticmethod
+    def _replace_icons(session: Session, doc_id: str, icons: Sequence[Icon]) -> None:
+        """Từ điển icon sinh lại trọn vẹn mỗi lần ingest, không có trạng thái cần giữ."""
+        session.execute(delete(icons_table).where(icons_table.c.doc_id == doc_id))
+        session.execute(insert(icons_table), [icon.model_dump(mode="json") for icon in icons])
+
+    def find_figure_description(
+        self, image_sha256: str, prompt_version: str, vlm_model: str
+    ) -> FigureDescription | None:
+        with self.sessions() as session:
+            description = session.execute(
+                select(figures_table.c.description)
+                .where(
+                    figures_table.c.image_sha256 == image_sha256,
+                    figures_table.c.prompt_version == prompt_version,
+                    figures_table.c.vlm_model == vlm_model,
+                )
+                .limit(1)
+            ).scalar_one_or_none()
+        return None if description is None else FigureDescription.model_validate(description)
 
     @staticmethod
     def _validate_chunks(document: Document, chunks: list[Chunk]) -> None:

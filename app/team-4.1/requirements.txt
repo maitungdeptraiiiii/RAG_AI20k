@@ -12,6 +12,8 @@ psycopg[binary]==3.2.3
 pgvector==0.3.6
 alembic==1.14.0
 pypdf==5.1.0
+pymupdf==2.1  # AGPL: render hình và tìm vùng hình vector
+imagehash==4.3.2  # Khử trùng icon bằng perceptual hash
 markdown-it-py==3.0.0
 rank-bm25==0.2.2
 numpy==2.4.6

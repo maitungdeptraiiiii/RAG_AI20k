@@ -12,11 +12,13 @@ from dotenv import dotenv_values
 from sqlalchemy.exc import SQLAlchemyError
 
 from scripts.scape.inputs import load_local_inputs
+from src.core.config import Settings
+from src.core.errors import AppError
 from src.domain.documents import Document
-from src.ingestion.chunkers.fixed import FixedSizeChunker
+from src.generation.llm.openai_compat import make_llm
 from src.ingestion.export import export_snapshot
-from src.ingestion.pipeline import IngestionPipeline
 from src.ingestion.validate import SUPPORTED_SUFFIXES, checksum_file
+from src.ingestion.wiring import build_ingestion, make_chunker
 from src.storage.db import make_engine, make_session_factory
 from src.storage.repositories.documents import PostgresDocumentStore
 
@@ -51,7 +53,7 @@ def _upload_document(path: Path, metadata_path: Path) -> Document:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Ingest PDF/Markdown; does not build retrieval indexes"
+        description="Ingest PDF/Markdown and describe figures; does not build retrieval indexes"
     )
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--manifest", type=Path, help="YAML manifest with complete Document entries")
@@ -82,13 +84,6 @@ def run(args: argparse.Namespace) -> int:
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     if not isinstance(config, dict) or not isinstance(config.get("ingestion"), dict):
         raise ValueError("Config must contain an ingestion mapping")
-    ingestion = config["ingestion"]
-    if ingestion.get("chunker", "fixed") != "fixed":
-        raise ValueError("Week 1 supports the fixed chunker only")
-    chunker = FixedSizeChunker(
-        chunk_size=ingestion.get("chunk_size", 800),
-        chunk_overlap=ingestion.get("chunk_overlap", 100),
-    )
     data_dir = _app_path(args.data_dir or environment.get("DATA_DIR") or "../../data/team-4.1")
     if args.manifest:
         inputs = load_local_inputs(_app_path(args.manifest), data_dir)
@@ -105,7 +100,12 @@ def run(args: argparse.Namespace) -> int:
     engine = make_engine(database_url)
     try:
         store = PostgresDocumentStore(make_session_factory(engine))
-        pipeline = IngestionPipeline(store, chunker)
+        settings = Settings(
+            _env_file=_app_path(args.env_file), config_path=config_path, data_dir=data_dir
+        )
+        chunker = make_chunker(settings)
+        # Chỉ dựng pipeline khi có file: --export-only không cần LLM_API_KEY
+        pipeline = build_ingestion(settings, store, make_llm) if inputs else None
         for path, document in inputs:
             result = pipeline.ingest(path, document, update_metadata=args.update_metadata)
             print(
@@ -149,7 +149,7 @@ def main(argv: list[str] | None = None) -> int:
             "Database operation failed; check connectivity, migrations and server logs",
             file=sys.stderr,
         )
-    except (ValueError, OSError, yaml.YAMLError) as exc:
+    except (ValueError, OSError, yaml.YAMLError, AppError) as exc:
         print(f"Ingestion failed: {exc}", file=sys.stderr)
     return 1
 

@@ -100,3 +100,19 @@ def test_make_llm_uses_provider_base_url(provider):
 def test_make_llm_requires_config(override, message):
     with pytest.raises(LLMError, match=message):
         make_llm(_settings(**override))
+
+
+def test_describe_image_sends_png_and_returns_text():
+    client = FakeClient(content='{"description_vi": "Hình"}')
+    result = _llm(client).describe_image("mô tả", b"png", {"type": "object"})
+    assert result == '{"description_vi": "Hình"}'
+    call = client.calls[0]
+    text, image = call["messages"][0]["content"]
+    assert text == {"type": "text", "text": "mô tả"}
+    assert image["image_url"]["url"] == "data:image/png;base64,cG5n"
+    assert call["response_format"]["json_schema"]["strict"] is True
+
+
+def test_describe_image_wraps_api_error():
+    with pytest.raises(LLMError, match="gọi VLM thất bại"):
+        _llm(FakeClient(error=OpenAIError("boom"))).describe_image("p", b"x", {})

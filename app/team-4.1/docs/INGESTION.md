@@ -8,7 +8,8 @@
 
 Pipeline đã triển khai PDF có text và Markdown → chunk → PostgreSQL → JSONL/snapshot.
 Docker local và Supabase dùng cùng schema; thay `DATABASE_URL` để đổi môi trường.
-Phần này không gọi embedding/LLM hoặc build retrieval index. API/UI vẫn do E tích hợp.
+Ingest không gọi embedding hoặc build retrieval index. Với PDF, ingest gọi VLM để mô tả hình,
+xem [Hình trong PDF](#hình-trong-pdf). API/UI vẫn do E tích hợp.
 
 ## 1. Chuẩn bị môi trường
 
@@ -365,3 +366,35 @@ sang 422 theo error schema hiện có. Không trả raw database exception ra HT
 
 `read_snapshot()` là tiện ích thêm của concrete store cho CLI; Protocol `DocumentStore`
 và các model domain không thay đổi. App cần dispose engine khi shutdown.
+
+## Hình trong PDF
+
+Bật trong `configs/base.yaml`, mục `ingestion.figures`. Mọi PDF đi qua `scripts.ingest` đều được xử lý hình. API upload chưa có bước này:
+
+1. Phân tích trang bằng PyMuPDF: nhận bảng và hộp cảnh báo, rồi tìm vùng hình ở phần còn lại, gồm hình vector và ảnh bitmap.
+2. Lưu PNG gốc vào `DATA_DIR/processed/figures/<doc_id>/`.
+3. Ghép nhãn trong hình với chú giải ở cùng trang hoặc trang kế tiếp bằng code.
+4. Lấy mô tả từ bảng `figures`, chưa có thì gọi VLM. VLM lỗi thì ingest dừng, không ghi gì vào DB.
+5. Tạo một chunk `figure_vlm` cho mỗi hình, theo [DATA-CONTRACT mục 3.5](DATA-CONTRACT.md).
+6. Cắt icon trong ô bảng, gộp icon trùng bằng perceptual hash, lấy tên và mô tả từ ô cùng hàng, nối với nhãn chỉ thị trong hình. Kết quả vào bảng `icons`.
+
+Cần `LLM_API_KEY`. Model đọc hình đặt ở `ingestion.figures.vlm_model`, độc lập với `LLM_MODEL` của phần trả lời.
+
+Khi đổi `enabled`, `prompt` hoặc `vlm_model`, `chunk_config_hash` đổi theo, nên phải **ingest lại mọi tài liệu**, sau đó chạy `scripts.build_index`. Nếu còn tài liệu chưa ingest lại, export báo `Missing chunk config`.
+
+Tái lập snapshot tuần 1 (`snap-20261102-e41ee057`, 127 chunk): đặt `enabled: false` và ingest trên DB mới.
+
+Mỗi máy gọi VLM riêng nên mô tả, và vì vậy `snapshot_id`, có thể khác nhau giữa các máy.
+
+Giới hạn: API upload vẫn dùng chunker không có hình; chưa ghép chú giải dạng `(A)` trong câu văn; chưa dùng cây mục cho hình; chưa xử lý icon chèn trong dòng chữ; chưa xử lý file ảnh rời.
+
+## Sách hướng dẫn từ om.vinfastauto.com
+
+Nguồn có API trả HTML thì dùng API thay cho PDF: chữ chính xác, có sẵn cây chương mục. Một mục là
+một đơn vị bằng chứng theo `section_id` (`om-<id>`), không có số trang. Xe chỉ có PDF (vd. Fadil) thì API không trả `data`.
+
+```bash
+python -m scripts.fetch_om --car VF3 --version 2026 --chapter 1272216 --doc-id vinfast-vf3-2026-manual-vi
+```
+
+Lệnh tải tuần tự vào `raw/<doc_id>/`, mục đã có thì bỏ qua, rồi gộp thành `raw/<doc_id>.html` để ingest.

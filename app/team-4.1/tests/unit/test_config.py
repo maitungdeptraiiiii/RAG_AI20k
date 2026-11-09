@@ -78,7 +78,7 @@ def test_candidates_must_cover_top_k():
 def test_generation_config_resolves_prompt_next_to_config():
     path = Path(__file__).parents[2] / "configs" / "base.yaml"
     config = load_generation_config(path)
-    assert config.prompt == path.parent / "prompts" / "answer.v2.md"
+    assert config.prompt == path.parent / "prompts" / "answer.v3.md"
     assert config.prompt.is_file()
     assert config.max_context_chunks == 5
 

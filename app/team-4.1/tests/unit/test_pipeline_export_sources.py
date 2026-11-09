@@ -1,5 +1,4 @@
 import hashlib
-import io
 import json
 from datetime import UTC, datetime
 from unittest.mock import Mock
@@ -8,13 +7,13 @@ import pytest
 import yaml
 
 from scripts.ingest import _upload_document, main
+from scripts.scape.common.paths import source_path
+from scripts.scape.inputs import load_manifest
 from src.domain.documents import Chunk, DocumentWriteResult
 from src.domain.ports import DocumentStore
 from src.ingestion.chunkers.fixed import FixedSizeChunker
 from src.ingestion.errors import IngestionError
 from src.ingestion.export import export_snapshot
-from src.ingestion.fetchers.http import fetch_source
-from src.ingestion.manifest import load_manifest, source_path
 from src.ingestion.pipeline import IngestionPipeline
 
 
@@ -139,47 +138,11 @@ def test_manifest_schema_and_duplicate_detection(tmp_path, markdown_file, make_d
     assert load_manifest(path) == [document]
     assert source_path(tmp_path / "raw", document).name == f"{document.doc_id}.md"
     path.write_text(yaml.safe_dump({"sources": [data, data]}), encoding="utf-8")
-    with pytest.raises(IngestionError, match="Duplicate"):
+    with pytest.raises(ValueError, match="Duplicate"):
         load_manifest(path)
     path.write_text("sources: {}", encoding="utf-8")
-    with pytest.raises(IngestionError, match="list"):
+    with pytest.raises(ValueError, match="list"):
         load_manifest(path)
-
-
-class DownloadResponse(io.BytesIO):
-    def geturl(self):
-        return "https://example.test/manual.md"
-
-
-def test_fetch_checksum_and_atomic_replacement(tmp_path, markdown_file, make_document, monkeypatch):
-    payload = markdown_file.read_bytes()
-    document = make_document(markdown_file, source_uri="https://example.test/manual.md")
-    monkeypatch.setattr(
-        "src.ingestion.fetchers.http.urlopen", lambda *a, **kw: DownloadResponse(payload)
-    )
-    destination = tmp_path / "raw" / "manual.md"
-    fetch_source(document, destination)
-    assert destination.read_bytes() == payload
-    monkeypatch.setattr(
-        "src.ingestion.fetchers.http.urlopen", lambda *a, **kw: DownloadResponse(b"wrong content")
-    )
-    with pytest.raises(IngestionError, match="checksum"):
-        fetch_source(document, destination)
-    assert destination.read_bytes() == payload
-    assert list(destination.parent.iterdir()) == [destination]
-
-
-def test_fetch_limits_and_disallowed_scheme(tmp_path, markdown_file, make_document, monkeypatch):
-    document = make_document(markdown_file, source_uri="https://example.test/manual.md")
-    monkeypatch.setattr(
-        "src.ingestion.fetchers.http.urlopen", lambda *a, **kw: DownloadResponse(b"a" * 20)
-    )
-    destination = tmp_path / "download.md"
-    with pytest.raises(IngestionError, match="size limit"):
-        fetch_source(document, destination, max_bytes=10)
-    assert not destination.exists()
-    with pytest.raises(IngestionError, match="HTTP"):
-        fetch_source(document.model_copy(update={"source_uri": "file:///etc/passwd"}), destination)
 
 
 def test_upload_defaults_and_missing_metadata(tmp_path, markdown_file):

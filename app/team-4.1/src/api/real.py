@@ -8,8 +8,6 @@ import threading
 from datetime import UTC, datetime
 from pathlib import Path
 
-import yaml
-
 from src.api.schemas import IngestMetadata, IngestResponse
 from src.core.config import Settings, load_generation_config
 from src.core.errors import AppError, UnsupportedFormat, ValidationFailed
@@ -25,11 +23,13 @@ from src.ingestion.chunkers.fixed import FixedSizeChunker
 from src.ingestion.errors import IngestionError, UnsupportedFormatError
 from src.ingestion.export import export_snapshot
 from src.ingestion.pipeline import IngestionPipeline
+from src.ingestion.wiring import build_ingestion, make_chunker
 from src.retrieval.embedder import make_embedder
 from src.retrieval.factory import Retrievers, load_retrievers
 from src.retrieval.runfile import Snapshot, load_snapshot
 from src.storage.db import make_engine, make_session_factory
 from src.storage.repositories.documents import PostgresDocumentStore
+from src.tools.runtime import ToolRuntime
 
 
 class LiveRetrievers:
@@ -146,9 +146,9 @@ class RealIngestService:
                 raise UnsupportedFormat(str(exc)) from exc
             except IngestionError as exc:
                 raise ValidationFailed(str(exc)) from exc
-        if result.status != "duplicate":
-            self._indexer.index(result.chunks)
-            self._live.reload()
+        # Retry sau lỗi provider vẫn hoàn tất indexing dù tài liệu đã commit (duplicate).
+        self._indexer.index(result.chunks)
+        self._live.reload()
         return IngestResponse(
             doc_id=result.document.doc_id,
             status="duplicate" if result.status == "duplicate" else "indexed",
@@ -158,22 +158,13 @@ class RealIngestService:
         )
 
 
-def _chunker(settings: Settings) -> FixedSizeChunker:
-    config = yaml.safe_load(settings.config_path.read_text(encoding="utf-8")) or {}
-    ingestion = config.get("ingestion") or {}
-    return FixedSizeChunker(
-        chunk_size=ingestion.get("chunk_size", 800),
-        chunk_overlap=ingestion.get("chunk_overlap", 100),
-    )
-
-
 def build_real(settings: Settings):
-    """Trả (store, retrievers, generator, ingest) thật; cần DATABASE_URL và LLM_*/embedding key."""
+    """Dựng store, retrievers, generator, ingest và tool runtime từ cùng settings."""
     if not settings.database_url:
         raise AppError("Thiếu DATABASE_URL trong .env (hoặc chạy với USE_FAKES=1)")
     sessions = make_session_factory(make_engine(settings.database_url))
     store = PostgresDocumentStore(sessions)
-    chunker = _chunker(settings)
+    chunker = make_chunker(settings)
     live = LiveRetrievers(settings, store, chunker)
     indexer = VectorIndexer(
         make_embedder(settings), PgVectorStore(sessions, chunk_config_hash=chunker.config_hash())
@@ -182,5 +173,6 @@ def build_real(settings: Settings):
         store,
         live,
         RealGenerator(settings, live),
-        RealIngestService(IngestionPipeline(store, chunker), indexer, live),
+        RealIngestService(build_ingestion(settings, store, make_llm), indexer, live),
+        ToolRuntime(settings, sessions),
     )

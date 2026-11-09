@@ -45,7 +45,7 @@ def postgres_store(monkeypatch):
             )
         monkeypatch.setenv("DATABASE_URL", test_url)
         config = Config(str(app_dir / "alembic.ini"))
-        command.upgrade(config, "ingestion_v2_sections")
+        command.upgrade(config, "head")
         yield PostgresDocumentStore(make_session_factory(engine)), engine, config
     finally:
         if engine is not None:

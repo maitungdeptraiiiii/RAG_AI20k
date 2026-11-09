@@ -37,30 +37,45 @@ class Services:
     retrievers: Mapping[RetrievalMethod, Retriever]
     generator: Generator
     ingest: IngestService
+    chat: object
+    tools: object
 
 
 def _build_fake_services() -> Services:
     from src.api.fakes import (
+        FakeChatService,
         FakeDocumentStore,
         FakeGenerator,
         FakeIngestService,
         FakeRetriever,
+        FakeToolRuntime,
     )
 
     store = FakeDocumentStore()
+    retrievers = {m: FakeRetriever(store, m) for m in ("bm25", "dense", "hybrid_rrf")}
+    generator = FakeGenerator(store)
     return Services(
         store=store,
-        retrievers={m: FakeRetriever(store, m) for m in ("bm25", "dense", "hybrid_rrf")},
-        generator=FakeGenerator(store),
+        retrievers=retrievers,
+        generator=generator,
         ingest=FakeIngestService(store),
+        chat=FakeChatService(retrievers, generator),
+        tools=FakeToolRuntime(store, retrievers),
     )
 
 
 def _build_real_services(settings: Settings) -> Services:
     from src.api.real import build_real
 
-    store, retrievers, generator, ingest = build_real(settings)
-    return Services(store=store, retrievers=retrievers, generator=generator, ingest=ingest)
+    store, retrievers, generator, ingest, runtime = build_real(settings)
+    return Services(
+        store=store,
+        retrievers=retrievers,
+        generator=generator,
+        ingest=ingest,
+        chat=runtime,
+        tools=runtime,
+    )
 
 
 @lru_cache

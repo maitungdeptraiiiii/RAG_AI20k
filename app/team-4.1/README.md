@@ -4,8 +4,10 @@
 
 Đặt app của Team 4.1 trong thư mục này; không sửa artifact của team khác nếu chưa thống nhất. Sản phẩm phát triển liên tục qua 5 tuần, không sao chép code theo tuần.
 
-**Trạng thái:** đã triển khai ingestion PDF/Markdown, PostgreSQL storage, export JSONL/snapshot,
-retrieval BM25 / dense (pgvector) / hybrid RRF và run file cho Eval (migration `0001`–`0002`).
+**Trạng thái trên `feat/team-4.1/w02-agents-tools`:** ingestion, pgvector/BM25/hybrid,
+agent gọi đủ 9 tool, API review/trace/snapshot và form liên hệ riêng đã có code.
+Migration mới nhất: `0006_agent_tools`. Dữ liệu nghiệp vụ cần nhập bundle đã đối chiếu nguồn
+và phát hành snapshot. Xem [báo cáo triển khai, cấu trúc và workflow](docs/AGENT-TOOLS-IMPLEMENTATION.md).
 **Bắt đầu từ [Quickstart](docs/QUICKSTART.md)**: cài đặt và tạo dữ liệu mẫu chung cho cả team.
 Gọi retrieval từ code: [docs/RETRIEVAL.md](docs/RETRIEVAL.md). Chi tiết ingestion:
 [docs/INGESTION.md](docs/INGESTION.md).
@@ -42,6 +44,9 @@ app/team-4.1/
 │   │   └── pipeline.py         # Ghép các bước lại
 │   ├── indexing/               # Ghi index: bm25.py, vector.py
 │   ├── retrieval/              # Đọc index: bm25.py, dense.py, hybrid.py (RRF), factory.py
+│   ├── tools/                  # 9 tool, input/schema, registry, runtime pin snapshot
+│   ├── agent/                  # LLM loop, policy, evidence, budget và trace
+│   ├── review/                 # Nháp, contact, duyệt/revision/audit, publish/rollback
 │   ├── generation/
 │   │   ├── llm/                # openai_compat.py: OpenAI / OpenRouter / Gemini
 │   │   ├── prompts.py          # Load configs/prompts/*.vN.md, format context [n]

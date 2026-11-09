@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from typing import Literal
+from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from src.domain.citations import Answer
+from src.domain.agent import AgentAnswer, HistoryMessage
 from src.domain.documents import DocType, Language, RetrievalMethod, RetrievedChunk, SearchFilter
 
 
@@ -61,10 +63,50 @@ class ChatRequest(_Schema):
     method: RetrievalMethod = "hybrid_rrf"
     top_k: int = Field(default=5, ge=1, le=20)
     filters: SearchFilter | None = None
+    session_id: str = Field(default_factory=lambda: str(uuid4()), min_length=1, max_length=100)
+    request_id: str = Field(default_factory=lambda: str(uuid4()), min_length=1, max_length=100)
+    history: list[HistoryMessage] = Field(default_factory=list, max_length=6)
 
 
-class ChatResponse(Answer):
-    trace_id: str
+class ChatResponse(AgentAnswer):
+    pass
+
+
+class ToolCallRequest(_Schema):
+    arguments: dict = Field(default_factory=dict)
+    question: str = Field(default="", max_length=2000)
+    session_id: str = Field(default_factory=lambda: str(uuid4()), min_length=1, max_length=100)
+    request_id: str = Field(default_factory=lambda: str(uuid4()), min_length=1, max_length=100)
+    method: RetrievalMethod = "hybrid_rrf"
+    filters: SearchFilter | None = None
+
+
+class ContactRequest(_Schema):
+    name: str = Field(min_length=1, max_length=100)
+    phone: str = Field(pattern=r"^(?:\+84|0)[35789][0-9]{8}$")
+
+    @field_validator("name")
+    @classmethod
+    def name_not_blank(cls, value):
+        if not value.strip():
+            raise ValueError("Cần họ tên")
+        return value.strip()
+
+    @field_validator("phone", mode="before")
+    @classmethod
+    def normalize_phone(cls, value):
+        return re.sub(r"[ .-]", "", value) if isinstance(value, str) else value
+
+
+class ReviewAction(_Schema):
+    action: Literal["submit", "approve", "reject", "cancel", "edit"]
+    version: int = Field(ge=1)
+    reason: str = Field(default="", max_length=2000)
+    payload: dict | None = None
+
+
+class ActivateSnapshot(_Schema):
+    reason: str = Field(min_length=1, max_length=2000)
 
 
 class ErrorBody(_Schema):

@@ -38,6 +38,6 @@ def test_repository_catalogs_keep_original_vf3_identities_without_duplicate_sour
     assert ready["vinfast-vf3-emergency-response-vi-v4"].checksum_sha256 == (
         "25720c345c53aa83e90ea2ba3f7004b070698287e52f0ff47efb16d33154d004"
     )
-    assert ready["vinfast-vf3-warranty-policy-vi-v1-5"].checksum_sha256 == (
+    assert ready["vinfast-vf3-warranty-vi"].checksum_sha256 == (
         "dcd1e2b912608650c5480e0d3340c60c376e9ee449379c18bcd91ab3512553d8"
     )

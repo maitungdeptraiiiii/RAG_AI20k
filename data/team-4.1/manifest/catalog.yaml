@@ -420,123 +420,123 @@ sources:
     status: discovered
     documents:
     - title: Sổ bảo hành VF 3
-      doc_id: vinfast-vf3-warranty-policy-vi-v1-5
+      doc_id: vinfast-vf3-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/250618_vf3_vn_vi_1.5_svc69000164aa.pdf
       format: pdf
       model: VF 3
-      local_file: raw/warranty/vinfast-vf3-warranty-policy-vi-v1-5.pdf
+      local_file: raw/warranty/vinfast-vf3-warranty-vi.pdf
       status: discovered
     - title: Sổ bảo hành VF 5
-      doc_id: vf5-warranty-book-vi
+      doc_id: vinfast-vf5-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/250618_vf5_vn_vn_2.2_svc73000155aa.pdf
       format: pdf
       model: VF 5
-      local_file: raw/warranty/vf5-warranty-book-vi.pdf
+      local_file: raw/warranty/vinfast-vf5-warranty-vi.pdf
       status: discovered
     - title: Sổ bảo hành VF 6
-      doc_id: vf6-warranty-book-vi
+      doc_id: vinfast-vf6-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/250618_vf6_vn_vi_1.5_svc70001295aa.pdf
       format: pdf
       model: VF 6
-      local_file: raw/warranty/vf6-warranty-book-vi.pdf
+      local_file: raw/warranty/vinfast-vf6-warranty-vi.pdf
       status: discovered
     - title: Sổ bảo hành VF 8
-      doc_id: vf8-warranty-book-vi
+      doc_id: vinfast-vf8-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/brochure/260309_VF8_VN_1.6.pdf
       format: pdf
       model: VF 8
-      local_file: raw/warranty/vf8-warranty-book-vi.pdf
+      local_file: raw/warranty/vinfast-vf8-warranty-vi.pdf
       status: discovered
     - title: Sổ bảo hành VF 7
-      doc_id: vf7-warranty-book-vi
+      doc_id: vinfast-vf7-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/260613_vf7_vn_vn_1.6_260810.pdf
       format: pdf
       model: VF 7
-      local_file: raw/warranty/vf7-warranty-book-vi.pdf
+      local_file: raw/warranty/vinfast-vf7-warranty-vi.pdf
       status: discovered
     - title: Sổ bảo hành VF 9
-      doc_id: vf9-warranty-book-vi
+      doc_id: vinfast-vf9-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/brochure/260309_VF9_VN_VI_2.0.pdf
       format: pdf
       model: VF 9
-      local_file: raw/warranty/vf9-warranty-book-vi.pdf
+      local_file: raw/warranty/vinfast-vf9-warranty-vi.pdf
       status: discovered
     - title: Sổ bảo hành Lạc Hồng 900LX
-      doc_id: lac-hong-900lx-warranty-book-vi
+      doc_id: vinfast-lac-hong-900lx-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/250924_wb_lh-900lx_vn_vi_v1.pdf
       format: pdf
-      model: Lạc Hồng 900LX
-      local_file: raw/warranty/lac-hong-900lx-warranty-book-vi.pdf
+      model: Lạc Hồng 900 LX
+      local_file: raw/warranty/vinfast-lac-hong-900lx-warranty-vi.pdf
       status: discovered
     - title: Sổ bảo hành Minio Green
-      doc_id: minio-green-warranty-book-vi
+      doc_id: vinfast-minio-green-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/250312_wb_mgreen_vn_vi_250618.pdf
       format: pdf
       model: Minio Green
-      local_file: raw/warranty/minio-green-warranty-book-vi.pdf
+      local_file: raw/warranty/vinfast-minio-green-warranty-vi.pdf
       status: discovered
     - title: Sổ bảo hành Nerio Green
-      doc_id: nerio-green-warranty-book-vi
+      doc_id: vinfast-nerio-green-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/250618_nerio-green_vn_vi_1.1_svc20000368aa.pdf
       format: pdf
       model: Nerio Green
-      local_file: raw/warranty/nerio-green-warranty-book-vi.pdf
+      local_file: raw/warranty/vinfast-nerio-green-warranty-vi.pdf
       status: discovered
     - title: Sổ bảo hành Herio Green
-      doc_id: herio-green-warranty-book-vi
+      doc_id: vinfast-herio-green-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/250618_herio_vn_vn_1.2_svc73000217aa.pdf
       format: pdf
       model: Herio Green
-      local_file: raw/warranty/herio-green-warranty-book-vi.pdf
+      local_file: raw/warranty/vinfast-herio-green-warranty-vi.pdf
       status: discovered
     - title: Sổ bảo hành Limo Green
-      doc_id: limo-green-warranty-book-vi
+      doc_id: vinfast-limo-green-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/250312_wb_limogreen_vn_vi_250618.pdf
       format: pdf
       model: Limo Green
-      local_file: raw/warranty/limo-green-warranty-book-vi.pdf
+      local_file: raw/warranty/vinfast-limo-green-warranty-vi.pdf
       status: discovered
     - title: Sổ bảo hành EC Van
-      doc_id: ec-van-warranty-book-vi
+      doc_id: vinfast-ec-van-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/260115_ecvan-wb_vn_vi_v2.pdf
       format: pdf
-      model: EC Van
-      local_file: raw/warranty/ec-van-warranty-book-vi.pdf
+      model: VF EC VAN
+      local_file: raw/warranty/vinfast-ec-van-warranty-vi.pdf
       status: discovered
     - title: Sổ bảo hành Fadil
-      doc_id: fadil-warranty-book-vi
+      doc_id: vinfast-fadil-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/So%20bao%20Hanh%20-%20Fadil%20%28FINAL%29_1644573657.pdf
       format: pdf
       model: Fadil
-      local_file: raw/warranty/fadil-warranty-book-vi.pdf
+      local_file: raw/warranty/vinfast-fadil-warranty-vi.pdf
       status: discovered
     - title: Sổ bảo hành LUX A2.0
-      doc_id: lux-a2-warranty-book-vi
+      doc_id: vinfast-lux-a-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/So%20bao%20Hanh%20-%20LUX%20A%20%28FINAL%29_1644573676.pdf
       format: pdf
       model: LUX A2.0
-      local_file: raw/warranty/lux-a2-warranty-book-vi.pdf
+      local_file: raw/warranty/vinfast-lux-a-warranty-vi.pdf
       status: discovered
     - title: Sổ bảo hành LUX SA2.0
-      doc_id: lux-sa2-warranty-book-vi
+      doc_id: vinfast-lux-sa-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/So%20bao%20Hanh%20-%20LUX%20SA%20%28FINAL%29_1644573699.pdf
       format: pdf
-      model: LUX SA2.0
-      local_file: raw/warranty/lux-sa2-warranty-book-vi.pdf
+      model: LUX SA 2.0
+      local_file: raw/warranty/vinfast-lux-sa-warranty-vi.pdf
       status: discovered
     - title: Sổ bảo hành President V8
-      doc_id: president-v8-warranty-book-vi
+      doc_id: vinfast-president-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/So%20bao%20Hanh%20-%20PRESIDENT%20%28FINAL%29_1644573719.pdf
       format: pdf
       model: President V8
-      local_file: raw/warranty/president-v8-warranty-book-vi.pdf
+      local_file: raw/warranty/vinfast-president-warranty-vi.pdf
       status: discovered
     - title: Sổ bảo hành VF MPV 7
-      doc_id: vf-mpv7-warranty-book-vi
+      doc_id: vinfast-vf-mpv7-warranty-vi
       url: https://static-cms-prod.vinfastauto.com/260325_wb_mpv7_vn_vi_1.0.pdf
       format: pdf
       model: VF MPV 7
-      local_file: raw/warranty/vf-mpv7-warranty-book-vi.pdf
+      local_file: raw/warranty/vinfast-vf-mpv7-warranty-vi.pdf
       status: discovered
     notes: Thu thập PDF nguyên bản vào raw/warranty/. Nguồn và metadata trong warranty_books.yaml; chưa suy ra ngày hiệu lực.
   - source_id: vinfast-warranty-motorcycles

@@ -173,7 +173,7 @@ python -m scripts.scrape warranty collect
 # Chọn nhóm phương tiện, mẫu xe hoặc tài liệu cụ thể
 python -m scripts.scrape warranty collect --vehicle-group buses
 python -m scripts.scrape warranty collect --model 'VF 3'
-python -m scripts.scrape warranty collect --doc-id vinfast-vf3-warranty-policy-vi-v1-5
+python -m scripts.scrape warranty collect --doc-id vinfast-vf3-warranty-vi
 ```
 
 `warranty_books.yaml` gộp hai phần: `sources` là metadata `Document` (cho phép
@@ -370,19 +370,20 @@ trước khi nạp thật; xem [hướng dẫn locator](../../app/team-4.1/docs/
 ## Hợp nhất nguồn VF 3 từ nhánh data-scrapers
 
 Giữ nguyên metadata và ID `vinfast-vf3-emergency-response-vi-v4` trong `sources.yaml`.
-Sổ bảo hành cùng PDF/checksum dùng ID cũ `vinfast-vf3-warranty-policy-vi-v1-5`
-trong `warranty_books.yaml`, thay cho ID `vf3-warranty-book-vi` của static. Như vậy
-nguồn đã ingest trước đây giữ định danh. Không xóa hoặc sửa DB khi merge code.
+Sổ bảo hành dùng ID và metadata của PR #25 (`vinfast-<model>-warranty-vi`, có
+`vehicle_group`, `version`) trong `warranty_books.yaml`; đây là catalog bảo hành duy
+nhất, thay cho `warranty-batch.yaml`, `vf3-warranty.yaml`, `vf6-warranty.yaml`.
+Eval dùng các ID này. Không xóa hoặc sửa DB khi merge code.
 
 File raw bị gitignore nên máy khác cần chạy collector/downloader hoặc chuyển bản
 local đã kiểm checksum vào đường dẫn mới. Giữ bản cũ đến khi xác minh xong:
 
 - ERG: `raw/manuals/pdf/vinfast-vf3-emergency-response-vi-v4.pdf`.
-- Sổ bảo hành: `raw/warranty/vinfast-vf3-warranty-policy-vi-v1-5.pdf`.
+- Sổ bảo hành: `raw/warranty/vinfast-vf3-warranty-vi.pdf`.
 
 ```bash
 python -m scripts.download_sources --manifest ../../data/team-4.1/manifest/sources.yaml
-python -m scripts.scrape warranty collect --doc-id vinfast-vf3-warranty-policy-vi-v1-5
+python -m scripts.scrape warranty collect --doc-id vinfast-vf3-warranty-vi
 python -m scripts.ingest --manifest ../../data/team-4.1/manifest/sources.yaml
 python -m scripts.ingest --manifest ../../data/team-4.1/manifest/warranty_books.yaml
 ```

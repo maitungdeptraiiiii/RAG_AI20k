@@ -8,13 +8,13 @@ Team gồm **5 thành viên**, tự xây một sản phẩm xuyên suốt 5 tu�
 
 | Ký hiệu trong team | Họ tên |
 |---|---|
-| A | Chưa điền |
-| B | Chưa điền |
-| C | Chưa điền |
-| D | Chưa điền |
-| E | Chưa điền |
+| A | Cuong |
+| B | Dung |
+| C | Duong |
+| D | Huy|
+| E | Minh |
 
-Mentor: chưa điền. Lĩnh vực: chưa chọn. Lịch: chưa chốt.
+Mentor: anh Mạnh, anh Cường, anh Hiếu. Lĩnh vực: trợ lý mua và sử dụng xe VinFast (sơ bộ, theo [SPEC](../../app/team-4.1/SPEC.md)). Lịch: tuần 1 từ 30/10/2026 đến 05/11/2026; các tuần sau chưa chốt.
 
 Áp dụng bảng luân phiên vai trò A–E trong [cách làm việc](../../docs/WORKING-AGREEMENTS.md) riêng cho team này.
 

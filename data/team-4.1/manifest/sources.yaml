@@ -1,0 +1,9 @@
+# Danh sách tài liệu nguồn. Commit file này; tài liệu gốc tải về data/team-4.1/raw/ (đã gitignore).
+# Mỗi mục khớp model Document (không dùng tên cũ id/url/checksum).
+# Bắt buộc: doc_id, title, source_uri, format (pdf/markdown), doc_type,
+# checksum_sha256 (64 hex), retrieved_at (ISO 8601 có timezone).
+# Metadata tùy chọn: brand, model, model_year, trim, market, language,
+# effective_date (null nếu không biết), version, license_note.
+# File cache: raw/<doc_id>.pdf hoặc raw/<doc_id>.md.
+# Chỉ thêm nguồn đã xác minh URL, checksum, ngày tải và quyền sử dụng.
+sources: []

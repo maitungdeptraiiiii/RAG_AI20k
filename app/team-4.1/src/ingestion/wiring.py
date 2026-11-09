@@ -10,6 +10,7 @@ from src.ingestion.chunkers.fixed import FixedSizeChunker
 from src.ingestion.chunkers.structured import StructuredChunker
 from src.ingestion.figures import FigureProcessor, figure_processing_key
 from src.ingestion.parsers.markdown import MarkdownParser
+from src.ingestion.parsers.om_html import OmHtmlParser
 from src.ingestion.parsers.pdf_structured import StructuredPDFParser
 from src.ingestion.pipeline import IngestionPipeline
 
@@ -53,5 +54,5 @@ def build_ingestion(
     parsers = None
     if config.chunker == "structured":
         pdf = StructuredPDFParser(figures.margin_top_pt, figures.margin_bottom_pt)
-        parsers = (pdf, MarkdownParser())
+        parsers = (pdf, MarkdownParser(), OmHtmlParser())
     return IngestionPipeline(store, _chunker(config), parsers, figures=processor)

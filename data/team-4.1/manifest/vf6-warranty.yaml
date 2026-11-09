@@ -1,0 +1,16 @@
+# Sổ bảo hành VF 6. Đời xe áp dụng chưa được xác nhận nên để null.
+sources:
+  - doc_id: vinfast-vf6-warranty-vi
+    title: Sổ bảo hành xe VinFast VF 6
+    source_uri: https://static-cms-prod.vinfastauto.com/250618_vf6_vn_vi_1.5_svc70001295aa.pdf
+    format: pdf
+    doc_type: warranty_policy
+    brand: VinFast
+    model: VF 6
+    model_year: null
+    vehicle_group: SUV
+    language: vi
+    version: SVC70001295AA v1.5
+    checksum_sha256: 30373eaf1b50ae3e7fec210b113d600677a8bb2cdfa9180a8cd77cc0b62d7178
+    retrieved_at: "2026-11-06T16:25:00+07:00"
+    license_note: Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ

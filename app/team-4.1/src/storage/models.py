@@ -32,6 +32,7 @@ documents = Table(
     Column("brand", Text, nullable=False, server_default="VinFast"),
     Column("model", Text),
     Column("model_year", Integer),
+    Column("vehicle_group", Text),
     Column("trim", Text),
     Column("market", Text, nullable=False, server_default="VN"),
     Column("language", Text, nullable=False, server_default="vi"),

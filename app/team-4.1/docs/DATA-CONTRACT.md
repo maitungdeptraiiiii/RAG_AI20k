@@ -47,7 +47,7 @@ Quy tắc: không sửa file trong vùng sở hữu của người khác khi ch�
 
 ### 3.1 `Document`
 
-Khớp 1-1 với mục trong [sources.yaml](../../../data/team-4.1/manifest/sources.yaml). Trường bắt buộc: `doc_id`, `title`, `source_uri`, `format`, `doc_type`, `checksum_sha256`, `retrieved_at`. `doc_type` ∈ `manual | warranty_policy | price_list | spec_sheet | maintenance_schedule | faq`. `effective_date` để `null` nếu nguồn không ghi — **không** điền ngày crawl.
+Khớp 1-1 với mục trong [sources.yaml](../../../data/team-4.1/manifest/sources.yaml). Trường bắt buộc: `doc_id`, `title`, `source_uri`, `format`, `doc_type`, `checksum_sha256`, `retrieved_at`. `doc_type` ∈ `manual | warranty_policy | price_list | spec_sheet | maintenance_schedule | faq`. `effective_date` để `null` nếu nguồn không ghi — **không** điền ngày crawl. `vehicle_group` (contract 2.2) ∈ `CUV | SEDAN | SUV | MINICAR | E-BUS | MPV | VAN | PICKUP`, `null` nếu ngoài các nhóm này hoặc tài liệu chung.
 
 ### 3.2 `ParsedDocument` (đầu ra Parser)
 
@@ -172,7 +172,7 @@ Interface `Retriever.search(query, top_k=5, filters=None) -> list[RetrievedChunk
 - `rank` 1-based, liên tục, không trùng `chunk_id`; `score` càng cao càng liên quan.
 - Hòa điểm → sắp theo `chunk_id` tăng dần (kết quả tất định).
 - RRF: `score = Σ 1 / (rrf_k + rank_m)` qua các method, `rrf_k = 60` (từ `configs/base.yaml`), mỗi method lấy top 50 trước khi fusion.
-- `SearchFilter`: tuần 1 chỉ cần hỗ trợ `doc_ids`; truyền trường khác mà chưa hỗ trợ thì bỏ qua và log warning (không raise). Riêng demo `USE_FAKES=1` còn lọc theo `model`, `model_year` (tài liệu không gắn mẫu/đời xe được xem là dùng chung); retriever thật chưa lọc hai trường này.
+- `SearchFilter`: `doc_ids`, `doc_type`, `model`, `model_year`, `language`, `vehicle_group` đều có hiệu lực, xử lý ở `src/retrieval/filters.py`. Tài liệu không ghi `model` được xem là dùng chung và luôn được giữ; tài liệu thiếu `model_year` cũng được giữ; tài liệu có `model` mà thiếu `vehicle_group` không lọt qua bộ lọc nhóm. Lọc metadata mà retriever không có danh mục tài liệu thì raise `RetrievalError`, không bỏ qua.
 - Embedding: `Embedder` dùng chung cho index và query; index ghi kèm `embedding_model`, không trộn vector của hai model.
 - Model tuần 1: OpenAI `text-embedding-3-small`, 1536 chiều (không truyền tham số `dimensions`), `dim = 1536`. Query và chunk dùng cùng model, embed theo batch, text đưa vào giữ nguyên NFC.
 

@@ -77,7 +77,7 @@ def load_retrievers(
 
     index = BM25Index()
     index.rebuild(snapshot.chunks)
-    by_method: dict[RetrievalMethod, Retriever] = {"bm25": BM25Retriever(index)}
+    by_method: dict[RetrievalMethod, Retriever] = {"bm25": BM25Retriever(index, snapshot.documents)}
     retrievers = Retrievers(snapshot.snapshot_id, config, by_method)
     if not {"dense", "hybrid_rrf"} & wanted:
         return retrievers
@@ -97,7 +97,7 @@ def load_retrievers(
     except BaseException:
         retrievers.close()
         raise
-    by_method["dense"] = DenseRetriever(embedder, store)
+    by_method["dense"] = DenseRetriever(embedder, store, snapshot.documents)
     by_method["hybrid_rrf"] = HybridRRFRetriever(
         [by_method["bm25"], by_method["dense"]],
         rrf_k=config.rrf_k,

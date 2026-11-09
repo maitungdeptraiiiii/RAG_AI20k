@@ -254,3 +254,14 @@ Tái lập snapshot tuần 1 (`snap-20261102-e41ee057`, 127 chunk): đặt `enab
 Mỗi máy gọi VLM riêng nên mô tả, và vì vậy `snapshot_id`, có thể khác nhau giữa các máy.
 
 Giới hạn: API upload vẫn dùng chunker không có hình; chưa ghép chú giải dạng `(A)` trong câu văn; chưa dùng cây mục cho hình; chưa xử lý icon chèn trong dòng chữ; chưa xử lý file ảnh rời.
+
+## Sách hướng dẫn từ om.vinfastauto.com
+
+Nguồn có API trả HTML thì dùng API thay cho PDF: chữ chính xác, có sẵn cây chương mục. Một mục là
+một đơn vị bằng chứng theo `section_id` (`om-<id>`), không có số trang. Xe chỉ có PDF (vd. Fadil) thì API không trả `data`.
+
+```bash
+python -m scripts.fetch_om --car VF3 --version 2026 --chapter 1272216 --doc-id vinfast-vf3-2026-manual-vi
+```
+
+Lệnh tải tuần tự vào `raw/<doc_id>/`, mục đã có thì bỏ qua, rồi gộp thành `raw/<doc_id>.html` để ingest.

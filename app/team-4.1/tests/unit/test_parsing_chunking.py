@@ -16,7 +16,9 @@ from src.ingestion.parsers.pdf import PDFParser
 from src.ingestion.parsers.pdf_structured import (
     StructuredPDFParser,
     _heading_depth,
+    _is_page_number,
     _normalized,
+    _pattern,
     _records,
     _State,
     _table_blocks,
@@ -259,18 +261,38 @@ def test_empty_and_invalid_utf8_markdown(tmp_path, make_document):
         MarkdownParser().parse(path, make_document(path))
 
 
-def _grid_pdf(path, rows, heading):
-    """Một trang: header, số trang, đoạn chữ và bảng có nét kẻ."""
+def test_structured_pdf_keeps_text_near_edges_unless_it_repeats(tmp_path, make_document):
+    path = tmp_path / "edges.pdf"
     pdf = pymupdf.open()
-    page = pdf.new_page(width=400, height=400)
-    page.insert_text((20, 20), "HEADER CHUONG")
-    page.insert_text((200, 385), "12")
-    page.insert_text((20, 50), heading)
-    for r, row in enumerate(rows):
-        for c, text in enumerate(row):
-            rect = pymupdf.Rect(20 + c * 60, 70 + r * 20, 80 + c * 60, 90 + r * 20)
-            page.draw_rect(rect)
-            page.insert_text((rect.x0 + 3, rect.y1 - 6), text)
+    for number, top_line in enumerate(
+        ("bao hanh 2 nam", "dong dau khac", "them dong dau", "tu"), 1
+    ):
+        page = pdf.new_page(width=280, height=400)
+        page.insert_text((20, 20), top_line)
+        page.insert_text((20, 60), f"than trang {number} day du.")
+        page.insert_text((20, 385), "dong cuoi quan trong")
+        page.insert_text((200, 395), str(number + 10))
+    pdf.save(path)
+    pdf.close()
+    pages = StructuredPDFParser(30, 34).parse(path, make_document(path)).pages
+    assert "bao hanh 2 nam" in pages[0].text  # Dòng đầu không lặp là nội dung, không mất số
+    assert "dong cuoi quan trong" not in pages[0].text  # Lặp trên mọi trang là footer
+    assert not any(line.isdigit() for page in pages for line in page.text.split("\n"))
+
+
+def _grid_pdf(path, rows, heading):
+    """Ba trang giống nhau để header lặp: header, số trang, đoạn chữ và bảng có nét kẻ."""
+    pdf = pymupdf.open()
+    for number in (12, 13, 14):
+        page = pdf.new_page(width=400, height=400)
+        page.insert_text((20, 20), "HEADER CHUONG")
+        page.insert_text((200, 385), str(number))
+        page.insert_text((20, 50), heading)
+        for r, row in enumerate(rows):
+            for c, text in enumerate(row):
+                rect = pymupdf.Rect(20 + c * 60, 70 + r * 20, 80 + c * 60, 90 + r * 20)
+                page.draw_rect(rect)
+                page.insert_text((rect.x0 + 3, rect.y1 - 6), text)
     pdf.save(path)
     pdf.close()
 
@@ -431,3 +453,11 @@ def test_structured_chunker_falls_back_to_windows_without_blocks(pdf_file, make_
 
 def test_structured_chunker_hash_differs_from_fixed():
     assert StructuredChunker().config_hash() != FixedSizeChunker().config_hash()
+
+
+def test_margin_pattern_merges_numbering_but_not_values():
+    assert _pattern("Mục lục.1") == _pattern("Mục lục.2") == "Mục lục."
+    assert _pattern("100.000 km") != _pattern("200.000 km")
+    assert _pattern("2,3 bar") != _pattern("2,5 bar")
+    assert _is_page_number("12") and _is_page_number("1#")
+    assert not _is_page_number("12/2024") and not _is_page_number("100.000 km")

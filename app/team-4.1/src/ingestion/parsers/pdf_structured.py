@@ -8,6 +8,7 @@ mục, hoặc một nhóm của bảng; `header` mang ngữ cảnh (chương, đ
 from __future__ import annotations
 
 import re
+from collections import Counter
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -22,6 +23,7 @@ MATRIX_MIN_COLUMNS = 4  # Ít cột hơn là bảng khóa-giá trị, không có
 TITLE_WIDTH_RATIO = 2  # Ô rộng hơn 2 lần trung vị của hàng tiêu đề là tên hàng, không phải cột
 SAME_TABLE_X_PT = 5  # Bảng sang trang giữ nguyên lề trái
 HEADING_MAX_CHARS = 90
+MARGIN_REPEAT_PAGES = 3  # Dòng sát mép lặp từ ngần này trang trở lên mới là header/footer
 CAPTION_MAX_CHARS = 60  # Dòng ngắn ngay trên bảng là tên bảng (`Bảng mã lỗi`)
 HEADING = re.compile(r"^(\d+(?:\.\d+)*)\.\s+\S")
 
@@ -191,23 +193,65 @@ def _table_blocks(
     return blocks, header
 
 
-def _chapter(layout: PageLayout, body: pymupdf.Rect) -> str:
-    """Tên chương ở dải header: ngữ cảnh hữu ích cho retrieval; số trang thì không."""
+def _line_key(word: tuple) -> tuple[int, int]:
+    return word[5], word[6]
+
+
+def _band_lines(page: pymupdf.Page, top: float, bottom: float) -> dict[tuple[int, int], str]:
+    """Các dòng có chữ nằm trong dải sát mép trên hoặc dưới trang."""
+    lines: dict[tuple[int, int], list[str]] = {}
+    for word in page.get_text("words"):
+        middle = center(pymupdf.Rect(word[:4])).y
+        if middle < page.rect.y0 + top or middle > page.rect.y1 - bottom:
+            lines.setdefault(_line_key(word), []).append(word[4])
+    return {key: " ".join(words) for key, words in lines.items()}
+
+
+def _pattern(line: str) -> str:
+    """Bỏ số thứ tự ở cuối để `Mục lục.1`, `Mục lục.2` là cùng một dòng lặp.
+
+    Chỉ bỏ số dính sau chữ hoặc dấu: `100.000 km`, `160.000 km` vẫn khác nhau, không bị coi là
+    footer. Dòng chỉ có số (`12`, `1#`) là số trang, xử lý ở `_is_page_number`.
+    """
+    return re.sub(r"(?<=\D)\d+$", "", line).strip()
+
+
+def _is_page_number(line: str) -> bool:
+    return re.fullmatch(r"\d+\W?", line) is not None
+
+
+def _repeated_margins(bands: list[dict[tuple[int, int], str]]) -> set[str]:
+    """Header/footer là dòng lặp lại trên nhiều trang; dòng sát mép không lặp là nội dung."""
+    counts = Counter(
+        pattern
+        for lines in bands
+        for pattern in {_pattern(line) for line in lines.values()}
+        if pattern
+    )
+    return {pattern for pattern, count in counts.items() if count >= MARGIN_REPEAT_PAGES}
+
+
+def _chapter(layout: PageLayout, furniture: set[tuple[int, int]], top: float) -> str:
+    """Tên chương ở dòng lặp phía trên: ngữ cảnh hữu ích cho retrieval; số trang thì không."""
     parts = [
         word[4]
         for word in layout.words
-        if center(pymupdf.Rect(word[:4])).y < body.y0 and not word[4].isdigit()
+        if _line_key(word) in furniture
+        and center(pymupdf.Rect(word[:4])).y < top
+        and not word[4].isdigit()
     ]
     return " ".join(parts)
 
 
-def _text_regions(layout: PageLayout, body: pymupdf.Rect) -> list[tuple[float, list[str]]]:
-    """(y đầu, các dòng) từng khối chữ ngoài dải header/footer và bảng, giữ thứ tự PDF."""
+def _text_regions(
+    layout: PageLayout, furniture: set[tuple[int, int]]
+) -> list[tuple[float, list[str]]]:
+    """(y đầu, các dòng) từng khối chữ ngoài header/footer và bảng, giữ thứ tự PDF."""
     tables = [table.bbox for table in layout.tables]
     regions: dict[int, tuple[float, dict[int, list[str]]]] = {}
     for word in layout.words:
         point = center(pymupdf.Rect(word[:4]))
-        if body.contains(point) and not any(area.contains(point) for area in tables):
+        if _line_key(word) not in furniture and not any(area.contains(point) for area in tables):
             top, lines = regions.setdefault(word[5], (point.y, {}))
             regions[word[5]] = (min(top, point.y), lines)
             lines.setdefault(word[6], []).append(word[4])
@@ -291,13 +335,22 @@ class StructuredPDFParser:
                 raise IngestionError("Password-protected PDFs are not supported")
             pages = []
             state = _State()
+            top, bottom = self.margin_top_pt, self.margin_bottom_pt
+            # Dải mép trang dùng cho cả đếm dòng lặp lẫn từng trang. analyze_page vẫn đọc chữ lại:
+            # words của nó đã chuẩn hóa NFC, dùng chung sẽ làm khác mẫu so với lúc đếm.
+            bands = [_band_lines(page, top, bottom) for page in pdf]
+            repeated = _repeated_margins(bands)
             for number, page in enumerate(pdf, start=1):
                 layout, warnings = _normalized(analyze_page(page), number)
-                body = page.rect + (0, self.margin_top_pt, 0, -self.margin_bottom_pt)
-                chapter = _chapter(layout, body)
+                furniture = {
+                    key
+                    for key, line in bands[number - 1].items()
+                    if _is_page_number(line) or _pattern(line) in repeated
+                }
+                chapter = _chapter(layout, furniture, page.rect.y0 + top)
                 if chapter and chapter != state.chapter:
                     state.chapter, state.headings = chapter, []
-                blocks = _page_blocks(layout, _text_regions(layout, body), state)
+                blocks = _page_blocks(layout, _text_regions(layout, furniture), state)
                 # Trang chỉ có đề mục và hình: không có khối, đề mục đi cùng nội dung trang sau
                 text = "\n".join(row for block in blocks for row in block.rows)
                 pages.append(

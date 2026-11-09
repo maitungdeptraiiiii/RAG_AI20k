@@ -59,7 +59,7 @@ from src.domain.documents import SearchFilter
 retrievers["hybrid_rrf"].search(q, top_k=5, filters=SearchFilter(doc_ids=["vinfast-theon-2021-manual-vi"]))
 ```
 
-Tuần 1 chỉ có `doc_ids`. Các trường `doc_type`, `model`, `model_year`, `language` có trong model nhưng **bị bỏ qua** (chỉ log warning, kết quả như không lọc); đừng dựa vào chúng trên UI.
+Lọc được theo `doc_ids`, `doc_type`, `model`, `model_year`, `language`, `vehicle_group`; `model` không phân biệt hoa thường và dấu cách (`VF 3`, `vf3`). Tài liệu không ghi `model` là tài liệu chung nên luôn được giữ; tài liệu thiếu `model_year` cũng được giữ.
 
 ## Giới hạn hiện tại
 

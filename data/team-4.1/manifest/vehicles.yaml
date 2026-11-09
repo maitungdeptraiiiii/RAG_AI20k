@@ -1,0 +1,22 @@
+# Danh mục xe: nguồn cho lớp nhận diện xe và bộ lọc `vehicle_group`.
+# `model` phải trùng trường model của Document. Nhóm do chủ dự án xác nhận ngày 2026-11-06.
+vehicles:
+  - {model: Fadil, group: CUV, aliases: [VinFast Fadil]}
+  - {model: LUX A2.0, group: SEDAN, aliases: [LUX A 2.0, Lux A, LUX A2]}
+  - {model: President V8, group: SUV, aliases: [President, VinFast President]}
+  - {model: LUX SA 2.0, group: SUV, aliases: [LUX SA2.0, Lux SA, LUX S2.0]}
+  - {model: Herio Green, group: SUV, aliases: [Herio]}
+  - {model: Nerio Green, group: SUV, aliases: [Nerio]}
+  - {model: VF e34, group: SUV, aliases: [VFe34, e34]}
+  - {model: Lạc Hồng 900 LX, group: SUV, aliases: [Lạc Hồng, Lac Hong, Lạc Hồng 900]}
+  - {model: VF 5, group: SUV, aliases: [VF5]}
+  - {model: VF 6, group: SUV, aliases: [VF6]}
+  - {model: VF 7, group: SUV, aliases: [VF7]}
+  - {model: VF 8, group: SUV, aliases: [VF8]}
+  - {model: VF 9, group: SUV, aliases: [VF9]}
+  - {model: Minio Green, group: MINICAR, aliases: [Minio]}
+  - {model: VF 2, group: MINICAR, aliases: [VF2]}
+  - {model: VF 3, group: MINICAR, aliases: [VF3]}
+  - {model: Limo Green, group: MPV, aliases: [Limo]}
+  - {model: VF MPV 7, group: MPV, aliases: [MPV 7, VF MPV7]}
+  - {model: VF EC VAN, group: VAN, aliases: [EC Van, VF EC]}

@@ -9,7 +9,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-CONTRACT_VERSION = "2.0"
+CONTRACT_VERSION = "2.2"
 
 DOC_ID_PATTERN = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
 CHUNK_ID_PATTERN = r"^[a-z0-9-]+#[0-9a-f]{8}#\d{5}$"
@@ -41,6 +41,17 @@ class Language(StrEnum):
     EN = "en"
 
 
+class VehicleGroup(StrEnum):
+    CUV = "CUV"
+    SEDAN = "SEDAN"
+    SUV = "SUV"
+    MINICAR = "MINICAR"
+    E_BUS = "E-BUS"
+    MPV = "MPV"
+    VAN = "VAN"
+    PICKUP = "PICKUP"
+
+
 class Document(_Frozen):
     """Một tài liệu nguồn. Trường khớp 1-1 với mục trong data/team-4.1/manifest/sources.yaml."""
 
@@ -52,6 +63,7 @@ class Document(_Frozen):
     brand: str = "VinFast"
     model: str | None = None  # vd. "VF 8"; None nếu tài liệu chung cho mọi mẫu
     model_year: int | None = Field(default=None, ge=2018, le=2100)
+    vehicle_group: VehicleGroup | None = None
     trim: str | None = None
     market: str = "VN"
     language: Language = Language.VI
@@ -60,6 +72,13 @@ class Document(_Frozen):
     checksum_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     retrieved_at: datetime
     license_note: str = ""
+
+
+class TextBlock(_Frozen):
+    """Các đoạn cùng đề mục hoặc một nhóm của bảng; `header` là ngữ cảnh, lặp lại ở mỗi chunk."""
+
+    header: str
+    rows: list[str]
 
 
 class PageText(_Frozen):
@@ -71,6 +90,7 @@ class PageText(_Frozen):
     section_id: str | None = Field(default=None, pattern=SECTION_ID_PATTERN)
     warnings: list[str] = Field(default_factory=list)
     text: str
+    blocks: list[TextBlock] = Field(default_factory=list)  # Nội dung theo cấu trúc, nếu parser có
 
 
 class ParsedDocument(_Frozen):
@@ -166,13 +186,14 @@ RetrievalMethod = Literal["bm25", "dense", "hybrid_rrf"]
 
 
 class SearchFilter(_Frozen):
-    """Filter metadata. Tuần 1 chỉ cần doc_ids; các trường khác dùng từ tuần 3."""
+    """Filter metadata; xử lý ở `src/retrieval/filters.py`."""
 
     doc_ids: list[str] | None = None
     doc_type: list[DocType] | None = None
     model: str | None = None
     model_year: int | None = None
     language: Language | None = None
+    vehicle_group: VehicleGroup | None = None
 
 
 class RetrievedChunk(_Frozen):

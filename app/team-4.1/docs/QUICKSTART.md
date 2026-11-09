@@ -7,8 +7,10 @@ Dựng môi trường local và tạo **cùng một snapshot dữ liệu mẫu**
 | | |
 |---|---|
 | Tài liệu | Sách hướng dẫn sử dụng xe máy điện VinFast Theon (PDF 78 trang), khai báo trong [`sample.yaml`](../../../data/team-4.1/manifest/sample.yaml) |
-| `snapshot_id` | `snap-20261102-e41ee057` |
-| Chunk | 127, có embedding `openai/text-embedding-3-small` |
+| `snapshot_id` | Bắt đầu bằng `snap-20261102-`; phần sau khác giữa các máy vì mô tả hình do VLM sinh |
+| Chunk | 171 (127 text, 44 mô tả hình), có embedding `openai/text-embedding-3-small` |
+
+Cần đúng snapshot tuần 1 (`snap-20261102-e41ee057`, 127 chunk): đặt `ingestion.figures.enabled: false` trong `configs/base.yaml` trước khi ingest, không cần `LLM_API_KEY`.
 
 Mọi lệnh chạy từ `app/team-4.1/`.
 
@@ -23,7 +25,7 @@ pip install -r requirements-dev.txt
 cp .env.example .env                   # Windows: copy .env.example .env
 ```
 
-Trong `.env`: dùng dòng `DATABASE_URL` local (`...@localhost:5432/carassist`) thay cho dòng Supabase, và điền `OPENROUTER_API_KEY`.
+Trong `.env`: dùng dòng `DATABASE_URL` local (`...@localhost:5432/carassist`) thay cho dòng Supabase, điền `OPENROUTER_API_KEY`, `LLM_MODEL` và `LLM_API_KEY` (ingest gọi VLM để mô tả hình trong PDF).
 
 ```bash
 docker compose up -d                   # Postgres + pgvector; chạy lại mỗi lần bật máy
@@ -37,9 +39,9 @@ python -m scripts.ingest --manifest ../../data/team-4.1/manifest/sample.yaml --f
 python -m scripts.build_index
 ```
 
-`ingest` tải PDF, kiểm tra checksum, chunk, ghi DB và export snapshot ra `data/team-4.1/processed/`; in ra `"num_chunks": 127` và `"snapshot_id": "snap-20261102-e41ee057"`. Hai cảnh báo `Empty source unit 2/6` là trang ảnh, bình thường.
+`ingest` tải PDF, kiểm tra checksum, chunk, ghi DB và export snapshot ra `data/team-4.1/processed/`; in ra `"num_chunks": 171` và `snapshot_id`. Hai cảnh báo `Empty source unit 2/6` là trang ảnh, bình thường.
 
-`build_index` embed chunk vào pgvector; in ra `127/127 chunk có vector`.
+`build_index` embed chunk vào pgvector; in ra `171/171 chunk có vector`.
 
 Chạy lại hai lệnh không tạo dữ liệu trùng và không gọi API embed lại.
 

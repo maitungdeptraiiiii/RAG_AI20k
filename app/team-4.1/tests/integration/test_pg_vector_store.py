@@ -189,7 +189,11 @@ def test_build_index_then_run_retrieval_pg(
     embedder = FakeEmbedder(dim=EMBEDDING_DIM, model_name=get_settings().embedding_model)
     monkeypatch.setattr("scripts.build_index.make_embedder", lambda settings: embedder)
     monkeypatch.setattr("src.retrieval.factory.make_embedder", lambda settings: embedder)
-    base = str(APP / "configs" / "base.yaml")
+    # Test dựng chunk bằng FixedSizeChunker() nên tắt xử lý hình để config cho đúng hash đó
+    base_config = (APP / "configs" / "base.yaml").read_text(encoding="utf-8")
+    config_file = tmp_path / "base.yaml"
+    config_file.write_text(base_config.replace("enabled: true", "enabled: false"), encoding="utf-8")
+    base = str(config_file)
 
     assert build_index_main(["--config", base]) == 1  # Chưa ingest
     assert "chạy ingest trước" in capsys.readouterr().err

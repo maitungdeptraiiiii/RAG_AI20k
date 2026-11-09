@@ -1,7 +1,6 @@
-import logging
-
 import pytest
 
+from src.core.errors import RetrievalError
 from src.domain.documents import SearchFilter
 from src.domain.ports import Retriever
 from src.indexing.vector import VectorIndexer
@@ -85,11 +84,9 @@ def test_unknown_doc_id_returns_empty(retriever):
     assert retriever.search("pin", filters=SearchFilter(doc_ids=["fx-khong-ton-tai"])) == []
 
 
-def test_unsupported_filter_logs_warning_and_is_ignored(retriever, caplog):
-    with caplog.at_level(logging.WARNING, logger="src.retrieval.filters"):
-        filtered = retriever.search("pin cao áp", filters=SearchFilter(model="VF 8"))
-    assert filtered == retriever.search("pin cao áp")
-    assert "dense" in caplog.text and "model" in caplog.text
+def test_metadata_filter_without_catalog_raises(retriever):
+    with pytest.raises(RetrievalError):
+        retriever.search("pin cao áp", filters=SearchFilter(model="VF 8"))
 
 
 def test_empty_store_returns_empty():

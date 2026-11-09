@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import base64
+from typing import Any
+
 from openai import OpenAI, OpenAIError
 
 from src.core.config import OPENROUTER_BASE_URL, Settings
@@ -14,6 +17,9 @@ BASE_URLS = {
     "openrouter": OPENROUTER_BASE_URL,
     "gemini": "https://generativelanguage.googleapis.com/v1beta/openai/",
 }
+
+
+VLM_MAX_TOKENS = 2048
 
 
 class OpenAICompatibleLLM:
@@ -48,6 +54,42 @@ class OpenAICompatibleLLM:
         except OpenAIError as e:
             raise LLMError(f"gọi LLM thất bại ({self.model}): {e}") from e
 
+        text = self._text(resp, max_tokens)
+        usage = resp.usage
+        return LLMResponse(
+            text=text,
+            model=resp.model or self.model,
+            input_tokens=usage.prompt_tokens if usage else 0,
+            output_tokens=usage.completion_tokens if usage else 0,
+        )
+
+    def describe_image(self, prompt: str, png: bytes, schema: dict[str, Any]) -> str:
+        """Một ảnh PNG + prompt → chuỗi JSON theo `schema`. Implement `ImageDescriber`."""
+        image_url = "data:image/png;base64," + base64.b64encode(png).decode()
+        try:
+            resp = self._client.chat.completions.create(
+                model=self.model,
+                messages=[
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": prompt},
+                            {"type": "image_url", "image_url": {"url": image_url}},
+                        ],
+                    }
+                ],
+                temperature=0.0,
+                max_tokens=VLM_MAX_TOKENS,
+                response_format={
+                    "type": "json_schema",
+                    "json_schema": {"name": "figure", "strict": True, "schema": schema},
+                },
+            )
+        except OpenAIError as e:
+            raise LLMError(f"gọi VLM thất bại ({self.model}): {e}") from e
+        return self._text(resp, VLM_MAX_TOKENS)
+
+    def _text(self, resp: Any, max_tokens: int) -> str:
         choice = resp.choices[0] if resp.choices else None
         # Câu trả lời bị cắt giữa chừng vẫn có thể chứa marker [n]: không coi là trả lời đủ
         if choice and choice.finish_reason == "length":
@@ -57,13 +99,7 @@ class OpenAICompatibleLLM:
         text = choice.message.content if choice else None
         if not text:
             raise LLMError(f"LLM trả nội dung rỗng ({self.model})")
-        usage = resp.usage
-        return LLMResponse(
-            text=text,
-            model=resp.model or self.model,
-            input_tokens=usage.prompt_tokens if usage else 0,
-            output_tokens=usage.completion_tokens if usage else 0,
-        )
+        return text
 
 
 def make_llm(settings: Settings) -> OpenAICompatibleLLM:

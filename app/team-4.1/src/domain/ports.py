@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict
 
@@ -16,6 +17,7 @@ from src.domain.documents import (
     RetrievedChunk,
     SearchFilter,
 )
+from src.domain.figures import Figure, FigureDescription, Icon
 
 
 @runtime_checkable
@@ -45,8 +47,18 @@ class DocumentStore(Protocol):
     def add(self, document: Document, chunks: list[Chunk]) -> bool: ...  # True nếu tạo bộ chunk
 
     def write(
-        self, document: Document, chunks: list[Chunk], *, update_metadata: bool = False
+        self,
+        document: Document,
+        chunks: list[Chunk],
+        *,
+        figures: Sequence[Figure] = (),
+        icons: Sequence[Icon] = (),
+        update_metadata: bool = False,
     ) -> DocumentWriteResult: ...
+
+    def find_figure_description(
+        self, image_sha256: str, prompt_version: str, vlm_model: str
+    ) -> FigureDescription | None: ...
 
     def get_document(self, doc_id: str) -> Document | None: ...
 
@@ -104,6 +116,15 @@ class LLMResponse(BaseModel):
     model: str
     input_tokens: int = 0
     output_tokens: int = 0
+
+
+@runtime_checkable
+class ImageDescriber(Protocol):
+    """Owner: Generation. Ingestion gọi qua đây để không import src/generation."""
+
+    model: str
+
+    def describe_image(self, prompt: str, png: bytes, schema: dict[str, Any]) -> str: ...
 
 
 @runtime_checkable

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from src.domain.documents import RetrievalMethod, RetrievedChunk, SearchFilter
 from src.domain.ports import Embedder
-from src.indexing.vector_store import VectorStore
+from src.indexing.vector_store import PgVectorStore
 from src.retrieval.filters import DocumentCatalog, allowed_doc_ids
 
 
@@ -16,7 +16,7 @@ class DenseRetriever:
     def __init__(
         self,
         embedder: Embedder,
-        store: VectorStore,
+        store: PgVectorStore,
         documents: DocumentCatalog | None = None,
     ) -> None:
         self._embedder = embedder

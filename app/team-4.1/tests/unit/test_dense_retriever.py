@@ -4,9 +4,8 @@ from src.core.errors import RetrievalError
 from src.domain.documents import SearchFilter
 from src.domain.ports import Retriever
 from src.indexing.vector import VectorIndexer
-from src.indexing.vector_store import InMemoryVectorStore
 from src.retrieval.dense import DenseRetriever
-from tests.unit.fakes import FakeEmbedder, load_chunks
+from tests.unit.fakes import FakeEmbedder, FakeVectorStore, load_chunks
 
 WARRANTY_DOC = "fx-vf6-warranty-vi"
 AUTO_HOLD = {"fx-vf6-2025-manual-vi#a1b2c3d4#00004", "fx-vf6-2025-manual-en#a1b2c3d4#00004"}
@@ -19,7 +18,7 @@ def embedder() -> FakeEmbedder:
 
 @pytest.fixture
 def retriever(embedder) -> DenseRetriever:
-    store = InMemoryVectorStore()
+    store = FakeVectorStore()
     VectorIndexer(embedder, store).index(load_chunks())
     embedder.calls.clear()
     return DenseRetriever(embedder, store)
@@ -90,4 +89,4 @@ def test_metadata_filter_without_catalog_raises(retriever):
 
 
 def test_empty_store_returns_empty():
-    assert DenseRetriever(FakeEmbedder(), InMemoryVectorStore()).search("pin") == []
+    assert DenseRetriever(FakeEmbedder(), FakeVectorStore()).search("pin") == []

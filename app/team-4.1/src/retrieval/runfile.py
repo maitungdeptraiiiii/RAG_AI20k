@@ -38,6 +38,13 @@ class Snapshot:
     # cho citation. Rỗng nếu snapshot.json không có mục `documents`.
     documents: dict[str, dict] = field(default_factory=dict)
 
+    def chunk_config_hash(self) -> str:
+        """Vector trong pgvector gắn với một chunk config; snapshot trộn nhiều config là lỗi."""
+        hashes = {c.chunk_config_hash for c in self.chunks}
+        if len(hashes) != 1:
+            raise RetrievalError(f"snapshot gồm {len(hashes)} chunk config, cần đúng 1")
+        return hashes.pop()
+
 
 def load_snapshot(processed_dir: Path) -> Snapshot:
     """Đọc snapshot.json + chunks.jsonl do Ingestion export (data/team-4.1/processed/).

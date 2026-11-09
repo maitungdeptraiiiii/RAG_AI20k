@@ -2,7 +2,7 @@
 
 [Kiến trúc](../ARCHITECTURE.md) · [Mô hình dữ liệu](DATA-MODEL.md) · [Agent & tools](AGENT-TOOLS.md) · [Review & cập nhật](REVIEW-AND-UPDATES.md) · [Evaluation chung](../../../../docs/EVALUATION.md)
 
-**Status:** `Proposed` · Ngày: 2026-11-08
+**Status:** `Proposed` · Ngày: 2026-11-09
 
 ---
 
@@ -120,7 +120,7 @@ Không có môi trường production thật; "phát hành" trong khóa học là
 | Worker | `python -m scripts.source_watch` | Chạy tay khi demo; tùy chọn Task Scheduler / cron mỗi giờ |
 | Eval | `python -m scripts.run_eval …` | Chạy tay; ghi kết quả vào `evals/` |
 
-Khi worker kích hoạt snapshot (sau duyệt qua API), API reload ngay vì việc kích hoạt đi qua route của chính API. Nếu kích hoạt bằng CLI, API kiểm tra `snapshot_id` active ở mỗi request `/chat` / `/search` (một truy vấn nhẹ, cache 30 s) và reload khi khác.
+Worker không kích hoạt snapshot. Mọi lần kích hoạt (duyệt cập nhật nguồn, rollback) đi qua route Admin của API và hàm `review.service.activate_snapshot` ([REVIEW §2.4](REVIEW-AND-UPDATES.md#24-kích-hoạt-snapshot)), nên API reload retriever ngay trong tiến trình của mình. Điều này đòi hỏi API chạy **một** worker process; không có cơ chế dò snapshot định kỳ.
 
 ### 3.3 Cấu hình
 

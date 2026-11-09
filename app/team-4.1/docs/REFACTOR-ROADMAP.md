@@ -1,6 +1,6 @@
 # Lộ trình đơn giản hoá luồng Ingestion → Retrieval
 
-**Trạng thái:** đề xuất, chờ team chốt Phase 3 · **Phạm vi:** `app/team-4.1/` · **Nhánh gợi ý:** `refactor/team-4.1/simplify-flow-<phase>`
+**Trạng thái:** Phase 3 đã chốt và có code (2026-11-09) · **Phạm vi:** `app/team-4.1/` · **Nhánh gợi ý:** `refactor/team-4.1/simplify-flow-<phase>`
 
 Tài liệu này chia việc dọn luồng ingestion → retrieval thành 6 phase. Mỗi phase là **một PR merge độc lập**, đi từ rủi ro thấp đến cao. Đánh dấu checklist ngay trong PR của phase đó.
 
@@ -33,7 +33,7 @@ load_retrievers (chỉ đọc) ──► BM25 từ snapshot · dense từ pgvect
 | 0 | Lưới an toàn: baseline + smoke test | Thấp | Cả team | ☐ |
 | 1 | Dọn nhỏ, không đổi hành vi | Thấp | Ingestion | ☐ |
 | 2 | Thống nhất cách đọc config | Thấp–TB | Ingestion | ☐ |
-| 3 | Luồng một chiều, một backend vector | **Cao — cần team chốt** | Retrieval | ☐ |
+| 3 | Luồng một chiều, một backend vector | **Cao — cần team chốt** | Retrieval | ☑ |
 | 4 | Bỏ API viết sẵn (YAGNI) | TB | Ingestion + Retrieval | ☐ |
 | 5 | Sắp lại module, bỏ kiểm tra trùng | Thấp | Cả team | ☐ |
 
@@ -98,23 +98,23 @@ load_retrievers (chỉ đọc) ──► BM25 từ snapshot · dense từ pgvect
 
 **Mục tiêu:** retrieval chỉ có một nguồn chunk (snapshot) và một nơi lưu vector (pgvector); load không có side effect.
 
-**Cần chốt trong buổi sync trước khi bắt đầu:**
+**Cần chốt trong buổi sync trước khi bắt đầu:** (chủ dự án chốt 2026-11-09, [ADR 0003](adr/0003-pgvector-only.md))
 
-- [ ] Team đồng ý bỏ backend file `.npz` (dense luôn cần `DATABASE_URL`; vốn đã cần API key để embed query nên file store không thực sự offline)
-- [ ] Owner Generation/API xác nhận không dùng `vector_store="file"`
+- [x] Team đồng ý bỏ backend file `.npz` (dense luôn cần `DATABASE_URL`; vốn đã cần API key để embed query nên file store không thực sự offline)
+- [x] Owner Generation/API xác nhận không dùng `vector_store="file"`
 
 **Checklist:**
 
-- [ ] [`build_index.py`](../scripts/build_index.py): embed chunk của **snapshot** (`load_snapshot`), không dùng `list_chunks` từ DB
-- [ ] [`factory.py`](../src/retrieval/factory.py): `load_retrievers` chỉ đọc — kiểm tra độ phủ vector, thiếu → `RetrievalError("chạy build_index")`, dư → `RetrievalError("export lại snapshot")`; bỏ gọi `VectorIndexer` khi load
-- [ ] Kiểm tra độ phủ vector chỉ chạy khi `methods` có `dense`/`hybrid_rrf`; `load_retrievers(methods=["bm25"])` vẫn không cần DB (smoke test Phase 0 dựa vào điều này)
-- [ ] Bỏ tham số `vector_store`, `embeddings_cache` khỏi `load_retrievers`; bỏ flag `--vector-store`, `--embeddings-cache` khỏi [`ask.py`](../scripts/ask.py), [`run_retrieval.py`](../scripts/run_retrieval.py)
-- [ ] [`vector_store.py`](../src/indexing/vector_store.py): bỏ Protocol `VectorStore`, `InMemoryVectorStore`, các method `retain`, `update_chunks`, `save`, `load`
-- [ ] [`vector.py`](../src/indexing/vector.py): `VectorIndexer` bỏ nhánh `changed_meta` (pgvector đọc metadata thẳng từ bảng `chunks`)
-- [ ] `DenseRetriever` nhận `PgVectorStore`; unit test dùng fake trong [`tests/unit/fakes.py`](../tests/unit/fakes.py)
-- [ ] Cập nhật test: `test_vector_store`, `test_vector_index`, `test_dense_retriever`, `test_hybrid`, `test_runfile`, `integration/test_pg_vector_store`, `integration/test_openrouter_embedder`
-- [ ] Cập nhật [`RETRIEVAL.md`](RETRIEVAL.md) và [`QUICKSTART.md`](QUICKSTART.md): thứ tự bắt buộc `ingest → build_index → ask/run_retrieval`
-- [ ] Viết ADR ngắn trong [`docs/adr/`](adr/) ghi lý do bỏ file store
+- [x] [`build_index.py`](../scripts/build_index.py): embed chunk của **snapshot** (`load_snapshot`), không dùng `list_chunks` từ DB
+- [x] [`factory.py`](../src/retrieval/factory.py): `load_retrievers` chỉ đọc — kiểm tra độ phủ vector, thiếu → `RetrievalError("chạy build_index")`, dư → `RetrievalError("export lại snapshot")`; bỏ gọi `VectorIndexer` khi load
+- [x] Kiểm tra độ phủ vector chỉ chạy khi `methods` có `dense`/`hybrid_rrf`; `load_retrievers(methods=["bm25"])` vẫn không cần DB (smoke test Phase 0 dựa vào điều này)
+- [x] Bỏ tham số `vector_store`, `embeddings_cache` khỏi `load_retrievers`; bỏ flag `--vector-store`, `--embeddings-cache` khỏi [`ask.py`](../scripts/ask.py), [`run_retrieval.py`](../scripts/run_retrieval.py)
+- [x] [`vector_store.py`](../src/indexing/vector_store.py): bỏ Protocol `VectorStore`, `InMemoryVectorStore`, các method `retain`, `update_chunks`, `save`, `load`. Giữ `get_chunks` (indexer so text để embed lại chunk đổi nội dung) và `delete_doc` (thuộc Protocol `Indexer`, xử lý ở Phase 4)
+- [x] [`vector.py`](../src/indexing/vector.py): `VectorIndexer` bỏ nhánh `changed_meta` (pgvector đọc metadata thẳng từ bảng `chunks`)
+- [x] `DenseRetriever` nhận `PgVectorStore`; unit test dùng fake trong [`tests/unit/fakes.py`](../tests/unit/fakes.py)
+- [x] Cập nhật test: `test_vector_store` (xóa), `test_vector_index`, `test_dense_retriever`, `test_hybrid`, `test_runfile`, `integration/test_pg_vector_store`, `integration/test_openrouter_embedder`. Integration pass trên Postgres local (2026-11-09)
+- [x] Cập nhật [`RETRIEVAL.md`](RETRIEVAL.md) và [`QUICKSTART.md`](QUICKSTART.md): thứ tự bắt buộc `ingest → build_index → ask/run_retrieval`
+- [x] Viết ADR ngắn trong [`docs/adr/`](adr/) ghi lý do bỏ file store
 
 **Xong khi:** `scripts.ask` chạy hai lần liên tiếp không gọi API embed cho chunk (chỉ embed query); `load_retrievers` không ghi DB; bớt khoảng 150–200 dòng.
 

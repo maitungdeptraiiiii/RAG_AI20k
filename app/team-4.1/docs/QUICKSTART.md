@@ -46,7 +46,7 @@ python -m scripts.build_index
 `Empty source unit 2/6` là trang ảnh, bình thường. Ingestion không tải mạng; tùy chọn
 `--fetch` đã bỏ.
 
-`build_index` embed chunk vào pgvector; in ra `171/171 chunk có vector`.
+`build_index` embed chunk của snapshot vừa export vào pgvector; in ra `<snapshot_id>: 171/171 chunk có vector`. Phải chạy sau mỗi lần `ingest`: `ask` và `run_retrieval` chỉ đọc vector, không tự embed.
 
 Chạy lại các lệnh không tạo dữ liệu trùng; file PDF hợp lệ được giữ nguyên và
 không gọi API embed lại.
@@ -74,8 +74,9 @@ Thấy danh sách chunk kèm số trang (có trang 35) là xong. Điền `LLM_*`
 | `relation "chunk_embeddings" does not exist` | `python -m alembic upgrade head` |
 | `cần OPENROUTER_API_KEY trong .env` | Điền key; hoặc thử `python -m scripts.ask "..." --method bm25` |
 | `cần LLM_MODEL` / `cần LLM_API_KEY trong .env` | Điền `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` ([GENERATION](GENERATION.md)) |
-| `không đọc được snapshot` / `DB chưa có chunk config` | Chạy lại bước 2 |
-| `DB có N chunk đã embed ngoài snapshot` | Đã ingest thêm tài liệu sau lần export: `python -m scripts.ingest --export-only` |
+| `không đọc được snapshot` | Chạy lại bước 2 |
+| `N chunk của snapshot … chưa có vector` | `python -m scripts.build_index` |
+| `DB có N chunk đã embed ngoài snapshot` | Snapshot đang đọc cũ hơn vector trong DB: `python -m scripts.ingest --export-only` rồi `python -m scripts.build_index` |
 | `Downloaded checksum mismatch` | File trên website VinFast đã đổi; báo owner Ingestion cập nhật `sample.yaml` |
 
 > **Integration test chỉ chạy trên Postgres local.** Đặt `TEST_DATABASE_URL` trỏ tới Supabase Session pooler sẽ khiến test chạy thẳng trên schema `public` và xóa bảng, vì pooler bỏ qua `search_path`.

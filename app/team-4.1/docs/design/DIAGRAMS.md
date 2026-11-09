@@ -2,7 +2,7 @@
 
 [Kiến trúc](../ARCHITECTURE.md) · [Mô hình dữ liệu](DATA-MODEL.md) · [Agent & tools](AGENT-TOOLS.md) · [Review & cập nhật](REVIEW-AND-UPDATES.md) · [Vận hành](OPERATIONS.md)
 
-**Status:** `Proposed` · Ngày: 2026-11-08
+**Status:** `Proposed` · Ngày: 2026-11-09
 
 Bản vẽ Mermaid của hệ thống đích cuối tuần 5. Nội dung khớp với [ARCHITECTURE](../ARCHITECTURE.md) và [DATA-MODEL](DATA-MODEL.md); khi hai bên lệch nhau, tài liệu chữ là chuẩn và sơ đồ phải sửa theo.
 
@@ -21,10 +21,9 @@ flowchart LR
     sys["Car Buying and Ownership Assistant"]
 
     subgraph SRC["Nguồn công khai — chỉ đọc"]
-        vfa["vinfastauto.com<br/>manual, bảo hành, bảng giá"]
+        vfa["vinfastauto.com + CDN<br/>manual, brochure, thông báo giá,<br/>sổ bảo hành, lịch bảo dưỡng"]
         cdn["CDN locator VinFast<br/>showroom, xưởng, trạm sạc, tủ đổi pin"]
-        vfvn["vinfastvn.vn<br/>trang xe — nguồn phụ"]
-        gov["Văn bản thuế phí<br/>chờ nguồn"]
+        gov["Văn bản thuế phí nhà nước<br/>chờ nguồn"]
     end
 
     llm["LLM + Embedding provider<br/>OpenAI-compatible: OpenAI / OpenRouter / Gemini"]
@@ -34,7 +33,6 @@ flowchart LR
     admin -->|duyệt, cập nhật nguồn, nội dung, theo dõi| sys
     sys -->|tải, cào| vfa
     sys -->|tải| cdn
-    sys -->|cào| vfvn
     sys -.->|khi có nguồn| gov
     sys -->|chỉ nội dung đã mask PII| llm
 ```
@@ -59,7 +57,7 @@ flowchart TB
 
     subgraph ANSWER["Trả lời"]
         agent["agent<br/>loop · policy · budget"]
-        tools["tools<br/>8 tool thuần + schema"]
+        tools["tools<br/>9 tool thuần + schema"]
         gen["generation<br/>prompt · LLM · citation"]
         ret["retrieval<br/>BM25 · dense · RRF · filter"]
         tracing["tracing<br/>recorder · mask"]
@@ -102,7 +100,7 @@ flowchart TB
 
     updates --> ing
     ing --> idx
-    updates -->|đề xuất snapshot| review
+    updates -->|đề xuất snapshot candidate| review
 
     tools --> DB
     ret --> DB
@@ -156,14 +154,14 @@ Ba tiến trình chạy chung codebase và database: **API** (`uvicorn src.api.m
 ```
 
 - `agent` không gọi thẳng `storage`; mọi truy cập dữ liệu đi qua tool để trace ghi đủ.
-- `review` là nơi duy nhất đổi trạng thái `review_items` và ghi `audit_log`.
+- `review` là nơi duy nhất đổi trạng thái `review_items`, kích hoạt snapshot và ghi `audit_log`. `updates` chỉ tạo snapshot `candidate` và đề xuất.
 - `domain` không import module nào khác.
 
 ---
 
 ## 4. Luồng hỏi đáp qua agent
 
-Ví dụ dùng dữ liệu đã cào (trang VF 9 trên vinfastvn.vn, locator `2529`):
+Ví dụ với nguồn chính thức (brochure VF 9, thông báo giá tháng 09/2026, locator `2529`); số liệu cụ thể điền khi đã trích bảng:
 
 ```mermaid
 sequenceDiagram
@@ -179,12 +177,12 @@ sequenceDiagram
     U->>API: "So sánh VF 9 Eco và Plus về quãng đường và giá,<br/>rồi chỉ showroom ô tô gần Cầu Giấy"
     API->>AG: question, session_id
     AG->>AG: mask PII · policy: trong phạm vi
-    AG->>LLM: câu hỏi + schema 8 tool
-    LLM-->>AG: compare_specs(versions=[VF 9 Eco, VF 9 Plus])
-    AG->>T: compare_specs
+    AG->>LLM: câu hỏi + schema 9 tool
+    LLM-->>AG: get_vehicle_info(VF 9 Eco) + get_vehicle_info(VF 9 Plus)
+    AG->>T: get_vehicle_info × 2 (song song)
     T->>DB: specs, prices thuộc snapshot active
-    DB-->>T: 626 / 602 km · 1.348.000.000 / 1.529.000.000
-    T-->>AG: ToolResult + sources + cảnh báo nguồn phụ
+    DB-->>T: quãng đường từ brochure · giá từ thông báo giá hiện hành
+    T-->>AG: ToolResult + sources (dòng bảng, khoảng hiệu lực)
     AG->>TR: ghi bước 1
     AG->>LLM: kết quả tool
     LLM-->>AG: find_location(kind=showroom, vehicle_segment=car, city=hanoi)
@@ -214,15 +212,14 @@ flowchart LR
     changed -->|có| ingest["ingest bản mới<br/>doc_id mới"]
     ingest --> diff["diff với bản cũ"]
     diff --> cand["snapshot candidate"]
-    cand --> gate{"regression gate<br/>eval trước / sau"}
-    gate -->|không đạt| rej["snapshot rejected<br/>+ alert"]
-    gate -->|đạt| item["review_items<br/>kind = source_update"]
-    item --> adm{"Admin duyệt"}
-    adm -->|reject| rej
-    adm -->|approve| act["kích hoạt snapshot<br/>reload retriever · audit_log"]
+    cand --> gate["regression gate<br/>eval trước / sau → pass | fail"]
+    gate --> item["review_items<br/>kind = source_update<br/>(kèm kết quả gate)"]
+    item --> adm{"Admin duyệt<br/>fail cần reason"}
+    adm -->|reject| rej["snapshot rejected"]
+    adm -->|approve + publish| act["review.activate_snapshot<br/>reload retriever · audit_log"]
 ```
 
-Rollback dùng cùng bước cuối: chọn snapshot cũ → kích hoạt → reload retriever → audit.
+Rollback gọi cùng hàm `review.activate_snapshot` từ route Admin, không cần review item, bắt buộc reason ([REVIEW §2.4](REVIEW-AND-UPDATES.md#24-kích-hoạt-snapshot)).
 
 ---
 
@@ -254,7 +251,7 @@ erDiagram
         date effective_date
         char(64) checksum_sha256 UK
         timestamptz retrieved_at
-        text source_tier "official | secondary | synthetic | generated"
+        text source_tier "official | synthetic | generated"
         text content_origin "source | generated | approved_generated"
         text quality_status "pending | passed | failed | needs_review"
         jsonb quality_report
@@ -319,42 +316,45 @@ erDiagram
     }
 ```
 
-### 6.2 Bảng có cấu trúc — đã có nguồn
+### 6.2 Bảng có cấu trúc — nguồn chính thức đã có
 
-Mọi bảng có cột chung `row_id` (PK), `doc_id` (FK → `documents`), `source_locator`, `from_image`, `verified`. `version_key` là khóa logic, không có FK vì `vehicle_versions` unique theo `(doc_id, version_key)`.
+Mọi bảng có cột chung `row_id` (PK), `doc_id` (FK → `documents`), `source_locator`, `from_image`. `version_key` là khóa logic, không có FK vì `vehicle_versions` unique theo `(doc_id, version_key)`. Nguồn: thông báo giá (`vehicle_versions`, `prices`), brochure (`specs`), sổ bảo hành (`warranty_*`), trang lịch bảo dưỡng (`maintenance_items`), locator (`locations`).
 
 ```mermaid
 erDiagram
     documents ||--o{ vehicle_versions : "doc_id"
     documents ||--o{ prices : "doc_id"
     documents ||--o{ specs : "doc_id"
-    documents ||--o{ fixed_fees : "doc_id"
+    documents ||--o{ warranty_rules : "doc_id"
+    documents ||--o{ warranty_exclusions : "doc_id"
+    documents ||--o{ maintenance_items : "doc_id"
     documents ||--o{ locations : "doc_id"
     vehicle_versions ||..o{ prices : "version_key (logic)"
     vehicle_versions |o..o{ specs : "version_key, null = cấp mẫu"
+    component_aliases }o..|| warranty_rules : "component_group (logic)"
 
     documents {
-        text doc_id PK "vd. vf9-car-page-vi-2026-10-11, vn-locations-2529"
+        text doc_id PK "vd. vf9-brochure-vi-2026, vn-locations-2529"
     }
     vehicle_versions {
         text row_id PK
         text doc_id FK
         text source_locator
         boolean from_image
-        boolean verified
-        text version_key UK "vf9-eco-catl; unique cùng doc_id"
-        text model "VF 9"
+        text version_key UK "unique cùng doc_id"
+        text model "trùng vehicles.yaml"
         text version_name "chữ của nguồn"
-        text segment
-        int[] seat_options
     }
     prices {
         text row_id PK
         text doc_id FK
         text version_key
-        bigint list_price_vnd "Giá gốc"
-        bigint promo_price_vnd "Giá ưu đãi, tham khảo"
+        bigint list_price_vnd
         boolean vat_included "null nếu nguồn không ghi"
+        date valid_from "hiệu lực mức dòng"
+        date valid_to "null = nguồn không ghi"
+        text date_basis "invoice | deposit | booking | purchase | unspecified"
+        text condition
         text[] notes
     }
     specs {
@@ -362,7 +362,8 @@ erDiagram
         text doc_id FK
         text model
         text version_key "null = áp dụng mọi phiên bản"
-        text attribute "range_wltp_km, length_mm, ..."
+        text attribute "range_km, length_mm, ..."
+        text test_cycle "NEDC | WLTP | null"
         text variant "6_seats | 7_seats | null"
         numeric value_num
         text[] value_list
@@ -370,59 +371,6 @@ erDiagram
         text unit
         text raw_value
         boolean from_image
-    }
-    fixed_fees {
-        text row_id PK
-        text doc_id FK
-        text model
-        text fee_type "road_maintenance_fee_1y | compulsory_insurance_1y | inspection_fee"
-        bigint amount_vnd
-    }
-    locations {
-        text row_id PK
-        text doc_id FK
-        text entity_id UK "id điểm trong nguồn"
-        text kind UK "showroom | workshop | charging | battery_swap"
-        text vehicle_segment UK "car | escooter | car_partner | bus | gsm | battery_swap"
-        text name
-        text address
-        text city "hanoi | hcmc"
-        text match_basis
-        boolean needs_review
-        float8 lat
-        float8 lng
-        text hotline
-        text open_time_sales
-        text close_time_sales
-        text open_time_service
-        text close_time_service
-        text access_type "Public | Restricted"
-        boolean parking_fee
-        text charging_status "trạng thái tại retrieved_at"
-    }
-```
-
-### 6.3 Bảng có cấu trúc — chờ nguồn
-
-Chỉ tạo migration khi đã có văn bản chính thức. Cột chung giống §6.2.
-
-```mermaid
-erDiagram
-    documents ||..o{ fee_rules : "doc_id"
-    documents ||..o{ warranty_rules : "doc_id"
-    documents ||..o{ warranty_exclusions : "doc_id"
-    documents ||..o{ maintenance_items : "doc_id"
-    component_aliases }o..|| warranty_rules : "component_group (logic)"
-
-    fee_rules {
-        text row_id PK
-        text doc_id FK
-        text fee_type "registration_tax | plate_fee"
-        text region "mã tỉnh | nhóm | *"
-        text calc "rate_of_price | fixed_vnd"
-        numeric rate
-        bigint amount_vnd
-        text condition
     }
     warranty_rules {
         text row_id PK
@@ -452,11 +400,56 @@ erDiagram
         text row_id PK
         text doc_id FK
         text model
-        int interval_km
-        int interval_months
-        int first_at_km
-        text item
-        text action
+        text item "chữ của nguồn"
+        int milestone_km
+        int milestone_months
+        text action "inspect | replace | note"
+        text raw_value "O | ● | chữ của ô"
+    }
+    locations {
+        text row_id PK
+        text doc_id FK
+        text entity_id UK "id điểm trong nguồn"
+        text kind UK "showroom | workshop | charging | battery_swap"
+        text vehicle_segment UK "car | escooter | car_partner | bus | gsm | battery_swap"
+        text name
+        text address
+        text city "hanoi | hcmc"
+        text match_basis
+        boolean needs_review
+        float8 lat
+        float8 lng
+        text hotline
+        text open_time_sales
+        text close_time_sales
+        text open_time_service
+        text close_time_service
+        text access_type "Public | Restricted"
+        boolean parking_fee
+        text charging_status "trạng thái tại retrieved_at"
+    }
+```
+
+### 6.3 Bảng có cấu trúc — chờ nguồn
+
+Chỉ tạo migration khi đã có văn bản nhà nước. Cột chung giống §6.2.
+
+```mermaid
+erDiagram
+    documents ||..o{ fee_rules : "doc_id"
+
+    fee_rules {
+        text row_id PK
+        text doc_id FK
+        text fee_type "registration_tax | plate_fee | road_maintenance_fee_1y | compulsory_insurance_1y | inspection_fee"
+        text region "mã tỉnh | nhóm | *"
+        text vehicle_class
+        text calc "rate_of_price | fixed_vnd"
+        numeric rate
+        bigint amount_vnd
+        date valid_from
+        date valid_to
+        text condition
     }
 ```
 
@@ -564,9 +557,9 @@ stateDiagram-v2
 
 ```mermaid
 stateDiagram-v2
-    [*] --> candidate : worker / ingest tạo
-    candidate --> rejected : regression gate không đạt hoặc Admin reject
-    candidate --> active : Admin duyệt → kích hoạt
+    [*] --> candidate : worker / script ingest tạo
+    candidate --> rejected : Admin reject đề xuất
+    candidate --> active : Admin duyệt + publish → review.activate_snapshot
     active --> retired : snapshot khác được kích hoạt
     retired --> active : rollback
     rejected --> [*]

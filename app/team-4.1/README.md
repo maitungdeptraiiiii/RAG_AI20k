@@ -54,7 +54,7 @@ app/team-4.1/
 │       ├── routes/             # chat.py, ingest.py
 │       └── schemas/            # Request/response Pydantic (tách khỏi domain)
 ├── scripts/
-│   ├── scrape.py               # CLI thu thập 6 nhóm
+│   ├── scrape.py               # CLI thu thập 5 nhóm
 │   ├── ingest.py               # Ghép adapter file local với pipeline
 │   └── scape/
 │       ├── inputs.py           # Catalog → (Path, Document), chỉ đọc local
@@ -63,7 +63,6 @@ app/team-4.1/
 │       │   ├── catalog.py
 │       │   └── paths.py
 │       ├── locators.py         # Địa điểm VinFast
-│       ├── vinfastvn.py        # Trang xe
 │       ├── brochures.py
 │       ├── manuals/            # cli.py, api.py, discovery.py, pdf.py, html.py, storage.py
 │       ├── warranty/           # cli.py, schema.py, discovery.py, download.py
@@ -158,23 +157,19 @@ python -m scripts.scrape --help
 python -m scripts.scrape locators --help
 python -m scripts.scrape locators --city hanoi hcmc
 python -m scripts.scrape locators --input ../../data/team-4.1/raw/vinfast_locators/vinfast-locators-2540.json --out ../../data/team-4.1/processed/vinfast_locators
-python -m scripts.scrape vinfastvn --help
-python -m scripts.scrape vinfastvn --list-urls
-python -m scripts.scrape vinfastvn
-python -m scripts.scrape vinfastvn https://vinfastvn.vn/vinfast-vf-9/
 ```
 
-`locators` xuất CSV/JSON theo nhóm địa điểm và provenance; `vinfastvn` xuất nội dung
-trang xe thành JSON/Markdown: bảng giá và điều kiện, chương trình khuyến mại, đoạn văn
-và bảng thông số (giữ header, đơn vị, cột phiên bản). Ảnh trong mục thông số được giữ
-bằng link trong Markdown, chưa OCR. Mặc định raw và kết quả nằm trong
-`DATA_DIR/raw/` và `DATA_DIR/processed/`. Thu thập xong chưa tự ingest.
+`locators` xuất CSV/JSON theo nhóm địa điểm và provenance. Mặc định raw và kết quả nằm
+trong `DATA_DIR/raw/` và `DATA_DIR/processed/`. Thu thập xong chưa tự ingest.
+
+Chỉ thu thập nguồn chính thức (kênh của hãng). Trang phân phối vinfastvn.vn đã bị bỏ
+vì không phải kênh của hãng và có số liệu mâu thuẫn nội bộ; giá lấy từ thông báo giá,
+thông số từ brochure ([ARCHITECTURE §10](docs/ARCHITECTURE.md#10-rủi-ro-và-câu-hỏi-mở)).
 
 Raw của scraper được chia theo nguồn:
 
 ```text
 data/team-4.1/raw/
-├── vinfastvn/          # HTML và Markdown của trang xe trên vinfastvn.vn
 └── vinfast_locators/   # JSON gốc tải từ CDN địa điểm VinFast
 ```
 
@@ -190,67 +185,6 @@ python -m scripts.ingest_locations --input ../../data/team-4.1/raw/vinfast_locat
 Scraper tạo sidecar `*.meta.json` cạnh file raw; snapshot cũ có thể chỉ định
 `--provenance path/to/provenance.json`. Hướng dẫn, schema và quy tắc cập nhật:
 [docs/LOCATIONS.md](docs/LOCATIONS.md).
-
-Mỗi URL xe được lưu thành `DATA_DIR/raw/vinfastvn/vinfastvn-<slug>.md`, bên cạnh HTML gốc.
-Ví dụ `python -m scripts.scrape vinfastvn https://vinfastvn.vn/vinfast-vf-2/` tạo
-`data/team-4.1/raw/vinfastvn/vinfastvn-vinfast-vf-2.md` từ root repo với `DATA_DIR` mặc định.
-Terminal in đường dẫn Markdown sau khi lưu. `--out` chỉ đổi thư mục processed;
-thư mục raw vẫn theo `DATA_DIR`.
-
-Để crawl toàn bộ trang xe từ terminal VS Code, chạy từ root repo trên Linux/macOS:
-
-```bash
-cd app/team-4.1
-source .venv/bin/activate
-python -m scripts.scrape vinfastvn
-```
-
-Có thể gọi `.venv/bin/python -m scripts.scrape vinfastvn` ngay trong `app/team-4.1/`
-nếu chưa activate môi trường. Trên Windows, dùng cách activate ở phần Setup.
-
-Với `vinfastvn`, không truyền URL sẽ tự lấy danh sách sản phẩm từ
-`https://vinfastvn.vn/wp-json/wc/store/v1/products?per_page=100&page=1`, đọc đủ các
-trang theo header `X-WP-TotalPages`, lấy trường `permalink`, loại URL trùng rồi cào
-từng trang xe. `--list-urls` chỉ in mảng URL dạng JSON và lưu `car_urls.json` trong
-thư mục `--out` (mặc định `DATA_DIR/processed/vinfast_cars/`), không tải trang xe.
-Truyền URL cụ thể vẫn chỉ cào các URL đó. API và trang xe đều được kiểm tra robots.txt.
-
-Đầu ra mặc định, tính từ root repo:
-
-```text
-data/team-4.1/
-├── raw/vinfastvn/
-│   ├── vinfastvn-vinfast-vf-2.html
-│   ├── vinfastvn-vinfast-vf-2.md
-│   └── ...                         # Một cặp HTML/Markdown cho mỗi URL xe
-└── processed/vinfast_cars/
-    ├── car_urls.json                # Danh sách URL khi tự discovery hoặc --list-urls
-    ├── vinfast-vf-2/
-    │   ├── sections.json            # Metadata, bảng giá, khuyến mại, nội dung, bảng, link ảnh
-    │   └── sections.md              # Cùng nội dung với bản Markdown trong raw/vinfastvn/
-    └── ...
-```
-
-Parser giữ nội dung ngắn và bảng trong vùng sản phẩm, kể cả trang Green chỉ có mục
-Tổng Quan với các heading con; loại phần tính phí lăn bánh/trả góp. Ảnh thông số chỉ
-được tham chiếu bằng URL, chưa tải thành file ảnh hay OCR. JSON giữ URL nguồn, ngày
-tải, checksum HTML và cờ `official_vinfast_domain: false`; giá/thông số cần đối chiếu
-nguồn chính thức trước khi sử dụng. Scraper chỉ xuất file, chưa tự thêm nguồn xe
-vào manifest hoặc ingest vào database.
-
-CLI nghỉ 2 giây giữa các trang và dừng khi request lỗi/bị chặn hoặc không trích được
-nội dung. Những file đã hoàn thành trước đó vẫn được giữ; chạy lại sẽ tải và ghi lại
-các trang được chọn.
-
-Trang chủ cũng có các link tương ứng tại selector
-`a.woocommerce-LoopProduct-link[href]` trong thẻ sản phẩm. Khi khảo sát ngày
-06/11/2026, cả HTML trang chủ và API đều có cùng 15 URL xe. Script dùng API làm
-nguồn danh sách; danh sách này phản ánh sản phẩm website đang công bố.
-
-Lần crawl ngày 06/11/2026 đã tải 15/15 trang xe, có 15 HTML và 15 Markdown trong raw.
-[Báo cáo kiểm tra lần chạy](../../data/team-4.1/processed/vinfast_cars/crawl-report.json)
-được tổng hợp sau crawl; CLI hiện không tự tạo/cập nhật `crawl-report.json`.
-Raw/processed được gitignore nên các kết quả này chỉ có trên máy đã chạy scraper.
 
 ## Demo UI
 

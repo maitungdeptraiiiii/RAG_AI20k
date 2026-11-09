@@ -8,11 +8,13 @@ Dành cho Generation, UI và API: gọi retrieval, đọc kết quả, giới h�
 
 ```text
 scripts.ingest      → bảng documents, chunks + data/team-4.1/processed/ (chunks.jsonl, snapshot.json)
-scripts.build_index → bảng chunk_embeddings (pgvector)
-load_retrievers()   → BM25 dựng trong RAM từ chunks.jsonl; dense đọc pgvector; hybrid_rrf ghép hai bên
+scripts.build_index → embed chunk của snapshot vào bảng chunk_embeddings (pgvector)
+load_retrievers()   → chỉ đọc: BM25 dựng trong RAM từ chunks.jsonl; dense đọc pgvector; hybrid_rrf ghép hai bên
 ```
 
-Retrieval luôn làm việc trên **một snapshot**: BM25 và dense dùng cùng bộ chunk trong `snapshot.json`. Ingest thêm tài liệu thì phải export lại snapshot (`scripts.ingest` tự export) rồi khởi tạo lại retriever.
+Thứ tự bắt buộc: `ingest → build_index → ask / run_retrieval / API`. Vector chỉ lưu ở pgvector ([ADR 0003](adr/0003-pgvector-only.md)); `load_retrievers` không embed chunk và không ghi DB.
+
+Retrieval luôn làm việc trên **một snapshot**: BM25 và dense dùng cùng bộ chunk trong `snapshot.json`. Khi load dense, vector trong DB phải khớp đúng chunk của snapshot: thiếu → lỗi "chạy scripts.build_index"; thừa (đã build snapshot mới hơn) → lỗi "export lại snapshot". Ingest thêm tài liệu thì `scripts.ingest` tự export lại snapshot; chạy `build_index` rồi khởi tạo lại retriever.
 
 ## Gọi từ code
 
@@ -28,7 +30,7 @@ with load_retrievers(get_settings()) as retrievers:
 
 - App chạy lâu (API): gọi `load_retrievers` một lần lúc khởi động, `retrievers.close()` lúc tắt; không dựng lại mỗi request.
 - `retrievers.snapshot_id`, `retrievers.config.top_k`: ghi kèm câu trả lời/log để truy lại kết quả.
-- Chỉ cần BM25 (không DB, không API key): `load_retrievers(settings, methods=["bm25"])`.
+- Chỉ cần BM25 (không DB, không API key): `load_retrievers(settings, methods=["bm25"])`. Dense / hybrid luôn cần `DATABASE_URL` và key embedding (để embed câu hỏi).
 - Mọi lỗi API embedding/thiếu cấu hình là `RetrievalError` (`src.core.errors`).
 
 Kiểm tra nhanh từ terminal: `python -m scripts.ask "câu hỏi" [--method bm25|dense|hybrid_rrf] [--top-k N]`.

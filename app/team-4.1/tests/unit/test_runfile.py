@@ -221,7 +221,7 @@ def test_cli_chunks_requires_snapshot_id(tmp_path):
     assert exc.value.code == 2
 
 
-def test_cli_pg_store_requires_database_url(tmp_path, monkeypatch, capsys):
+def test_cli_dense_requires_database_url(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("DATABASE_URL", "")
     monkeypatch.setattr(
         "src.retrieval.factory.make_embedder", lambda settings: FakeEmbedder(dim=1536)
@@ -234,7 +234,6 @@ def test_cli_pg_store_requires_database_url(tmp_path, monkeypatch, capsys):
                 "--snapshot-id", SNAPSHOT,
                 "--questions", str(CONTRACT / "eval_questions.jsonl"),
                 "--methods", "dense",
-                "--vector-store", "pg",
                 "--out-dir", str(tmp_path / "runs"),
             ]
         )  # fmt: skip

@@ -2,7 +2,7 @@
 
 [Kiến trúc](../ARCHITECTURE.md) · [Mô hình dữ liệu](DATA-MODEL.md) · [Agent & tools](AGENT-TOOLS.md) · [Vận hành](OPERATIONS.md)
 
-**Status:** `Proposed` · Ngày: 2026-11-08 · Triển khai: review ở tuần 4, phần còn lại ở tuần 5
+**Status:** `Proposed` · Ngày: 2026-11-09 · Triển khai: review ở tuần 4, phần còn lại ở tuần 5
 
 ---
 
@@ -64,6 +64,25 @@ Một bảng `review_items`, một state machine, một `audit_log`, một màn 
 
 Mọi màn hình duyệt có: nội dung `rev` hiện tại, diff so với `rev` trước, bằng chứng (citation có thể bấm mở), lịch sử `audit_log`, các nút theo quyền. Người duyệt **sửa được** nội dung (tạo `rev` mới), không chỉ bấm approve / reject.
 
+### 2.4 Kích hoạt snapshot
+
+Có đúng **một** hàm đổi snapshot active: `review.service.activate_snapshot(snapshot_id, actor, reason, review_id=None)`. Hai đường gọi nó:
+
+| Đường | Gọi từ | `audit_log.action` | Cần review item? |
+|---|---|---|---|
+| Phát hành cập nhật nguồn | `publish` một `source_update` đã `approved` (§2.1) | `activate_snapshot` | Có, chính item đó |
+| Rollback | `POST /snapshots/{id}/activate {reason}` (Admin) | `rollback` | Không; Admin là người quyết định, `reason` bắt buộc |
+
+Trong một transaction, hàm thực hiện các bước sau:
+1. Kiểm tra snapshot đích đủ embedding cho `embedding_model` hiện tại.
+2. Đổi active cũ → `retired`, đích → `active`, ghi `activated_at` / `activated_by`.
+3. Ghi `audit_log`.
+
+Sau khi commit, API reload retriever trong chính tiến trình đó.
+
+- Worker, script và upload thủ công **không** kích hoạt snapshot; chúng chỉ tạo `candidate` và đề xuất.
+- Vì mọi lần kích hoạt đều đi qua route của API, API chạy **một** worker process là đủ để reload đúng lúc; không cần cơ chế dò snapshot định kỳ.
+
 ---
 
 ## 3. Theo dõi và cập nhật nguồn
@@ -120,7 +139,8 @@ python -m scripts.source_watch [--family X] [--force]
 | Bản mới có `effective_date` sớm hơn bản hiện hành | Chặn: có thể là tài liệu cũ đăng lại; cần Admin xác nhận |
 | Bản mới không có `effective_date` | Cảnh báo; câu trả lời sau này sẽ nói "không rõ ngày hiệu lực" |
 | Near-duplicate với tài liệu thuộc family khác | `review_items(data_conflict)` riêng; không tự gộp, không tự xóa |
-| Nguồn `secondary` mâu thuẫn với `official` | Giữ `official` cho tool; ghi conflict để người xem |
+| Dòng bảng mới mâu thuẫn với dòng hiện hành của tài liệu khác ([DATA-MODEL §4.4](DATA-MODEL.md#44-mâu-thuẫn-giữa-các-dòng)) | `review_items(data_conflict, type=value_conflict)`; tool trả `conflict` cho khóa đó tới khi Admin xử lý |
+| Thông báo giá mới chưa có khoảng hiệu lực đã duyệt | Không trích `prices`; đề xuất ghi rõ "chờ duyệt hiệu lực" |
 
 ---
 
@@ -148,11 +168,13 @@ regression:
   update_questions_must_pass: true
 ```
 
-Kết quả: `pass` / `fail` + bảng chi tiết, lưu vào `snapshots.eval_summary` và payload đề xuất. `fail` không chặn cứng: Admin có thể approve với reason (vd. câu dev đã lỗi thời vì chính sách đổi), nhưng hành động này được đánh dấu trong audit và dashboard.
+Kết quả: `pass` / `fail` + bảng chi tiết, lưu vào `snapshots.eval_summary` và payload đề xuất. Cả hai trường hợp đều tạo đề xuất `source_update` để Admin xem. `fail` không chặn cứng: Admin có thể approve với reason (vd. câu dev đã lỗi thời vì chính sách đổi), nhưng hành động này được đánh dấu trong audit và dashboard. Snapshot chỉ chuyển `rejected` khi Admin reject đề xuất.
 
 ### 4.3 Câu hỏi cập nhật
 
-Mỗi kịch bản thay đổi dữ liệu trong bộ synthetic có câu hỏi riêng kỳ vọng **giá trị mới**: "Giá VF 9 Eco hiện tại?" phải trả giá của trang mới, và cùng câu hỏi với `as_of` trước ngày đổi phải trả giá cũ. Bộ synthetic tạo phiên bản giá đổi từ trang VF 9 đã cào (ghi `source_tier = synthetic`), không dùng giá bịa cho mẫu chưa có dữ liệu. Đây là cách kiểm tra "chunk cũ không lẫn vào truy vấn bản hiện hành" của tuần 2 và yêu cầu tuần 5.
+Mỗi kịch bản thay đổi dữ liệu trong bộ synthetic có câu hỏi riêng kỳ vọng **giá trị mới**: "Giá VF 9 hiện tại?" phải trả giá của thông báo mới, và cùng câu hỏi với `as_of` trước ngày hiệu lực phải trả giá cũ. Có hai nguồn kịch bản:
+- **Thật:** các thông báo giá tháng 01 → 09/2026 đã có sẵn chuỗi thay đổi.
+- **Synthetic:** sửa giá trên bản sao của một thông báo thật (ghi `source_tier = synthetic`), không dùng giá bịa cho mẫu chưa có dữ liệu. Đây là cách kiểm tra "chunk cũ không lẫn vào truy vấn bản hiện hành" của tuần 2 và yêu cầu tuần 5.
 
 ---
 
@@ -166,7 +188,7 @@ Tạo FAQ hoặc bài so sánh mẫu xe có citation, theo đúng chuỗi của 
 Admin: tạo brief ─► POST /content
  {type: "faq"|"comparison", topic, models[], audience, must_cover[], length}
  │
- ├─ 1. evidence: content/brief.py gọi tools (search_docs, compare_specs, document_versions …)
+ ├─ 1. evidence: content/brief.py gọi tools (search_docs, get_vehicle_info, document_versions …)
  │      theo loại nội dung — dùng lại tool của agent, không truy cập DB riêng
  ├─ 2. outline: LLM đề xuất mục + bằng chứng dự kiến cho từng mục
  │      → review_items(generated_content, draft), rev 1
@@ -189,7 +211,7 @@ Mỗi bước LLM dùng prompt có version (`configs/prompts/content_outline.v1.
 | `topic` | "So sánh VF 9 Eco và VF 9 Plus cho gia đình 6–7 người ở Hà Nội" |
 | `models` | `["VF 9 Eco", "VF 9 Plus"]` |
 | `audience` | Người mua lần đầu |
-| `must_cover` | giá và phí cố định, quãng đường WLTP, số chỗ, trang bị khác biệt |
+| `must_cover` | giá, quãng đường, số chỗ, trang bị khác biệt, thời hạn bảo hành |
 | `length` | ~600 từ |
 
 ### 5.3 Kiểm tra tự động
@@ -202,7 +224,7 @@ Mỗi bước LLM dùng prompt có version (`configs/prompts/content_outline.v1.
 | Nguồn còn hiện hành | Mọi nguồn thuộc snapshot active và đang hiệu lực | Chặn publish (nếu snapshot đổi sau khi duyệt → phải duyệt lại) |
 | Phủ `must_cover` | Mỗi mục trong `must_cover` có ít nhất một đoạn đề cập | Cảnh báo |
 | Ngoài phạm vi | Có nội dung tư vấn vay / chẩn đoán an toàn | Cảnh báo |
-| Nguồn phụ | Có dùng `source_tier=secondary` | Cảnh báo, hiển thị rõ trong bài |
+| Số liệu đang conflict | Có dùng giá trị mà tool trả `conflict` | Chặn submit |
 
 ### 5.4 Xuất bản
 
@@ -225,8 +247,9 @@ Mỗi bước LLM dùng prompt có version (`configs/prompts/content_outline.v1.
 
 ```text
 Admin: chọn snapshot đích (thường là parent của active) ─► POST /snapshots/{id}/activate {reason}
- ├─ 1. kiểm tra: snapshot đích tồn tại, status ∈ {retired}, đủ embedding cho embedding_model hiện tại
- ├─ 2. transaction: active → retired; đích → active; activated_at/by; audit_log(action=rollback, reason)
+ ├─ 1. kiểm tra: snapshot đích tồn tại, status ∈ {retired}
+ ├─ 2. review.service.activate_snapshot(...) (§2.4): đủ embedding; active → retired; đích → active;
+ │      audit_log(action=rollback, reason) — một transaction
  ├─ 3. API reload retriever (LiveRetrievers.reload) — BM25 build lại từ snapshot đích
  ├─ 4. smoke check: 5 câu cố định qua search + tool → so với kết quả lưu của snapshot đích
  └─ 5. các đề xuất source_update đang mở được đánh dấu cần build lại ứng viên

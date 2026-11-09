@@ -304,55 +304,6 @@ mới bổ sung nguồn xe máy điện. Không chạy trích xuất thời hạ
 catalog, bản review và PDF local trước khi cập nhật `validity`.
 
 
-## Thu thập toàn bộ trang xe từ vinfastvn.vn
-
-Chạy từ root repo trong terminal VS Code (Linux/macOS):
-
-```bash
-cd app/team-4.1
-source .venv/bin/activate
-
-# Chỉ xem và lưu danh sách URL, chưa tải trang xe
-python -m scripts.scrape vinfastvn --list-urls
-
-# Tự lấy danh sách URL rồi crawl toàn bộ trang xe API trả về
-python -m scripts.scrape vinfastvn
-
-# Hoặc chỉ crawl một trang cụ thể
-python -m scripts.scrape vinfastvn https://vinfastvn.vn/vinfast-vf-2/
-```
-
-Nếu chưa activate, gọi `.venv/bin/python` thay cho `python` từ `app/team-4.1/`.
-Cách chuẩn bị môi trường và activate trên Windows nằm trong
-[README của app](../../app/team-4.1/README.md#setup).
-
-Scraper đọc WooCommerce Store API, lấy trường `permalink`, đọc đủ các trang và loại
-URL trùng. Mỗi trang xe được lưu thành:
-
-```text
-raw/vinfastvn/vinfastvn-<slug>.html
-raw/vinfastvn/vinfastvn-<slug>.md
-processed/vinfast_cars/<slug>/sections.json
-processed/vinfast_cars/<slug>/sections.md
-```
-
-Ví dụ `<slug>` là `vinfast-vf-2`. `--out PATH` chỉ đổi thư mục processed; raw vẫn nằm
-trong `DATA_DIR/raw/vinfastvn/`. Nội dung gồm giá và điều kiện, khuyến mại, đoạn văn,
-bảng thông số/nội thất/an toàn và link ảnh thông số. Các trang Green có bố cục một mục
-Tổng Quan vẫn giữ được heading con, dòng ngắn và bảng; phần tính phí/trả góp được bỏ.
-Thông số trong ảnh chưa OCR, ảnh chưa được tải thành file riêng. Scraper đánh dấu
-`official_vinfast_domain: false`; cần đối chiếu giá/thông số với nguồn chính thức.
-
-Kết quả ngày 06/11/2026: **15/15 URL**, có 15 HTML và 15 Markdown. Xem
-[danh sách URL](processed/vinfast_cars/car_urls.json),
-[thư mục raw](raw/vinfastvn/) và
-[báo cáo kiểm tra](processed/vinfast_cars/crawl-report.json).
-Báo cáo này được tổng hợp sau lần chạy, CLI chưa tự tạo/cập nhật `crawl-report.json`.
-Các artifact bị gitignore nên chỉ có trên máy đã crawl. Lỗi request/parsing làm CLI
-dừng; file đã hoàn thành vẫn được giữ. Chạy lại sẽ tải và ghi lại các trang được chọn.
-Thu thập trang xe chưa tự thêm vào manifest hay ingest vào DB.
-
-
 ## Ingest địa điểm locator
 
 Nạp locator bằng CLI riêng (từ `app/team-4.1/`), không dùng manifest PDF/Markdown:

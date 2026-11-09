@@ -2,7 +2,7 @@
 
 [README app](../README.md) · [Spec](../SPEC.md) · [Data contract](DATA-CONTRACT.md) · [Refactor roadmap](REFACTOR-ROADMAP.md) · [Chương trình](../../../docs/CURRICULUM.md)
 
-**Status:** `Proposed` · Ngày: 2026-11-08
+**Status:** `Proposed` · Ngày: 2026-11-09
 
 Tài liệu này mô tả **hệ thống đích ở cuối tuần 5**: toàn bộ thành phần, dữ liệu, luồng và cách vận hành. Code được thêm dần theo tuần (mục 9), nhưng thiết kế được chốt trước để các tuần sau không phải đập lại phần đã làm.
 
@@ -12,7 +12,7 @@ Tài liệu này mô tả **hệ thống đích ở cuối tuần 5**: toàn b�
 |---|---|
 | **ARCHITECTURE.md** (tài liệu này) | Tổng quan: mục tiêu, năng lực, kiến trúc, module, quyết định, lộ trình, rủi ro |
 | [design/DATA-MODEL.md](design/DATA-MODEL.md) | Toàn bộ schema, định danh, version, snapshot, thứ tự migration |
-| [design/AGENT-TOOLS.md](design/AGENT-TOOLS.md) | Agent loop, chính sách hỏi lại/từ chối, đặc tả 8 tool, trace, an toàn |
+| [design/AGENT-TOOLS.md](design/AGENT-TOOLS.md) | Agent loop, chính sách hỏi lại/từ chối, đặc tả 9 tool, trace, an toàn |
 | [design/REVIEW-AND-UPDATES.md](design/REVIEW-AND-UPDATES.md) | Human review, cập nhật nguồn, regression gate, tạo nội dung, audit, rollback |
 | [design/OPERATIONS.md](design/OPERATIONS.md) | Evaluation, monitoring/alert, triển khai, bảo mật, kiểm thử, runbook |
 | [design/DIAGRAMS.md](design/DIAGRAMS.md) | Sơ đồ Mermaid: bối cảnh, container, phụ thuộc module, luồng agent, cập nhật nguồn, ERD, vòng đời trạng thái |
@@ -43,7 +43,7 @@ Quy ước nhãn: **[Có]** = đã có code trên `main` · **[Đang]** = đang 
 | [CLAUDE.md](../CLAUDE.md): không viết trước cho tương lai, không thêm dependency khi chưa hỏi | Thiết kế chốt trước, code chỉ viết khi đến tuần. Agent loop và scheduler tự viết, không kéo framework |
 | Dữ liệu công khai; không commit tài liệu gốc hay PII thật | Manifest + script tải lại; `raw/`, `processed/` gitignore; PII giả lập trong dữ liệu kiểm thử |
 | Không sửa file chung của repo (`.github/`, `docs/` gốc) | Regression gate chạy bằng script local, không dựa vào CI chung |
-| Một số nguồn không chính thức (`vinfastvn.vn`) | Mỗi tài liệu có `source_tier`; tool tính toán chỉ dùng dữ liệu `official` hoặc đã qua duyệt |
+| Số liệu sai gây hại trực tiếp cho người mua (giá, bảo hành) | Chỉ ingest nguồn chính thức (kênh của hãng, văn bản nhà nước); không dùng trang đại lý / phân phối. Mâu thuẫn giữa các nguồn chính thức được báo ra, không tự chọn ([DATA-MODEL §4.4](design/DATA-MODEL.md#44-mâu-thuẫn-giữa-các-dòng)) |
 
 ---
 
@@ -54,13 +54,13 @@ Hệ thống có hai phía truy cập, theo persona trong [SPEC §2.4](../SPEC.m
 | # | Năng lực | Phía | Thành phần chính | Tuần |
 |---|---|---|---|---|
 | C1 | Hỏi đáp hướng dẫn sử dụng, đèn cảnh báo, có citation | Người dùng | `search_docs` + generation | [Có] → T3 (filter đời xe) |
-| C2 | So sánh mẫu xe / phiên bản theo thông số và giá | Người dùng | `compare_specs` | T4 |
-| C3 | Ước tính chi phí lăn bánh, kèm breakdown và ngày hiệu lực (theo tỉnh khi có nguồn lệ phí) | Người dùng | `estimate_on_road_cost` | T4 — một phần, chờ nguồn lệ phí |
-| C4 | Kiểm tra điều kiện bảo hành theo đúng phiên bản chính sách tại ngày mua | Người dùng | `check_warranty` | T4 — chờ chính sách chính thức |
-| C5 | Tra mốc bảo dưỡng kế tiếp | Người dùng | `maintenance_schedule` | T4 — chờ lịch chính thức |
+| C2 | Tra danh sách mẫu xe, thông số và giá của một xe; so sánh mẫu xe / phiên bản theo thông số (brochure) và giá (thông báo giá) | Người dùng | `list_vehicles`, `get_vehicle_info` (gọi mỗi phiên bản một lần khi so sánh) | T4 |
+| C3 | Ước tính chi phí lăn bánh, kèm breakdown và ngày hiệu lực | Người dùng | `estimate_on_road_cost` | T4 — giá xe có nguồn; thuế phí chờ văn bản nhà nước |
+| C4 | Kiểm tra điều kiện bảo hành theo đúng phiên bản sổ bảo hành tại ngày mua | Người dùng | `check_warranty` | T4 |
+| C5 | Tra mốc bảo dưỡng kế tiếp | Người dùng | `maintenance_schedule` | T4 |
 | C6 | Tra showroom, xưởng dịch vụ, trạm sạc, tủ đổi pin theo loại xe (Hà Nội, TP.HCM) | Người dùng | `find_location` | T4 — đã có dữ liệu |
 | C7 | Tạo bản nháp yêu cầu bảo hành / lái thử để nhân viên duyệt | Người dùng → Admin | `draft_request` + review | T4 |
-| C7b | Trả lời câu hỏi về thay đổi giữa các phiên bản tài liệu (giá cũ / mới, chính sách đổi gì) | Người dùng | `document_versions` + `as_of` | T4 |
+| C7b | Trả lời câu hỏi về thay đổi theo thời gian (giá qua các thông báo, sổ bảo hành đổi gì) | Người dùng | `document_versions` + `as_of` | T4 |
 | C8 | Hỏi lại khi thiếu dữ kiện, báo thiếu dữ liệu, từ chối ngoài phạm vi | Người dùng | Chính sách hành vi của agent | [Có] một phần → T4 |
 | C9 | Theo dõi nguồn: phát hiện thay đổi → diff → eval → duyệt → cập nhật index | Admin | source watch + regression gate | T5 |
 | C10 | Tạo FAQ / bài so sánh có citation qua brief → outline → nháp → duyệt | Admin | content pipeline | T5 |
@@ -74,11 +74,11 @@ Ngoài phạm vi (theo [SPEC §2.3](../SPEC.md)): chẩn đoán sự cố an to�
 ## 3. Bối cảnh hệ thống
 
 ```text
- Người mua xe ─┐                                       ┌──── Nguồn công khai (chỉ đọc)
- Chủ xe ───────┤     ┌──────────────────────────────┐  │  · vinfastauto.com: manual, bảo hành, bảng giá
-               ├────►│ Car Buying & Ownership       │◄─┤  · CDN locator VinFast: showroom, xưởng, trạm sạc
- Admin ────────┘     │ Assistant                    │  │  · vinfastvn.vn: trang xe (nguồn phụ, phải đối chiếu)
-                     └──────────────┬───────────────┘  └──── Văn bản thuế phí công bố
+ Người mua xe ─┐                                       ┌──── Nguồn chính thức (chỉ đọc)
+ Chủ xe ───────┤     ┌──────────────────────────────┐  │  · vinfastauto.com + CDN: manual, brochure, thông báo giá,
+               ├────►│ Car Buying & Ownership       │◄─┤    chính sách bán hàng, sổ bảo hành, lịch bảo dưỡng
+ Admin ────────┘     │ Assistant                    │  │  · CDN locator VinFast: showroom, xưởng, trạm sạc
+                     └──────────────┬───────────────┘  └──── Văn bản thuế phí nhà nước (chờ thu thập)
                                     │ chỉ nội dung đã mask PII
                                     ▼
                     LLM + Embedding provider (OpenAI-compatible: OpenAI / OpenRouter / Gemini)
@@ -106,7 +106,7 @@ Hệ thống không ghi ra bất kỳ hệ thống bên ngoài nào. "Gửi yêu
    │              │                 │                    │                  │
 ┌──▼─────┐  ┌─────▼──────┐  ┌───────▼────────┐  ┌────────▼────────┐  ┌──────▼──────┐
 │ agent  │─►│ tools      │  │ review         │  │ content         │  │ monitoring  │
-│ loop,  │  │ 8 tool     │  │ state machine, │  │ brief→outline→  │  │ metrics,    │
+│ loop,  │  │ 9 tool     │  │ state machine, │  │ brief→outline→  │  │ metrics,    │
 │ budget,│  │ thuần +    │  │ revision,      │  │ draft→check     │  │ alert rules │
 │ policy │  │ schema     │  │ audit          │  │                 │  │             │
 └──┬─────┘  └─┬────┬─────┘  └───────┬────────┘  └────────┬────────┘  └──────┬──────┘
@@ -124,7 +124,7 @@ Hệ thống không ghi ra bất kỳ hệ thống bên ngoài nào. "Gửi yêu
                         │           │     └──────┬──────┘  └──────┬───────┘   │
 ┌───────────────────────▼───────────▼────────────▼────────────────▼───────────▼───────────┐
 │ Supabase Postgres + pgvector                                                             │
-│ Nguồn: documents · chunks · chunk_embeddings · assets · bảng có cấu trúc (5 + chờ nguồn) │
+│ Nguồn: documents · chunks · chunk_embeddings · assets · bảng có cấu trúc                 │
 │ Phát hành: snapshots · snapshot_documents · source_checks                                │
 │ Vận hành: review_items · review_revisions · audit_log · traces · alerts                  │
 └──────────────────────────────────────────────────────────────────────────────────────────┘
@@ -136,7 +136,7 @@ Ba tiến trình chạy độc lập, cùng một codebase và một database:
 |---|---|---|
 | API | `uvicorn src.api.main:app` | Phục vụ UI và eval |
 | UI | `streamlit run ui/app.py` | Giao diện người dùng và nội bộ |
-| Worker | `python -m scripts.source_watch` (chạy tay hoặc theo lịch của OS) | Kiểm tra nguồn, build snapshot ứng viên, chạy regression gate |
+| Worker | `python -m scripts.source_watch` (chạy tay hoặc theo lịch của OS) | Kiểm tra nguồn, build snapshot ứng viên, chạy regression gate, tạo đề xuất. **Không** kích hoạt snapshot |
 
 Worker không chạy liên tục; nó là CLI chạy một lượt rồi thoát. Lý do: không cần thêm scheduler hay queue, chạy lại an toàn (idempotent theo checksum), dễ demo. Chi tiết: [REVIEW-AND-UPDATES §3](design/REVIEW-AND-UPDATES.md#3-theo-dõi-và-cập-nhật-nguồn).
 
@@ -150,31 +150,37 @@ Từ tuần 4, `/chat` chỉ có một đường: agent loop. Retrieval (RAG) l�
 
 ### 4.3 Cấu trúc module đích
 
+Module **đã có** chỉ ghi trách nhiệm; danh sách file xem trong code. Module **mới** liệt kê file theo thiết kế. Cách ghi này giữ tài liệu không lệch mỗi khi thêm file.
+
 ```text
 src/
-├── core/          config, logging, errors, auth (role từ API key)                 [Có] + T4
-├── domain/        Model thuần + Protocol                                         [Có] + mở rộng
-│   ├── documents.py   Document, Chunk, SearchFilter (+ as_of, source_tier)
-│   ├── structured.py  VehicleTrim, Price, Spec, FeeRule, WarrantyRule, …         T2
+├── core/          config, logging, errors                                        [Có]
+│                  + auth: role từ API key                                        T4
+├── domain/        model thuần + Protocol: documents (Document, Chunk,             [Có]
+│                  SearchFilter theo model / model_year / doc_type / vehicle_group),
+│                  citations, figures, locations, evaluation, ports
+│   ├── structured.py  VehicleVersion, Price, Spec, WarrantyRule, MaintenanceItem  T2
 │   ├── tools.py       ToolResult, ToolSource, ToolError                          T4
 │   ├── agent.py       AgentStep, AgentBudget, Trace                              T4
-│   ├── review.py      ReviewItem, ReviewState, Revision, AuditEntry              T4
-│   └── ports.py       Parser, Chunker, DocumentStore, Embedder, Retriever, LLMClient, Tool
-├── ingestion/     fetchers, parsers (pdf, markdown, html, table, image), chunkers,
-│                  validate, dedup, pii, units, pipeline, export, snapshot        [Có] + T2
-├── indexing/      bm25, vector                                                   [Có]
-├── retrieval/     bm25, dense, hybrid, filters, factory                          [Có] + T3
-├── generation/    llm, prompts, citation, answer                                 [Có] + T4 (tool-calling)
-├── tools/         search_docs, compare_specs, on_road_cost, warranty,
+│   └── review.py      ReviewItem, ReviewState, Revision, AuditEntry              T4
+├── ingestion/     fetch, parse (PDF có layout, Markdown, HTML owner manual),     [Có]
+│                  figure + icon (VLM), locator, validate, chunk, pipeline, export
+│                  + dedup, pii, units, trích bảng có cấu trúc, snapshot          T2
+├── indexing/      BM25, pgvector                                                 [Có]
+├── retrieval/     BM25, dense, RRF, metadata filter theo snapshot                [Có]
+│                  + as_of, hiệu lực mức dòng                                     T3
+├── generation/    LLM client, prompt, citation, answer                           [Có]
+│                  + tool-calling                                                 T4
+├── tools/         search_docs, vehicles (list + info), on_road_cost, warranty,
 │                  maintenance, locations, versions, draft_request, registry      T4
 ├── agent/         loop, policy (clarify/abstain/safety), budget                  T4
 ├── tracing/       recorder, mask                                                 T4
-├── review/        service (state machine), repository                            T4
+├── review/        service (state machine, activate_snapshot), repository         T4
 ├── content/       brief, outline, draft, checks                                  T5
 ├── updates/       source_watch, diff, candidate, regression_gate                 T5
 ├── monitoring/    metrics, alerts                                                T5
-├── storage/       db, models, repositories/                                      [Có] + mỗi tuần
-└── api/           main, deps, routes/, schemas/                                  [Có] + mỗi tuần
+├── storage/       db, models, repositories                                       [Có] + mỗi tuần
+└── api/           main, deps, routes, schemas                                    [Có] + mỗi tuần
 ```
 
 ### 4.4 Quy tắc phụ thuộc
@@ -191,7 +197,7 @@ core: dùng ở mọi nơi · domain: không import module nào khác
 - `agent/` không gọi thẳng `storage/`. Mọi truy cập dữ liệu đi qua tool để trace ghi đủ.
 - `tools/` là hàm thuần nhận input Pydantic, trả `ToolResult`; không biết LLM tồn tại. Nhờ vậy test tool không cần LLM, và eval tool chính xác (đúng phép tính) tách khỏi eval agent (chọn đúng tool).
 - `review/` là nơi duy nhất đổi trạng thái `review_items` và ghi `audit_log`. Route API, agent, content, updates đều gọi qua nó.
-- Chỉ `updates/` (qua `review/` sau khi duyệt) được kích hoạt snapshot.
+- Chỉ `review/` kích hoạt snapshot, qua một hàm duy nhất `activate_snapshot`, dùng cho cả phát hành sau duyệt lẫn rollback ([REVIEW §2.4](design/REVIEW-AND-UPDATES.md#24-kích-hoạt-snapshot)). `updates/` chỉ tạo snapshot `candidate` và đề xuất.
 
 ---
 
@@ -209,9 +215,12 @@ Chi tiết đầy đủ: [design/DATA-MODEL.md](design/DATA-MODEL.md).
 
 **Version và phát hành:**
 
-- Mỗi phiên bản tài liệu là một `doc_id` riêng; các phiên bản cùng tài liệu chung `doc_family`.
+- Chỉ nguồn chính thức: giá từ thông báo giá hằng tháng, thông số từ brochure, bảo hành từ sổ bảo hành, bảo dưỡng từ lịch trên vinfastauto.com, địa điểm từ locator. Thuế phí chờ văn bản nhà nước.
+- Mỗi phiên bản tài liệu là một `doc_id` riêng; các bản sửa của cùng một văn bản chung `doc_family`.
 - **Snapshot** là tập `doc_id` được phát hành cùng nhau, kèm config chunker và embedding model. Đúng một snapshot `active` tại một thời điểm.
 - Mọi truy vấn (chunk lẫn bảng) chỉ thấy tài liệu thuộc snapshot active. Trong một family, bản hiện hành là bản có `effective_date` lớn nhất ≤ ngày truy vấn (`as_of`, mặc định hôm nay). `effective_until` được **suy ra** từ bản kế tiếp, không lưu, nên không có trạng thái lệch.
+- Giá có hiệu lực **mức dòng** (`valid_from`, `valid_to`, `date_basis`) lấy từ khoảng hiệu lực đã duyệt của thông báo, vì một thông báo có nhiều khoảng theo mục, theo mẫu và theo ngày đặt cọc ([DATA-MODEL §4.2](design/DATA-MODEL.md#42-prices)).
+- Hai nguồn chính thức ghi khác nhau cho cùng khóa → lưu cả hai, tạo `data_conflict`, tool trả `conflict` thay vì chọn.
 - Rollback = đổi snapshot active. Chunk, embedding và dòng bảng của bản cũ vẫn còn, nên không cần ingest hay embed lại.
 
 ---
@@ -223,24 +232,26 @@ Chi tiết đầy đủ: [design/DATA-MODEL.md](design/DATA-MODEL.md).
 | Ingest | fetch → parse → validate → dedup → mask PII → chunk / trích bảng → store (1 transaction) → snapshot ứng viên | [DATA-MODEL §5](design/DATA-MODEL.md#5-pipeline-ingestion-đích) |
 | Hỏi đáp agent | mask → policy check → loop (LLM chọn tool → chạy → trace) → post-check citation và số liệu → `Answer` | [AGENT-TOOLS §2](design/AGENT-TOOLS.md#2-agent-loop) |
 | Yêu cầu bảo hành / lái thử | `check_warranty` → `draft_request` → `review_items(draft)` → Admin duyệt → `approved` | [REVIEW §2](design/REVIEW-AND-UPDATES.md#2-human-review) |
-| Cập nhật nguồn | source watch → diff → snapshot ứng viên → regression gate → Admin duyệt → kích hoạt | [REVIEW §3–4](design/REVIEW-AND-UPDATES.md#3-theo-dõi-và-cập-nhật-nguồn) |
+| Cập nhật nguồn | source watch → diff → snapshot ứng viên → regression gate → đề xuất → Admin duyệt → `review.activate_snapshot` | [REVIEW §3–4](design/REVIEW-AND-UPDATES.md#3-theo-dõi-và-cập-nhật-nguồn) |
 | Tạo nội dung | brief → bằng chứng → outline (người sửa) → nháp có citation → kiểm tra tự động → duyệt → xuất bản | [REVIEW §5](design/REVIEW-AND-UPDATES.md#5-luồng-tạo-nội-dung) |
-| Rollback | chọn snapshot trước → kiểm tra → kích hoạt → reload retriever → audit | [REVIEW §7](design/REVIEW-AND-UPDATES.md#7-rollback) |
+| Rollback | Admin chọn snapshot trước + reason → `review.activate_snapshot` → reload retriever → smoke check | [REVIEW §7](design/REVIEW-AND-UPDATES.md#7-rollback) |
 
-Ví dụ một câu hỏi đi qua toàn hệ thống, dùng dữ liệu đã cào (trang VF 9 trên vinfastvn.vn, locator `2529`):
+Ví dụ một câu hỏi đi qua toàn hệ thống, dùng nguồn chính thức (brochure VF 9, thông báo giá tháng 09/2026, locator `2529`). Số liệu cụ thể điền khi đã trích bảng:
 
 ```text
 "So sánh VF 9 Eco và Plus về quãng đường và giá, rồi chỉ showroom ô tô gần Cầu Giấy."
  1. mask PII (không có) · policy: trong phạm vi
- 2. LLM → compare_specs{versions:["VF 9 Eco","VF 9 Plus"], attributes:["range_wltp_km"]}
-    tool: range_wltp_km 626 / 602; giá gốc 1.348.000.000 / 1.529.000.000; cảnh báo nguồn phụ
+ 2. LLM → get_vehicle_info{version:"VF 9 Eco", attributes:["range_km"]}
+          + get_vehicle_info{version:"VF 9 Plus", attributes:["range_km"]}   (song song, cùng lượt)
+    tool: quãng đường từ specs (brochure, kèm chu trình đo); giá từ prices hiện hành
+          (thông báo giá, kèm khoảng hiệu lực); giá trị nào conflict thì trả cả hai
  3. LLM → find_location{kind:"showroom", vehicle_segment:"car", city:"hanoi", near_address:"Cầu Giấy"}
     tool: danh sách showroom ô tô khớp địa chỉ, kèm hotline, cờ needs_review
  4. LLM → final (có citation); post-check: mọi số khớp ToolResult
- 5. Trả lời kèm nguồn, ngày lấy dữ liệu và ghi chú "giá theo trang phân phối, chưa xác minh với hãng"
+ 5. Trả lời kèm nguồn, khoảng hiệu lực của giá và ngày lấy dữ liệu locator
 ```
 
-Luồng bảo hành (`check_warranty` → `draft_request` → Admin duyệt) giữ nguyên thiết kế nhưng chỉ chạy được khi đã có chính sách bảo hành chính thức ([AGENT-TOOLS §4.5](design/AGENT-TOOLS.md#45-check_warranty--chờ-nguồn)).
+Luồng bảo hành: `check_warranty` (sổ bảo hành của mẫu, hiện hành tại ngày mua) → `draft_request` → Admin duyệt.
 
 ---
 
@@ -261,18 +272,18 @@ Luồng bảo hành (`check_warranty` → `draft_request` → Admin duyệt) gi�
 
 | # | Quyết định | Đề xuất | Lý do chính | Hạn |
 |---|---|---|---|---|
-| 0003 | Backend vector | Chỉ pgvector, bỏ file `.npz` | Một nguồn vector, load không side effect ([REFACTOR Phase 3](REFACTOR-ROADMAP.md)) | Đầu T2 |
-| 0004 | Bảng có cấu trúc | Bảng Postgres có kiểu + chunk mô tả bảng; chỉ tạo bảng khi đã có nguồn | Điều kiện cho mục tiêu 2 | Ngày 2 T2 |
-| 0005 | Mô hình version | `doc_id` mỗi phiên bản, `doc_family`, `effective_until` suy ra | Không có trạng thái lệch; rollback rẻ | Ngày 2 T2 |
-| 0006 | Phương pháp chuyên sâu T3 | Metadata filter (`model`, `model_year`, `doc_type`, `as_of`) | Sửa lỗi lẫn đời xe; nền cho tool `search_docs` | Ngày 1 T3 |
-| 0007 | Agent | Một agent, tự viết trên function calling, không framework | ≤8 tool, cần trace chi tiết, không thêm dependency | Ngày 1 T4 |
+| [0003](adr/0003-pgvector-only.md) | Backend vector | Chỉ pgvector; xóa `InMemoryVectorStore` và tùy chọn lưu `.npz` | Một nguồn vector, load không side effect ([REFACTOR Phase 3](REFACTOR-ROADMAP.md)) | Đã viết, đã có code |
+| [0004](adr/0004-structured-tables-official-only.md) | Bảng có cấu trúc | Bảng Postgres có kiểu + chunk mô tả bảng; chỉ nguồn `official`; mâu thuẫn được báo, không tự chọn | Điều kiện cho mục tiêu 2; số liệu sai gây hại trực tiếp | Đã viết |
+| [0005](adr/0005-versioning-and-validity.md) | Mô hình version và hiệu lực | `doc_id` mỗi phiên bản, `doc_family` cho bản sửa của cùng văn bản, `effective_until` suy ra; **hiệu lực mức dòng** (`valid_from`, `valid_to`, `date_basis`) cho giá và thuế phí | Thông báo giá có nhiều khoảng theo mục / mẫu / ngày đặt cọc; mô hình một ngày cho mỗi tài liệu không biểu diễn được | Đã viết |
+| 0006 | Phương pháp chuyên sâu T3 | Metadata filter (`model`, `model_year`, `doc_type`, `vehicle_group`, `as_of`); filter theo model/nhóm đã có, T3 thêm `as_of` và ablation | Chống lẫn số liệu giữa các xe khi corpus có nhiều nhóm; nền cho tool `search_docs` | Ngày 1 T3 |
+| 0007 | Agent | Một agent, tự viết trên function calling, không framework | ≤9 tool, cần trace chi tiết, không thêm dependency | Ngày 1 T4 |
 | 0008 | Trace | Bảng Postgres, không dùng dịch vụ ngoài | Cùng DB, dễ mask, không thêm hạ tầng | Ngày 1 T4 |
 | 0009 | Hàng đợi duyệt | Một bảng `review_items` cho mọi loại + `review_revisions` | Một state machine, một audit, một màn hình | Ngày 1 T4 |
-| 0010 | Phát hành | Snapshot active + regression gate trước khi kích hoạt | Rollback nhất quán giữa chunk và bảng | Ngày 1 T5 |
+| 0010 | Phát hành | Snapshot active + regression gate trước khi duyệt; một hàm `review.activate_snapshot` cho cả phát hành và rollback | Rollback nhất quán giữa chunk và bảng; một đường ghi audit | Ngày 1 T5 |
 | 0011 | Worker | CLI chạy một lượt, không scheduler / queue | Đơn giản, idempotent, đủ cho demo | Ngày 1 T5 |
 | 0012 | Xác thực | API key Admin trong `.env` | Đủ để tách phía người dùng và phía Admin trong phạm vi khóa học | Ngày 1 T4 |
 
-Mẫu: [templates/ADR.md](../../../templates/ADR.md). Đặt trong [docs/adr/](adr/).
+Mẫu: [templates/ADR.md](../../../templates/ADR.md). Đặt trong [docs/adr/](adr/). Đã có 0002–0005; số 0001 chưa từng được tạo, giữ trống.
 
 ---
 
@@ -281,9 +292,9 @@ Mẫu: [templates/ADR.md](../../../templates/ADR.md). Đặt trong [docs/adr/](a
 | Tuần | Thêm vào hệ thống | Schema | Phụ thuộc | Nghiệm thu |
 |---|---|---|---|---|
 | 1 [Có] | ingestion PDF/MD, BM25 / dense / RRF, generation có citation, API, UI 3 tab | `documents`, `chunks`, `chunk_embeddings` | — | Upload → hybrid → answer + citation; baseline Recall@5 / MRR@5 |
-| 2 | Parser HTML / bảng / ảnh; dedup; mask PII; kiểm tra đơn vị; trích bảng có cấu trúc; scraper → bảng; snapshot có bảng `snapshots` | Cột version / quality trên `documents`; `assets`; 5 bảng có cấu trúc đã có nguồn (`vehicle_versions`, `prices`, `specs`, `fixed_fees`, `locations`); `snapshots`, `snapshot_documents` | REFACTOR Phase 3 | 3 nhóm dữ liệu; data quality report; so sánh 2 chunking; demo ingest lặp + phiên bản mới |
-| 3 | `retrieval/filters.py`: metadata + `as_of`; lọc theo snapshot active; chunk mô tả bảng vào ablation | — | Bảng có dữ liệu ≥2 mẫu hoặc ≥2 phiên bản | Ablation BM25 / Dense / RRF / RRF + filter trên ≥40 câu, theo nhóm câu hỏi |
-| 4 | `tools/` (8 tool), `agent/`, `tracing/`, `review/` (yêu cầu bảo hành / lái thử), API key Admin, tab Hàng đợi duyệt + Trace | `review_items`, `review_revisions`, `audit_log`, `traces` | Bảng có cấu trúc; filter T3 | Agent vs RAG trên ≥50 câu (≥10 câu test); 9 kịch bản demo SPEC |
+| 2 | Parser HTML / bảng / ảnh; dedup; mask PII; kiểm tra đơn vị; trích bảng từ thông báo giá, brochure, sổ bảo hành, lịch bảo dưỡng; snapshot có bảng `snapshots`; bỏ nguồn vinfastvn.vn | Cột version / quality trên `documents`; `assets`; `vehicle_versions`, `prices` (hiệu lực mức dòng), `specs`, `locations`; `warranty_*`, `maintenance_items` khi bộ trích có code; `snapshots`, `snapshot_documents` | REFACTOR Phase 3; ADR 0003–0005 | 3 nhóm dữ liệu; data quality report; so sánh 2 chunking; demo ingest lặp + phiên bản mới |
+| 3 | Thêm `as_of` và hiệu lực mức dòng vào filter đã có; chunk mô tả bảng vào ablation | — | Bảng có dữ liệu ≥2 mẫu; thông báo giá ≥2 tháng | Ablation BM25 / Dense / RRF / RRF + filter trên ≥40 câu, theo nhóm câu hỏi |
+| 4 | `tools/` (9 tool), `agent/`, `tracing/`, `review/` (yêu cầu bảo hành / lái thử), API key Admin, tab Hàng đợi duyệt + Trace | `review_items`, `review_revisions`, `audit_log`, `traces` | Bảng có cấu trúc; filter T3 | Agent vs RAG trên ≥50 câu (≥10 câu test); 9 kịch bản demo SPEC |
 | 5 | `updates/` (source watch, diff, regression gate), `content/`, `monitoring/`, rollback, tab Nguồn & snapshot + Nội dung + Dashboard | `source_checks`, `alerts` | Snapshot T2, review T4, eval runner | Đổi giá / chính sách → diff → duyệt → index mới; tạo FAQ có citation qua duyệt; rollback; audit |
 
 Mỗi tuần vẫn tuân thủ quy tắc CLAUDE.md: chỉ tạo module, bảng, route khi tuần đó có code production dùng tới. Thiết kế ở đây là đích để hướng tới, không phải lý do viết code trước.
@@ -296,16 +307,23 @@ Mỗi tuần vẫn tuân thủ quy tắc CLAUDE.md: chỉ tạo module, bảng, 
 
 1. **Trả góp:** SPEC §1 có "Dự toán trả góp", §2.3 lại xếp tài chính và trả góp ngoài phạm vi. Thiết kế này để **ngoài phạm vi**. Nếu muốn giữ, có thể thêm một tool tính trả góp đều với lãi suất do người dùng nhập; tool chỉ ra con số theo công thức, không tư vấn khoản vay.
 2. **Lái thử / tư vấn:** thiết kế gộp vào `draft_request(kind=test_drive_request)` cùng luồng duyệt với yêu cầu bảo hành. Cần xác nhận có làm không.
-3. **Nguồn chính thức cho giá và thông số:** `vinfastvn.vn` không phải kênh của hãng. Nếu không có nguồn `official`, `compare_specs` và `estimate_on_road_cost` phải nói rõ nguồn phụ và ngày lấy dữ liệu.
-4. **Phạm vi mẫu xe:** tuần 1 dùng manual Theon (xe máy điện). Cần chọn mẫu xe có ít nhất 2 phiên bản tài liệu để test version và conflict, và có đủ bảng giá + chính sách bảo hành để demo tool.
-5. **Nguồn còn thiếu cho tool:** chính sách bảo hành, lịch bảo dưỡng, lệ phí trước bạ / biển số theo tỉnh. Trang VF 9 trên vinfastvn.vn có mâu thuẫn nội bộ (giá ở tiêu đề khác bảng giá, pin 92 / 123 kWh, bảo hành 7 năm / 160.000 km vs 10 năm / 200.000 km), nên không dùng làm nguồn cho các bảng này. `check_warranty`, `maintenance_schedule` và phần lệ phí của `estimate_on_road_cost` chỉ triển khai khi đã có văn bản chính thức.
+3. **Thuế phí nhà nước:** cần thu thập văn bản cho lệ phí trước bạ (kèm ưu đãi cho xe điện và thời hạn), lệ phí biển số theo khu vực, phí đường bộ, bảo hiểm TNDS, phí đăng kiểm. Đây là nguồn duy nhất còn thiếu; tới lúc đó `estimate_on_road_cost` chỉ trả giá xe và danh sách khoản chưa gồm.
+
+**Đã chốt (2026-11-09):**
+
+- Nguồn giá và thông số: dùng thông báo giá hằng tháng và brochure chính thức; **bỏ** vinfastvn.vn khỏi corpus, kể cả dạng chunk, vì trang có mâu thuẫn nội bộ (giá tiêu đề khác bảng giá, pin 92 / 123 kWh, bảo hành 7 năm / 10 năm) và không phải kênh của hãng. Kéo theo: xóa scraper `scripts/scape/vinfastvn.py` và test liên quan.
+- Bảo hành và bảo dưỡng: đã có sổ bảo hành 17 mẫu ô tô và lịch bảo dưỡng trên vinfastauto.com; C4, C5 không còn chờ nguồn.
+- Phạm vi mẫu xe: corpus nhiều nhóm xe theo [vehicles.yaml](../../../data/team-4.1/manifest/vehicles.yaml); test version dùng chuỗi thông báo giá 01 → 09/2026 và các sổ bảo hành có nhiều bản.
 
 **Rủi ro:**
 
 | Rủi ro | Ảnh hưởng | Giảm thiểu |
 |---|---|---|
-| Thông số chỉ có trong infographic | `specs` thiếu → so sánh sai | Đọc ảnh bằng vision → đề xuất → duyệt rồi mới ghi `specs`; tool trả "không có dữ liệu" thay vì đoán |
-| `province_id` locator nhiễu | `find_location` sai thành phố | Suy ra từ tọa độ + địa chỉ, gắn `needs_review` [Đang]; tool hiển thị cảnh báo |
+| Thông số chỉ có trong infographic của brochure | `specs` thiếu → so sánh sai | Đọc ảnh bằng vision → `asset_caption` → duyệt rồi mới ghi `specs`; tool trả "không có dữ liệu" thay vì đoán |
+| Bảng giá / bảng bảo hành trong PDF khó trích (bảng nhiều tầng, chú thích chân trang) | Dòng sai hoặc thiếu | Validate theo [DATA-MODEL §5](design/DATA-MODEL.md#5-pipeline-ingestion-đích); đối chiếu tổng số phiên bản với danh mục xe; mẫu nào trích không chắc → `needs_review`, không vào snapshot |
+| Tên phiên bản giữa thông báo giá và brochure không khớp | `get_vehicle_info` ghép sai giá với thông số | `version_key` ghép theo bảng ánh xạ do team duyệt; không khớp → `data_conflict`, không đoán |
+| Hiệu lực giá phụ thuộc ngày đặt cọc | Trả một giá trong khi khách được chọn hai | Hiệu lực mức dòng + `date_basis`; nhiều giá hợp lệ → nêu đủ hoặc hỏi lại ([DATA-MODEL §4.2](design/DATA-MODEL.md#42-prices)) |
+| `province_id` locator nhiễu | `find_location` sai thành phố | Suy ra từ tọa độ + địa chỉ, gắn `needs_review`; tool hiển thị cảnh báo |
 | `charging_status` là trạng thái tức thời | Trả lời "trạm đang trống" sai | Chỉ nêu kèm thời điểm lấy dữ liệu; không cam kết trạng thái hiện tại |
 | Agent chậm, đắt hơn RAG | Không chứng minh được lợi ích T4 | Budget, giới hạn bước; so sánh theo nhóm câu hỏi để chỉ ra nhóm nào agent có lợi |
 | Bộ eval nhỏ | Kết luận nhiễu | ≥40 câu trước T3, ≥50 trước T4; báo số mẫu theo nhóm |

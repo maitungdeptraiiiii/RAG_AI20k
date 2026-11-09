@@ -1,4 +1,4 @@
-"""PgVectorStore, build_index và run_retrieval --vector-store pg trên Postgres thật.
+"""PgVectorStore, build_index và run_retrieval (dense) trên Postgres thật.
 
 Cần TEST_DATABASE_URL trỏ tới Postgres local (docker compose up -d), KHÔNG dùng Supabase pooler:
 pooler bỏ qua search_path nên test chạy vào schema public.
@@ -21,13 +21,13 @@ from src.core.errors import RetrievalError
 from src.domain.documents import Document
 from src.domain.evaluation import RunRecord
 from src.indexing.vector import VectorIndexer
-from src.indexing.vector_store import InMemoryVectorStore, PgVectorStore, VectorStore
+from src.indexing.vector_store import PgVectorStore
 from src.ingestion.chunkers.fixed import FixedSizeChunker
 from src.ingestion.export import export_snapshot
 from src.ingestion.pipeline import IngestionPipeline
 from src.retrieval.dense import DenseRetriever
 from src.storage.models import EMBEDDING_DIM
-from tests.unit.fakes import FakeEmbedder, load_chunks
+from tests.unit.fakes import FakeEmbedder, FakeVectorStore, load_chunks
 
 pytestmark = pytest.mark.integration
 
@@ -38,9 +38,9 @@ MODEL = "fake/model"
 
 @pytest.fixture
 def pg(postgres_store):
-    """Schema tạm đã migrate tới 0002, kèm 28 chunk fixture (6 doc) trong bảng chunks."""
+    """Schema tạm đã migrate tới head, kèm 28 chunk fixture (6 doc) trong bảng chunks."""
     store, _, config = postgres_store
-    command.upgrade(config, "0002")
+    command.upgrade(config, "head")
     chunks = load_chunks()
     for doc_id, group in groupby(chunks, key=lambda c: c.doc_id):
         group = list(group)
@@ -72,20 +72,19 @@ def fresh_settings():
     get_settings.cache_clear()
 
 
+def _store(doc_store, chunks) -> PgVectorStore:
+    return PgVectorStore(doc_store.sessions, chunk_config_hash=chunks[0].chunk_config_hash)
+
+
 def _axis(i: int, scale: float = 1.0) -> list[float]:
     v = [0.0] * EMBEDDING_DIM
     v[i] = scale
     return v
 
 
-def test_implements_protocol(pg):
-    store, _ = pg
-    assert isinstance(PgVectorStore(store.sessions), VectorStore)
-
-
 def test_add_upsert_and_model_isolation(pg):
     doc_store, chunks = pg
-    store = PgVectorStore(doc_store.sessions)
+    store = _store(doc_store, chunks)
     store.add(MODEL, [(c, _axis(i, i + 1)) for i, c in enumerate(chunks[:4])])
     assert store.existing_ids(MODEL) == {c.chunk_id for c in chunks[:4]}
     assert store.existing_ids("other/model") == set()
@@ -98,12 +97,12 @@ def test_add_upsert_and_model_isolation(pg):
     assert store.search("other/model", _axis(0), top_k=5) == []
 
 
-def test_search_matches_in_memory_store(pg):
+def test_search_matches_reference_cosine(pg):
     doc_store, chunks = pg
     rng = np.random.default_rng(0)
     vectors = rng.normal(size=(len(chunks), EMBEDDING_DIM)).tolist()
     items = list(zip(chunks, vectors, strict=True))
-    pg_store, memory = PgVectorStore(doc_store.sessions), InMemoryVectorStore()
+    pg_store, memory = _store(doc_store, chunks), FakeVectorStore()
     pg_store.add(MODEL, items)
     memory.add(MODEL, items)
     only = {chunks[0].doc_id, chunks[-1].doc_id}
@@ -119,7 +118,7 @@ def test_search_matches_in_memory_store(pg):
 
 def test_ties_broken_by_chunk_id(pg):
     doc_store, chunks = pg
-    store = PgVectorStore(doc_store.sessions)
+    store = _store(doc_store, chunks)
     store.add(MODEL, [(c, _axis(0)) for c in chunks[:5]])
     ids = [c.chunk_id for c, _ in store.search(MODEL, _axis(0), top_k=5)]
     assert ids == sorted(ids)
@@ -127,24 +126,19 @@ def test_ties_broken_by_chunk_id(pg):
 
 def test_chunk_config_scope(pg):
     doc_store, chunks = pg
-    PgVectorStore(doc_store.sessions).add(MODEL, [(c, _axis(0)) for c in chunks[:3]])
+    _store(doc_store, chunks).add(MODEL, [(c, _axis(0)) for c in chunks[:3]])
     other = PgVectorStore(doc_store.sessions, chunk_config_hash="deadbeef")
     assert other.existing_ids(MODEL) == set()
     assert other.search(MODEL, _axis(0), top_k=5) == []
-    # retain trong scope khác không đụng vector của config hiện tại
-    other.retain(MODEL, set())
-    same = PgVectorStore(doc_store.sessions, chunk_config_hash=chunks[0].chunk_config_hash)
+    same = _store(doc_store, chunks)
     assert same.existing_ids(MODEL) == {c.chunk_id for c in chunks[:3]}
 
 
-def test_retain_and_delete_doc(pg):
+def test_delete_doc(pg):
     doc_store, chunks = pg
-    store = PgVectorStore(doc_store.sessions)
-    store.add(MODEL, [(c, _axis(i)) for i, c in enumerate(chunks)])
+    store = _store(doc_store, chunks)
     first, last = chunks[0], chunks[-1]  # Hai doc khác nhau
-    keep = {first.chunk_id, chunks[1].chunk_id, last.chunk_id}
-    store.retain(MODEL, keep)
-    assert store.existing_ids(MODEL) == keep
+    store.add(MODEL, [(c, _axis(i)) for i, c in enumerate([first, last])])
 
     store.delete_doc(first.doc_id)
     assert store.existing_ids(MODEL) == {last.chunk_id}
@@ -155,7 +149,7 @@ def test_retain_and_delete_doc(pg):
 
 def test_add_rejects_wrong_dim_and_unknown_chunk(pg):
     doc_store, chunks = pg
-    store = PgVectorStore(doc_store.sessions)
+    store = _store(doc_store, chunks)
     with pytest.raises(RetrievalError, match="chiều"):
         store.add(MODEL, [(chunks[0], [1.0, 0.0])])
     ghost = chunks[0].model_copy(update={"chunk_id": "fx-ghost#a1b2c3d4#00000"})
@@ -167,7 +161,7 @@ def test_add_rejects_wrong_dim_and_unknown_chunk(pg):
 def test_indexer_skips_embedded_chunks_and_dense_search(pg):
     doc_store, chunks = pg
     embedder = FakeEmbedder(dim=EMBEDDING_DIM)
-    store = PgVectorStore(doc_store.sessions, chunk_config_hash=chunks[0].chunk_config_hash)
+    store = _store(doc_store, chunks)
     VectorIndexer(embedder, store).index(chunks)
     VectorIndexer(embedder, store).index(chunks)
     assert len(embedder.calls) == 1 and len(embedder.calls[0]) == len(chunks)
@@ -185,54 +179,60 @@ def test_build_index_then_run_retrieval_pg(
     postgres_store, markdown_file, make_document, tmp_path, monkeypatch, fresh_settings, capsys
 ):
     doc_store, _, config = postgres_store
-    command.upgrade(config, "0002")
+    command.upgrade(config, "head")
     embedder = FakeEmbedder(dim=EMBEDDING_DIM, model_name=get_settings().embedding_model)
     monkeypatch.setattr("scripts.build_index.make_embedder", lambda settings: embedder)
     monkeypatch.setattr("src.retrieval.factory.make_embedder", lambda settings: embedder)
-    # Test dựng chunk bằng FixedSizeChunker() nên tắt xử lý hình để config cho đúng hash đó
-    base_config = (APP / "configs" / "base.yaml").read_text(encoding="utf-8")
-    config_file = tmp_path / "base.yaml"
-    config_file.write_text(base_config.replace("enabled: true", "enabled: false"), encoding="utf-8")
-    base = str(config_file)
+    chunker = FixedSizeChunker()
+    processed = tmp_path / "processed"
 
-    assert build_index_main(["--config", base]) == 1  # Chưa ingest
-    assert "chạy ingest trước" in capsys.readouterr().err
+    def export() -> str:
+        docs, chunks = doc_store.read_snapshot(chunk_config_hash=chunker.config_hash())
+        return export_snapshot(docs, chunks, chunker, processed)["snapshot_id"]
+
+    assert build_index_main(["--snapshot-dir", str(processed)]) == 1  # Chưa ingest / export
+    assert "chạy scripts.ingest trước" in capsys.readouterr().err
 
     document = make_document(markdown_file)
     chunks = _ingest(doc_store, markdown_file, document).chunks
-    chunker = FixedSizeChunker()
-    assert build_index_main(["--config", base]) == 0
-    assert f"{len(chunks)}/{len(chunks)} chunk có vector" in capsys.readouterr().out
-    assert build_index_main(["--config", base]) == 0
-    assert len(embedder.calls) == 1  # Lần hai không embed lại
-
-    processed = tmp_path / "processed"
-    docs, snapshot_chunks = doc_store.read_snapshot(chunk_config_hash=chunker.config_hash())
-    snapshot_id = export_snapshot(docs, snapshot_chunks, chunker, processed)["snapshot_id"]
+    snapshot_id = export()
     args = [
         "--snapshot-dir", str(processed),
         "--questions", str(CONTRACT / "eval_questions.jsonl"),
         "--methods", "dense", "hybrid_rrf",
-        "--vector-store", "pg",
-        "--config", base,
         "--out-dir", str(tmp_path / "runs"),
     ]  # fmt: skip
+    # load_retrievers chỉ đọc: chưa build_index thì báo lỗi, không tự embed
+    assert run_retrieval_main(args) == 1
+    assert "chạy scripts.build_index" in capsys.readouterr().err
+    assert embedder.calls == []
+
+    assert build_index_main(["--snapshot-dir", str(processed)]) == 0
+    assert f"{snapshot_id}: {len(chunks)}/{len(chunks)} chunk có vector" in capsys.readouterr().out
+    assert build_index_main(["--snapshot-dir", str(processed)]) == 0
+    assert len(embedder.calls) == 1  # Lần hai không embed lại
+
     assert run_retrieval_main(args) == 0
     capsys.readouterr()
     assert ask_main([chunks[0].text[:80], "--snapshot-dir", str(processed)]) == 0
     out = capsys.readouterr().out
     assert f"{snapshot_id} · hybrid_rrf" in out and chunks[0].doc_id in out
+    # Load hai lần chỉ embed câu hỏi, không embed chunk
+    assert all(len(call) == 1 for call in embedder.calls[1:])
     for method in ("dense", "hybrid_rrf"):
         (path,) = (tmp_path / "runs").glob(f"{snapshot_id}__{method}__*.jsonl")
         records = [RunRecord.model_validate_json(x) for x in path.read_text().splitlines()]
         assert records and all(r.hits for r in records)
         assert {h.chunk_id for r in records for h in r.hits} <= {c.chunk_id for c in chunks}
 
-    # Ingest + build_index thêm doc sau khi export → snapshot cũ không còn khớp DB
+    # Snapshot mới có thêm doc được build_index; snapshot cũ không còn khớp vector trong DB
+    old = tmp_path / "old"
+    processed.rename(old)
     other = tmp_path / "other.md"
     other.write_text("# Sạc pin\nSạc nhanh DC tối đa 150 kW.\n", encoding="utf-8")
     _ingest(doc_store, other, make_document(other, doc_id="fx-other-vi"))
-    assert build_index_main(["--config", base]) == 0
+    export()
+    assert build_index_main(["--snapshot-dir", str(processed)]) == 0
     capsys.readouterr()
-    assert run_retrieval_main(args) == 1
+    assert run_retrieval_main([*args[:1], str(old), *args[2:]]) == 1
     assert "ngoài snapshot" in capsys.readouterr().err

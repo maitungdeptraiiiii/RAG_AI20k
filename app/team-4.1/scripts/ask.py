@@ -36,7 +36,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("question")
     parser.add_argument("--method", choices=["bm25", "dense", "hybrid_rrf"], default="hybrid_rrf")
     parser.add_argument("--top-k", type=int, help="Mặc định theo config")
-    parser.add_argument("--vector-store", choices=["file", "pg"], default="pg")
     parser.add_argument("--snapshot-dir", type=Path, default=settings.data_dir / "processed")
     parser.add_argument("--answer", action="store_true", help="Sinh câu trả lời có citation")
     args = parser.parse_args(argv)
@@ -58,9 +57,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"không đọc được snapshot: {e}; chạy scripts.ingest trước", file=sys.stderr)
         return 1
     try:
-        with load_retrievers(
-            settings, snapshot=snapshot, methods=[args.method], vector_store=args.vector_store
-        ) as retrievers:
+        with load_retrievers(settings, snapshot=snapshot, methods=[args.method]) as retrievers:
             top_k = args.top_k or retrievers.config.top_k
             results = retrievers[args.method].search(args.question, top_k=top_k)
     except RetrievalError as e:

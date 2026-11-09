@@ -2,7 +2,7 @@
 
 [Kiến trúc](../ARCHITECTURE.md) · [Data contract v1](../DATA-CONTRACT.md) · [Agent & tools](AGENT-TOOLS.md) · [Review & cập nhật](REVIEW-AND-UPDATES.md) · [Vận hành](OPERATIONS.md) · [ERD Mermaid](DIAGRAMS.md#6-thiết-kế-database)
 
-**Status:** `Proposed` · Ngày: 2026-11-08
+**Status:** `Proposed` · Ngày: 2026-11-09
 
 Mô tả toàn bộ dữ liệu của hệ thống lúc cuối tuần 5. Các bảng tuần 1 giữ nguyên như [DATA-CONTRACT §3.4](../DATA-CONTRACT.md); tài liệu này mô tả phần mở rộng và cách các bảng ghép với nhau. Nguồn sự thật cuối cùng vẫn là code trong `src/domain/` và migration.
 
@@ -24,9 +24,9 @@ Mô tả toàn bộ dữ liệu của hệ thống lúc cuối tuần 5. Các b�
 └──────────┘        │ doc_id = 1 phiên bản│         └─────────┘     └──────────────────┘
                     │ doc_family nhóm các │
                     │ phiên bản           │──1-n──► bảng có cấu trúc (mỗi dòng có doc_id)
-                    └──────────┬──────────┘          vehicle_versions · prices · specs · fixed_fees ·
-                               │                     locations
-                      ┌────────▼──────────┐          (chờ nguồn: fee_rules, warranty_*, maintenance_items)
+                    └──────────┬──────────┘          vehicle_versions · prices · specs · warranty_* ·
+                               │                     maintenance_items · locations
+                      ┌────────▼──────────┐          (chờ nguồn: fee_rules)
                       │  source_checks    │ theo source_uri
                       └───────────────────┘
 
@@ -38,7 +38,8 @@ Nguyên tắc:
 
 1. **Mọi dữ liệu nghiệp vụ gắn với một `doc_id`.** Dòng giá, quy tắc bảo hành hay địa điểm đều trỏ về tài liệu nguồn đã ingest. Không có số liệu nào "trôi nổi" không truy được nguồn.
 2. **Không sửa tại chỗ dữ liệu nguồn.** Phiên bản mới là `doc_id` mới. Dữ liệu cũ chỉ bị ẩn khỏi truy vấn khi không còn thuộc snapshot active.
-3. **Không lưu thứ suy ra được.** `effective_until`, "bản hiện hành" được tính lúc truy vấn.
+3. **Không lưu thứ suy ra được, nhưng lưu mọi thứ nguồn ghi rõ.** "Bản hiện hành" và `effective_until` của tài liệu được tính lúc truy vấn. Ngày hết hiệu lực mà chính văn bản ghi (vd. "áp dụng đến hết 19/12/2026") là dữ kiện nguồn, được lưu trên dòng (§4).
+4. **Chỉ nguồn chính thức.** Bảng có cấu trúc và chunk chỉ lấy từ kênh của hãng hoặc văn bản nhà nước. Không dùng trang đại lý / trang phân phối (vd. vinfastvn.vn).
 
 ---
 
@@ -48,12 +49,12 @@ Bổ sung cho [DATA-CONTRACT §2](../DATA-CONTRACT.md):
 
 | ID | Định dạng | Ví dụ | Ghi chú |
 |---|---|---|---|
-| `doc_family` | `<model>-<doc_type>-<lang>` hoặc `<scope>-<doc_type>` | `vf9-car-page-vi`, `vn-locations` | Khóa logic qua các phiên bản |
-| `doc_id` | `<doc_family>-<version_slug>` | `vf9-car-page-vi-2026-10-11` (theo ngày sửa trang), `vn-locations-2529` (theo `generation` của CDN) | Mỗi phiên bản một ID. Tài liệu tuần 1 giữ ID cũ, `doc_family` = `doc_id` |
+| `doc_family` | `<model>-<doc_type>-<lang>` hoặc `<scope>-<doc_type>` | `vf9-brochure-vi`, `vn-locations` | Khóa logic qua các **bản sửa của cùng một văn bản** (brochure tái bản, sổ bảo hành v1.5 → v1.6). Hai thông báo giá của hai tháng là hai văn bản khác nhau, hai family khác nhau; hiệu lực giữa chúng xử lý ở mức dòng (§4) |
+| `doc_id` | `<doc_family>-<version_slug>` | `vf9-brochure-vi-2026`, `vn-locations-2529` (theo `generation` của CDN) | Mỗi phiên bản một ID. Tài liệu đã có giữ ID trong manifest; `doc_family` backfill = `doc_id` rồi gộp tay khi có bản thứ hai |
 | `asset_id` | `<doc_id>#img-<page>-<n>` | `vinfast-theon-2021-manual-vi#img-034-01` | Ảnh trích từ tài liệu |
-| `row_id` (bảng có cấu trúc) | `<doc_id>#<table>#<seq:05d>` | `vf9-car-page-vi-2026-10-11#prices#00001` | Tất định → citation dòng bảng ổn định |
+| `row_id` (bảng có cấu trúc) | `<doc_id>#<table>#<seq:05d>` | `vf9-brochure-vi-2026#specs#00001` | Tất định → citation dòng bảng ổn định |
 | `review_id` | `rv-<YYYYMMDD>-<6 hex>` | `rv-20261120-a1b2c3` | Hiển thị cho người dùng ("yêu cầu #…") |
-| Citation dòng bảng | `table:<table>/<row_id>` | `table:prices/vf9-car-page-vi-2026-10-11#prices#00001` | Dùng trong `Citation.chunk_id` khi bằng chứng là dòng bảng |
+| Citation dòng bảng | `table:<table>/<row_id>` | `table:specs/vf9-brochure-vi-2026#specs#00001` | Dùng trong `Citation.chunk_id` khi bằng chứng là dòng bảng |
 
 ---
 
@@ -65,7 +66,7 @@ Bổ sung cho [DATA-CONTRACT §2](../DATA-CONTRACT.md):
 alter table documents
   add column doc_family     text,          -- null → backfill = doc_id
   add column source_tier    text not null default 'official'
-      check (source_tier in ('official', 'secondary', 'synthetic', 'generated')),
+      check (source_tier in ('official', 'synthetic', 'generated')),
   add column content_origin text not null default 'source'
       check (content_origin in ('source', 'generated', 'approved_generated')),
   add column quality_status text not null default 'pending'
@@ -78,7 +79,7 @@ create index on documents (doc_family, effective_date);
 
 | Cột | Ý nghĩa |
 |---|---|
-| `source_tier` | `official`: kênh của hãng / văn bản nhà nước. `secondary`: trang phụ (vinfastvn.vn). `synthetic`: dữ liệu cài lỗi để test. `generated`: nội dung hệ thống sinh |
+| `source_tier` | `official`: kênh của hãng (vinfastauto.com, CDN `static-cms-prod.vinfastauto.com`, locator) / văn bản nhà nước. `synthetic`: dữ liệu cài lỗi để test, không bao giờ vào snapshot dùng cho người dùng. `generated`: nội dung hệ thống sinh. Không có tầng "nguồn phụ": nguồn không chính thức không được ingest |
 | `content_origin` | Phân biệt nguồn với nội dung LLM sinh; mô tả ảnh là `generated` dù nằm trong tài liệu `source` (đặt ở cấp chunk, §3.2) |
 | `quality_status` | Chỉ `passed` mới được đưa vào snapshot |
 | `quality_report` | Kết quả validate: số trang rỗng, lỗi đơn vị, PII đã mask (đếm, không lưu giá trị), cảnh báo near-duplicate |
@@ -123,46 +124,45 @@ Không đổi. Đổi embedding model = thêm dòng với `embedding_model` khá
 
 ## 4. Bảng có cấu trúc
 
-Mỗi bảng dưới đây ghi rõ **nguồn hiện có**. Bảng chưa có nguồn vẫn được thiết kế để tool có chỗ đọc, nhưng chỉ tạo migration khi đã thu thập được nguồn (quy tắc CLAUDE.md).
+Mỗi bảng chỉ lấy dữ liệu từ nguồn `official` (nguyên tắc 4). Bảng chưa có nguồn vẫn được thiết kế để tool có chỗ đọc, nhưng chỉ tạo migration khi đã thu thập được nguồn (quy tắc CLAUDE.md). Cột cụ thể của bảng giá và bảo hành chốt khi parse văn bản thật; DDL dưới đây là khung.
 
-| Bảng | Nguồn hiện có | Trạng thái |
-|---|---|---|
-| `locations` | CDN locator VinFast (`scripts/scrape_locators.py`), bản `locators-2529`, 70.116 điểm toàn quốc; script lọc Hà Nội + TP.HCM | Có dữ liệu |
-| `vehicle_versions`, `prices`, `specs` | Trang xe vinfastvn.vn (`scripts/scrape_vinfastvn.py`, nguồn `secondary`); hiện có VF 9 | Có dữ liệu cho 1 mẫu |
-| `fixed_fees` | Cùng trang xe: phí đường bộ 1 năm, TNDS 1 năm, đăng kiểm | Có dữ liệu cho 1 mẫu, nguồn `secondary` |
-| `fee_rules` (lệ phí trước bạ, biển số theo tỉnh) | **Chưa có.** Widget "Tính phí lăn bánh" trên trang xe chưa được cào; chưa có văn bản nhà nước | Chờ nguồn |
-| `warranty_rules`, `warranty_exclusions` | **Chưa có.** Trang VF 9 ghi hai mức mâu thuẫn (7 năm / 160.000 km và 10 năm / 200.000 km) nên không dùng làm nguồn | Chờ chính sách chính thức |
-| `maintenance_items` | **Chưa có** | Chờ lịch bảo dưỡng chính thức |
+| Bảng | Nguồn | Manifest | Trạng thái |
+|---|---|---|---|
+| `locations` | CDN locator VinFast (`scripts/scrape_locators.py`), bản `locators-2529`, 70.116 điểm toàn quốc; lọc Hà Nội + TP.HCM | — | Có dữ liệu |
+| `vehicle_versions`, `prices` | Thông báo "Chính sách Giá bán các dòng xe VinFast" hằng tháng (PDF trên vinfastauto.com) | `sales_policies.yaml` + khoảng hiệu lực đã duyệt trong `sales_policy_validity_review.yaml` | Đã có PDF (tháng 01, 02, 05, 07, 09/2026), chưa trích bảng |
+| `specs` | Brochure thông số chính thức (PDF) | `brochures.yaml` | Đã có PDF cho VF 2, 3, 5, 6, 7, 8, 9, MPV 7; chưa trích bảng |
+| `warranty_rules`, `warranty_exclusions` | Sổ bảo hành từng mẫu (PDF) + trang chính sách bảo hành vinfastauto.com | `warranty_books.yaml` | Đã có 17 sổ ô tô; chưa trích bảng |
+| `maintenance_items` | Trang "Dịch vụ bảo dưỡng ô tô" vinfastauto.com, mỗi mẫu một bảng lịch | `raw/vinfast-*-maintenance-vi.md` | Đã có (Herio Green, Lạc Hồng 900 LX, VF e34, VF MPV 7, Fadil, LUX A/SA, President, …); chưa trích bảng |
+| `fee_rules` (lệ phí trước bạ, biển số, phí đường bộ, bảo hiểm TNDS, đăng kiểm) | Văn bản nhà nước (nghị định, thông tư) | — | **Chờ nguồn** |
 
 Cột chung cho mọi bảng dưới đây (không lặp lại trong từng DDL):
 
 ```sql
   row_id          text primary key,                         -- §2
   doc_id          text not null references documents(doc_id) on delete cascade,
-  source_locator  text not null,   -- "bảng giá, dòng 2" | "infographic thông số" | "locator entity 28703"
-  from_image      boolean not null default false,  -- giá trị đọc từ ảnh / infographic, không có trong phần chữ
-  verified        boolean not null default false   -- true khi nguồn official hoặc đã duyệt
+  source_locator  text not null,   -- "trang 3, bảng giá, dòng 2" | "brochure trang 12" | "locator entity 28703"
+  from_image      boolean not null default false  -- giá trị đọc từ ảnh / infographic, không có trong phần chữ
 ```
 
-Hiệu lực của một dòng = hiệu lực của tài liệu chứa nó. Không có cột ngày trên từng dòng; muốn đổi giá thì ingest trang / bảng giá phiên bản mới.
+Dòng `from_image = true` chỉ được ghi sau khi Admin duyệt `review_items(kind=asset_caption)`; bảng không chứa dữ liệu chưa duyệt, nên không cần cột `verified`.
+
+**Hiệu lực:** mặc định hiệu lực của một dòng là hiệu lực của tài liệu chứa nó (§6). Riêng `prices` có hiệu lực **trên từng dòng** vì một thông báo giá có nhiều khoảng áp dụng theo mục và theo mẫu xe, ghi rõ ngày kết thúc, và có khoảng tính theo ngày đặt cọc thay vì ngày xuất hóa đơn (xem `sales_policy_validity_review.yaml`). Gắn mỗi khoảng vào tài liệu sẽ làm mất các thông tin này.
 
 ### 4.1 `vehicle_versions`
 
-Phiên bản xe định danh theo **tên trên nguồn**. Nguồn hiện có không ghi đời xe (model year), nên bảng không có cột này; nếu sau này nguồn chính thức có thì thêm bằng migration riêng.
+Phiên bản xe định danh theo **tên trong thông báo giá**. Nếu nguồn ghi đời xe thì giữ trong `version_name`; chỉ thêm cột `model_year` khi nhiều nguồn cùng dùng.
 
 ```sql
 create table vehicle_versions (
   <cột chung>,
-  version_key  text not null,       -- 'vf9-eco-catl' — slug từ tên nguồn, ổn định qua các phiên bản tài liệu
-  model        text not null,       -- 'VF 9'
-  version_name text not null,       -- 'Vinfast VF 9 Eco (Pin CATL)' — giữ nguyên chữ của nguồn
-  segment      text,                -- 'SUV điện hạng E' — chữ của nguồn, không chuẩn hóa thành enum
-  seat_options int[] not null default '{}',   -- Eco: {7}; Plus: {6,7}
+  version_key  text not null,       -- slug từ tên nguồn, ổn định qua các thông báo, vd. 'vf9-eco'
+  model        text not null,       -- trùng `model` trong vehicles.yaml, vd. 'VF 9'
+  version_name text not null,       -- giữ nguyên chữ của nguồn
   unique (doc_id, version_key)
 );
 ```
 
-Hãng pin (CATL) nằm trong tên phiên bản và được giữ nguyên trong `version_name`; không suy ra thành lựa chọn thuê / mua pin.
+Hai sản phẩm khác nhau dùng chung tên mẫu (vd. brochure `vf8-brochure-vi-2026` và `vf8-new-brochure-vi-2026`) phải có `version_key` khác nhau. Không ghép được tên phiên bản giữa thông báo giá và brochure → `review_items(kind=data_conflict)`, không đoán.
 
 ### 4.2 `prices`
 
@@ -170,37 +170,46 @@ Hãng pin (CATL) nằm trong tên phiên bản và được giữ nguyên trong 
 create table prices (
   <cột chung>,
   version_key     text not null,
-  list_price_vnd  bigint not null check (list_price_vnd > 0),   -- cột "Giá gốc"
-  promo_price_vnd bigint,           -- cột "Giá ưu đãi"; nguồn ghi "mang tính chất tham khảo"
-  vat_included    boolean,          -- từ ghi chú dưới bảng ("Giá trên đã bao gồm VAT"); null nếu không ghi
-  notes           text[] not null default '{}'  -- "Giá xe chưa bao gồm các tuỳ chọn", "Màu nâng cao + 12.000.000 VNĐ"
+  list_price_vnd  bigint not null check (list_price_vnd > 0),
+  vat_included    boolean,          -- từ ghi chú của văn bản; null nếu không ghi
+  valid_from      date not null,    -- từ khoảng hiệu lực đã duyệt của mục chứa dòng
+  valid_to        date,             -- null = văn bản ghi "đến khi có thông báo mới" / không ghi
+  date_basis      text not null     -- ngày dùng để xét hiệu lực, chép từ file validity, không đoán
+      check (date_basis in ('invoice_date', 'deposit_date', 'booking_date', 'purchase_date',
+                            'unspecified')),
+  condition       text not null default '',  -- điều kiện kèm khoảng, chữ của nguồn
+  notes           text[] not null default '{}'
 );
+create index on prices (version_key, valid_from);
 ```
 
-Ví dụ từ dữ liệu đã cào (vinfastvn.vn, trang sửa lần cuối 2026-10-11):
+- `valid_from` / `valid_to` / `date_basis` lấy từ `sales_policy_validity_review.yaml`, chỉ những khoảng có `review_status = reviewed`. Thông báo chưa duyệt xong hiệu lực thì không trích vào `prices`.
+- Ánh xạ từ file validity: `end_condition = fixed_date` → `valid_to` theo ngày ghi; `until_further_notice` / `unspecified` → `valid_to` null; `source_date_malformed` → không trích, tạo `review_items(kind=data_conflict)`. Khảo sát ngày 2026-11-09: 264 khoảng trong 30 văn bản; `date_basis` có 134 `unspecified`, 87 `invoice_date`, 23 `deposit_date`, 14 `purchase_date`, 6 `booking_date`.
+- `date_basis = unspecified` nghĩa là văn bản không nói tính theo ngày nào; câu trả lời phải nói rõ điều đó thay vì mặc định là ngày xuất hóa đơn.
+- Khuyến mãi, ưu đãi (miễn trước bạ, giảm %, sạc miễn phí…) nằm trong thông báo "Chính sách thúc đẩy bán hàng", không lưu vào `prices` hay `fee_rules`. Chúng là văn bản, lưu thành chunk để `search_docs` trích dẫn.
 
-| `version_key` | `list_price_vnd` | `promo_price_vnd` |
-|---|---:|---:|
-| `vf9-eco-catl` | 1.348.000.000 | 1.226.680.000 |
-| `vf9-plus-catl` | 1.529.000.000 | 1.391.390.000 |
+**Chọn giá tại ngày `as_of`** (cài một lần trong `storage/repositories/current.py`):
 
-Khuyến mãi (miễn trước bạ, giảm %, sạc miễn phí…) **không** lưu vào `prices` hay `fee_rules`; đó là văn bản chương trình bán hàng của trang, lưu thành chunk để `search_docs` trích dẫn kèm tên nguồn.
+1. Lấy các dòng của `version_key` thuộc tài liệu trong snapshot active, với `valid_from ≤ as_of` và (`valid_to` null hoặc `valid_to ≥ as_of`).
+2. Trong các dòng có `valid_to` null, chỉ giữ dòng có `valid_from` lớn nhất (thông báo mới thay thông báo cũ không ghi ngày kết thúc).
+3. Còn một dòng → giá đó. Còn nhiều dòng **cùng giá** → một giá, trích mọi nguồn. Còn nhiều dòng **khác giá** → không chọn: trả tất cả kèm khoảng và điều kiện (thường là trường hợp "khách đặt cọc trong khoảng X được chọn chính sách lúc đặt cọc").
 
 ### 4.3 `specs`
 
 Dạng dài vì mỗi mẫu có bộ thuộc tính khác nhau và mỗi giá trị cần đơn vị riêng. Thông số có hai cấp:
 
-- **Cấp mẫu** (`version_key` null): áp dụng mọi phiên bản — kích thước, động cơ, sạc, túi khí, ADAS.
-- **Cấp phiên bản**: khác nhau giữa phiên bản — quãng đường WLTP, mâm, khoảng sáng gầm, trọng lượng.
+- **Cấp mẫu** (`version_key` null): áp dụng mọi phiên bản, vd. kích thước, động cơ, sạc, túi khí, ADAS.
+- **Cấp phiên bản**: khác nhau giữa phiên bản, vd. quãng đường, mâm, trọng lượng.
 
 ```sql
 create table specs (
   <cột chung>,
   model       text not null,
   version_key text,                -- null = áp dụng mọi phiên bản của mẫu
-  attribute   text not null,       -- khóa chuẩn, vd. range_wltp_km, length_mm, wheelbase_mm,
-                                   -- max_power_kw, max_torque_nm, dc_10_70_min, airbags, adas
-  variant     text,                -- biến thể trong phiên bản, vd. '6_seats' / '7_seats' cho trọng lượng
+  attribute   text not null,       -- khóa chuẩn, vd. range_km, length_mm, wheelbase_mm,
+                                   -- max_power_kw, max_torque_nm, battery_kwh, airbags, adas
+  test_cycle  text,                -- chu trình đo quãng đường nếu nguồn ghi (NEDC, WLTP, …)
+  variant     text,                -- biến thể trong phiên bản, vd. '6_seats' / '7_seats'
   value_num   numeric,
   value_list  text[],              -- thuộc tính dạng danh sách: adas, safety, drive_modes
   value_text  text,
@@ -210,65 +219,54 @@ create table specs (
 );
 ```
 
-Ví dụ VF 9 từ dữ liệu đã cào:
+Danh sách `attribute` hợp lệ và đơn vị chuẩn khai báo **một chỗ** trong `src/domain/structured.py`, mở rộng dần theo brochure thật.
 
-| `version_key` | `attribute` | Giá trị | `from_image` |
-|---|---|---|---|
-| null | `length_mm` | 5119 | false |
-| null | `max_power_kw` | 300 | false |
-| null | `dc_10_70_min` | 35 | false |
-| `vf9-eco-catl` | `range_wltp_km` | 626 | false |
-| `vf9-plus-catl` | `range_wltp_km` | 602 | false |
-| `vf9-plus-catl` | `curb_weight_kg` (`variant` = `7_seats`) | 2968 | false |
-| `vf9-plus-catl` | `wheel_inch` | 21 | true |
+### 4.4 Mâu thuẫn giữa các dòng
 
-Danh sách `attribute` hợp lệ và đơn vị chuẩn khai báo **một chỗ** trong `src/domain/structured.py`, mở rộng dần theo dữ liệu thật. Giá trị mâu thuẫn trên cùng nguồn (vd. dung lượng pin VF 9: 92 kWh ở mô tả meta, 123 kWh ở thân bài) **không** ghi vào `specs`; chúng tạo `review_items(kind=data_conflict)` cho tới khi có nguồn chính thức.
+Quy tắc chung cho mọi bảng có cấu trúc:
 
-### 4.4 `fixed_fees`
-
-Phí cố định ghi trên trang xe, không phụ thuộc tỉnh:
-
-```sql
-create table fixed_fees (
-  <cột chung>,
-  model       text not null,
-  fee_type    text not null check (fee_type in (
-                'road_maintenance_fee_1y',  -- phí sử dụng đường bộ 1 năm
-                'compulsory_insurance_1y',  -- bảo hiểm TNDS bắt buộc 1 năm
-                'inspection_fee')),         -- phí đăng kiểm
-  amount_vnd  bigint not null
-);
-```
-
-VF 9 trên vinfastvn.vn: đường bộ 1.560.000, TNDS 873.400, đăng kiểm 140.000.
+- **Khóa so sánh:** (`model`, `version_key`, thuộc tính / `fee_type` / `component_group`, `variant`) và khoảng hiệu lực giao nhau.
+- **Cùng khóa, khác giá trị**, giữa hai tài liệu cùng hiện hành hoặc trong cùng một tài liệu: dữ liệu vẫn được lưu đúng như nguồn ghi (là dữ kiện nguồn).
+  - Lúc build snapshot, kiểm tra tạo `review_items(kind=data_conflict, type=value_conflict)` để Admin biết.
+  - Lúc truy vấn, tool phát hiện lại bằng chính quy tắc này và trả `status = "conflict"` kèm cả hai giá trị và nguồn, không chọn và không dùng để tính ([AGENT-TOOLS §4.1](AGENT-TOOLS.md#41-hợp-đồng-chung)).
+- Không có thứ tự ưu tiên ngầm giữa các nguồn chính thức (vd. "thông báo giá thắng brochure"). Admin xử lý conflict bằng cách loại một tài liệu khỏi snapshot hoặc ingest văn bản đính chính.
+- Ngoại lệ duy nhất là §4.2 bước 3: nhiều giá hợp lệ do chính văn bản cho phép chọn thì không phải conflict.
 
 ### 4.5 `fee_rules` — chờ nguồn
 
-Lệ phí trước bạ và lệ phí biển số phụ thuộc tỉnh, loại xe và thời điểm; hiện **chưa có nguồn**. Thiết kế dự kiến khi có nguồn:
+Mọi khoản thuế phí nhà nước nằm chung một bảng, phân biệt bằng `fee_type`; khoản áp dụng toàn quốc có `region = '*'`. Cần văn bản nhà nước cho từng khoản trước khi tạo migration.
 
 ```sql
 create table fee_rules (
   <cột chung>,
-  fee_type   text not null check (fee_type in ('registration_tax', 'plate_fee')),
+  fee_type   text not null check (fee_type in (
+               'registration_tax',          -- lệ phí trước bạ
+               'plate_fee',                 -- lệ phí cấp biển số
+               'road_maintenance_fee_1y',   -- phí sử dụng đường bộ 1 năm
+               'compulsory_insurance_1y',   -- bảo hiểm TNDS bắt buộc 1 năm
+               'inspection_fee')),          -- phí đăng kiểm
   region     text not null,      -- mã tỉnh hoặc nhóm khu vực theo văn bản; '*' = toàn quốc
+  vehicle_class text not null,   -- loại xe theo cách văn bản phân loại (số chỗ, xe điện, …)
   calc       text not null check (calc in ('rate_of_price', 'fixed_vnd')),
   rate       numeric,
   amount_vnd bigint,
+  valid_from date,
+  valid_to   date,               -- ưu đãi lệ phí trước bạ cho xe điện có thời hạn trong văn bản
   condition  text not null default ''
 );
 ```
 
-Không hardcode mức thuế phí trong code. Khi chưa có `fee_rules`, `estimate_on_road_cost` chỉ cộng giá xe + `fixed_fees` và ghi rõ "chưa gồm lệ phí trước bạ và biển số" ([AGENT-TOOLS §4.4](AGENT-TOOLS.md#44-estimate_on_road_cost)).
+Không hardcode mức thuế phí trong code. Khi chưa có `fee_rules`, `estimate_on_road_cost` chỉ trả giá xe và danh sách khoản chưa gồm ([AGENT-TOOLS §4.4](AGENT-TOOLS.md#44-estimate_on_road_cost)).
 
-### 4.6 `warranty_rules`, `warranty_exclusions`, `component_aliases` — chờ nguồn
+### 4.6 `warranty_rules`, `warranty_exclusions`, `component_aliases`
 
-Cần chính sách bảo hành chính thức của hãng. Cột cụ thể (nhóm linh kiện, thời hạn, km, điều khoản loại trừ) chốt theo cấu trúc của văn bản khi có. Dự kiến:
+Nguồn: sổ bảo hành từng mẫu (`warranty_books.yaml`), mỗi sổ là một `doc_family` theo mẫu, phiên bản theo mã sổ (vd. `SVC69000164AA v1.5`). Nhóm linh kiện, thời hạn và điều khoản loại trừ chốt theo cấu trúc sổ khi trích.
 
 ```sql
 create table warranty_rules (
   <cột chung>,
   model           text not null,
-  component_group text not null,   -- theo cách văn bản chia nhóm
+  component_group text not null,   -- theo cách sổ chia nhóm
   max_months      int,
   max_km          int,
   limit_logic     text not null default 'whichever_first'
@@ -292,24 +290,27 @@ create table component_aliases (     -- cách gọi của người dùng → com
 );
 ```
 
-`component_aliases` do team soạn sau khi có danh sách nhóm linh kiện thật từ chính sách; commit trong `data/team-4.1/reference/component_aliases.csv`.
+`component_aliases` do team soạn sau khi có danh sách nhóm linh kiện thật từ các sổ; commit trong `data/team-4.1/reference/component_aliases.csv`.
 
-### 4.7 `maintenance_items` — chờ nguồn
+### 4.7 `maintenance_items`
 
-Cần lịch bảo dưỡng chính thức. Dự kiến:
+Nguồn là bảng lịch trên trang bảo dưỡng: hàng là hạng mục, cột là mốc "15.000 km / 1 năm", "30.000 km / 2 năm"… (điều kiện nào đến trước), ô là ký hiệu `O` (kiểm tra, điều chỉnh, vệ sinh, thay nếu cần) hoặc `●` (thay thế). Lưu một dòng cho mỗi ô có ký hiệu, giữ đúng hình dạng nguồn thay vì suy ra chu kỳ.
 
 ```sql
 create table maintenance_items (
   <cột chung>,
-  model           text not null,
-  interval_km     int,             -- null nếu chỉ theo tháng
-  interval_months int,             -- null nếu chỉ theo km
-  first_at_km     int,             -- mốc đầu khác chu kỳ, nếu lịch có
-  item            text not null,   -- chữ của nguồn
-  action          text not null,   -- chữ của nguồn (kiểm tra, thay thế, …)
-  check (interval_km is not null or interval_months is not null)
+  model         text not null,
+  item          text not null,     -- chữ của nguồn, vd. 'Lọc gió điều hòa'
+  milestone_km  int,               -- mốc của cột; null với hạng mục chỉ ghi theo thời gian
+  milestone_months int,
+  action        text not null check (action in ('inspect', 'replace', 'note')),
+  raw_value     text not null,     -- 'O' | '●' | chữ của ô, vd. 'Thay thế sau mỗi 2 năm'
+  check (milestone_km is not null or milestone_months is not null or action = 'note')
 );
+create index on maintenance_items (model, milestone_km);
 ```
+
+Ô có chữ tự do (vd. "Dầu phanh: thay thế sau mỗi 2 năm") lưu `action = 'note'` và trả nguyên văn kèm citation; tool không tự quy đổi thành mốc.
 
 ### 4.8 `locations`
 
@@ -457,10 +458,13 @@ select * from ranked where rn = 1;
 
 - `as_of` mặc định là ngày hiện tại. `check_warranty` truyền **ngày mua** để áp dụng đúng chính sách lúc mua.
 - `effective_until` của một bản = `effective_date` của bản kế tiếp cùng family trong cùng snapshot; tính lúc hiển thị.
+- Bảng có hiệu lực mức dòng (`prices`, `fee_rules`) lọc thêm theo `valid_from` / `valid_to` sau bước chọn tài liệu (§4.2). Thông báo giá mỗi tháng là một family riêng nên luôn qua bước chọn tài liệu; dòng nào áp dụng do khoảng hiệu lực quyết định.
 - BM25 build từ chunk của snapshot active, sau đó lọc theo tập `doc_id` hiện hành của `as_of`. Dense query thêm điều kiện `doc_id = any(:current_doc_ids)`.
 - `content_origin = 'approved_generated'` mặc định **không** nằm trong tập bằng chứng của `search_docs` ([REVIEW §5.4](REVIEW-AND-UPDATES.md#54-xuất-bản)).
 
 **Tại sao rollback nhất quán:** chunk, embedding và dòng bảng đều gắn `doc_id`; snapshot chỉ là danh sách `doc_id`. Đổi snapshot active là đổi đồng thời mọi thứ, không có trạng thái nửa chừng.
+
+**Ai đổi `status`:** chỉ hàm `review.service.activate_snapshot` chuyển một snapshot sang `active` (và bản active cũ sang `retired`), trong cùng transaction với dòng `audit_log`. Worker và script chỉ tạo snapshot `candidate` ([REVIEW §2.4](REVIEW-AND-UPDATES.md#24-kích-hoạt-snapshot)). Ngoại lệ: migration `0006_snapshots` tạo snapshot active đầu tiên từ dữ liệu hiện có.
 
 ---
 
@@ -578,8 +582,9 @@ create unique index open_alert on alerts (dedup_key) where resolved_at is null;
 | 1 [Có] | `0001`, `ingestion_v2_sections`, `0002` | `documents`, `chunks` (+ `section_id`), `chunk_embeddings` |
 | 2 | `0003_document_versions` | Cột §3.1, §3.2; backfill `doc_family = doc_id`, `quality_status = 'passed'` cho dữ liệu cũ |
 | 2 | `0004_assets` | `assets` |
-| 2 | `0005_structured_tables` | §4: `vehicle_versions`, `prices`, `specs`, `fixed_fees`, `locations` (đã có nguồn) |
-| Khi có nguồn | `00xx_fee_rules`, `00xx_warranty`, `00xx_maintenance` | §4.5–4.7, chỉ tạo khi đã thu thập văn bản chính thức |
+| 2 | `0005_structured_tables` | §4: `vehicle_versions`, `prices`, `specs`, `locations` |
+| 2–3 | `00xx_warranty_maintenance` | §4.6–4.7: `warranty_rules`, `warranty_exclusions`, `component_aliases`, `maintenance_items`; tạo khi bộ trích bảng tương ứng có code |
+| Khi có nguồn | `00xx_fee_rules` | §4.5, chỉ tạo khi đã thu thập văn bản nhà nước |
 | 2 | `0006_snapshots` | `snapshots`, `snapshot_documents`; tạo snapshot active từ dữ liệu hiện có |
 | 4 | `0007_review_audit` | `review_items`, `review_revisions`, `audit_log` |
 | 4 | `0008_traces` | `traces` |
@@ -593,7 +598,7 @@ Migration đã merge là bất biến; sửa bằng migration mới. Mỗi migra
 
 | Đường dẫn | Nội dung | Commit? |
 |---|---|---|
-| `data/team-4.1/manifest/sources.yaml` | Danh sách nguồn | Có |
+| `data/team-4.1/manifest/*.yaml` | Danh sách nguồn theo loại (`sources`, `manuals`, `brochures`, `sales_policies`, `warranty_books`, …), `vehicles.yaml` (mẫu → nhóm xe), khoảng hiệu lực đã duyệt | Có |
 | `data/team-4.1/reference/` | Dữ liệu team soạn: `component_aliases.csv`, khóa `attribute` mẫu | Có |
 | `data/team-4.1/synthetic/` | 20–30 tài liệu nhỏ có lỗi cài sẵn + file nhãn lỗi | Có (không có PII thật) |
 | `data/team-4.1/raw/` | Tài liệu gốc, ảnh, output scraper | Không |

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from pathlib import Path
 
 from src.core.errors import LLMError
@@ -70,6 +71,49 @@ def load_documents() -> dict[str, dict]:
     with (CONTRACT / "documents.jsonl").open(encoding="utf-8") as f:
         docs = [json.loads(line) for line in f if line.strip()]
     return {d["doc_id"]: d for d in docs}
+
+
+class FakeVectorStore:
+    """Thay `PgVectorStore` trong unit test, lưu trong RAM.
+
+    score = cosine similarity, sắp (-score, chunk_id) như câu SQL `order by distance, chunk_id`.
+    """
+
+    def __init__(self) -> None:
+        self._rows: dict[str, dict[str, tuple[Chunk, list[float]]]] = {}
+
+    def existing_ids(self, model: str) -> set[str]:
+        return set(self._rows.get(model, {}))
+
+    def get_chunks(self, model: str) -> dict[str, Chunk]:
+        return {chunk_id: c for chunk_id, (c, _) in self._rows.get(model, {}).items()}
+
+    def add(self, model: str, items: list[tuple[Chunk, list[float]]]) -> None:
+        rows = self._rows.setdefault(model, {})
+        for chunk, vector in items:
+            rows[chunk.chunk_id] = (chunk, vector)
+
+    def delete_doc(self, doc_id: str) -> None:
+        for rows in self._rows.values():
+            for chunk_id in [k for k, (c, _) in rows.items() if c.doc_id == doc_id]:
+                del rows[chunk_id]
+
+    def search(
+        self, model: str, query: list[float], top_k: int, doc_ids: set[str] | None = None
+    ) -> list[tuple[Chunk, float]]:
+        if top_k <= 0:
+            return []
+        scored = [
+            (c, _cosine(v, query))
+            for c, v in self._rows.get(model, {}).values()
+            if doc_ids is None or c.doc_id in doc_ids
+        ]
+        return sorted(scored, key=lambda x: (-x[1], x[0].chunk_id))[:top_k]
+
+
+def _cosine(a: list[float], b: list[float]) -> float:
+    norm = math.hypot(*a) * math.hypot(*b)
+    return sum(x * y for x, y in zip(a, b, strict=True)) / norm if norm else 0.0
 
 
 class FakeLLM:

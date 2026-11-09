@@ -19,10 +19,13 @@ from src.domain.ports import LLMClient, Retriever
 from src.generation.answer import answer_question
 from src.generation.llm.openai_compat import make_llm
 from src.generation.prompts import load_prompt
+from src.indexing.vector import VectorIndexer
+from src.indexing.vector_store import PgVectorStore
 from src.ingestion.chunkers.fixed import FixedSizeChunker
 from src.ingestion.errors import IngestionError, UnsupportedFormatError
 from src.ingestion.export import export_snapshot
 from src.ingestion.pipeline import IngestionPipeline
+from src.retrieval.embedder import make_embedder
 from src.retrieval.factory import Retrievers, load_retrievers
 from src.retrieval.runfile import Snapshot, load_snapshot
 from src.storage.db import make_engine, make_session_factory
@@ -102,8 +105,16 @@ class RealGenerator:
 
 
 class RealIngestService:
-    def __init__(self, pipeline: IngestionPipeline, live: LiveRetrievers) -> None:
+    """Ingest rồi embed chunk mới vào pgvector (như scripts.build_index) trước khi reload.
+
+    `load_retrievers` chỉ đọc vector, nên bước embed phải nằm ở đường ghi này.
+    """
+
+    def __init__(
+        self, pipeline: IngestionPipeline, indexer: VectorIndexer, live: LiveRetrievers
+    ) -> None:
         self._pipeline = pipeline
+        self._indexer = indexer
         self._live = live
 
     def ingest(self, filename: str, content: bytes, meta: IngestMetadata) -> IngestResponse:
@@ -136,6 +147,7 @@ class RealIngestService:
             except IngestionError as exc:
                 raise ValidationFailed(str(exc)) from exc
         if result.status != "duplicate":
+            self._indexer.index(result.chunks)
             self._live.reload()
         return IngestResponse(
             doc_id=result.document.doc_id,
@@ -159,12 +171,16 @@ def build_real(settings: Settings):
     """Trả (store, retrievers, generator, ingest) thật; cần DATABASE_URL và LLM_*/embedding key."""
     if not settings.database_url:
         raise AppError("Thiếu DATABASE_URL trong .env (hoặc chạy với USE_FAKES=1)")
-    store = PostgresDocumentStore(make_session_factory(make_engine(settings.database_url)))
+    sessions = make_session_factory(make_engine(settings.database_url))
+    store = PostgresDocumentStore(sessions)
     chunker = _chunker(settings)
     live = LiveRetrievers(settings, store, chunker)
+    indexer = VectorIndexer(
+        make_embedder(settings), PgVectorStore(sessions, chunk_config_hash=chunker.config_hash())
+    )
     return (
         store,
         live,
         RealGenerator(settings, live),
-        RealIngestService(IngestionPipeline(store, chunker), live),
+        RealIngestService(IngestionPipeline(store, chunker), indexer, live),
     )

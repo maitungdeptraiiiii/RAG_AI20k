@@ -155,7 +155,7 @@ class AgentConfig(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    prompt: Path = Path("prompts/agent.v3.md")  # Tương đối theo thư mục file config
+    prompt: Path = Path("prompts/agent.v4.md")  # Tương đối theo thư mục file config
     max_steps: int = Field(default=6, ge=1)  # Số lượt gọi LLM, kể cả lượt cuối không có tool
     max_tool_calls: int = Field(default=8, ge=1)
     max_same_call: int = Field(default=2, ge=1)  # Cùng tool + cùng input quá số này → chặn

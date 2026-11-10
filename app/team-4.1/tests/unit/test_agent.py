@@ -4,6 +4,7 @@ from pathlib import Path
 from src.agent.loop import FINAL_ANSWER_TOOL, NO_FINAL_ANSWER, run_agent, search_docs_tool
 from src.core.config import AgentConfig, load_agent_config
 from src.domain.documents import RetrievedChunk, SearchFilter
+from src.domain.figures import NO_VLM, Callout, Figure, FigureDescription
 from src.domain.ports import ChatTurn, ToolCall
 from src.generation.citation import NO_EVIDENCE
 from src.generation.prompts import load_prompt
@@ -38,6 +39,11 @@ class FakeRetriever:
     def search(self, query, top_k=5, filters=None):
         self.calls.append((query, top_k, filters))
         return self.hits[:top_k]
+
+
+def _tool_searches(retriever, question=None):
+    """Các lần tìm do LLM gọi, bỏ lần tìm bằng câu hỏi gốc (chạy song song)."""
+    return [c for c in retriever.calls if c[0] != (question or QUESTION)]
 
 
 def _search(*calls: dict) -> ChatTurn:
@@ -76,7 +82,7 @@ QUESTION = "Đèn áp suất lốp màu vàng trên vf8 là gì?"
 
 
 def _run(llm, retriever=None, config=None, history=None, question=QUESTION, documents=None):
-    version, template = load_prompt(APP_DIR / "configs" / "prompts" / "agent.v3.md")
+    version, template = load_prompt(APP_DIR / "configs" / "prompts" / "agent.v4.md")
     return run_agent(
         question,
         llm=llm,
@@ -102,7 +108,9 @@ def test_search_then_answer_with_citations_across_steps():
     assert [c.marker for c in result.answer.citations] == [1, 2]
     assert result.answer.usage.input_tokens == 15
     # Tên xe được chuẩn hóa về đúng tên trong danh mục trước khi lọc
-    assert retriever.calls == [("đèn cảnh báo áp suất lốp", 2, SearchFilter(model="VF 8"))]
+    assert _tool_searches(retriever) == [
+        ("đèn cảnh báo áp suất lốp", 2, SearchFilter(model="VF 8"))
+    ]
     tool_message = llm.calls[1]["messages"][-1]
     assert tool_message["role"] == "tool"
     assert tool_message["content"].startswith('<tool_result name="search_docs" trust="data">')
@@ -120,7 +128,7 @@ def test_user_vehicle_overrides_model_chosen_by_llm():
     retriever = FakeRetriever(load_retrieved())
     llm = ScriptedLLM(_search({"query": "lốp", "model": "VF 9"}), _final("Trả lời [1]."))
     result = _run(llm, retriever)
-    assert retriever.calls[0][2] == SearchFilter(model="VF 8")
+    assert _tool_searches(retriever)[0][2] == SearchFilter(model="VF 8")
     assert result.steps[0].arguments["model"] == "VF 8"
     assert "Mẫu xe người dùng đã nêu: VF 8." in llm.calls[0]["messages"][0]["content"]
 
@@ -130,7 +138,9 @@ def test_no_user_vehicle_searches_shared_docs_only():
     retriever = FakeRetriever(load_retrieved())
     llm = ScriptedLLM(_search({"query": "cứu hộ"}), _final("CLARIFY: Anh dùng mẫu xe nào?"))
     result = _run(llm, retriever, question="Đèn lốp màu vàng là gì?", documents=documents)
-    assert retriever.calls[0][2] == SearchFilter(doc_ids=["chung"])
+    assert _tool_searches(retriever, "Đèn lốp màu vàng là gì?")[0][2] == SearchFilter(
+        doc_ids=["chung"]
+    )
     assert "Mẫu xe người dùng đã nêu: chưa nêu." in llm.calls[0]["messages"][0]["content"]
     assert result.answer.behavior == "clarify"
 
@@ -154,7 +164,7 @@ def test_several_user_vehicles_require_one_of_them():
     result = _run(llm, retriever, question="So sánh lốp VF 8 và VF 9")
     assert result.steps[0].error.startswith("`model` phải là một trong")
     assert result.steps[1].error == "chưa có tài liệu cho mẫu VF 9"
-    assert retriever.calls == [("lốp", 2, SearchFilter(model="VF 8"))]
+    assert _tool_searches(retriever) == [("lốp", 2, SearchFilter(model="VF 8"))]
 
 
 def test_vehicle_from_previous_user_turn_when_question_has_none():
@@ -165,7 +175,7 @@ def test_vehicle_from_previous_user_turn_when_question_has_none():
     ]
     llm = ScriptedLLM(_search({"query": "lốp"}), _final("Trả lời [1]."))
     _run(llm, retriever, history=history, question="Đèn lốp màu vàng là gì?")
-    assert retriever.calls[0][2] == SearchFilter(model="VF 8")
+    assert _tool_searches(retriever)[0][2] == SearchFilter(model="VF 8")
 
 
 def test_invalid_input_is_reported_back_not_raised():
@@ -179,7 +189,7 @@ def test_same_call_blocked_after_limit():
     same = {"query": "lốp"}
     llm = ScriptedLLM(_search(same), _search(same), _search(same), _final("Trả lời [1]."))
     result = _run(llm, retriever, AgentConfig(top_k=2, max_same_call=2))
-    assert len(retriever.calls) == 2
+    assert len(_tool_searches(retriever)) == 2
     assert result.steps[2].error.startswith("đã tìm đúng truy vấn này")
 
 
@@ -230,7 +240,7 @@ def test_tool_schema_and_base_config():
     assert final["required"] == ["behavior", "answer"]
     assert final["properties"]["behavior"]["enum"] == ["answer", "clarify", "abstain"]
     config = load_agent_config(APP_DIR / "configs" / "base.yaml")
-    assert config.prompt == APP_DIR / "configs" / "prompts" / "agent.v3.md"
+    assert config.prompt == APP_DIR / "configs" / "prompts" / "agent.v4.md"
     assert config.prompt.is_file()
 
 
@@ -273,7 +283,7 @@ def test_unknown_doc_type_rejected_with_available_types():
         _search({"query": "lốp", "doc_types": ["spec_sheet"]}), _final_json("abstain", "Không có.")
     )
     result = _run(llm, retriever)
-    assert retriever.calls == []
+    assert _tool_searches(retriever) == []
     assert result.steps[0].error.startswith("không có loại tài liệu ['spec_sheet']")
 
 
@@ -306,5 +316,171 @@ def test_vehicle_with_docs_matched_loosely():
     retriever = FakeRetriever(load_retrieved())
     llm = ScriptedLLM(_search({"query": "lốp"}), _final_json("answer", "Đúng [1]."))
     result = _run(llm, retriever, documents=documents)
-    assert retriever.calls[0][2] == SearchFilter(model="VF 8")
+    assert _tool_searches(retriever)[0][2] == SearchFilter(model="VF 8")
     assert result.steps[0].error is None
+
+
+def _figure(page=42, order=1, callouts=(("1", "Đèn áp suất lốp"), ("2", "Còi"))):
+    return Figure(
+        figure_id=f"fx-vf8-2024-manual-vi#fig-{page:03d}-{order:02d}",
+        doc_id="fx-vf8-2024-manual-vi",
+        pdf_page=page,
+        bbox=[0, 0, 100, 100],
+        image_path=f"figures/fx-vf8-2024-manual-vi/fig-{page:03d}-{order:02d}.png",
+        image_sha256="0" * 64,
+        callouts=[Callout(label=k, text=v) for k, v in callouts],
+        description=FigureDescription(description_vi=""),
+        vlm_model=NO_VLM,
+        prompt_version=NO_VLM,
+    )
+
+
+def _final_with_figures(answer, refs):
+    args = json.dumps({"behavior": "answer", "answer": answer, "figures": refs}, ensure_ascii=False)
+    return ChatTurn(
+        text=None,
+        tool_calls=[ToolCall(id="f", name="final_answer", arguments=args)],
+        model="fake/served",
+    )
+
+
+def _run_with_figures(llm, figures, image_dir=None):
+    version, template = load_prompt(APP_DIR / "configs" / "prompts" / "agent.v4.md")
+    return run_agent(
+        QUESTION,
+        llm=llm,
+        retriever=FakeRetriever(load_retrieved()),
+        documents=load_documents(),
+        template=template,
+        prompt_version=version,
+        config=AgentConfig(top_k=2),
+        vehicle_names=NAMES,
+        figures=figures,
+        image_dir=image_dir,
+    )
+
+
+def test_images_of_offered_figures_follow_tool_result(tmp_path):
+    for fig in ("fig-042-01", "fig-099-01"):
+        path = tmp_path / "figures" / "fx-vf8-2024-manual-vi" / f"{fig}.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"png-" + fig.encode())
+    llm = ScriptedLLM(
+        _search({"query": "đèn lốp"}),
+        _search({"query": "còi"}),
+        _final_with_figures("Đèn [1].", []),
+    )
+    _run_with_figures(llm, [_figure(), _figure(page=99)], image_dir=tmp_path)
+    images = llm.calls[1]["messages"][-1]
+    assert images["role"] == "user"
+    parts = images["content"]
+    assert parts[1] == {"type": "text", "text": "Hình p042-01:"}
+    assert parts[2]["image_url"]["url"] == "data:image/png;base64,cG5nLWZpZy0wNDItMDE="
+    assert len(parts) == 3  # p099-01 không cùng trang với kết quả
+    # Lần tìm thứ hai ra cùng trang: hình đã gửi ảnh thì không gửi lại
+    assert llm.calls[2]["messages"][-1]["role"] == "tool"
+
+
+def test_figures_on_result_pages_are_offered_and_valid_ref_is_cited():
+    llm = ScriptedLLM(
+        _search({"query": "đèn lốp"}),
+        _final_with_figures(
+            "Đèn báo áp suất lốp thấp [1].", [{"figure": "p042-01", "callout": "1"}]
+        ),
+    )
+    result = _run_with_figures(llm, [_figure(), _figure(page=99), _figure(order=2, callouts=())])
+    tool_message = llm.calls[1]["messages"][-1]["content"]
+    assert "<figures" in tool_message
+    assert (
+        "- p042-01 (trang 42, cùng trang với [1]): số 1 = Đèn áp suất lốp; số 2 = Còi"
+        in tool_message
+    )
+    assert "p099-01" not in tool_message  # Không cùng trang với kết quả
+    assert "p042-02" not in tool_message  # Hình không có chú giải
+    (cited,) = result.figures
+    assert (cited.label, cited.callout, cited.callout_text, cited.pdf_page) == (
+        "p042-01",
+        "1",
+        "Đèn áp suất lốp",
+        42,
+    )
+    assert result.answer.answer.endswith("Xem số 1 trên hình p042-01.")
+
+
+def test_invalid_figure_refs_are_dropped():
+    llm = ScriptedLLM(
+        _search({"query": "đèn lốp"}),
+        _final_with_figures(
+            "Đèn báo [1].",
+            [{"figure": "p042-01", "callout": "9"}, {"figure": "p777-01", "callout": "1"}],
+        ),
+    )
+    result = _run_with_figures(llm, [_figure()])
+    assert result.figures == []
+    assert "Xem số" not in result.answer.answer
+
+
+def test_no_figures_means_plain_tool_result():
+    llm = ScriptedLLM(_search({"query": "đèn lốp"}), _final_json("answer", "Đúng [1]."))
+    result = _run(llm)
+    assert "<figures" not in llm.calls[1]["messages"][-1]["content"]
+    assert result.figures == []
+
+
+class QueryRetriever(FakeRetriever):
+    """Trả kết quả khác nhau theo query: câu hỏi gốc ra `question_hits`."""
+
+    def __init__(self, hits, question_hits):
+        super().__init__(hits)
+        self.question_hits = question_hits
+
+    def search(self, query, top_k=5, filters=None):
+        self.calls.append((query, top_k, filters))
+        return (self.question_hits if query == QUESTION else self.hits)[:top_k]
+
+
+def test_question_search_is_merged_into_first_search_and_traced():
+    hits = load_retrieved()
+    retriever = QueryRetriever(hits[:1], [hits[0], hits[1]])
+    llm = ScriptedLLM(
+        _search({"query": "đèn lốp"}),
+        _search({"query": "còi"}),
+        _final_json("answer", "Đèn [1] [2]."),
+    )
+    result = _run(llm, retriever)
+    assert sorted(c[0] for c in retriever.calls) == sorted([QUESTION, "đèn lốp", "còi"])
+    first, second = result.steps
+    assert (first.markers, first.question_markers) == ([1, 2], [2])
+    assert (second.markers, second.question_markers) == ([1], [])  # Chỉ gộp vào lần đầu
+    assert "[2]" in llm.calls[1]["messages"][-1]["content"]
+    assert [e["type"] for e in result.trace] == [
+        "llm",
+        "tool",
+        "search",
+        "llm",
+        "tool",
+        "llm",
+        "post_check",
+    ]
+    question = result.trace[2]
+    assert (question["source"], question["query"], question["added"]) == ("question", QUESTION, [2])
+    assert [r["marker"] for r in question["results"]] == [1, 2]
+    assert result.trace[-1]["citations"] == [1, 2]
+    assert [e["i"] for e in result.trace] == list(range(7))
+
+
+def test_several_searches_in_one_turn_keep_order():
+    retriever = FakeRetriever(load_retrieved())
+    llm = ScriptedLLM(_search({"query": "a"}, {"query": "b"}), _final_json("answer", "Đ [1]."))
+    result = _run(llm, retriever)
+    assert sorted(c[0] for c in _tool_searches(retriever)) == ["a", "b"]
+    assert [s.arguments["query"] for s in result.steps] == ["a", "b"]
+    tool_messages = [m for m in llm.calls[1]["messages"] if m["role"] == "tool"]
+    assert len(tool_messages) == 2
+
+
+def test_step_caption_figures_are_not_offered():
+    step = _figure().model_copy(update={"callout_issues": ["step_caption"]})
+    llm = ScriptedLLM(_search({"query": "đèn lốp"}), _final_json("answer", "Đèn [1]."))
+    _run_with_figures(llm, [step])
+    assert "<figures" not in llm.calls[1]["messages"][-1]["content"]

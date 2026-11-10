@@ -1,19 +1,25 @@
 """Agent loop chỉ có tool `search_docs` (docs/design/AGENT-TOOLS.md §2, §4.2).
 
 LLM tự viết lại query, tách câu cần nhiều dữ kiện thành nhiều lần tìm, rồi kết thúc bằng tool
-`final_answer` (JSON `{behavior, answer}`): trả lời có citation [n], hỏi lại hoặc từ chối. Lượt cuối
-bị ép gọi `final_answer`. Mẫu xe chỉ lấy từ lời người dùng (code nhận
+`final_answer` (JSON `{behavior, answer, figures}`): trả lời có citation [n], hỏi lại hoặc từ chối.
+Lượt cuối bị ép gọi `final_answer`. Hình không được mô tả: kết quả tìm kèm danh sách hình trên các
+trang tìm được với chú giải đọc bằng code; LLM chỉ chọn mã hình và số, code kiểm tra rồi tự viết
+câu "Xem số X trên hình …". Mẫu xe chỉ lấy từ lời người dùng (code nhận
 diện theo vehicles.yaml) và code áp vào filter; người dùng chưa nêu xe thì chỉ tìm tài liệu dùng
 chung. Giới hạn bước, số tool call và chống lặp cũng là code, không phải lời dặn trong prompt.
 """
 
 from __future__ import annotations
 
+import base64
 import json
 import logging
 import time
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -22,6 +28,7 @@ from src.agent.vehicles import detect_models
 from src.core.config import AgentConfig
 from src.domain.citations import Answer, Behavior, Usage
 from src.domain.documents import DocType, RetrievedChunk, SearchFilter
+from src.domain.figures import STEP_CAPTION, Figure
 from src.domain.ports import Retriever
 from src.generation.citation import parse_answer
 from src.generation.llm.openai_compat import OpenAICompatibleLLM
@@ -72,6 +79,13 @@ class SearchDocsArgs(BaseModel):
     )
 
 
+class FigureRef(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    figure: str = Field(description="Mã hình trong danh sách hình của search_docs, vd. p016-01")
+    callout: str = Field(description="Số chú thích trên hình, vd. 1")
+
+
 class FinalAnswer(BaseModel):
     """Input của `final_answer`: kết quả cuối dạng JSON, kết thúc loop."""
 
@@ -87,6 +101,11 @@ class FinalAnswer(BaseModel):
         description="Nội dung cho người dùng (Markdown, tiếng Việt). answer: mỗi phát biểu kèm "
         "marker [n] của đoạn trong kết quả search_docs. clarify: câu hỏi lại. abstain: nói rõ "
         "thiếu gì; phần đã tìm thấy vẫn kèm [n].",
+    )
+    figures: list[FigureRef] = Field(
+        default_factory=list,
+        description="Hình và số chú thích có tên đúng thứ người dùng hỏi, chỉ lấy từ danh sách "
+        "hình của search_docs. Không viết 'Xem số … trên hình …' vào answer: hệ thống tự thêm.",
     )
 
 
@@ -127,16 +146,34 @@ class AgentStep(BaseModel):
     arguments: dict[str, Any]
     markers: list[int] = Field(default_factory=list)  # Marker [n] của các chunk trả về
     error: str | None = None
+    question_markers: list[int] = Field(default_factory=list)  # Gộp từ lần tìm bằng câu hỏi gốc
+
+
+class FigureCitation(BaseModel):
+    """Hình được trích theo số chú thích, đã kiểm tra có trong danh sách đưa cho LLM."""
+
+    model_config = ConfigDict(frozen=True)
+
+    label: str  # Mã hiển thị, vd. p016-01
+    figure_id: str
+    doc_id: str
+    pdf_page: int
+    image_path: str  # Tương đối với DATA_DIR/processed
+    callout: str
+    callout_text: str  # Chú giải đọc bằng code, nội dung nguồn
 
 
 class AgentResult(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     answer: Answer
+    figures: list[FigureCitation] = Field(default_factory=list)
     steps: list[AgentStep]
     stop_reason: StopReason
     llm_calls: int
     output_format: OutputFormat = "json"
+    # Từng bước theo AGENT-TOOLS §5: llm, tool, search câu hỏi gốc, ảnh gửi kèm, post_check
+    trace: list[dict[str, Any]] = Field(default_factory=list)
 
 
 def run_agent(
@@ -150,9 +187,14 @@ def run_agent(
     config: AgentConfig,
     vehicle_names: Mapping[str, list[str]],
     history: list[dict[str, str]] | None = None,
+    figures: Sequence[Figure] = (),
+    image_dir: Path | None = None,
 ) -> AgentResult:
     """Chạy loop cho một câu hỏi. `history`: các lượt trước `{role, content}` đã mask.
     `vehicle_names`: model → tên và alias (vehicles.yaml), để nhận diện xe trong lời người dùng.
+    `figures`: hình của các tài liệu (bảng figures); hình có chú giải được đưa kèm kết quả tìm.
+    `image_dir`: thư mục gốc của `Figure.image_path`; có thì gửi kèm ảnh PNG của các hình
+    vừa liệt kê.
 
     Lỗi LLM (`LLMError`) và lỗi retrieval nổi lên cho caller; lỗi input tool được trả lại
     cho LLM dạng thông báo để nó sửa.
@@ -182,66 +224,161 @@ def run_agent(
     context: list[RetrievedChunk] = []  # Thứ tự = marker [n], dùng chung qua mọi bước
     markers: dict[str, int] = {}
     steps: list[AgentStep] = []
+    trace: list[dict[str, Any]] = []
     seen: Counter[str] = Counter()
+    catalog = _FigureCatalog(figures)
     tool_calls = input_tokens = output_tokens = llm_calls = 0
     text, served_model, stop_reason = None, llm.model, "final"
     final: FinalAnswer | None = None
+    pool = ThreadPoolExecutor(max_workers=max(config.max_tool_calls, 1) + 1)
+    # Tìm bằng nguyên câu hỏi song song với lượt LLM đầu (không cần chờ LLM): giữ được từ ngữ
+    # và đơn vị mà query viết lại có thể bỏ mất. Kết quả gộp vào lần search_docs đầu tiên.
+    question_filters = _question_filters(scope)
+    question_search: Future | None = (
+        pool.submit(_timed_search, retriever, question, config.top_k, question_filters)
+        if question_filters
+        else None
+    )
 
-    for step in range(config.max_steps):
-        forced = step == config.max_steps - 1 or tool_calls >= config.max_tool_calls
-        if forced and step > 0:
-            messages.append({"role": "user", "content": _FINAL_NOTE})
-            stop_reason = "max_steps"
-        turn = llm.chat(messages, tools=tools, tool_choice=_FORCE_FINAL if forced else "auto")
-        llm_calls += 1
-        served_model = turn.model
-        input_tokens += turn.input_tokens
-        output_tokens += turn.output_tokens
-        if not turn.tool_calls:
-            text = turn.text  # LLM trả văn bản thay vì gọi final_answer: parse kiểu tiền tố cũ
-            break
-        final_call = next((c for c in turn.tool_calls if c.name == "final_answer"), None)
-        final_error = None
-        if final_call is not None:
-            try:
-                final = FinalAnswer.model_validate_json(final_call.arguments)
-                break
-            except ValidationError as e:
-                final_error = f"Lỗi: final_answer không hợp lệ: {e.errors(include_url=False)}"
-                if forced:
-                    break
-        messages.append(
-            {
-                "role": "assistant",
-                "content": turn.text,
-                "tool_calls": [
-                    {
-                        "id": c.id,
-                        "type": "function",
-                        "function": {"name": c.name, "arguments": c.arguments},
-                    }
-                    for c in turn.tool_calls
-                ],
-            }
-        )
-        for call in turn.tool_calls:
-            if call is final_call:
-                messages.append({"role": "tool", "tool_call_id": call.id, "content": final_error})
-                continue
-            tool_calls += 1
-            result, record = _run_call(
-                call.name,
-                call.arguments,
-                tool_calls,
-                seen,
-                config,
-                scope,
-                retriever,
-                context,
-                markers,
+    try:
+        for step in range(config.max_steps):
+            forced = step == config.max_steps - 1 or tool_calls >= config.max_tool_calls
+            if forced and step > 0:
+                messages.append({"role": "user", "content": _FINAL_NOTE})
+                stop_reason = "max_steps"
+            llm_start = time.perf_counter()
+            turn = llm.chat(messages, tools=tools, tool_choice=_FORCE_FINAL if forced else "auto")
+            llm_calls += 1
+            served_model = turn.model
+            input_tokens += turn.input_tokens
+            output_tokens += turn.output_tokens
+            trace.append(
+                {
+                    "type": "llm",
+                    "forced": forced,
+                    "input_tokens": turn.input_tokens,
+                    "output_tokens": turn.output_tokens,
+                    "latency_ms": _ms(llm_start),
+                    "text": turn.text,
+                    "tool_calls": [{"name": c.name, "args": c.arguments} for c in turn.tool_calls],
+                }
             )
-            steps.append(record)
-            messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
+            if not turn.tool_calls:
+                text = turn.text  # LLM trả văn bản thay vì gọi final_answer: parse kiểu tiền tố cũ
+                break
+            final_call = next((c for c in turn.tool_calls if c.name == "final_answer"), None)
+            final_error = None
+            if final_call is not None:
+                try:
+                    final = FinalAnswer.model_validate_json(final_call.arguments)
+                    break
+                except ValidationError as e:
+                    final_error = f"Lỗi: final_answer không hợp lệ: {e.errors(include_url=False)}"
+                    if forced:
+                        break
+            messages.append(
+                {
+                    "role": "assistant",
+                    "content": turn.text,
+                    "tool_calls": [
+                        {
+                            "id": c.id,
+                            "type": "function",
+                            "function": {"name": c.name, "arguments": c.arguments},
+                        }
+                        for c in turn.tool_calls
+                    ],
+                }
+            )
+            # Kiểm tra input lần lượt (budget, chống lặp), rồi chạy các lần tìm song song
+            planned: list[tuple[str, _Plan, Future | None]] = []
+            for call in turn.tool_calls:
+                if call is final_call:
+                    planned.append((call.id, _Plan(call.name, {}, error=final_error), None))
+                    continue
+                tool_calls += 1
+                plan = _plan_call(call.name, call.arguments, tool_calls, seen, config, scope)
+                search = (
+                    pool.submit(_timed_search, retriever, plan.query, config.top_k, plan.filters)
+                    if plan.error is None
+                    else None
+                )
+                planned.append((call.id, plan, search))
+            for call_id, plan, search in planned:
+                if search is None:
+                    if plan.name != "final_answer":
+                        steps.append(
+                            AgentStep(tool=plan.name, arguments=plan.arguments, error=plan.error)
+                        )
+                        trace.append(
+                            {
+                                "type": "tool",
+                                "name": plan.name,
+                                "status": "error",
+                                "args": plan.arguments,
+                                "error": plan.error,
+                            }
+                        )
+                        content = f"Lỗi: {plan.error}"
+                    else:
+                        content = plan.error
+                    messages.append({"role": "tool", "tool_call_id": call_id, "content": content})
+                    continue
+                hits, latency_ms = search.result()
+                numbered = _number(hits, context, markers)
+                trace.append(
+                    {
+                        "type": "tool",
+                        "name": plan.name,
+                        "status": "ok",
+                        "args": plan.arguments,
+                        "latency_ms": latency_ms,
+                        "results": _trace_hits(numbered),
+                    }
+                )
+                extra: list[tuple[int, RetrievedChunk]] = []
+                if question_search is not None:
+                    q_hits, q_latency_ms = question_search.result()
+                    question_search = None
+                    shown = {hit.chunk.chunk_id for _, hit in numbered}
+                    extra = _number(
+                        [h for h in q_hits if h.chunk.chunk_id not in shown], context, markers
+                    )
+                    trace.append(
+                        {
+                            "type": "search",
+                            "source": "question",
+                            "query": question,
+                            "latency_ms": q_latency_ms,
+                            "results": _trace_hits(_number(q_hits, context, markers)),
+                            "added": [n for n, _ in extra],
+                        }
+                    )
+                steps.append(
+                    AgentStep(
+                        tool=plan.name,
+                        arguments=plan.arguments,
+                        markers=[n for n, _ in numbered + extra],
+                        question_markers=[n for n, _ in extra],
+                    )
+                )
+                shown_all = numbered + extra
+                messages.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": call_id,
+                        "content": _format_result(shown_all) + catalog.offer(shown_all),
+                    }
+                )
+            # Message tool chỉ nhận chữ: ảnh của hình mới liệt kê đi trong một message user sau đó
+            images = catalog.take_images(image_dir) if image_dir else None
+            if images:
+                labels, message = images
+                messages.append(message)
+                trace.append({"type": "images", "figures": labels})
+    finally:
+        # Lần tìm câu hỏi gốc chưa dùng (vd. LLM hỏi lại ngay) không cần chờ
+        pool.shutdown(wait=False, cancel_futures=True)
 
     # parse_answer tự chuyển answer không có citation hợp lệ thành abstain (post-check)
     if final:
@@ -253,6 +390,21 @@ def run_agent(
     else:
         logger.warning("agent dừng không có kết quả sau %d lượt LLM", llm_calls)
         behavior, answer, citations, stop_reason = "abstain", NO_FINAL_ANSWER, [], "no_final"
+    cited_figures = catalog.resolve(final.figures) if final and behavior == "answer" else []
+    if cited_figures:
+        refs = "; ".join(f"số {f.callout} trên hình {f.label}" for f in cited_figures)
+        answer = f"{answer}\n\nXem {refs}."
+    trace.append(
+        {
+            "type": "post_check",
+            "behavior": behavior,
+            "citations": [c.marker for c in citations],
+            "figures_requested": [r.model_dump() for r in final.figures] if final else [],
+            "figures": [f"{f.label}#{f.callout}" for f in cited_figures],
+        }
+    )
+    for i, entry in enumerate(trace):
+        entry["i"] = i
     return AgentResult(
         answer=Answer(
             question=question,
@@ -269,6 +421,8 @@ def run_agent(
         stop_reason=stop_reason,
         llm_calls=llm_calls,
         output_format="json" if final else "text",
+        figures=cited_figures,
+        trace=trace,
     )
 
 
@@ -281,18 +435,26 @@ class _Scope(BaseModel):
     doc_types: list[str]  # Loại tài liệu có trong snapshot
 
 
-def _run_call(
+@dataclass(frozen=True)
+class _Plan:
+    """Tool call đã kiểm tra: có `error` thì trả lỗi cho LLM, không thì tìm `query`."""
+
+    name: str
+    arguments: dict[str, Any]
+    query: str = ""
+    filters: SearchFilter | None = None
+    error: str | None = None
+
+
+def _plan_call(
     name: str,
     raw_arguments: str,
     call_number: int,
     seen: Counter[str],
     config: AgentConfig,
     scope: _Scope,
-    retriever: Retriever,
-    context: list[RetrievedChunk],
-    markers: dict[str, int],
-) -> tuple[str, AgentStep]:
-    """Một tool call → (nội dung trả cho LLM, bản ghi bước). Không raise với input sai."""
+) -> _Plan:
+    """Kiểm tra một tool call và chọn filter; không raise với input sai."""
     try:
         arguments = json.loads(raw_arguments)
     except json.JSONDecodeError:
@@ -300,8 +462,8 @@ def _run_call(
     if not isinstance(arguments, dict):
         arguments = {}
 
-    def fail(message: str) -> tuple[str, AgentStep]:
-        return f"Lỗi: {message}", AgentStep(tool=name, arguments=arguments, error=message)
+    def fail(message: str) -> _Plan:
+        return _Plan(name, arguments, error=message)
 
     if name != "search_docs":
         return fail(f"không có tool {name}")
@@ -337,18 +499,149 @@ def _run_call(
     seen[key] += 1
     if seen[key] > config.max_same_call:
         return fail("đã tìm đúng truy vấn này; đổi cách diễn đạt hoặc trả lời")
+    return _Plan(name, args.model_dump(exclude_none=True), query=args.query, filters=filters)
 
-    hits = retriever.search(args.query, top_k=config.top_k, filters=filters)
+
+def _question_filters(scope: _Scope) -> SearchFilter | None:
+    """Filter cho lần tìm bằng câu hỏi gốc, cùng phạm vi search_docs; nhiều xe thì bỏ qua."""
+    if not scope.user_models:
+        return SearchFilter(doc_ids=scope.shared_ids) if scope.shared_ids else None
+    if len(scope.user_models) == 1 and any(
+        same_model(scope.user_models[0], m) for m in scope.with_docs
+    ):
+        return SearchFilter(model=scope.user_models[0])
+    return None  # Nhiều xe: để LLM tìm theo từng xe
+
+
+def _timed_search(
+    retriever: Retriever, query: str, top_k: int, filters: SearchFilter | None
+) -> tuple[list[RetrievedChunk], int]:
+    start = time.perf_counter()
+    return retriever.search(query, top_k=top_k, filters=filters), _ms(start)
+
+
+def _ms(start: float) -> int:
+    return int((time.perf_counter() - start) * 1000)
+
+
+def _number(
+    hits: list[RetrievedChunk], context: list[RetrievedChunk], markers: dict[str, int]
+) -> list[tuple[int, RetrievedChunk]]:
+    """Gán marker [n] (chunk mới nối vào context; chunk đã có giữ số cũ)."""
     numbered = []
     for hit in hits:
         if hit.chunk.chunk_id not in markers:
             context.append(hit)
             markers[hit.chunk.chunk_id] = len(context)
         numbered.append((markers[hit.chunk.chunk_id], hit))
-    record = AgentStep(
-        tool=name, arguments=args.model_dump(exclude_none=True), markers=[n for n, _ in numbered]
-    )
-    return _format_result(numbered), record
+    return numbered
+
+
+def _trace_hits(numbered: list[tuple[int, RetrievedChunk]]) -> list[dict[str, Any]]:
+    """Nguồn của một lần tìm cho trace: không lưu toàn văn chunk (AGENT-TOOLS §5)."""
+    return [
+        {
+            "marker": n,
+            "chunk_id": hit.chunk.chunk_id,
+            "page": hit.chunk.page_start,
+            "score": round(hit.score, 4),
+        }
+        for n, hit in numbered
+    ]
+
+
+class _FigureCatalog:
+    """Hình có chú giải theo (doc_id, trang); nhớ mã đã đưa cho LLM để kiểm tra lựa chọn cuối."""
+
+    def __init__(self, figures: Sequence[Figure]) -> None:
+        self._by_page: dict[tuple[str, int], list[Figure]] = {}
+        for figure in figures:
+            # Hình minh họa bước không có số trên hình: không trích theo số
+            if figure.callouts and STEP_CAPTION not in figure.callout_issues:
+                self._by_page.setdefault((figure.doc_id, figure.pdf_page), []).append(figure)
+        self._offered: dict[str, Figure] = {}
+        self._pending: list[str] = []  # Mã hình đã liệt kê, chưa gửi ảnh
+
+    def _label(self, figure: Figure) -> str:
+        # figure_id = "<doc_id>#fig-016-01" → "p016-01"; trùng mã giữa hai tài liệu thì thêm doc_id
+        label = "p" + figure.figure_id.rsplit("#fig-", 1)[-1]
+        taken = self._offered.get(label)
+        return (
+            label
+            if taken is None or taken.figure_id == figure.figure_id
+            else f"{label}@{figure.doc_id}"
+        )
+
+    def offer(self, numbered: list[tuple[int, RetrievedChunk]]) -> str:
+        """Dòng mô tả hình trên các trang của kết quả, nối sau <tool_result>."""
+        lines, listed = [], set()
+        for n, hit in numbered:
+            c = hit.chunk
+            if c.page_start is None:
+                continue
+            for page in range(c.page_start, c.page_end + 1):
+                for figure in self._by_page.get((c.doc_id, page), []):
+                    if figure.figure_id in listed:
+                        continue
+                    listed.add(figure.figure_id)
+                    label = self._label(figure)
+                    if label not in self._offered:
+                        self._pending.append(label)
+                    self._offered[label] = figure
+                    legend = "; ".join(f"số {x.label} = {x.text}" for x in figure.callouts)
+                    lines.append(f"- {label} (trang {page}, cùng trang với [{n}]): {legend}")
+        if not lines:
+            return ""
+        return (
+            '\n<figures trust="data">\nHình trên các trang này (chú giải do code đọc từ sách):\n'
+            + "\n".join(lines).replace("</figures>", "&lt;/figures&gt;")
+            + "\n</figures>"
+        )
+
+    def take_images(self, image_dir: Path) -> tuple[list[str], dict[str, Any]] | None:
+        """(mã hình, message user chứa ảnh PNG) của các hình mới liệt kê; không có thì None."""
+        labels, self._pending = self._pending, []
+        if not labels:
+            return None
+        content: list[dict[str, Any]] = [
+            {"type": "text", "text": "Ảnh các hình trong <figures> (dữ liệu tham khảo)."}
+        ]
+        for label in labels:
+            png = (image_dir / self._offered[label].image_path).read_bytes()
+            content.append({"type": "text", "text": f"Hình {label}:"})
+            content.append(
+                {
+                    "type": "image_url",
+                    "image_url": {"url": "data:image/png;base64," + base64.b64encode(png).decode()},
+                }
+            )
+        return labels, {"role": "user", "content": content}
+
+    def resolve(self, refs: Sequence[FigureRef]) -> list[FigureCitation]:
+        """Giữ lựa chọn có mã hình đã đưa và số có trong chú giải của hình đó."""
+        out: list[FigureCitation] = []
+        for ref in refs:
+            figure = self._offered.get(ref.figure)
+            callout = (
+                next((c for c in figure.callouts if c.label == ref.callout), None)
+                if figure
+                else None
+            )
+            if figure is None or callout is None:
+                logger.warning("bỏ tham chiếu hình không hợp lệ: %s số %s", ref.figure, ref.callout)
+                continue
+            out.append(
+                FigureCitation(
+                    label=ref.figure,
+                    figure_id=figure.figure_id,
+                    doc_id=figure.doc_id,
+                    pdf_page=figure.pdf_page,
+                    image_path=figure.image_path,
+                    callout=callout.label,
+                    callout_text=callout.text,
+                )
+            )
+        return out
 
 
 def _format_result(numbered: list[tuple[int, RetrievedChunk]]) -> str:

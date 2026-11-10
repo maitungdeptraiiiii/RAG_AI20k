@@ -4,6 +4,8 @@ Chạy từ app/team-4.1; tuần tự, có giãn cách, mục đã có thì bỏ
     python -m scripts.fetch_om --car VF3 --version 2026 --chapter 1272216 \\
         --doc-id vinfast-vf3-2026-manual-vi
 `--chapter` là id một mục bất kỳ của sách, lấy từ URL trang (`lv2`).
+Sau khi gộp, tải ảnh hình và ảnh số của bảng chú giải vào `raw/<doc-id>/images/` (ảnh đã có thì
+bỏ qua). Chỉ tải ảnh cho file đã gộp: `python -m scripts.fetch_om --doc-id <id> --images-only`.
 """
 
 from __future__ import annotations
@@ -20,12 +22,15 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from scripts.ingest import _app_path
+from scripts.scape.common.paths import artifact_path
 from src.core.config import get_settings
 from src.ingestion.export import _atomic_write
+from src.ingestion.om_figures import image_file, read_figures
 
 API = "https://omapi.vinfastauto.com/fe/v1/menu"
 HEADERS = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
 DELAY_SECONDS = 1.0
+IMAGE_DELAY_SECONDS = 0.2  # Ảnh tĩnh trên CDN, nhiều file nhỏ
 
 
 def fetch(car: str, version: str, chapter: int) -> dict:
@@ -77,15 +82,57 @@ def _cached(path: Path, car: str, version: str, chapter: int) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def download_images(html_path: Path, folder: Path) -> tuple[int, int]:
+    """Tải ảnh của các hình và bảng chú giải; trả (số ảnh mới, số ảnh lỗi)."""
+    urls = []
+    for figure in read_figures(html_path.read_text(encoding="utf-8")):
+        urls += [figure.url, *(row.badge_url for row in figure.legend)]
+    folder.mkdir(parents=True, exist_ok=True)
+    new = failed = 0
+    for url in dict.fromkeys(urls):
+        target = folder / image_file(url)
+        if target.exists():
+            continue
+        time.sleep(IMAGE_DELAY_SECONDS)
+        try:
+            with urllib.request.urlopen(
+                urllib.request.Request(url, headers=HEADERS), timeout=40
+            ) as r:
+                _atomic_write_bytes(target, r.read())
+            new += 1
+        except (OSError, ValueError) as exc:  # URLError, hết giờ đọc; ValueError: URL sai dạng
+            failed += 1
+            print(f"lỗi tải ảnh {url}: {exc}", file=sys.stderr)
+    return new, failed
+
+
+def _atomic_write_bytes(path: Path, data: bytes) -> None:
+    tmp = path.with_suffix(path.suffix + ".part")
+    tmp.write_bytes(data)
+    tmp.replace(path)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--car", required=True)
-    parser.add_argument("--version", required=True)
-    parser.add_argument("--chapter", type=int, required=True)
+    parser.add_argument("--car")
+    parser.add_argument("--version")
+    parser.add_argument("--chapter", type=int)
     parser.add_argument("--doc-id", required=True)
+    parser.add_argument("--images-only", action="store_true", help="Chỉ tải ảnh cho file đã gộp")
     args = parser.parse_args()
     raw = _app_path(get_settings().data_dir) / "raw"
-    cache = raw / args.doc_id
+    html_path = artifact_path(raw, args.doc_id, "html", "manual")
+    images = html_path.parent / args.doc_id / "images"  # figures._html_figures đọc cạnh file HTML
+    if args.images_only:
+        if not html_path.is_file():
+            print(f"chưa có {html_path.name}; chạy fetch_om đầy đủ trước", file=sys.stderr)
+            return 1
+        new, failed = download_images(html_path, images)
+        print(f"tải {new} ảnh mới, lỗi {failed}")
+        return 1 if failed else 0
+    if not (args.car and args.version and args.chapter):
+        parser.error("cần --car, --version, --chapter (hoặc --images-only)")
+    cache = raw / "manuals" / "api" / args.doc_id
     cache.mkdir(parents=True, exist_ok=True)
     try:
         menu = _cached(cache / "menu.json", args.car, args.version, args.chapter)
@@ -94,8 +141,11 @@ def main() -> int:
     except (urllib.error.URLError, ValueError) as exc:
         print(f"lỗi tải: {exc}", file=sys.stderr)
         return 1
-    print(f"gộp {bundle(cache, menu, raw / f'{args.doc_id}.html')} mục")
-    return 0
+    html_path.parent.mkdir(parents=True, exist_ok=True)
+    print(f"gộp {bundle(cache, menu, html_path)} mục → {html_path}")
+    new, failed = download_images(html_path, images)
+    print(f"tải {new} ảnh mới, lỗi {failed}")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

@@ -126,12 +126,16 @@ def main(argv: list[str] | None = None) -> int:
                     else:
                         content = discovery.fetch_page(page["url"])
                     updated, count = discovery.update_catalog(payload, page, content)
-                    report_path.parent.mkdir(parents=True, exist_ok=True)
-                    _atomic_write(report_path.parent / f"{page['vehicle_group']}.html", content)
+                    evidence = data_dir / "raw/discovery/warranty" / report_path.parent.name
+                    evidence.mkdir(parents=True, exist_ok=True)
+                    _atomic_write(evidence / f"{page['vehicle_group']}.html", content)
                     write_source_manifest(path, updated)
                     payload = updated
                     result = {
                         "source_page": page["url"],
+                        "source_html": str(
+                            (evidence / f"{page['vehicle_group']}.html").relative_to(data_dir)
+                        ),
                         "status": "discovered",
                         "pdf_links": count,
                     }

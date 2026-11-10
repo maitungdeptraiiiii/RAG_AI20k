@@ -90,12 +90,12 @@ def main(argv: list[str] | None = None) -> int:
             and urlsplit(source_uri).path.lower().endswith(".pdf")
         ):
             raise ValueError(
-                f"{doc_id}: Markdown trích từ PDF chưa có trong derived/warranty-policies/; "
+                f"{doc_id}: Markdown trích từ PDF chưa có trong processed/warranty/markdown/; "
                 "chạy scripts.extract_warranty_policies sau khi có PDF gốc"
             )
         if file_format == "markdown" and source.get("doc_type") == "manual":
             raise ValueError(
-                f"{doc_id}: Markdown trích từ API chưa có trong raw/manuals/html/; "
+                f"{doc_id}: Markdown trích từ API chưa có trong processed/manuals/markdown/; "
                 "chạy scripts.scrape manuals collect --kind html trước khi tải nguồn"
             )
         checksum, retrieved_at = _download(source, local_path)

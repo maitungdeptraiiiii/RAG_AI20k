@@ -32,7 +32,7 @@ Trong khi đó nguồn chính thức đã được thu thập:
 
 ## Decision and evidence
 
-1. `source_tier` ∈ {`official`, `synthetic`, `generated`}; bỏ tầng `secondary`. Không ingest vinfastvn.vn, kể cả dạng chunk. Scraper `scripts/scape/vinfastvn.py` đã bị xóa.
+1. `source_tier` ∈ {`official`, `synthetic`, `generated`}; bỏ tầng `secondary`. Không đưa vinfastvn.vn vào corpus khách hàng, kể cả dạng chunk. Scraper đã bị xóa ngày 09/11/2026; cập nhật 10/11/2026: khôi phục collector và đăng ký manifest ứng viên để đối chiếu. `prepare_ingest` giữ nguồn này trong review_candidates, không đưa vào manifest khách hàng hoặc tự ghi DB.
 2. Mỗi loại dữ liệu là một bảng Postgres có kiểu, mỗi dòng có `doc_id` và `source_locator`. Đồng thời sinh chunk mô tả bảng để `search_docs` tìm được. Danh sách bảng ở [DATA-MODEL §4](../design/DATA-MODEL.md#4-bảng-có-cấu-trúc). Phí đường bộ, bảo hiểm TNDS và đăng kiểm gộp vào `fee_rules`, chờ văn bản nhà nước.
 3. Migration chỉ tạo khi bộ trích của bảng đó có code. `fee_rules` chỉ tạo khi đã có văn bản nhà nước.
 4. Dòng đọc từ ảnh (`from_image`) chỉ được ghi sau khi `asset_caption` được duyệt, nên bảng không cần cột `verified`.

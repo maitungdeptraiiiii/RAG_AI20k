@@ -14,8 +14,8 @@ from src.domain.documents import Document
 logger = logging.getLogger(__name__)
 
 
-def load_manifest(path: Path) -> list[Document]:
-    """Validate all catalog entries, then select sources with acquisition metadata."""
+def load_source_entries(path: Path) -> list[SourceEntry]:
+    """Read every validated entry, including sources not acquired yet."""
     payload = yaml.safe_load(path.read_text(encoding="utf-8"))
     if isinstance(payload, dict) and "discovery" in payload:
         if "validity" in payload or (
@@ -36,7 +36,13 @@ def load_manifest(path: Path) -> list[Document]:
     checksums = [entry.checksum_sha256 for entry in sources if entry.checksum_sha256 is not None]
     if len(set(checksums)) != len(checksums):
         raise ValueError("Duplicate checksum in manifest")
+    return sources
+
+
+def load_manifest(path: Path) -> list[Document]:
+    """Validate all catalog entries, then select sources with acquisition metadata."""
     documents = []
+    sources = load_source_entries(path)
     for entry in sources:
         if entry.checksum_sha256 is None or entry.retrieved_at is None:
             logger.warning("Skipping source without checksum/acquisition time: %s", entry.doc_id)

@@ -10,6 +10,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
+from src.domain.sources import is_vinfast_url as is_vinfast_url
+
 
 @dataclass(frozen=True)
 class DownloadResult:
@@ -17,18 +19,6 @@ class DownloadResult:
     retrieved_at: str
     bytes: int
     final_uri: str
-
-
-def is_vinfast_url(uri: str) -> bool:
-    url = urlsplit(uri)
-    if url.scheme != "https" or not url.hostname or url.username or url.password:
-        return False
-    host = url.hostname.lower()
-    return (
-        host == "vinfastauto.com"
-        or host.endswith(".vinfastauto.com")
-        or (host == "storage.googleapis.com" and url.path.startswith("/vinfast-data-01/"))
-    )
 
 
 def download_source(

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -22,8 +23,10 @@ from src.core.config import FigureConfig
 from src.core.errors import LLMError
 from src.domain.documents import Chunk, Document, SourceFormat
 from src.domain.figures import (
+    BADGE_MISMATCH,
     FIGURE_CHUNKER,
     GENERATED_PREFIX,
+    HTML_LEGEND,
     NO_VLM,
     PAGE_LEGEND,
     STEP_CAPTION,
@@ -41,6 +44,7 @@ from src.ingestion.icons import (
     link_icons_to_callouts,
 )
 from src.ingestion.normalize import normalize_text
+from src.ingestion.om_figures import image_file, read_figures
 from src.ingestion.pdf_layout import (
     LABEL,
     LEGEND,
@@ -52,6 +56,8 @@ from src.ingestion.pdf_layout import (
     grow,
     in_any,
 )
+
+logger = logging.getLogger(__name__)
 
 LABEL_LINE = re.compile(r"^([A-Z]|\d{1,2})\.?$")  # Nhãn chú giải đứng riêng một dòng
 # Dòng đã ghép theo vị trí (`page_rows`): nhãn số và nội dung cùng hàng, có thể không có dấu chấm
@@ -450,6 +456,73 @@ class FigureProcessor:
                     )
         return extracted, icons
 
+    def _html_figures(self, path: Path, document: Document) -> list[Figure]:
+        """Hình sách HTML (`om_figures`), ảnh lấy từ `raw/<doc_id>/images/` do fetch_om tải.
+
+        Không gọi VLM. Dòng thứ i của bảng chú giải là số i. Ảnh số được kiểm tra: mỗi ảnh (theo
+        SHA-256) lấy thứ tự dòng hay gặp nhất trong tài liệu làm chuẩn; bảng có ảnh lệch chuẩn
+        (vd. bảng nối tiếp bắt đầu từ số 2) thì bỏ chú giải của hình đó.
+        """
+        folder = path.parent / document.doc_id / "images"
+        found = read_figures(path.read_text(encoding="utf-8"))
+
+        def digest(url: str) -> str | None:
+            file = folder / image_file(url)
+            return hashlib.sha256(file.read_bytes()).hexdigest() if file.is_file() else None
+
+        badges = [[digest(row.badge_url) for row in figure.legend] for figure in found]
+        seen: dict[str, Counter[int]] = {}
+        for hashes in badges:
+            for i, value in enumerate(hashes, start=1):
+                if value is not None:
+                    seen.setdefault(value, Counter())[i] += 1
+        usual = {value: rows.most_common(1)[0][0] for value, rows in seen.items()}
+        figures, missing = [], 0
+        for figure, hashes in zip(found, badges, strict=True):
+            source = folder / image_file(figure.url)
+            if not source.is_file():
+                missing += 1
+                continue
+            data = source.read_bytes()
+            name = f"{figure.section_id}-{figure.order:02d}"
+            relative = f"figures/{document.doc_id}/{name}{source.suffix}"
+            target = self.output_dir / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            callouts, issues = [], []
+            if hashes and all(
+                h is not None and usual[h] == i for i, h in enumerate(hashes, start=1)
+            ):
+                callouts = [
+                    Callout(label=str(i), text=row.text)
+                    for i, row in enumerate(figure.legend, start=1)
+                ]
+                issues = [HTML_LEGEND]
+            elif hashes:
+                issues = [BADGE_MISMATCH]
+            figures.append(
+                Figure(
+                    figure_id=f"{document.doc_id}#{name}",
+                    doc_id=document.doc_id,
+                    section_id=figure.section_id,
+                    image_path=relative,
+                    image_sha256=hashlib.sha256(data).hexdigest(),
+                    callouts=callouts,
+                    callout_issues=issues,
+                    description=FigureDescription(description_vi=""),
+                    vlm_model=NO_VLM,
+                    prompt_version=NO_VLM,
+                )
+            )
+        if missing:
+            logger.warning(
+                "%s: %d hình chưa có ảnh trong %s; chạy fetch_om --images-only",
+                document.doc_id,
+                missing,
+                folder,
+            )
+        return figures
+
     def process(
         self,
         path: Path,
@@ -464,6 +537,8 @@ class FigureProcessor:
         `describe=False`: vẫn lưu hình và chú giải (để trích dẫn hình theo số), không gọi VLM,
         không tạo chunk mô tả.
         """
+        if document.format == SourceFormat.HTML:
+            return self._html_figures(path, document), [], []
         if document.format != SourceFormat.PDF:
             return [], [], []
         extracted, instances = self._extract(path, document)

@@ -1,10 +1,14 @@
 # Ingestion tuần 1 — Team 4.1, owner A
 
 > Resolver của `scripts.ingest` đọc brochure từ `raw/brochures/`, PDF hướng dẫn
-> từ `raw/manuals/pdf/`, Markdown hướng dẫn từ `raw/manuals/html/` và sổ
+> từ `raw/manuals/pdf/`, Markdown hướng dẫn từ `processed/manuals/markdown/` và sổ
 > bảo hành PDF nguyên bản từ `raw/warranty/`.
 
 [README](../README.md) · [Data contract](DATA-CONTRACT.md)
+
+Trước ingest nhiều workflow, chạy [prepare_ingest](INGEST-PREPARATION.md) để tạo
+`processed/ingest_ready/documents.yaml`, kế hoạch locator riêng và báo cáo checksum/parse.
+Manifest bàn giao chỉ gồm các nguồn qua kiểm kỹ thuật và thuộc phạm vi đã chọn.
 
 Pipeline đã triển khai PDF có text và Markdown → chunk → PostgreSQL → JSONL/snapshot.
 Docker local và Supabase dùng cùng schema; thay `DATABASE_URL` để đổi môi trường.
@@ -141,8 +145,8 @@ python -m scripts.ingest --manifest ../../data/team-4.1/manifest/manuals.yaml
 
 Survey nằm ở `manual_survey.yaml`; collector tự đăng ký tài liệu hoàn tất vào
 `manuals.yaml` theo schema `Document`. PDF nằm trong `raw/manuals/pdf/`; hướng dẫn
-HTML ghép thành một `.md` trong `raw/manuals/html/`. JSON từng chương chỉ là cache
-trong `processed/manuals/cache/`, không đi qua ingestion. Không dùng `derived/`
+HTML ghép thành một `.md` trong `processed/manuals/markdown/`. JSON phản hồi từng chương giữ nguyên nguồn
+trong `raw/manuals/api/`, không đi qua ingestion. Không dùng `derived/`
 cho nhóm hướng dẫn. Report từng lượt ở `processed/manuals/<run_id>/report.json`.
 Giữ nguyên tài liệu đã đăng ký khi lần thu thập mới lỗi hoặc đổi checksum.
 `manuals.yaml` chỉ chứa tài liệu hoàn tất. Mục pending thuộc `manual_survey.yaml`;
@@ -397,4 +401,4 @@ một đơn vị bằng chứng theo `section_id` (`om-<id>`), không có số t
 python -m scripts.fetch_om --car VF3 --version 2026 --chapter 1272216 --doc-id vinfast-vf3-2026-manual-vi
 ```
 
-Lệnh tải tuần tự vào `raw/<doc_id>/`, mục đã có thì bỏ qua, rồi gộp thành `raw/<doc_id>.html` để ingest.
+Lệnh tải tuần tự vào `raw/manuals/api/<doc_id>/`, mục đã có thì bỏ qua, rồi gộp thành `processed/manuals/html/<doc_id>.html` để ingest.

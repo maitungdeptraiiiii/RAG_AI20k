@@ -1,4 +1,6 @@
 # Hướng dẫn sử dụng VF 6, lấy từ API om.vinfastauto.com bằng scripts.fetch_om.
+# HTML ghép để ingest: processed/manuals/html/vinfast-vf6-2026-manual-vi.html
+# Phản hồi API gốc: raw/manuals/api/vinfast-vf6-2026-manual-vi/
 sources:
   - doc_id: vinfast-vf6-2026-manual-vi
     title: Hướng dẫn sử dụng xe VinFast VF 6

@@ -33,6 +33,8 @@ from src.tools.catalog import read_catalog, resolve_model
 APP_DIR = Path(__file__).resolve().parents[1]
 CATALOGS = {
     "brochures": "brochures.yaml",
+    # Trước manuals: cùng PDF President; giữ doc_id eval dùng, mục manuals.yaml thành duplicate
+    "president": "president-manual.yaml",
     "manuals": "manuals.yaml",
     "warranty": "warranty_books.yaml",
     "sales": "sales_policies.yaml",

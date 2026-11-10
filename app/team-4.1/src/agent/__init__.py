@@ -1,1 +1,1 @@
-"""Agent loop RAG: LLM gọi `search_docs` nhiều lần rồi trả lời/hỏi lại/từ chối."""
+"""Agent RAG `run_agent` (loop.py, chỉ search_docs) và agent điều phối chín tool (tool_loop.py)."""

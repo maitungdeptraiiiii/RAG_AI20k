@@ -142,3 +142,39 @@ def test_chat_final_text_and_truncation_error():
     assert client.calls[0]["tool_choice"] == "none"
     with pytest.raises(LLMError, match="max_tokens"):
         _llm(FakeClient(finish_reason="length")).chat([], tools=[])
+
+
+def test_tool_only_turn_accepts_empty_text_and_keeps_call_id():
+    client = FakeClient()
+    options = []
+    client.with_options = lambda **kwargs: options.append(kwargs) or client
+
+    def create(**kwargs):
+        client.calls.append(kwargs)
+        return SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    finish_reason="tool_calls",
+                    message=SimpleNamespace(
+                        content=None,
+                        tool_calls=[
+                            SimpleNamespace(
+                                id="call-1",
+                                function=SimpleNamespace(
+                                    name="list_vehicles",
+                                    arguments='{"group":"SUV"}',
+                                ),
+                            )
+                        ],
+                    ),
+                )
+            ],
+            model="served",
+            usage=None,
+        )
+
+    client.chat.completions.create = create
+    result = _llm(client).complete_with_tools([], [{"type": "function"}], timeout=2)
+    assert result.text is None and result.tool_calls[0].id == "call-1"
+    assert options == [{"timeout": 2, "max_retries": 0}]
+    assert client.calls[0]["tool_choice"] == "auto"

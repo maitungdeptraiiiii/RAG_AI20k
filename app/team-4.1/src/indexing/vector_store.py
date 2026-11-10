@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
@@ -22,9 +22,26 @@ class PgVectorStore:
     (câu SQL `<=>` của contract).
     """
 
-    def __init__(self, sessions: sessionmaker[Session], *, chunk_config_hash: str) -> None:
+    def __init__(
+        self,
+        sessions: sessionmaker[Session],
+        *,
+        chunk_config_hash: str,
+        timeout_s: float | None = None,
+    ) -> None:
         self._sessions = sessions
         self._chunk_config_hash = chunk_config_hash
+        self._timeout_s = timeout_s
+
+    def _set_timeout(self, session):
+        if self._timeout_s is not None:
+            session.execute(
+                select(
+                    func.set_config(
+                        "statement_timeout", str(max(1, int(self._timeout_s * 1000))), True
+                    )
+                )
+            )
 
     def _scoped(self, statement, model: str):
         return statement.select_from(chunks_table.join(chunk_embeddings)).where(
@@ -34,6 +51,7 @@ class PgVectorStore:
 
     def existing_ids(self, model: str) -> set[str]:
         with self._sessions() as session:
+            self._set_timeout(session)
             return set(session.scalars(self._scoped(select(chunks_table.c.chunk_id), model)))
 
     def get_chunks(self, model: str) -> dict[str, Chunk]:
@@ -82,6 +100,7 @@ class PgVectorStore:
             statement = statement.where(chunks_table.c.doc_id.in_(doc_ids))
         statement = statement.order_by(distance, chunks_table.c.chunk_id).limit(top_k)
         with self._sessions() as session:
+            self._set_timeout(session)
             rows = session.execute(statement).mappings().all()
         columns = [c.name for c in chunks_table.columns]
         return [

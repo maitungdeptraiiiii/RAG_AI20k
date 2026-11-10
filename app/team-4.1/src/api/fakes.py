@@ -10,11 +10,13 @@ import json
 import re
 import time
 import unicodedata
+import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
 from src.api.schemas import IngestMetadata, IngestResponse
 from src.core.errors import UnsupportedFormat, ValidationFailed
+from src.domain.agent import AgentAnswer
 from src.domain.citations import Answer, Citation, Usage
 from src.domain.documents import (
     Chunk,
@@ -24,10 +26,89 @@ from src.domain.documents import (
     SearchFilter,
     SourceFormat,
 )
+from src.domain.structured import ToolDataset
+from src.domain.tools import ToolContext, ToolFailure
+from src.tools.catalog import read_catalog
+from src.tools.draft_request import requests_write
+from src.tools.registry import build_registry
 
 FIXTURE_DIR = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "contract"
 FAKE_CONFIG_HASH = "00000000"
 RRF_K = 60
+
+
+class FakeChatService:
+    """Giữ fixture demo tuần 1; production dùng Agent thật qua cùng interface."""
+
+    def __init__(self, retrievers, generator):
+        self.retrievers, self.generator = retrievers, generator
+
+    def answer(self, req):
+        hits = self.retrievers[req.method].search(req.question, req.top_k, req.filters)
+        answer = self.generator.generate(req.question, hits)
+        return AgentAnswer(**answer.model_dump(), trace_id=str(uuid.uuid4()), stop_reason="fake")
+
+
+class FakeToolRuntime:
+    """USE_FAKES=1: tool đọc trên fixture, không có bảng nghiệp vụ hay ghi DB thật."""
+
+    def __init__(self, documents, retrievers):
+        self.documents, self.retrievers = documents, retrievers
+        self.store = self
+        self.review = self
+        self.traces = {}
+        self.registry = build_registry(
+            lambda data, method, remaining: retrievers[method], self, self
+        )
+
+    def context(self, **kwargs):
+        path = Path(__file__).resolve().parents[4] / "data/team-4.1/manifest/vehicles.yaml"
+        catalog, catalog_hash = read_catalog(path)
+        dataset = ToolDataset(
+            snapshot_id="fake-fixture",
+            catalog=catalog,
+            catalog_hash=catalog_hash,
+            documents={
+                d.doc_id: d.model_dump(mode="json") for d in self.documents.list_documents()
+            },
+            chunks=self.documents.list_chunks(),
+        )
+        return ToolContext(
+            dataset=dataset,
+            trace_id=str(uuid.uuid4()),
+            session_id=kwargs.get("session_id") or str(uuid.uuid4()),
+            request_id=kwargs.get("request_id") or str(uuid.uuid4()),
+            question=kwargs.get("question", ""),
+            method=kwargs.get("method", "hybrid_rrf"),
+            filters=kwargs.get("filters"),
+            write_allowed=requests_write(kwargs.get("question", "")),
+        )
+
+    def search_locations(self, *args, **kwargs):
+        return []
+
+    def create_request(self, *args, **kwargs):
+        raise ToolFailure("not_permitted", "Chế độ fake không lưu yêu cầu; dùng PostgreSQL thật")
+
+    def record_trace(self, trace_id, payload):
+        from src.core.privacy import mask_payload
+
+        self.traces[trace_id] = mask_payload(payload)
+
+    def trace(self, trace_id):
+        return self.traces.get(trace_id)
+
+    def get(self, review_id):
+        return None
+
+    def transition(self, *args, **kwargs):
+        raise ToolFailure("not_permitted", "Chế độ fake không thay đổi review")
+
+    def set_contact(self, *args, **kwargs):
+        raise ToolFailure("not_permitted", "Chế độ fake không nhận thông tin liên hệ")
+
+    def activate_snapshot(self, *args, **kwargs):
+        raise ToolFailure("not_permitted", "Chế độ fake không kích hoạt snapshot")
 
 
 def _read_jsonl(name: str) -> list[dict]:

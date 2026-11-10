@@ -4,6 +4,10 @@
 
 **Status:** `Proposed` · Ngày: 2026-11-09
 
+**Hiện trạng nhánh tool:** migration `0006_agent_tools` đã thêm 14 bảng cho facts, batch,
+snapshot, review và trace. [Sơ đồ trách nhiệm và vòng đời thực tế](../AGENT-TOOLS-IMPLEMENTATION.md#5-database-và-vòng-đời-dữ-liệu)
+giải thích cách dùng bảng typed cùng payload chunk đóng băng; phần dưới vẫn là mô hình đích tuần 5.
+
 Mô tả toàn bộ dữ liệu của hệ thống lúc cuối tuần 5. Các bảng tuần 1 giữ nguyên như [DATA-CONTRACT §3.4](../DATA-CONTRACT.md); tài liệu này mô tả phần mở rộng và cách các bảng ghép với nhau. Nguồn sự thật cuối cùng vẫn là code trong `src/domain/` và migration.
 
 ---

@@ -8,6 +8,13 @@ Mục đích: 5 người làm song song mà không chờ nhau. Mỗi module ch�
 
 Nguồn sự thật là code; tài liệu này giải thích code:
 
+**Bổ sung trên nhánh `feat/team-4.1/w02-agents-tools`:** `Document/Chunk` giữ contract 2.2.
+`ChatRequest` thêm session/request ID và tối đa sáu history message; response thêm snapshot,
+steps, warnings và actions. Citation thêm `ref/kind/locator`, cho phép `doc_id/chunk_id=null`
+đối với nguồn bảng/locator/catalog/request không phải chunk. Client phải kiểm tra `kind` trước
+khi dùng chunk ID. Tool có bốn status và bốn error code riêng, không đổi chúng thành `no_data`.
+Chi tiết schema và endpoint: [AGENT-TOOLS-IMPLEMENTATION](AGENT-TOOLS-IMPLEMENTATION.md#7-các-endpoint).
+
 | File | Nội dung |
 |---|---|
 | [src/domain/documents.py](../src/domain/documents.py) | `Document`, `PageText`, `ParsedDocument`, `Chunk`, `SearchFilter`, `RetrievedChunk`, `evidence_unit()` |

@@ -130,13 +130,13 @@ def test_migration_up_down_up(postgres_store, markdown_file, make_document):
     assert "section_id" not in {
         column["name"] for column in inspect(engine).get_columns("chunks", schema=schema)
     }
-    command.upgrade(config, "ingestion_v2_sections")
+    command.upgrade(config, "head")
     assert store.get_document(document.doc_id) == document
     assert len(store.list_chunks()) == len(result.chunks)
     assert all(c.section_id is None for c in store.list_chunks())
     command.downgrade(config, "base")
     assert "documents" not in inspect(engine).get_table_names(schema=schema)
-    command.upgrade(config, "ingestion_v2_sections")
+    command.upgrade(config, "head")
     assert "chunks" in inspect(engine).get_table_names(schema=schema)
 
 
@@ -144,6 +144,8 @@ def test_cli_pdf_markdown_and_duplicate_export(postgres_store, tmp_path, pdf_fil
     _, _, _ = postgres_store
     metadata = tmp_path / "metadata.yaml"
     metadata.write_text("doc_type: manual\nmodel: VF 8\n", encoding="utf-8")
+    config = tmp_path / "config.yaml"
+    config.write_text("ingestion: {figures: {enabled: false}}")
     output = tmp_path / "data"
     for path in [pdf_file, markdown_file, markdown_file]:
         assert (
@@ -153,6 +155,8 @@ def test_cli_pdf_markdown_and_duplicate_export(postgres_store, tmp_path, pdf_fil
                     str(path),
                     "--metadata",
                     str(metadata),
+                    "--config",
+                    str(config),
                     "--data-dir",
                     str(output),
                 ]

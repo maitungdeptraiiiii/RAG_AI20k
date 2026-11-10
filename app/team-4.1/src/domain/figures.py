@@ -10,6 +10,13 @@ from pydantic import BaseModel, ConfigDict, Field
 FIGURE_CHUNKER = "figure_vlm"
 GENERATED_PREFIX = "[Mô tả do AI sinh, chưa xác minh]"
 
+# Hình lưu không mô tả (ingest --skip-figures): chỉ có ảnh, vị trí và chú giải đọc bằng code
+NO_VLM = "none"
+
+# Cờ trong `Figure.callout_issues`
+STEP_CAPTION = "step_caption"  # Cả hình minh họa một bước "N. …", không có số trên hình
+PAGE_LEGEND = "callouts_from_page_legend"  # Số nằm trong ảnh, chú giải lấy theo vị trí chữ
+
 FigureStatus = Literal["draft", "approved", "rejected", "published"]  # SPEC mục 6
 
 

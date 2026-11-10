@@ -4,6 +4,11 @@
 
 **Status:** `Proposed` · Ngày: 2026-11-09
 
+**Cập nhật triển khai:** nhánh `feat/team-4.1/w02-agents-tools` đã có agent loop, đủ chín tool,
+schema/migration, snapshot và API review. Xem [hiện trạng, cấu trúc, workflow và giới hạn](AGENT-TOOLS-IMPLEMENTATION.md).
+Các nhãn tuần bên dưới vẫn là lộ trình hệ thống đích; source watch, dashboard và content pipeline
+chưa thuộc phần đã hoàn thành của nhánh này.
+
 Tài liệu này mô tả **hệ thống đích ở cuối tuần 5**: toàn bộ thành phần, dữ liệu, luồng và cách vận hành. Code được thêm dần theo tuần (mục 9), nhưng thiết kế được chốt trước để các tuần sau không phải đập lại phần đã làm.
 
 ## Bộ tài liệu thiết kế

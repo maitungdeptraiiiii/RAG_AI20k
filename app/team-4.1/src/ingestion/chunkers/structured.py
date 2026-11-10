@@ -28,7 +28,7 @@ class StructuredChunker(FixedSizeChunker):
 
     def configuration(self) -> dict[str, str | int]:
         return super().configuration() | {
-            "processing_version": "pymupdf-repeated-margins-om-orphan-heading-v6",
+            "processing_version": "pymupdf-repeated-margins-om-orphan-heading-markdown-blocks-v7",
             "boundary": "page_and_block",
         }
 
@@ -47,7 +47,7 @@ class StructuredChunker(FixedSizeChunker):
             yield "\n".join(filter(None, (block.header, *lines)))
 
     def _contents(self, page: PageText) -> Iterator[str]:
-        if not page.blocks:  # Markdown: chưa có khối, cắt như fixed
+        if not page.blocks:  # Trang/mục không có khối (vd. chỉ có heading): cắt như fixed
             yield from super()._contents(page)
         for block in page.blocks:
             yield from self._block_contents(block)

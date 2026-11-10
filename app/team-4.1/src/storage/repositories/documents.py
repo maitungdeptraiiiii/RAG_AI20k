@@ -167,6 +167,16 @@ class PostgresDocumentStore:
             ).scalar_one_or_none()
         return None if description is None else FigureDescription.model_validate(description)
 
+    def list_figures(self, doc_ids: Sequence[str]) -> list[Figure]:
+        """Hình của các tài liệu, theo trang và thứ tự; dùng để trích dẫn hình theo số chú thích."""
+        with self.sessions() as session:
+            rows = session.execute(
+                select(figures_table)
+                .where(figures_table.c.doc_id.in_(list(doc_ids)))
+                .order_by(figures_table.c.doc_id, figures_table.c.figure_id)
+            ).mappings()
+            return [Figure.model_validate(dict(row)) for row in rows]
+
     @staticmethod
     def _validate_chunks(document: Document, chunks: list[Chunk]) -> None:
         if not chunks:

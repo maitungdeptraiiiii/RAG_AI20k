@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import time
+import uuid
 from collections.abc import Iterator
 
 import streamlit as st
@@ -45,7 +46,9 @@ def _sources(citations: list[dict]) -> None:
         citation_card(citation)
 
 
-def _render_assistant(msg: dict, technical: bool, *, stream: bool = False) -> None:
+def _render_assistant(
+    msg: dict, technical: bool, client: ApiClient, *, stream: bool = False
+) -> None:
     if msg.get("error"):
         st.error(msg["error"])
         return
@@ -83,6 +86,29 @@ def _render_assistant(msg: dict, technical: bool, *, stream: bool = False) -> No
                     show_technical=technical,
                     nested=True,
                 )
+    for warning in msg.get("warnings", []):
+        if technical or not warning.startswith("Lượt xử lý dừng:"):
+            st.caption(warning)
+    for action in msg.get("actions", []):
+        if action.get("kind") != "contact_form":
+            continue
+        review_id = action["review_id"]
+        if action.get("contact_received"):
+            st.info(f"Đã lưu liên hệ cho yêu cầu {review_id}; chờ nhân viên xem xét.")
+            continue
+        st.info("Bản nháp đã được tạo. Điền liên hệ để nhân viên xem xét yêu cầu.")
+        with st.form("contact-" + review_id, clear_on_submit=True):
+            name = st.text_input("Họ tên", max_chars=100)
+            phone = st.text_input("Số điện thoại", max_chars=20)
+            submitted = st.form_submit_button("Lưu liên hệ")
+        if submitted:
+            try:
+                client.set_contact(review_id, action["token"], {"name": name, "phone": phone})
+                action["contact_received"] = True
+                action.pop("token", None)
+                st.rerun()
+            except ApiError as exc:
+                st.error(exc.friendly)
     if technical:
         usage = msg["usage"]
         st.caption(
@@ -101,8 +127,8 @@ def _welcome(opts: dict) -> None:
     st.markdown(
         f"""
 <div class="hero">
-  <div class="hero-badge">🛵 Trợ lý sử dụng xe · VinFast Theon</div>
-  <h1 class="hero-title">Hỏi gì về xe máy điện,<br><span>có ngay câu trả lời kèm nguồn.</span></h1>
+  <div class="hero-badge">Trợ lý xe VinFast</div>
+  <h1 class="hero-title">Tra cứu thông tin xe,<br><span>câu trả lời kèm nguồn.</span></h1>
   <p class="hero-sub">Trả lời dựa trên tài liệu chính hãng, dẫn rõ trang và mục.
   Không có bằng chứng thì nói thẳng, không đoán.</p>
   <div class="hero-stats">
@@ -136,6 +162,7 @@ def _welcome(opts: dict) -> None:
 
 def render(client: ApiClient, opts: dict) -> None:
     history: list[dict] = st.session_state.setdefault("chat_history", [])
+    session_id = st.session_state.setdefault("agent_session_id", str(uuid.uuid4()))
 
     typed = st.chat_input("Hỏi bất cứ điều gì về xe…", max_chars=2000)
     question = st.session_state.pop("pending_question", None) or typed
@@ -148,7 +175,7 @@ def render(client: ApiClient, opts: dict) -> None:
         with st.chat_message("user"):
             st.markdown(msg["question"])
         with st.chat_message("assistant"):
-            _render_assistant(msg, opts["technical"])
+            _render_assistant(msg, opts["technical"], client)
 
     if not question:
         return
@@ -160,7 +187,16 @@ def render(client: ApiClient, opts: dict) -> None:
             msg = {"question": question, "error": "Chưa kết nối được API. Kiểm tra thanh bên."}
         else:
             try:
-                with st.spinner("Đang tìm trong tài liệu…"):
+                prior = []
+                for item in history:
+                    if not item.get("error"):
+                        prior.extend(
+                            [
+                                {"role": "user", "content": item["question"]},
+                                {"role": "assistant", "content": item["answer"][:4000]},
+                            ]
+                        )
+                with st.spinner("Đang tra cứu thông tin…"):
                     msg = client.chat(
                         question,
                         opts["method"],
@@ -168,9 +204,12 @@ def render(client: ApiClient, opts: dict) -> None:
                         opts["doc_ids"],
                         opts["model"],
                         opts["model_year"],
+                        session_id=session_id,
+                        request_id=str(uuid.uuid4()),
+                        history=prior[-6:],
                     )
             except ApiError as exc:
                 detail = f" (`{exc.code}`: {exc.detail})" if opts["technical"] else ""
                 msg = {"question": question, "error": exc.friendly + detail}
-        _render_assistant(msg, opts["technical"], stream=True)
+        _render_assistant(msg, opts["technical"], client, stream=True)
     history.append(msg)

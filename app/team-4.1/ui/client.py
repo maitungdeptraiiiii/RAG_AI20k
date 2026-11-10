@@ -14,6 +14,7 @@ FRIENDLY_ERRORS = {
     "llm_error": "Dịch vụ sinh câu trả lời đang bận, vui lòng thử lại",
     "retrieval_error": "Dịch vụ tìm kiếm đang bận, vui lòng thử lại",
     "internal": "Hệ thống gặp lỗi, vui lòng thử lại sau",
+    "not_permitted": "Thao tác chưa được cho phép hoặc liên kết đã hết hiệu lực",
 }
 
 
@@ -93,10 +94,29 @@ class ApiClient:
         doc_ids: list[str] | None,
         model: str | None = None,
         model_year: int | None = None,
+        *,
+        session_id: str | None = None,
+        request_id: str | None = None,
+        history: list[dict] | None = None,
     ) -> dict:
         body: dict[str, Any] = {"question": question, "method": method, "top_k": top_k}
         body.update(_filters_payload(doc_ids, model, model_year))
+        for key, value in (
+            ("session_id", session_id),
+            ("request_id", request_id),
+            ("history", history),
+        ):
+            if value is not None:
+                body[key] = value
         return self._request("POST", "/chat", json=body)
+
+    def set_contact(self, review_id: str, token: str, contact: dict) -> dict:
+        return self._request(
+            "POST",
+            f"/reviews/{review_id}/contact",
+            json=contact,
+            headers={"X-Contact-Token": token},
+        )
 
     def ingest(self, filename: str, content: bytes, fields: dict[str, str]) -> dict:
         files = {"file": (filename, content)}

@@ -13,6 +13,7 @@ from src.domain.documents import DocumentWriteResult
 from src.domain.figures import (
     FIGURE_CHUNKER,
     GENERATED_PREFIX,
+    NO_VLM,
     Callout,
     Figure,
     FigureDescription,
@@ -26,8 +27,11 @@ from src.ingestion.figures import (
     FigureProcessor,
     description_schema,
     find_regions,
+    legend_after,
     match_callouts,
+    page_rows,
     read_legend,
+    step_caption_row,
 )
 from src.ingestion.icons import (
     _distinct_words,
@@ -192,6 +196,92 @@ def test_ingest_keeps_image_and_separates_generated_chunk(tmp_path, figure_pdf, 
     figure = store.write.call_args.kwargs["figures"][0]
     assert figure.status == "draft"
     assert (tmp_path / "processed" / figure.image_path).stat().st_size > 0
+
+
+def test_skip_figures_keeps_config_hash_and_calls_no_vlm(tmp_path, figure_pdf, make_document):
+    store, describer = fake_store(), FakeDescriber()
+    chunker = FixedSizeChunker(figure_processing="test")
+    pipeline = IngestionPipeline(store, chunker, figures=processor(tmp_path, store, describer))
+    result = pipeline.ingest(figure_pdf, make_document(figure_pdf), describe_figures=False)
+    assert describer.calls == []
+    assert {c.chunker for c in result.chunks} == {"fixed"}
+    assert {c.chunk_config_hash for c in result.chunks} == {chunker.config_hash()}
+    # Hình và chú giải vẫn được lưu để trích dẫn theo số, không có mô tả VLM
+    (figure,) = store.write.call_args.kwargs["figures"]
+    assert (figure.vlm_model, figure.description.description_vi) == (NO_VLM, "")
+    assert [(c.label, c.text) for c in figure.callouts] == [("A", "Synthetic warning light")]
+    assert (tmp_path / "processed" / figure.image_path).stat().st_size > 0
+
+
+def _legend_pdf(*pages: str) -> pymupdf.Document:
+    pdf = pymupdf.open()
+    for text in pages:
+        page = pdf.new_page()
+        for i, line in enumerate(text.splitlines()):
+            page.insert_text((50, 60 + 14 * i), line, fontname="helv")
+    return pdf
+
+
+def test_read_legend_two_line_format_skips_page_numbers():
+    pdf = _legend_pdf("1\nKhu vuc khoang lai\n1\nCong tac an toan\n2\nCong tac cua so\n3.\nGuong")
+    assert read_legend(pdf, 1) == {"1": "Cong tac an toan", "2": "Cong tac cua so", "3": "Guong"}
+
+
+def test_read_legend_ignores_numbered_steps_and_broken_runs():
+    steps = "1. Bat cong tac khoi dong.\n2. Dam bao luoi gat khong bi dong bang.\n3. Nhan can gat."
+    assert read_legend(_legend_pdf(steps), 1) == {}
+    assert read_legend(_legend_pdf("2. Den pha\n3. Coi\nA. Den canh bao"), 1) == {
+        "A": "Den canh bao"
+    }
+
+
+def test_labels_in_bitmap_take_page_legend_with_flag():
+    region = pymupdf.Rect(0, 0, 100, 100)
+    callouts, issues = match_callouts([], {}, region, page_legend={"1": "Cong tac", "2": "Coi"})
+    assert [(c.label, c.text) for c in callouts] == [("1", "Cong tac"), ("2", "Coi")]
+    assert issues == ["callouts_from_page_legend"]
+    assert match_callouts([], {"1": "Cong tac"}, region) == ([], [])
+
+
+def _row(x0, y0, text, x1=None):
+    return (pymupdf.Rect(x0, y0, x1 or x0 + 150, y0 + 10), text)
+
+
+def test_page_rows_merges_label_and_text_on_same_row():
+    pdf = pymupdf.open()
+    page = pdf.new_page()
+    page.insert_text((50, 102), "1", fontname="helv")  # Nhãn lệch 2pt so với chữ, như sổ President
+    page.insert_text((65, 100), "Cong tac an toan", fontname="helv")
+    page.insert_text((300, 100), "Cot ben phai", fontname="helv")
+    assert [text for _, text in page_rows(page)] == ["1 Cong tac an toan", "Cot ben phai"]
+
+
+def test_step_caption_is_numbered_line_right_above_figure_in_same_column():
+    region = pymupdf.Rect(270, 70, 500, 190)
+    rows = [_row(40, 55, "1. Cot trai"), _row(270, 30, "Tieu de"), _row(270, 55, "■ 2. Mo nap")]
+    assert step_caption_row(rows, region) == 2
+    assert step_caption_row([_row(270, 55, "Tam giac canh bao")], region) is None
+    assert step_caption_row([_row(270, 10, "1. Qua xa")], region) is None
+
+
+def test_legend_after_follows_reading_order_across_pages():
+    # Trang 1: hình ở cuối cột phải. Trang 2: chú giải ở đầu trang rồi tới một hình khác
+    width = 540
+    first = pymupdf.Rect(270, 220, 490, 330)
+    legend = [_row(45, 45, "1 Den phanh"), _row(45, 55, "2 Den lui")]
+    second = pymupdf.Rect(45, 210, 265, 330)
+    next_page = ([*legend, _row(45, 335, "Diem nang xe")], [second])
+    assert legend_after([], [first], first, width, next_page) == {
+        "1": "Den phanh",
+        "2": "Den lui",
+    }
+    # Chú giải đứng trước hình thuộc hình trước đó, không thuộc hình này
+    assert legend_after(*next_page, second, width) == {}
+    # Chú giải sau hình kế tiếp không thuộc hình đứng trước
+    above, below = pymupdf.Rect(40, 50, 260, 150), pymupdf.Rect(40, 160, 260, 250)
+    rows = [_row(40, 260, "1 Coi"), _row(40, 270, "2 Den")]
+    assert legend_after(rows, [above, below], above, width) == {}
+    assert legend_after(rows, [above, below], below, width) == {"1": "Coi", "2": "Den"}
 
 
 def test_second_ingest_uses_cache_and_produces_identical_chunks(

@@ -42,12 +42,23 @@ class Settings(BaseSettings):
     # Địa chỉ API mà UI gọi.
     api_base_url: str = "http://localhost:8000/api/v1"
     max_upload_mb: int = Field(default=25, ge=1)
+    admin_api_keys: SecretStr = SecretStr("")
 
 
 @lru_cache
 def get_settings() -> Settings:
     """Settings dùng chung toàn app; đọc .env một lần."""
     return Settings()
+
+
+class RerankConfig(BaseModel):
+    """Mục `retrieval.rerank`: xếp lại ứng viên trước khi trả lời (/chat, scripts.ask, agent)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    backend: Literal["openrouter", "jev"] = "openrouter"  # jev: TypeSafe Jev, giữ để eval
+    model: str = "mongodb/rerank-3"  # jev: typesafe/jev-1.14
+    candidates: int = Field(default=20, ge=1, le=100)  # Số ứng viên đưa vào reranker
 
 
 class RetrievalConfig(BaseModel):
@@ -59,12 +70,19 @@ class RetrievalConfig(BaseModel):
     methods: list[RetrievalMethod] = Field(default=["bm25", "dense", "hybrid_rrf"])
     rrf_k: int = Field(default=60, ge=1)
     candidates: int = Field(default=50, ge=1)  # Top mỗi method trước khi fusion (contract mục 4)
+    rerank: RerankConfig | None = None  # None: không rerank
 
     @model_validator(mode="after")
     def _check_candidates(self) -> RetrievalConfig:
         # Ít candidates hơn top_k thì hybrid trả thiếu kết quả dù corpus đủ chunk khớp
         if self.candidates < self.top_k:
             raise ValueError(f"candidates ({self.candidates}) phải >= top_k ({self.top_k})")
+        # Hybrid trả tối đa `candidates` mỗi method: rerank xin nhiều hơn thì nhận thiếu ứng viên
+        if self.rerank is not None and self.rerank.candidates > self.candidates:
+            raise ValueError(
+                f"rerank.candidates ({self.rerank.candidates}) "
+                f"phải <= candidates ({self.candidates})"
+            )
         return self
 
 
@@ -133,8 +151,60 @@ class GenerationConfig(BaseModel):
     max_context_chunks: int = Field(default=5, ge=1)
 
 
+class AgentConfig(BaseModel):
+    """Mục `agent` trong configs/*.yaml (docs/design/AGENT-TOOLS.md §2.3)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    prompt: Path = Path("prompts/agent.v4.md")  # Tương đối theo thư mục file config
+    max_steps: int = Field(default=6, ge=1)  # Số lượt gọi LLM, kể cả lượt cuối không có tool
+    max_tool_calls: int = Field(default=8, ge=1)
+    max_same_call: int = Field(default=2, ge=1)  # Cùng tool + cùng input quá số này → chặn
+    top_k: int = Field(default=5, ge=1, le=8)  # Số chunk mỗi lần search_docs
+    max_history_turns: int = Field(default=6, ge=0)
+
+
+def load_agent_config(path: Path) -> AgentConfig:
+    with path.open(encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
+    config = AgentConfig.model_validate(data.get("agent") or {})
+    return config.model_copy(update={"prompt": path.parent / config.prompt})
+
+
 def load_generation_config(path: Path) -> GenerationConfig:
     with path.open(encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
     config = GenerationConfig.model_validate(data.get("generation") or {})
+    return config.model_copy(update={"prompt": path.parent / config.prompt})
+
+
+class ToolAgentConfig(BaseModel):
+    """Mục `tool_agent` trong configs/*.yaml: agent chín tool (src/agent/tool_loop.py)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    prompt: Path = Path("prompts/tool_agent.v1.md")
+    max_steps: int = Field(default=6, ge=1, le=20)
+    max_tool_calls: int = Field(default=8, ge=1, le=30)
+    max_same_call: int = Field(default=2, ge=1, le=5)
+    tool_timeout_s: float = Field(default=10, gt=0, le=60)
+    total_timeout_s: float = Field(default=45, gt=0, le=120)
+    max_total_tokens: int = Field(default=24000, ge=100)
+    max_output_tokens: int = Field(default=1500, ge=100, le=8000)
+    max_cost_usd: float | None = Field(default=None, gt=0)
+    input_usd_per_million: float | None = Field(default=None, ge=0)
+    output_usd_per_million: float | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def cost(self):
+        if self.max_cost_usd is not None and (
+            self.input_usd_per_million is None or self.output_usd_per_million is None
+        ):
+            raise ValueError("USD budget cần cấu hình giá input/output của model")
+        return self
+
+
+def load_tool_agent_config(path: Path) -> ToolAgentConfig:
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    config = ToolAgentConfig.model_validate(data.get("tool_agent") or {})
     return config.model_copy(update={"prompt": path.parent / config.prompt})

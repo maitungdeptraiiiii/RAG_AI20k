@@ -4,6 +4,11 @@
 
 **Status:** `Proposed` · Ngày: 2026-11-09 · Triển khai: tuần 4
 
+**Hiện trạng:** đã triển khai chín backend và agent loop trên `feat/team-4.1/w02-agents-tools`.
+[Báo cáo implementation](../AGENT-TOOLS-IMPLEMENTATION.md) ghi rõ module thực tế, API, cách nạp dữ liệu,
+kiểm thử và các khác biệt so với đặc tả đích bên dưới. Các bảng số liệu sản xuất vẫn cần được duyệt/nạp;
+không có dữ liệu thì tool trả `no_data` hoặc hỏi bổ sung.
+
 ---
 
 ## 1. Nguyên tắc

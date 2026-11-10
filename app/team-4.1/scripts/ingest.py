@@ -65,6 +65,12 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Apply metadata corrections to existing documents and all their chunk configs",
     )
+    parser.add_argument(
+        "--skip-figures",
+        action="store_true",
+        help="Không gọi VLM mô tả hình cho lượt này (giữ chunk config hash); ghi lại lựa chọn này "
+        "trong manifest để ingest lại cho cùng kết quả",
+    )
     parser.add_argument("--env-file", type=Path, default=APP_DIR / ".env")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--data-dir", type=Path)
@@ -107,7 +113,12 @@ def run(args: argparse.Namespace) -> int:
         # Chỉ dựng pipeline khi có file: --export-only không cần LLM_API_KEY
         pipeline = build_ingestion(settings, store, make_llm) if inputs else None
         for path, document in inputs:
-            result = pipeline.ingest(path, document, update_metadata=args.update_metadata)
+            result = pipeline.ingest(
+                path,
+                document,
+                update_metadata=args.update_metadata,
+                describe_figures=not args.skip_figures,
+            )
             print(
                 json.dumps(
                     {

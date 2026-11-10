@@ -28,7 +28,9 @@ class StructuredChunker(FixedSizeChunker):
 
     def configuration(self) -> dict[str, str | int]:
         return super().configuration() | {
-            "processing_version": "pymupdf-repeated-margins-om-orphan-heading-markdown-blocks-v7",
+            "processing_version": (
+                "pymupdf-repeated-margins-om-orphan-heading-markdown-blocks-pii-v8"
+            ),
             "boundary": "page_and_block",
         }
 

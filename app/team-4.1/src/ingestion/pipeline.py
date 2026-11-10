@@ -1,9 +1,12 @@
 """Ingestion service shared by CLI and API; indexing is a separate post-commit step."""
 
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from src.domain.documents import Chunk, Document, WriteStatus
+from src.core.privacy import mask_counted
+from src.domain.documents import Chunk, Document, PageText, WriteStatus
+from src.domain.figures import Figure, Icon
 from src.domain.ports import Chunker, DocumentStore, Parser
 from src.ingestion.errors import IngestionError, UnsupportedFormatError
 from src.ingestion.figures import FigureProcessor
@@ -20,6 +23,58 @@ class IngestionResult:
     status: WriteStatus
     warnings: list[str] = field(default_factory=list)
     metadata_updated: bool = False
+
+
+def _mask_page(page: PageText, counts: Counter[str]) -> PageText:
+    """Chỉ đếm trên `text`; `blocks` và `section_path` lặp lại nội dung đó nên không đếm lại."""
+    repeated: Counter[str] = Counter()
+    blocks = [
+        block.model_copy(
+            update={
+                "header": mask_counted(block.header, repeated),
+                "rows": [mask_counted(row, repeated) for row in block.rows],
+            }
+        )
+        for block in page.blocks
+    ]
+    return page.model_copy(
+        update={
+            "text": mask_counted(page.text, counts),
+            "section_path": [mask_counted(heading, repeated) for heading in page.section_path],
+            "blocks": blocks,
+        }
+    )
+
+
+def _mask_figure(figure: Figure, counts: Counter[str]) -> Figure:
+    """Chỉ mask trường chữ; ID, hash, đường dẫn giữ nguyên vì mẫu số có thể khớp nhầm."""
+    description = figure.description
+    return figure.model_copy(
+        update={
+            "callouts": [
+                c.model_copy(update={"text": mask_counted(c.text, counts)}) for c in figure.callouts
+            ],
+            "description": description.model_copy(
+                update={
+                    "description_vi": mask_counted(description.description_vi, counts),
+                    "text_in_image": mask_counted(description.text_in_image, counts),
+                    "callout_positions": [
+                        p.model_copy(update={"position_vi": mask_counted(p.position_vi, counts)})
+                        for p in description.callout_positions
+                    ],
+                }
+            ),
+        }
+    )
+
+
+def _mask_icon(icon: Icon, counts: Counter[str]) -> Icon:
+    return icon.model_copy(
+        update={
+            "name_vi": mask_counted(icon.name_vi, counts),
+            "description_vi": mask_counted(icon.description_vi, counts),
+        }
+    )
 
 
 class IngestionPipeline:
@@ -51,6 +106,9 @@ class IngestionPipeline:
         if parser is None:
             raise UnsupportedFormatError(f"No parser for {document.format}")
         parsed = parser.parse(path, document)
+        # Mask trước khi chunk: số bị cắt ở ranh giới chunk sẽ lọt nếu mask từng chunk
+        counts: Counter[str] = Counter()
+        parsed = parsed.model_copy(update={"pages": [_mask_page(p, counts) for p in parsed.pages]})
         warnings = validate_parsed(parsed)
         if document.format == "markdown" and any(p.section_id == "~intro" for p in parsed.pages):
             warnings.append(
@@ -71,6 +129,15 @@ class IngestionPipeline:
             if self.figures
             else ([], [], [])
         )
+        # Mô tả VLM và chữ trong hình/bảng icon không đi qua parser nên mask riêng
+        figures = [_mask_figure(f, counts) for f in figures]
+        figure_chunks = [
+            c.model_copy(update={"text": mask_counted(c.text, counts)}) for c in figure_chunks
+        ]
+        icons = [_mask_icon(i, counts) for i in icons]
+        if counts:
+            summary = ", ".join(f"{label}={n}" for label, n in sorted(counts.items()))
+            warnings.append(f"Masked PII: {summary}")
         written = self.store.write(
             document,
             chunks + figure_chunks,

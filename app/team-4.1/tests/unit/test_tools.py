@@ -416,3 +416,37 @@ def test_reviewed_input_types_reject_inconsistent_values():
             extractor_version="v1",
             validity_review_status="rejected",
         )
+
+
+def test_vinfastvn_bundle_keeps_list_price_only_and_dates_from_page():
+    from scripts.ingest_tool_data import vinfastvn_bundle
+    from src.domain.documents import Document
+
+    doc = Document(
+        doc_id="vinfastvn-vinfast-vf-3",
+        title="VF 3",
+        source_uri="https://vinfastvn.vn/vinfast-vf-3/",
+        format="markdown",
+        doc_type="vehicle_profile",
+        model="VF 3",
+        checksum_sha256="a" * 64,
+        retrieved_at="2026-11-06T12:00:00+07:00",
+    )
+    page = {
+        "retrieved_at": "2026-11-06T12:00:00+07:00",
+        "page_date_modified": "2026-10-10T08:00:00+07:00",
+        "price_notes": ["Giá trên đã bao gồm VAT"],
+        "prices": [
+            {"version": "VinFast VF3 Eco", "list_price": "285.000.000 VND", "promo_price": "1"},
+            {"version": "VinFast VF3 Plus", "list_price": "", "promo_price": "2"},
+        ],
+    }
+    bundle = vinfastvn_bundle(doc, page)
+    assert [v.version_key for v in bundle.vehicle_versions] == ["vinfast-vf3-eco"]
+    price = bundle.prices[0]
+    assert (price.list_price_vnd, price.vat_included, str(price.valid_from)) == (
+        285000000,
+        True,
+        "2026-10-10",
+    )
+    assert bundle.reviewed_by == "auto:vinfastvn-prices-v1"

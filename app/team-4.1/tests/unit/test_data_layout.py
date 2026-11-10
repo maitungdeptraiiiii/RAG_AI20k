@@ -13,9 +13,8 @@ def test_raw_sources_and_processed_inputs_use_the_same_resolver(tmp_path):
     assert artifact_path(raw, "manual", "html", "manual") == (
         tmp_path / "processed/manuals/html/manual.html"
     )
-    assert artifact_path(raw, "warranty", "markdown", "warranty_policy") == (
-        tmp_path / "processed/warranty/markdown/warranty.md"
-    )
+    # Markdown chính sách bảo hành chung lưu tay ở raw/ (shared-policies.yaml)
+    assert artifact_path(raw, "warranty", "markdown", "warranty_policy") == raw / "warranty.md"
 
 
 def seed(root: Path, name: str, content: bytes) -> Path:

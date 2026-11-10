@@ -37,8 +37,6 @@ def artifact_path(
         return raw_dir.parent / "processed" / "manuals" / kind / filename
     if file_format == "pdf" and doc_type == "warranty_policy":
         return raw_dir / "warranty" / filename
-    if file_format == "markdown" and doc_type == "warranty_policy":
-        return raw_dir.parent / "processed" / "warranty" / "markdown" / filename
     if file_format == "pdf" and doc_type == "sales_policy":
         return raw_dir / "sale-policies" / filename
     return raw_dir / filename

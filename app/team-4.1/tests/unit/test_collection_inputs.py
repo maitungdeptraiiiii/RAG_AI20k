@@ -28,7 +28,7 @@ def no_network(monkeypatch):
     [
         ("spec_sheet", "pdf", "raw/brochures/local-document.pdf"),
         ("manual", "pdf", "raw/manuals/pdf/local-document.pdf"),
-        ("manual", "markdown", "raw/manuals/html/local-document.md"),
+        ("manual", "markdown", "processed/manuals/markdown/local-document.md"),
         ("warranty_policy", "pdf", "raw/warranty/local-document.pdf"),
         ("sales_policy", "pdf", "raw/sale-policies/local-document.pdf"),
     ],

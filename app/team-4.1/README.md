@@ -59,7 +59,7 @@ app/team-4.1/
 │       ├── routes/             # chat.py, ingest.py
 │       └── schemas/            # Request/response Pydantic (tách khỏi domain)
 ├── scripts/
-│   ├── scrape.py               # CLI thu thập 5 nhóm
+│   ├── scrape.py               # CLI thu thập 6 nhóm
 │   ├── ingest.py               # Ghép adapter file local với pipeline
 │   └── scape/
 │       ├── inputs.py           # Catalog → (Path, Document), chỉ đọc local
@@ -68,6 +68,7 @@ app/team-4.1/
 │       │   ├── catalog.py
 │       │   └── paths.py
 │       ├── locators.py         # Địa điểm VinFast
+│       ├── vinfastvn.py        # Trang xe của nguồn phân phối, xuất file để đối chiếu
 │       ├── brochures.py
 │       ├── manuals/            # cli.py, api.py, discovery.py, pdf.py, html.py, storage.py
 │       ├── warranty/           # cli.py, schema.py, discovery.py, download.py
@@ -159,6 +160,11 @@ nằm trong `scripts/scape/`:
 
 ```bash
 python -m scripts.scrape --help
+python -m scripts.scrape vinfastvn --help
+python -m scripts.scrape vinfastvn --list-urls
+python -m scripts.scrape vinfastvn
+python -m scripts.scrape vinfastvn https://vinfastvn.vn/vinfast-vf-3/
+python -m scripts.scrape vinfastvn --skip-images
 python -m scripts.scrape locators --help
 python -m scripts.scrape locators --city hanoi hcmc
 python -m scripts.scrape locators --input ../../data/team-4.1/raw/vinfast_locators/vinfast-locators-2540.json --out ../../data/team-4.1/processed/vinfast_locators
@@ -167,14 +173,51 @@ python -m scripts.scrape locators --input ../../data/team-4.1/raw/vinfast_locato
 `locators` xuất CSV/JSON theo nhóm địa điểm và provenance. Mặc định raw và kết quả nằm
 trong `DATA_DIR/raw/` và `DATA_DIR/processed/`. Thu thập xong chưa tự ingest.
 
-Chỉ thu thập nguồn chính thức (kênh của hãng). Trang phân phối vinfastvn.vn đã bị bỏ
-vì không phải kênh của hãng và có số liệu mâu thuẫn nội bộ; giá lấy từ thông báo giá,
-thông số từ brochure ([ARCHITECTURE §10](docs/ARCHITECTURE.md#10-rủi-ro-và-câu-hỏi-mở)).
+`vinfastvn` được khôi phục để thu thập thông tin trang xe phục vụ đối chiếu.
+Kiểm kê nguồn, xử lý, artifact và phần còn thiếu trước ingest:
+[VINFASTVN-WORKFLOW](docs/VINFASTVN-WORKFLOW.md).
+Không truyền URL sẽ tự lấy danh sách từ WooCommerce Store API và crawl từng trang;
+`--list-urls` chỉ lấy danh sách. Script kiểm tra robots.txt và nghỉ 2 giây giữa
+các trang. Nội dung gồm giá và điều kiện, khuyến mại, màu xe, tổng quan, nội thất,
+ngoại thất, an toàn, vận hành, thông số và gallery ảnh. Màu giữ nhãn nguồn, mã hiển thị
+hex, mã màu nếu nguồn ghi rõ, nhóm/phụ phí, ảnh mẫu màu và ảnh xe theo `data-index`;
+không suy đoán mã sơn từ tên file. Bảng xuất thành lưới Markdown/JSON và giữ HTML
+với `rowspan`/`colspan` trong `tables_html` để đối chiếu.
+
+Mỗi trang giữ HTML gốc trong `DATA_DIR/raw/vinfastvn/`, JSON/Markdown trích xuất trong
+`DATA_DIR/processed/vinfastvn/<slug>/`. `--out PATH` đổi thư mục processed.
+JSON có URL, ngày tải, checksum HTML và `official_vinfast_domain: false`.
+Ảnh ở mọi mục, gallery và mẫu màu được tải mặc định về
+`DATA_DIR/raw/vinfastvn/images/<slug>/`. Collector ưu tiên ảnh gốc/ảnh lớn nhất
+trong `srcset`, giữ URL, alt, các kích thước và checksum/file local trong `images`.
+Markdown tham chiếu URL nguồn; ảnh thông số/bảng dạng ảnh được giữ nguyên, chưa OCR.
+`--skip-images` chỉ lưu URL ảnh; `--data-dir PATH` đổi cả raw lẫn processed.
+`processed/vinfastvn/crawl-report.json` được cập nhật sau mỗi xe, ghi số bảng,
+màu, ảnh, lỗi tải và các mục không có nội dung trên nguồn. Nếu một trang/ảnh lỗi,
+collector vẫn xử lý phần còn lại, trả exit code 1 và ghi rõ `error`/`partial`.
+Collector đăng ký ứng viên trong `manifest/vinfastvn.yaml`, dùng checksum Markdown;
+HTML có sidecar riêng để giữ checksum và ngày tải nguồn. Collector chưa ghi DB.
+Nguồn này là trang phân phối; giá và thông số cần đối chiếu nguồn chính thức.
+Corpus trả lời vẫn theo chính sách nguồn chính thức của
+[ADR 0004](docs/adr/0004-structured-tables-official-only.md).
+
+Chuẩn bị chung cho tất cả luồng sau khi thu thập:
+
+```bash
+.venv/bin/python -m scripts.prepare_ingest
+```
+
+Đầu ra `data/team-4.1/processed/ingest_ready/` gồm `documents.yaml`,
+`review_candidates.yaml`, `plan.yaml`, `REPORT.md` và `report.json`.
+[Contract bàn giao](docs/INGEST-PREPARATION.md) mô tả trạng thái và cách chạy lại.
+[Báo cáo thống kê ngày 10/11/2026](docs/INGEST-READINESS-2026-11-10.md)
+ghi kết quả tải nguồn, kiểm tra kỹ thuật và toàn bộ danh sách bàn giao.
 
 Raw của scraper được chia theo nguồn:
 
 ```text
 data/team-4.1/raw/
+├── vinfastvn/          # HTML/ảnh gốc; Markdown/JSON ở processed/vinfastvn/
 └── vinfast_locators/   # JSON gốc tải từ CDN địa điểm VinFast
 ```
 

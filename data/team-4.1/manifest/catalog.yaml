@@ -183,7 +183,7 @@ sources:
         pages: 104
         local_file: raw/manuals/pdf/eb-10-2021-423fe099.pdf
         status: reviewed
-      # 20 tài liệu hướng dẫn sử dụng lấy từ API HTML; bản Markdown ở raw/manuals/html/.
+      # 20 tài liệu hướng dẫn sử dụng lấy từ API HTML; bản Markdown ở processed/manuals/markdown/.
       - title: Hướng dẫn sử dụng VinFast EB 8 (mục 2025, HTML)
         doc_id: eb-8-2025-461b1cbe
         url: https://omapi.vinfastauto.com/fe/v1/menu?carModel=EB+8&version=2025&lang=vi&country=vn&content=chapter
@@ -193,7 +193,7 @@ sources:
         content_types:
         - manual
         sections: 74
-        extracted_file: raw/manuals/html/eb-8-2025-461b1cbe.md
+        extracted_file: processed/manuals/markdown/eb-8-2025-461b1cbe.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast Herio Green (mục 2026, HTML)
         doc_id: herio-green-2026-bbdb3c21
@@ -204,7 +204,7 @@ sources:
         content_types:
         - manual
         sections: 48
-        extracted_file: raw/manuals/html/herio-green-2026-bbdb3c21.md
+        extracted_file: processed/manuals/markdown/herio-green-2026-bbdb3c21.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast VF5 BCO3 (mục 2026, HTML)
         doc_id: vf5-bco3-2026-f4384f1c
@@ -215,7 +215,7 @@ sources:
         content_types:
         - manual
         sections: 47
-        extracted_file: raw/manuals/html/vf5-bco3-2026-f4384f1c.md
+        extracted_file: processed/manuals/markdown/vf5-bco3-2026-f4384f1c.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast Nerio Green (mục 2026, HTML)
         doc_id: nerio-green-2026-a60cd6b7
@@ -226,7 +226,7 @@ sources:
         content_types:
         - manual
         sections: 46
-        extracted_file: raw/manuals/html/nerio-green-2026-a60cd6b7.md
+        extracted_file: processed/manuals/markdown/nerio-green-2026-a60cd6b7.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast VF e34 (mục 2024, HTML)
         doc_id: vf-e34-2024-ade14de4
@@ -237,7 +237,7 @@ sources:
         content_types:
         - manual
         sections: 48
-        extracted_file: raw/manuals/html/vf-e34-2024-ade14de4.md
+        extracted_file: processed/manuals/markdown/vf-e34-2024-ade14de4.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast LacHong900LX (mục 2026, HTML)
         doc_id: lachong900lx-2026-f5fe296a
@@ -248,7 +248,7 @@ sources:
         content_types:
         - manual
         sections: 50
-        extracted_file: raw/manuals/html/lachong900lx-2026-f5fe296a.md
+        extracted_file: processed/manuals/markdown/lachong900lx-2026-f5fe296a.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast VF6 (mục 2026, HTML)
         doc_id: vf6-2026-9f841fe5
@@ -259,7 +259,7 @@ sources:
         content_types:
         - manual
         sections: 59
-        extracted_file: raw/manuals/html/vf6-2026-9f841fe5.md
+        extracted_file: processed/manuals/markdown/vf6-2026-9f841fe5.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast VF7 (mục 2026, HTML)
         doc_id: vf7-2026-1af0368f
@@ -270,7 +270,7 @@ sources:
         content_types:
         - manual
         sections: 59
-        extracted_file: raw/manuals/html/vf7-2026-1af0368f.md
+        extracted_file: processed/manuals/markdown/vf7-2026-1af0368f.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast VF5 (mục 2026, HTML)
         doc_id: vf5-2026-35158ee8
@@ -281,7 +281,7 @@ sources:
         content_types:
         - manual
         sections: 51
-        extracted_file: raw/manuals/html/vf5-2026-35158ee8.md
+        extracted_file: processed/manuals/markdown/vf5-2026-35158ee8.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast VF8NP (mục 2026, HTML)
         doc_id: vf8np-2026-651d464f
@@ -292,7 +292,7 @@ sources:
         content_types:
         - manual
         sections: 59
-        extracted_file: raw/manuals/html/vf8np-2026-651d464f.md
+        extracted_file: processed/manuals/markdown/vf8np-2026-651d464f.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast VF9 (mục 2026, HTML)
         doc_id: vf9-2026-b2010b9a
@@ -303,7 +303,7 @@ sources:
         content_types:
         - manual
         sections: 61
-        extracted_file: raw/manuals/html/vf9-2026-b2010b9a.md
+        extracted_file: processed/manuals/markdown/vf9-2026-b2010b9a.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast VF8 (mục 2026, HTML)
         doc_id: vf8-2026-994ff936
@@ -314,7 +314,7 @@ sources:
         content_types:
         - manual
         sections: 56
-        extracted_file: raw/manuals/html/vf8-2026-994ff936.md
+        extracted_file: processed/manuals/markdown/vf8-2026-994ff936.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast Minio Green (mục 2026, HTML)
         doc_id: minio-green-2026-5658d489
@@ -325,7 +325,7 @@ sources:
         content_types:
         - manual
         sections: 42
-        extracted_file: raw/manuals/html/minio-green-2026-5658d489.md
+        extracted_file: processed/manuals/markdown/minio-green-2026-5658d489.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast VF3 (mục 2026, HTML)
         doc_id: vf3-2026-6c18b5f1
@@ -336,7 +336,7 @@ sources:
         content_types:
         - manual
         sections: 45
-        extracted_file: raw/manuals/html/vf3-2026-6c18b5f1.md
+        extracted_file: processed/manuals/markdown/vf3-2026-6c18b5f1.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast VF2 (mục 2026, HTML)
         doc_id: vf2-2026-a9c9c96c
@@ -347,7 +347,7 @@ sources:
         content_types:
         - manual
         sections: 42
-        extracted_file: raw/manuals/html/vf2-2026-a9c9c96c.md
+        extracted_file: processed/manuals/markdown/vf2-2026-a9c9c96c.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast EB 6 (mục 2025, HTML)
         doc_id: eb-6-2025-37544c92
@@ -358,7 +358,7 @@ sources:
         content_types:
         - manual
         sections: 70
-        extracted_file: raw/manuals/html/eb-6-2025-37544c92.md
+        extracted_file: processed/manuals/markdown/eb-6-2025-37544c92.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast Limo Green (mục 2026, HTML)
         doc_id: limo-green-2026-3196d63d
@@ -369,7 +369,7 @@ sources:
         content_types:
         - manual
         sections: 48
-        extracted_file: raw/manuals/html/limo-green-2026-3196d63d.md
+        extracted_file: processed/manuals/markdown/limo-green-2026-3196d63d.md
         status: reviewed
         notes: API không cung cấp nội dung cho 1 mục trong menu; xem manual_survey.yaml.
       - title: Hướng dẫn sử dụng VinFast VF MPV 7 (mục 2026, HTML)
@@ -381,7 +381,7 @@ sources:
         content_types:
         - manual
         sections: 50
-        extracted_file: raw/manuals/html/vf-mpv-7-2026-65986ea7.md
+        extracted_file: processed/manuals/markdown/vf-mpv-7-2026-65986ea7.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast EC VAN (mục 2026, HTML)
         doc_id: ec-van-2026-8893a9eb
@@ -392,7 +392,7 @@ sources:
         content_types:
         - manual
         sections: 37
-        extracted_file: raw/manuals/html/ec-van-2026-8893a9eb.md
+        extracted_file: processed/manuals/markdown/ec-van-2026-8893a9eb.md
         status: reviewed
       - title: Hướng dẫn sử dụng VinFast VF WILD (mục 2026, HTML)
         doc_id: vf-wild-2026-13f04120
@@ -403,7 +403,7 @@ sources:
         content_types:
         - manual
         sections: 50
-        extracted_file: raw/manuals/html/vf-wild-2026-13f04120.md
+        extracted_file: processed/manuals/markdown/vf-wild-2026-13f04120.md
         status: reviewed
     notes: Năm xe là mục chọn trên cổng OM, không suy ra ngày ban hành. Khảo sát và tiến độ theo manual_survey.yaml; tài liệu ingestion theo manuals.yaml.
 
@@ -1080,3 +1080,14 @@ sources:
     check_frequency: weekly
     status: discovered
     notes: Giá hiển thị có thể thay đổi; dùng làm nguồn tham khảo hiện tại, đối chiếu chính sách có ngày hiệu lực.
+
+  - source_id: vinfastvn-cars
+    category: secondary_reference
+    title: Trang xe vinfastvn.vn để đối chiếu
+    entry_url: https://vinfastvn.vn/
+    content_types: [vehicle_profile, price, promotion, specifications, colors]
+    vehicle_scope: [cars]
+    discovery_method: woocommerce_store_api
+    check_frequency: weekly
+    status: collected_for_review
+    notes: Scraper vinfastvn đăng ký Markdown trong vinfastvn.yaml; prepare_ingest giữ riêng ứng viên, chưa đưa vào manifest khách hàng theo ADR 0004.

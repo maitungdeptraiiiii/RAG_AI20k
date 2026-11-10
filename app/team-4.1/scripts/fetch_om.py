@@ -20,6 +20,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from scripts.ingest import _app_path
+from scripts.scape.common.paths import artifact_path
 from src.core.config import get_settings
 from src.ingestion.export import _atomic_write
 
@@ -85,7 +86,7 @@ def main() -> int:
     parser.add_argument("--doc-id", required=True)
     args = parser.parse_args()
     raw = _app_path(get_settings().data_dir) / "raw"
-    cache = raw / args.doc_id
+    cache = raw / "manuals" / "api" / args.doc_id
     cache.mkdir(parents=True, exist_ok=True)
     try:
         menu = _cached(cache / "menu.json", args.car, args.version, args.chapter)
@@ -94,7 +95,9 @@ def main() -> int:
     except (urllib.error.URLError, ValueError) as exc:
         print(f"lỗi tải: {exc}", file=sys.stderr)
         return 1
-    print(f"gộp {bundle(cache, menu, raw / f'{args.doc_id}.html')} mục")
+    output = artifact_path(raw, args.doc_id, "html", "manual")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    print(f"gộp {bundle(cache, menu, output)} mục → {output}")
     return 0
 
 

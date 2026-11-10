@@ -157,7 +157,8 @@ class FigureCitation(BaseModel):
     label: str  # Mã hiển thị, vd. p016-01
     figure_id: str
     doc_id: str
-    pdf_page: int
+    pdf_page: int | None  # Hình PDF
+    section_id: str | None  # Hình sách HTML
     image_path: str  # Tương đối với DATA_DIR/processed
     callout: str
     callout_text: str  # Chú giải đọc bằng code, nội dung nguồn
@@ -554,17 +555,21 @@ class _FigureCatalog:
     """Hình có chú giải theo (doc_id, trang); nhớ mã đã đưa cho LLM để kiểm tra lựa chọn cuối."""
 
     def __init__(self, figures: Sequence[Figure]) -> None:
-        self._by_page: dict[tuple[str, int], list[Figure]] = {}
+        # Hình PDF theo (doc_id, trang); hình sách HTML theo (doc_id, section_id)
+        self._by_place: dict[tuple[str, int | str], list[Figure]] = {}
         for figure in figures:
             # Hình minh họa bước không có số trên hình: không trích theo số
             if figure.callouts and STEP_CAPTION not in figure.callout_issues:
-                self._by_page.setdefault((figure.doc_id, figure.pdf_page), []).append(figure)
+                place = figure.pdf_page if figure.pdf_page is not None else figure.section_id
+                self._by_place.setdefault((figure.doc_id, place), []).append(figure)
         self._offered: dict[str, Figure] = {}
         self._pending: list[str] = []  # Mã hình đã liệt kê, chưa gửi ảnh
 
     def _label(self, figure: Figure) -> str:
-        # figure_id = "<doc_id>#fig-016-01" → "p016-01"; trùng mã giữa hai tài liệu thì thêm doc_id
-        label = "p" + figure.figure_id.rsplit("#fig-", 1)[-1]
+        # "<doc_id>#fig-016-01" → "p016-01"; "<doc_id>#om-1272217-01" → "om-1272217-01";
+        # trùng mã giữa hai tài liệu thì thêm doc_id
+        name = figure.figure_id.rsplit("#", 1)[-1]
+        label = "p" + name.removeprefix("fig-") if name.startswith("fig-") else name
         taken = self._offered.get(label)
         return (
             label
@@ -577,10 +582,17 @@ class _FigureCatalog:
         lines, listed = [], set()
         for n, hit in numbered:
             c = hit.chunk
-            if c.page_start is None:
+            if c.page_start is not None:
+                places = [
+                    (page, f"trang {page}, cùng trang với [{n}]")
+                    for page in range(c.page_start, (c.page_end or c.page_start) + 1)
+                ]
+            elif c.section_id:
+                places = [(c.section_id, f"cùng mục với [{n}]")]
+            else:
                 continue
-            for page in range(c.page_start, c.page_end + 1):
-                for figure in self._by_page.get((c.doc_id, page), []):
+            for place, where in places:
+                for figure in self._by_place.get((c.doc_id, place), []):
                     if figure.figure_id in listed:
                         continue
                     listed.add(figure.figure_id)
@@ -589,7 +601,7 @@ class _FigureCatalog:
                         self._pending.append(label)
                     self._offered[label] = figure
                     legend = "; ".join(f"số {x.label} = {x.text}" for x in figure.callouts)
-                    lines.append(f"- {label} (trang {page}, cùng trang với [{n}]): {legend}")
+                    lines.append(f"- {label} ({where}): {legend}")
         if not lines:
             return ""
         return (
@@ -636,6 +648,7 @@ class _FigureCatalog:
                     figure_id=figure.figure_id,
                     doc_id=figure.doc_id,
                     pdf_page=figure.pdf_page,
+                    section_id=figure.section_id,
                     image_path=figure.image_path,
                     callout=callout.label,
                     callout_text=callout.text,

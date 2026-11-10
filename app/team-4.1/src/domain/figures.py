@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 # Chunk mô tả hình: nhận ra bằng `chunker`, dòng đầu `text` cho LLM và người đọc thấy khi trích dẫn
 FIGURE_CHUNKER = "figure_vlm"
@@ -14,6 +14,8 @@ GENERATED_PREFIX = "[Mô tả do AI sinh, chưa xác minh]"
 NO_VLM = "none"
 
 # Cờ trong `Figure.callout_issues`
+HTML_LEGEND = "callouts_from_html_table"  # Sách HTML: chú giải là bảng ngay sau hình
+BADGE_MISMATCH = "badge_order_mismatch"  # Ảnh số trong bảng không khớp thứ tự dòng: bỏ chú giải
 STEP_CAPTION = "step_caption"  # Cả hình minh họa một bước "N. …", không có số trên hình
 PAGE_LEGEND = "callouts_from_page_legend"  # Số nằm trong ảnh, chú giải lấy theo vị trí chữ
 
@@ -45,10 +47,12 @@ class FigureDescription(_Frozen):
 
 
 class Figure(_Frozen):
-    figure_id: str  # f"{doc_id}#fig-{pdf_page:03d}-{thứ tự:02d}"
+    # PDF: f"{doc_id}#fig-{pdf_page:03d}-{thứ tự:02d}"; HTML: f"{doc_id}#{section_id}-{thứ tự:02d}"
+    figure_id: str
     doc_id: str
-    pdf_page: int = Field(ge=1)
-    bbox: list[float] = Field(min_length=4, max_length=4)  # Point PDF: x0, y0, x1, y1
+    pdf_page: int | None = Field(default=None, ge=1)  # Hình PDF
+    bbox: list[float] | None = Field(default=None, min_length=4, max_length=4)  # Point PDF
+    section_id: str | None = None  # Hình sách HTML: mục chứa hình, khớp `Chunk.section_id`
     image_path: str  # Tương đối với DATA_DIR, ảnh gốc giữ nguyên
     image_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     callouts: list[Callout] = Field(default_factory=list)
@@ -57,6 +61,14 @@ class Figure(_Frozen):
     status: FigureStatus = "draft"
     vlm_model: str
     prompt_version: str
+
+    @model_validator(mode="after")
+    def _one_place(self) -> Figure:
+        if (self.pdf_page is None) == (self.section_id is None):
+            raise ValueError("Figure cần đúng một trong pdf_page hoặc section_id")
+        if self.pdf_page is not None and self.bbox is None:
+            raise ValueError("Hình PDF cần bbox")
+        return self
 
 
 class IconOccurrence(_Frozen):

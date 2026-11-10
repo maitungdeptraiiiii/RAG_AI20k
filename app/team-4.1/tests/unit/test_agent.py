@@ -484,3 +484,28 @@ def test_step_caption_figures_are_not_offered():
     llm = ScriptedLLM(_search({"query": "đèn lốp"}), _final_json("answer", "Đèn [1]."))
     _run_with_figures(llm, [step])
     assert "<figures" not in llm.calls[1]["messages"][-1]["content"]
+
+
+def test_html_figures_are_offered_by_section():
+    from src.agent.loop import FigureRef, _FigureCatalog
+
+    hit = load_retrieved()[0]
+    chunk = hit.chunk.model_copy(
+        update={"page_start": None, "page_end": None, "section_id": "om-5"}
+    )
+    html_hit = hit.model_copy(update={"chunk": chunk})
+    figure = Figure(
+        figure_id=f"{chunk.doc_id}#om-5-01",
+        doc_id=chunk.doc_id,
+        section_id="om-5",
+        image_path="figures/x/om-5-01.png",
+        image_sha256="0" * 64,
+        callouts=[Callout(label="1", text="Cổng sạc")],
+        description=FigureDescription(description_vi=""),
+        vlm_model=NO_VLM,
+        prompt_version=NO_VLM,
+    )
+    catalog = _FigureCatalog([figure])
+    assert "- om-5-01 (cùng mục với [3]): số 1 = Cổng sạc" in catalog.offer([(3, html_hit)])
+    (cited,) = catalog.resolve([FigureRef(figure="om-5-01", callout="1")])
+    assert (cited.section_id, cited.pdf_page, cited.callout_text) == ("om-5", None, "Cổng sạc")

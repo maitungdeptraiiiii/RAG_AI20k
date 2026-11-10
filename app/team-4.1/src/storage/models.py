@@ -120,8 +120,9 @@ figures = Table(
     metadata,
     Column("figure_id", Text, primary_key=True),
     Column("doc_id", Text, ForeignKey("documents.doc_id", ondelete="CASCADE"), nullable=False),
-    Column("pdf_page", Integer, nullable=False),
-    Column("bbox", ARRAY(Float), nullable=False),
+    Column("pdf_page", Integer),  # Hình PDF; hình sách HTML dùng section_id
+    Column("bbox", ARRAY(Float)),
+    Column("section_id", Text),
     Column("image_path", Text, nullable=False),
     Column("image_sha256", CHAR(64), nullable=False),
     Column("callouts", JSONB, nullable=False),

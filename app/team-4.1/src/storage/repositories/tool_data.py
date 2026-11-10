@@ -30,7 +30,8 @@ def official_uri(uri: str, *, government: bool = False) -> bool:
         return False
     if government:
         return host.endswith(".gov.vn")
-    return host == "vinfastauto.com" or host.endswith(".vinfastauto.com")
+    # vinfastvn.vn (đại lý) được team chấp nhận như nguồn chính thức cho giá và thông số
+    return host in ("vinfastauto.com", "vinfastvn.vn") or host.endswith(".vinfastauto.com")
 
 
 class ToolDataStore:

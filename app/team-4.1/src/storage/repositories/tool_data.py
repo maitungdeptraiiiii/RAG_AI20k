@@ -11,6 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from src.domain.documents import Chunk
+from src.domain.sources import is_vinfast_url
 from src.domain.structured import FACT_MODELS, ReviewedBundle, ToolDataset
 from src.domain.tools import ToolFailure
 from src.storage import tool_models as tm
@@ -31,7 +32,7 @@ def official_uri(uri: str, *, government: bool = False) -> bool:
     if government:
         return host.endswith(".gov.vn")
     # vinfastvn.vn (đại lý) được team chấp nhận như nguồn chính thức cho giá và thông số
-    return host in ("vinfastauto.com", "vinfastvn.vn") or host.endswith(".vinfastauto.com")
+    return is_vinfast_url(uri) or host == "vinfastvn.vn"
 
 
 class ToolDataStore:

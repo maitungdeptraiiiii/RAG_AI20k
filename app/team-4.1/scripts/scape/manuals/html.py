@@ -146,7 +146,7 @@ def collect(
     model = item["model_name"]
     year = int(item["year"])
     key = document_id(item)
-    raw_path = data_dir / "processed/manuals/cache" / key
+    raw_path = data_dir / "raw/manuals/api" / key
     sections_path = raw_path / "sections"
     output_path = manual_path(data_dir, item)
     menu_url = api.menu_url(model, year)
@@ -166,12 +166,16 @@ def collect(
     try:
         expected = previous.get("checksum_sha256") if previous else None
         migrate_artifact(data_dir / "derived/manuals" / f"{key}.md", output_path, expected)
+        migrate_artifact(data_dir / "raw/manuals/html" / f"{key}.md", output_path, expected)
         if output_path.is_file() and expected and checksum_file(output_path) != expected:
             raise ValueError("Local Markdown checksum differs from manifest")
-        old_cache = data_dir / "raw/manuals-html" / key
-        if old_cache.is_dir() and not raw_path.exists():
-            raw_path.parent.mkdir(parents=True, exist_ok=True)
-            old_cache.replace(raw_path)
+        for old_cache in (
+            data_dir / "processed/manuals/cache" / key,
+            data_dir / "raw/manuals-html" / key,
+        ):
+            if old_cache.is_dir() and not raw_path.exists():
+                raw_path.parent.mkdir(parents=True, exist_ok=True)
+                old_cache.replace(raw_path)
         menu = api.request_json(menu_url, limiter)
         atomic_json(
             raw_path / "menu.json",
@@ -286,7 +290,22 @@ def collect(
         markdown = "\n".join(parts).encode("utf-8")
         checksum = hashlib.sha256(markdown).hexdigest()
         if expected and checksum != expected:
-            raise ValueError("Manual content changed; register a new document version")
+            candidate_path = (
+                data_dir / "processed/manuals/review" / key / checksum / "candidate.md"
+            )
+            atomic_bytes(candidate_path, markdown)
+            result.update(
+                status="error",
+                error_code="artifact_checksum_mismatch",
+                error="Rendered Markdown checksum differs from registered artifact; "
+                "review candidate before registering a new document version",
+                expected_checksum_sha256=expected,
+                candidate_checksum_sha256=checksum,
+                candidate_path=str(candidate_path.relative_to(data_dir)),
+                candidate_bytes=len(markdown),
+            )
+            atomic_json(candidate_path.with_name("comparison.json"), result)
+            return result
         if not output_path.is_file() or checksum_file(output_path) != checksum:
             atomic_bytes(output_path, markdown)
         result.update(

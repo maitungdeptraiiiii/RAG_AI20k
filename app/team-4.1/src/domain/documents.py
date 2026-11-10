@@ -9,7 +9,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-CONTRACT_VERSION = "2.2"
+CONTRACT_VERSION = "2.3"
 
 DOC_ID_PATTERN = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
 CHUNK_ID_PATTERN = r"^[a-z0-9-]+#[0-9a-f]{8}#\d{5}$"
@@ -21,6 +21,7 @@ class _Frozen(BaseModel):
 
 
 class DocType(StrEnum):
+    VEHICLE_PROFILE = "vehicle_profile"
     MANUAL = "manual"
     WARRANTY_POLICY = "warranty_policy"
     SALES_POLICY = "sales_policy"

@@ -443,6 +443,7 @@ discovery:
       bytes: 342301
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20261013_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-10.2026.pdf
     sales-2026-thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinf-b4a57a88e1:
       occurrences:
       - vehicle_group: cars
@@ -454,6 +455,7 @@ discovery:
       bytes: 432193
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026_0.pdf
     sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-916e630a3d:
       occurrences:
       - vehicle_group: cars
@@ -465,6 +467,7 @@ discovery:
       bytes: 342815
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260930_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-09.2026_0.pdf
     sales-2026-thong-bao-chinh-sach-khach-hang-than-thiet-vi-bf24bc1508:
       occurrences:
       - vehicle_group: cars
@@ -476,6 +479,7 @@ discovery:
       bytes: 325454
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260904_thong-bao-chinh-sach-khach-hang-than-thiet-vinclub-thang-09.2026.pdf
     sales-2026-thong-bao-chinh-sach-uu-ai-sac-pin-cho-cac-do-0f34b78655:
       occurrences:
       - vehicle_group: cars
@@ -487,6 +491,7 @@ discovery:
       bytes: 334475
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-uu-dai-sac-pin-cac-dong-xe-o-to-dien-vinfast-thang-09.2026.pdf
     sales-2026-thong-bao-chinh-sach-khach-hang-than-thiet-vi-d28142778a:
       occurrences:
       - vehicle_group: cars
@@ -498,6 +503,7 @@ discovery:
       bytes: 327366
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260801_thong-bao-cs-khach-hang-than-thiet-vinclub-thang-08.2026.pdf
     sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-39d07131ec:
       occurrences:
       - vehicle_group: cars
@@ -509,6 +515,7 @@ discovery:
       bytes: 313100
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260805_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-08.2026_0.pdf
     sales-2026-thong-bao-chinh-sach-ban-hang-cho-cac-dong-xe-a15e3c1799:
       occurrences:
       - vehicle_group: cars
@@ -520,6 +527,7 @@ discovery:
       bytes: 287050
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260718_thong-bao-chinh-sach-ban-hang-cho-cac-dong-xe-dien-vinfast-da-dung-san-xuat-thang-07.2026.pdf
     sales-2026-thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinf-3f69ca713b:
       occurrences:
       - vehicle_group: cars
@@ -531,6 +539,7 @@ discovery:
       bytes: 400901
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/202607015_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-07.2026_0.pdf
     sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-53039682d1:
       occurrences:
       - vehicle_group: cars
@@ -542,6 +551,7 @@ discovery:
       bytes: 352932
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260718_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-07.2026_1.pdf
     sales-2026-thong-bao-chinh-sach-gia-ban-phan-mem-vf-esto-c0a398fda7:
       occurrences:
       - vehicle_group: cars
@@ -553,6 +563,7 @@ discovery:
       bytes: 283010
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260701_thong-bao-chinh-sach-gia-ban-phan-mem-vf-estore-tai-viet-nam-thang-07.2026_2.pdf
     sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-be26498873:
       occurrences:
       - vehicle_group: cars
@@ -564,6 +575,7 @@ discovery:
       bytes: 339330
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260616_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-06.2026_1.pdf
     sales-2026-thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinf-236a5af441:
       occurrences:
       - vehicle_group: cars
@@ -575,6 +587,7 @@ discovery:
       bytes: 385302
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/202600522_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-05.2026_1.pdf
     sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-4c0a5ec50e:
       occurrences:
       - vehicle_group: cars
@@ -586,6 +599,7 @@ discovery:
       bytes: 340602
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260530_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-05.2026_0.pdf
     sales-2026-thong-bao-chinh-sach-uu-ai-sac-pin-cho-cac-do-a8016a4bc7:
       occurrences:
       - vehicle_group: cars
@@ -597,6 +611,7 @@ discovery:
       bytes: 269109
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260518_thong-bao-chinh-sach-uu-dai-sac-pin-cho-cac-dong-xe-o-to-dien-vinfast-tai-thi-truong-viet-nam-thang-04.2026-update_3.pdf
     sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-c305c05b3a:
       occurrences:
       - vehicle_group: cars
@@ -608,6 +623,7 @@ discovery:
       bytes: 321885
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260415_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-04.2026_0.pdf
     sales-2026-thong-bao-chinh-sach-uu-ai-sac-pin-cho-cac-do-0e24678fa3:
       occurrences:
       - vehicle_group: cars
@@ -619,6 +635,7 @@ discovery:
       bytes: 260066
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260326_thong-bao-chinh-sach-uu-dai-sac-pin-cho-cac-dong-xe-o-to-dien-vinfast-tai-thi-truong-viet-nam-thang-03.2026.pdf
     sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-59c51b6a36:
       occurrences:
       - vehicle_group: cars
@@ -630,6 +647,7 @@ discovery:
       bytes: 321509
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20262603_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-03.2026.pdf
     sales-2026-thong-bao-chinh-sach-ban-hang-cho-cac-dong-xe-6b8ce77e00:
       occurrences:
       - vehicle_group: cars
@@ -641,6 +659,7 @@ discovery:
       bytes: 340349
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260316_thong-bao-chinh-sach-ban-hang-cho-cac-dong-xe-dien-vinfast-da-dung-san-xuat-thang-03.2026.pdf
     sales-2026-thong-bao-chinh-sach-ho-tro-khach-hang-chuyen-0a7f032861:
       occurrences:
       - vehicle_group: cars
@@ -652,6 +671,7 @@ discovery:
       bytes: 250343
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260316_thong-bao-chinh-sach-ho-tro-kh-chuyen-doi-tu-xe-xang-sang-xe-dien-thang-03.2026.pdf
     sales-2026-thong-bao-chinh-sach-ho-tro-khach-hang-chuyen-488850a649:
       occurrences:
       - vehicle_group: cars
@@ -663,6 +683,7 @@ discovery:
       bytes: 313094
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260316_thong-bao-chinh-sach-ho-tro-kh-chuyen-doi-pin-thue-sang-pin-mua-cac-dong-o-to-dien-vf-thang-03.2026.pdf
     sales-2026-thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinf-716883200d:
       occurrences:
       - vehicle_group: cars
@@ -674,6 +695,7 @@ discovery:
       bytes: 823528
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/202600212_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-02.2026_0.pdf
     sales-2026-thong-bao-chinh-sach-uu-ai-sac-pin-cho-cac-do-388780c1a3:
       occurrences:
       - vehicle_group: cars
@@ -685,6 +707,7 @@ discovery:
       bytes: 281186
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260210_thong-bao-chinh-sach-uu-dai-sac-pin-cho-cac-dong-xe-o-to-dien-vinfast-thang-02.2026.pdf
     sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-88a6cc8fc8:
       occurrences:
       - vehicle_group: cars
@@ -696,6 +719,7 @@ discovery:
       bytes: 618907
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20261202_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-02.2026_0.pdf
     sales-2026-thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinf-026d5d85fd:
       occurrences:
       - vehicle_group: cars
@@ -707,6 +731,7 @@ discovery:
       bytes: 354089
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260119_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-01.2026_2.pdf
     sales-2026-thong-bao-chinh-sach-ban-hang-cho-cac-dong-xe-547676f47c:
       occurrences:
       - vehicle_group: cars
@@ -718,6 +743,7 @@ discovery:
       bytes: 339342
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260119_thong-bao-chinh-sach-ban-hang-cho-cac-dong-xe-dien-vinfast-da-dung-san-xuat-thang-01.2026_2.pdf
     sales-2026-thong-bao-chinh-sach-uu-ai-sac-pin-cho-cac-do-877e77e029:
       occurrences:
       - vehicle_group: cars
@@ -729,6 +755,7 @@ discovery:
       bytes: 310505
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260127_thong-bao-chinh-sach-uu-dai-sac-pin-cho-cac-dong-xe-o-to-dien-vinfast-tai-thi-truong-viet-nam-thang-01.2026.pdf
     sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-c95ed9f8f0:
       occurrences:
       - vehicle_group: cars
@@ -740,6 +767,7 @@ discovery:
       bytes: 307503
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260119_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-01.2026_0.pdf
     sales-2026-thong-bao-chinh-sach-uu-ai-vi-thu-o-trong-xan-50af14fc65:
       occurrences:
       - vehicle_group: cars
@@ -751,6 +779,7 @@ discovery:
       bytes: 272364
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260105_thong-bao-chinh-sach-uu-dai-vi-thu-do-trong-xanh-va-sai-gon-xanh-danh-cho-o-to-dien-thang-01.2026_0.pdf
     sales-2026-thong-bao-chinh-sach-ho-tro-cho-khach-hang-ch-16ddd008b2:
       occurrences:
       - vehicle_group: cars
@@ -762,10 +791,193 @@ discovery:
       bytes: 366948
       legacy_archive_years:
       - 2026
+      final_uri: https://static-cms-prod.vinfastauto.com/20260105_thong-bao-chinh-sach-ho-tro-cho-khach-hang-chuyen-doi-xe-xang-sang-xe-dien-thang-01.2026.pdf
   last_run:
-    action: migration
-    previous_updated_at: '2026-11-06T10:42:10+07:00'
-    document_count: 30
+    action: collect
+    updated_at: '2026-11-10T09:56:10.207255+00:00'
+    counts:
+      downloaded: 30
+    documents:
+    - doc_id: sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-4cd0333adb
+      status: downloaded
+      checksum_sha256: d9551590e76652707a5fa1395dfdd7e49f60bdb630a87af87d40172d3bc6ea4e
+      retrieved_at: '2026-11-06T10:38:49+07:00'
+      bytes: 342301
+      final_uri: https://static-cms-prod.vinfastauto.com/20261013_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-10.2026.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinf-b4a57a88e1
+      status: downloaded
+      checksum_sha256: 384d459d9b62cd6913c42a92abb7a6198ff4b8eb8bd52b0ab2eadf3a5d2d8455
+      retrieved_at: '2026-11-06T10:42:58+07:00'
+      bytes: 432193
+      final_uri: https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-09.2026_0.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-916e630a3d
+      status: downloaded
+      checksum_sha256: dfb2c43ccadd419525a5594cd107d04570bedecef0e9d140fb0bd0fc144a2a42
+      retrieved_at: '2026-11-06T10:42:59+07:00'
+      bytes: 342815
+      final_uri: https://static-cms-prod.vinfastauto.com/20260930_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-09.2026_0.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-khach-hang-than-thiet-vi-bf24bc1508
+      status: downloaded
+      checksum_sha256: 0be3fe591c42585e975180a470b7289e83bf79b0914312548b4c836db1735386
+      retrieved_at: '2026-11-06T10:43:01+07:00'
+      bytes: 325454
+      final_uri: https://static-cms-prod.vinfastauto.com/20260904_thong-bao-chinh-sach-khach-hang-than-thiet-vinclub-thang-09.2026.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-uu-ai-sac-pin-cho-cac-do-0f34b78655
+      status: downloaded
+      checksum_sha256: 8c158dc02e70d587b8a2af7710e1c0fd42018d42dee8fb8e25cc23ade0db25d6
+      retrieved_at: '2026-11-06T10:43:03+07:00'
+      bytes: 334475
+      final_uri: https://static-cms-prod.vinfastauto.com/20260919_thong-bao-chinh-sach-uu-dai-sac-pin-cac-dong-xe-o-to-dien-vinfast-thang-09.2026.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-khach-hang-than-thiet-vi-d28142778a
+      status: downloaded
+      checksum_sha256: e7664b8213276f3b498b6c12db47ee1d6ff5656a4bcabe4bb64df1826a746798
+      retrieved_at: '2026-11-06T10:43:04+07:00'
+      bytes: 327366
+      final_uri: https://static-cms-prod.vinfastauto.com/20260801_thong-bao-cs-khach-hang-than-thiet-vinclub-thang-08.2026.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-39d07131ec
+      status: downloaded
+      checksum_sha256: b71dcff0b11341cad55b9dc9aeb314639ea995b9f74c8f5dcaa02da6b55b5547
+      retrieved_at: '2026-11-06T10:43:05+07:00'
+      bytes: 313100
+      final_uri: https://static-cms-prod.vinfastauto.com/20260805_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-08.2026_0.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-ban-hang-cho-cac-dong-xe-a15e3c1799
+      status: downloaded
+      checksum_sha256: 7471b5f963e08af5d106777b929011ab2dd11f393047581cb5cf2c1fa4ab2382
+      retrieved_at: '2026-11-06T10:43:06+07:00'
+      bytes: 287050
+      final_uri: https://static-cms-prod.vinfastauto.com/20260718_thong-bao-chinh-sach-ban-hang-cho-cac-dong-xe-dien-vinfast-da-dung-san-xuat-thang-07.2026.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinf-3f69ca713b
+      status: downloaded
+      checksum_sha256: b82e77f3f46a14cbd94a4cc26a63f2d448ab70d944cd683a13971becc6ebaa93
+      retrieved_at: '2026-11-06T10:43:07+07:00'
+      bytes: 400901
+      final_uri: https://static-cms-prod.vinfastauto.com/202607015_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-07.2026_0.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-53039682d1
+      status: downloaded
+      checksum_sha256: 8db8d0849bb5e5986f4c27e8bae4de25d4166e59bab5bc7b8097b06048138a57
+      retrieved_at: '2026-11-06T10:43:08+07:00'
+      bytes: 352932
+      final_uri: https://static-cms-prod.vinfastauto.com/20260718_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-07.2026_1.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-gia-ban-phan-mem-vf-esto-c0a398fda7
+      status: downloaded
+      checksum_sha256: ddab4f3ece5dc2686fc6b41fbbef7167cb5d0a2ced3d20ffa7dba071c0cfa787
+      retrieved_at: '2026-11-06T10:43:09+07:00'
+      bytes: 283010
+      final_uri: https://static-cms-prod.vinfastauto.com/20260701_thong-bao-chinh-sach-gia-ban-phan-mem-vf-estore-tai-viet-nam-thang-07.2026_2.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-be26498873
+      status: downloaded
+      checksum_sha256: d3fd2b813178e7e2180b01bc4bfedf4c9dbd78a4c69577359a5ac3e50eee307b
+      retrieved_at: '2026-11-06T10:43:10+07:00'
+      bytes: 339330
+      final_uri: https://static-cms-prod.vinfastauto.com/20260616_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-06.2026_1.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinf-236a5af441
+      status: downloaded
+      checksum_sha256: 425bbdf786ced44842ddb83ec503feeae941c23fa9b25de3c4a6d1de16c5fafa
+      retrieved_at: '2026-11-06T10:43:11+07:00'
+      bytes: 385302
+      final_uri: https://static-cms-prod.vinfastauto.com/202600522_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-05.2026_1.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-4c0a5ec50e
+      status: downloaded
+      checksum_sha256: 09b98720a5257b8e2f8f0aab11df1447a029c0ec960015b3ec091bc538365cba
+      retrieved_at: '2026-11-06T10:43:13+07:00'
+      bytes: 340602
+      final_uri: https://static-cms-prod.vinfastauto.com/20260530_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-05.2026_0.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-uu-ai-sac-pin-cho-cac-do-a8016a4bc7
+      status: downloaded
+      checksum_sha256: b7b4070e6796bad5fb0ab51bd922d1664b275fb0e84651ca5e8d497a9970c238
+      retrieved_at: '2026-11-06T10:43:14+07:00'
+      bytes: 269109
+      final_uri: https://static-cms-prod.vinfastauto.com/20260518_thong-bao-chinh-sach-uu-dai-sac-pin-cho-cac-dong-xe-o-to-dien-vinfast-tai-thi-truong-viet-nam-thang-04.2026-update_3.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-c305c05b3a
+      status: downloaded
+      checksum_sha256: d4f72cf4511bc0cd682ab9ee6ba3a3c30e30453a9589bf7598cc6088587df2fc
+      retrieved_at: '2026-11-06T10:43:16+07:00'
+      bytes: 321885
+      final_uri: https://static-cms-prod.vinfastauto.com/20260415_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-04.2026_0.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-uu-ai-sac-pin-cho-cac-do-0e24678fa3
+      status: downloaded
+      checksum_sha256: fc206805a2cefade478ce46239e92296edd3f4f08d452516c77475dbb838aacc
+      retrieved_at: '2026-11-06T10:43:31+07:00'
+      bytes: 260066
+      final_uri: https://static-cms-prod.vinfastauto.com/20260326_thong-bao-chinh-sach-uu-dai-sac-pin-cho-cac-dong-xe-o-to-dien-vinfast-tai-thi-truong-viet-nam-thang-03.2026.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-59c51b6a36
+      status: downloaded
+      checksum_sha256: a9f43ef255f93f840940586894e5b032ab7745adc2c3fa1855da7ffebab80703
+      retrieved_at: '2026-11-06T10:43:34+07:00'
+      bytes: 321509
+      final_uri: https://static-cms-prod.vinfastauto.com/20262603_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-03.2026.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-ban-hang-cho-cac-dong-xe-6b8ce77e00
+      status: downloaded
+      checksum_sha256: db7cad9900427a31551d06edbfb662077eba908da587127b955b80b76b073a06
+      retrieved_at: '2026-11-06T10:43:35+07:00'
+      bytes: 340349
+      final_uri: https://static-cms-prod.vinfastauto.com/20260316_thong-bao-chinh-sach-ban-hang-cho-cac-dong-xe-dien-vinfast-da-dung-san-xuat-thang-03.2026.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-ho-tro-khach-hang-chuyen-0a7f032861
+      status: downloaded
+      checksum_sha256: b1d6428a808ef3145e29a2cfa58732bc1b14adc5436bc6cf608d45bc91f596b7
+      retrieved_at: '2026-11-06T10:43:36+07:00'
+      bytes: 250343
+      final_uri: https://static-cms-prod.vinfastauto.com/20260316_thong-bao-chinh-sach-ho-tro-kh-chuyen-doi-tu-xe-xang-sang-xe-dien-thang-03.2026.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-ho-tro-khach-hang-chuyen-488850a649
+      status: downloaded
+      checksum_sha256: fa4cea69c1c2854ac2fdcdebdd71ba7ce4de4f3abb7aec2a62bfe8355d2919f4
+      retrieved_at: '2026-11-06T10:43:37+07:00'
+      bytes: 313094
+      final_uri: https://static-cms-prod.vinfastauto.com/20260316_thong-bao-chinh-sach-ho-tro-kh-chuyen-doi-pin-thue-sang-pin-mua-cac-dong-o-to-dien-vf-thang-03.2026.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinf-716883200d
+      status: downloaded
+      checksum_sha256: 42697f6ee62431324cd980923664822040e30fbea8f006e9f5df3fc663d48527
+      retrieved_at: '2026-11-06T10:43:38+07:00'
+      bytes: 823528
+      final_uri: https://static-cms-prod.vinfastauto.com/202600212_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-02.2026_0.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-uu-ai-sac-pin-cho-cac-do-388780c1a3
+      status: downloaded
+      checksum_sha256: 7942a3680c734862e7401b2c7664c92ae75f9ea7640bbb8262cc6716d609886b
+      retrieved_at: '2026-11-06T10:43:39+07:00'
+      bytes: 281186
+      final_uri: https://static-cms-prod.vinfastauto.com/20260210_thong-bao-chinh-sach-uu-dai-sac-pin-cho-cac-dong-xe-o-to-dien-vinfast-thang-02.2026.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-88a6cc8fc8
+      status: downloaded
+      checksum_sha256: 4a92534615f3b48c8296f52af034c434459f477a1b969437d7eacde8337561a5
+      retrieved_at: '2026-11-06T10:43:40+07:00'
+      bytes: 618907
+      final_uri: https://static-cms-prod.vinfastauto.com/20261202_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-02.2026_0.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinf-026d5d85fd
+      status: downloaded
+      checksum_sha256: b10813424a5cbbcd88051306d5a2c4450265bcd67ec49755f584a994893b532b
+      retrieved_at: '2026-11-06T10:43:41+07:00'
+      bytes: 354089
+      final_uri: https://static-cms-prod.vinfastauto.com/20260119_thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinfast-thang-01.2026_2.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-ban-hang-cho-cac-dong-xe-547676f47c
+      status: downloaded
+      checksum_sha256: c64a05764fd431be5f48ab9ced641754e305945cec3dbb389d7800c4e51f9472
+      retrieved_at: '2026-11-06T10:43:42+07:00'
+      bytes: 339342
+      final_uri: https://static-cms-prod.vinfastauto.com/20260119_thong-bao-chinh-sach-ban-hang-cho-cac-dong-xe-dien-vinfast-da-dung-san-xuat-thang-01.2026_2.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-uu-ai-sac-pin-cho-cac-do-877e77e029
+      status: downloaded
+      checksum_sha256: 726c21cca0908561aa5660f3f7b74963fdf22abac7967228bb55093f9fe6925e
+      retrieved_at: '2026-11-06T10:43:44+07:00'
+      bytes: 310505
+      final_uri: https://static-cms-prod.vinfastauto.com/20260127_thong-bao-chinh-sach-uu-dai-sac-pin-cho-cac-dong-xe-o-to-dien-vinfast-tai-thi-truong-viet-nam-thang-01.2026.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-c95ed9f8f0
+      status: downloaded
+      checksum_sha256: 2c63e37350102c1f23cc415f8bbd87f4ca908a7e4aa173e2ae20f2d1f3ee70b9
+      retrieved_at: '2026-11-06T10:43:46+07:00'
+      bytes: 307503
+      final_uri: https://static-cms-prod.vinfastauto.com/20260119_thong-bao-chinh-sach-thuc-day-ban-hang-o-to-dien-thang-01.2026_0.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-uu-ai-vi-thu-o-trong-xan-50af14fc65
+      status: downloaded
+      checksum_sha256: 09968ff5bbc2908a694cf6f22be8e2e1a43157b23e395b8d79c68308492b227d
+      retrieved_at: '2026-11-06T10:43:48+07:00'
+      bytes: 272364
+      final_uri: https://static-cms-prod.vinfastauto.com/20260105_thong-bao-chinh-sach-uu-dai-vi-thu-do-trong-xanh-va-sai-gon-xanh-danh-cho-o-to-dien-thang-01.2026_0.pdf
+    - doc_id: sales-2026-thong-bao-chinh-sach-ho-tro-cho-khach-hang-ch-16ddd008b2
+      status: downloaded
+      checksum_sha256: 6396074e0b728f4031b95b30c23416e485078351157142c85a02ec581b0002fb
+      retrieved_at: '2026-11-06T10:43:50+07:00'
+      bytes: 366948
+      final_uri: https://static-cms-prod.vinfastauto.com/20260105_thong-bao-chinh-sach-ho-tro-cho-khach-hang-chuyen-doi-xe-xang-sang-xe-dien-thang-01.2026.pdf
 validity:
   sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-4cd0333adb:
     checksum_sha256: d9551590e76652707a5fa1395dfdd7e49f60bdb630a87af87d40172d3bc6ea4e

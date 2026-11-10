@@ -1,6 +1,7 @@
 """Manual collection uses synthetic API responses and PDFs, without network or DB."""
 
 import copy
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -154,8 +155,8 @@ def test_collect_groups_outputs_and_registers_complete_ingestable_documents(coll
     assert {doc.format for doc in documents} == {"pdf", "markdown"}
     markdown = next(doc for doc in documents if doc.format == "markdown")
     path = source_path(root / "raw", markdown)
-    assert path == root / "raw/manuals/html" / f"{markdown.doc_id}.md"
-    assert list((root / "raw/manuals/html").iterdir()) == [path]
+    assert path == root / "processed/manuals/markdown" / f"{markdown.doc_id}.md"
+    assert list((root / "processed/manuals/markdown").iterdir()) == [path]
     text = path.read_text()
     for content in (
         "Sổ tay / An toàn",
@@ -169,7 +170,7 @@ def test_collect_groups_outputs_and_registers_complete_ingestable_documents(coll
     assert text.index("Sổ tay / An toàn") < text.index("Sổ tay / Vận hành")
     parsed = MarkdownParser().parse(path, markdown)
     assert FixedSizeChunker().chunk(parsed)
-    assert (root / "processed/manuals/cache" / markdown.doc_id / "menu.json").is_file()
+    assert (root / "raw/manuals/api" / markdown.doc_id / "menu.json").is_file()
     assert not (root / "derived").exists()
     assert (root / "manifest/sources.yaml").read_bytes() == unrelated
     result = next(d for d in report(root)["documents"] if d["format"] == "markdown")
@@ -221,17 +222,20 @@ def test_new_incomplete_manual_never_exports_partial_markdown(collector, monkeyp
 
     monkeypatch.setattr(api, "request_json", fail)
     assert main(["manuals", "collect", "--kind", "html"]) == 1
-    assert not (collector.root / "raw/manuals/html").exists()
+    assert not (collector.root / "processed/manuals/markdown").exists()
     assert load_manifest(collector.root / "manifest/manuals.yaml") == []
 
 
-def test_changed_content_keeps_registered_version(collector, monkeypatch):
+@pytest.mark.parametrize("missing_original", [False, True])
+def test_changed_content_keeps_registered_version(collector, monkeypatch, missing_original):
     assert main(["manuals", "collect", "--kind", "html"]) == 0
     manifest = collector.root / "manifest/manuals.yaml"
     before = manifest.read_bytes()
     (document,) = load_manifest(manifest)
     raw = source_path(collector.root / "raw", document)
     content = raw.read_bytes()
+    if missing_original:
+        raw.unlink()
 
     def changed(uri, limiter):
         payload = collector.request(uri, limiter)
@@ -241,9 +245,19 @@ def test_changed_content_keeps_registered_version(collector, monkeypatch):
 
     monkeypatch.setattr(api, "request_json", changed)
     assert main(["manuals", "collect", "--kind", "html", "--refresh"]) == 1
-    assert raw.read_bytes() == content
+    if missing_original:
+        assert not raw.exists()
+    else:
+        assert raw.read_bytes() == content
     assert manifest.read_bytes() == before
-    assert "new document version" in report(collector.root)["documents"][0]["error"]
+    result = report(collector.root)["documents"][0]
+    assert result["error_code"] == "artifact_checksum_mismatch"
+    assert result["expected_checksum_sha256"] == document.checksum_sha256
+    candidate = collector.root / result["candidate_path"]
+    assert b"New content." in candidate.read_bytes()
+    assert hashlib.sha256(candidate.read_bytes()).hexdigest() == result["candidate_checksum_sha256"]
+    assert candidate.stat().st_size == result["candidate_bytes"]
+    assert json.loads(candidate.with_name("comparison.json").read_text()) == result
 
 
 def test_dry_run_filter_and_custom_report_directory(collector):
@@ -346,7 +360,7 @@ def test_invalid_chapter_ids_never_export_markdown(collector, monkeypatch, chapt
     }
     monkeypatch.setattr(api, "request_json", lambda *a: payload)
     assert main(["manuals", "collect", "--kind", "html"]) == 1
-    assert not (collector.root / "raw/manuals/html").exists()
+    assert not (collector.root / "processed/manuals/markdown").exists()
 
 
 def test_group_manifests_and_survey_validate_for_ingestion():

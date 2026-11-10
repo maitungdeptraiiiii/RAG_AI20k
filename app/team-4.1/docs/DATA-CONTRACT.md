@@ -1,4 +1,4 @@
-# Data contract v1.0 — Team 4.1
+# Data contract — Team 4.1
 
 [README app](../README.md) · [Spec](../SPEC.md) · [Evaluation](../../../docs/EVALUATION.md) · [Working agreements](../../../docs/WORKING-AGREEMENTS.md)
 
@@ -7,6 +7,11 @@
 Mục đích: 5 người làm song song mà không chờ nhau. Mỗi module chỉ phụ thuộc vào **kiểu dữ liệu** và **interface** dưới đây, không phụ thuộc code của người khác. Trong lúc module upstream chưa xong, dùng fixture trong [tests/fixtures/contract/](../tests/fixtures/contract/).
 
 Nguồn sự thật là code; tài liệu này giải thích code:
+
+**Runtime hiện tại: 2.3.** Bổ sung `doc_type: vehicle_profile` cho manifest ứng viên
+vinfastvn; không đổi cột DB hoặc tự cho phép nguồn này vào corpus khách hàng.
+`SourceEntry`, resolver và bước [prepare_ingest](INGEST-PREPARATION.md) thống nhất
+checksum của file ingest, metadata, tên model theo catalog và trạng thái bàn giao.
 
 **Bổ sung trên nhánh `feat/team-4.1/w02-agents-tools`:** `Document/Chunk` giữ contract 2.2.
 `ChatRequest` thêm session/request ID và tối đa sáu history message; response thêm snapshot,
@@ -54,7 +59,7 @@ Quy tắc: không sửa file trong vùng sở hữu của người khác khi ch�
 
 ### 3.1 `Document`
 
-Khớp 1-1 với mục trong [sources.yaml](../../../data/team-4.1/manifest/sources.yaml). Trường bắt buộc: `doc_id`, `title`, `source_uri`, `format`, `doc_type`, `checksum_sha256`, `retrieved_at`. `doc_type` ∈ `manual | warranty_policy | price_list | spec_sheet | maintenance_schedule | faq | service_policy`. `effective_date` để `null` nếu nguồn không ghi — **không** điền ngày crawl. `vehicle_group` (contract 2.2) ∈ `CUV | SEDAN | SUV | MINICAR | E-BUS | MPV | VAN | PICKUP`, `null` nếu ngoài các nhóm này hoặc tài liệu chung.
+Khớp 1-1 với mục trong manifest của từng workflow (`sources.yaml`, `brochures.yaml`, `manuals.yaml`, `warranty_books.yaml`, `sales_policies.yaml`, `vinfastvn.yaml`). Trường bắt buộc: `doc_id`, `title`, `source_uri`, `format`, `doc_type`, `checksum_sha256`, `retrieved_at`. `doc_type` ∈ `manual | warranty_policy | sales_policy | price_list | spec_sheet | maintenance_schedule | faq | service_policy | vehicle_profile`. `effective_date` để `null` nếu nguồn không ghi — **không** điền ngày crawl. `vehicle_group` (contract 2.2) ∈ `CUV | SEDAN | SUV | MINICAR | E-BUS | MPV | VAN | PICKUP`, `null` nếu ngoài các nhóm này hoặc tài liệu chung.
 
 ### 3.2 `ParsedDocument` (đầu ra Parser)
 

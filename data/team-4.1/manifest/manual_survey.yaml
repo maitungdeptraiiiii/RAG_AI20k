@@ -1,7 +1,7 @@
 # Khảo sát VinFast OM theo xe/năm; gồm cả PDF và HTML.
 # Trạng thái nguồn nằm ở status; kết quả thu thập gần nhất nằm ở collection.
 source_page: https://om.vinfastauto.com/vi_vn/
-collection_updated_at: '2026-11-10T02:50:32.644622+00:00'
+collection_updated_at: '2026-11-10T10:56:01.616949+00:00'
 html_selection_rule: latest numeric year per model_name; collect only if that year is html_only
 surveyed_at: '2026-11-05T22:41:33+07:00'
 manuals:
@@ -19,6 +19,16 @@ manuals:
   retrieved_at: '2026-11-05T22:48:02+07:00'
   bytes: 65063308
   doc_id: fadil-2019-caec6dfd
+  collection:
+    doc_id: fadil-2019-caec6dfd
+    source_uri: https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3
+    format: pdf
+    checksum_sha256: e7ac8170742df7a1ec48d9d1c8721d0ec631da25502d747f46b64ae52d569b94
+    retrieved_at: '2026-11-10T09:57:03.871272+00:00'
+    bytes: 65063308
+    final_uri: https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3
+    local_path: raw/manuals/pdf/fadil-2019-caec6dfd.pdf
+    status: downloaded
 - model_name: Lux A2.0
   model_code: Lux A2.0
   category: SEDAN
@@ -33,6 +43,16 @@ manuals:
   retrieved_at: '2026-11-05T22:48:05+07:00'
   bytes: 62313495
   doc_id: lux-a2-0-2019-f7c8429f
+  collection:
+    doc_id: lux-a2-0-2019-f7c8429f
+    source_uri: https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831
+    format: pdf
+    checksum_sha256: efa0d5f4629810fc376571c66e45ae6357e0f8ab4f58997344cae2182439487d
+    retrieved_at: '2026-11-10T09:58:05.951451+00:00'
+    bytes: 62313495
+    final_uri: https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831
+    local_path: raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf
+    status: downloaded
 - model_name: President
   model_code: President
   category: SUV
@@ -47,6 +67,16 @@ manuals:
   retrieved_at: '2026-11-05T22:48:08+07:00'
   bytes: 22687988
   doc_id: president-2020-f51c35b5
+  collection:
+    doc_id: president-2020-f51c35b5
+    source_uri: https://om.vinfastauto.com/vfom/a8/87ff/7ff67/HDSDV8_PresidentINMARKET.pdf?c=6ae0867d37e57
+    format: pdf
+    checksum_sha256: 6534868da8f6d3cdee83d524a77239ff0f8392dc21be677188099c01f532586f
+    retrieved_at: '2026-11-10T09:58:14.759110+00:00'
+    bytes: 22687988
+    final_uri: https://om.vinfastauto.com/vfom/a8/87ff/7ff67/HDSDV8_PresidentINMARKET.pdf?c=6ae0867d37e57
+    local_path: raw/manuals/pdf/president-2020-f51c35b5.pdf
+    status: downloaded
 - model_name: Lux SA2.0
   model_code: Lux SA2.0
   category: SUV
@@ -61,6 +91,16 @@ manuals:
   retrieved_at: '2026-11-05T22:48:11+07:00'
   bytes: 60895997
   doc_id: lux-sa2-0-2019-459e41a8
+  collection:
+    doc_id: lux-sa2-0-2019-459e41a8
+    source_uri: https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416
+    format: pdf
+    checksum_sha256: 87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c
+    retrieved_at: '2026-11-10T09:58:36.131975+00:00'
+    bytes: 60895997
+    final_uri: https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416
+    local_path: raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf
+    status: downloaded
 - model_name: Herio Green
   model_code: Herio Green
   category: SUV
@@ -79,8 +119,8 @@ manuals:
     doc_id: herio-green-2026-bbdb3c21
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=Herio+Green&version=2026&lang=vi&country=vn&content=chapter
     format: markdown
-    cache_dir: processed/manuals/cache/herio-green-2026-bbdb3c21
-    markdown_path: raw/manuals/html/herio-green-2026-bbdb3c21.md
+    cache_dir: raw/manuals/api/herio-green-2026-bbdb3c21
+    markdown_path: processed/manuals/markdown/herio-green-2026-bbdb3c21.md
     status: complete
     sections_expected: 48
     sections_collected: 48
@@ -165,8 +205,8 @@ manuals:
     doc_id: vf5-bco3-2026-f4384f1c
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=VF5+BCO3&version=2026&lang=vi&country=vn&content=chapter
     format: markdown
-    cache_dir: processed/manuals/cache/vf5-bco3-2026-f4384f1c
-    markdown_path: raw/manuals/html/vf5-bco3-2026-f4384f1c.md
+    cache_dir: raw/manuals/api/vf5-bco3-2026-f4384f1c
+    markdown_path: processed/manuals/markdown/vf5-bco3-2026-f4384f1c.md
     status: complete
     sections_expected: 47
     sections_collected: 47
@@ -241,8 +281,8 @@ manuals:
     doc_id: nerio-green-2026-a60cd6b7
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=Nerio+Green&version=2026&lang=vi&country=vn&content=chapter
     format: markdown
-    cache_dir: processed/manuals/cache/nerio-green-2026-a60cd6b7
-    markdown_path: raw/manuals/html/nerio-green-2026-a60cd6b7.md
+    cache_dir: raw/manuals/api/nerio-green-2026-a60cd6b7
+    markdown_path: processed/manuals/markdown/nerio-green-2026-a60cd6b7.md
     status: complete
     sections_expected: 46
     sections_collected: 46
@@ -325,8 +365,8 @@ manuals:
     doc_id: vf-e34-2024-ade14de4
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=VF+e34&version=2024&lang=vi&country=vn&content=chapter
     format: markdown
-    cache_dir: processed/manuals/cache/vf-e34-2024-ade14de4
-    markdown_path: raw/manuals/html/vf-e34-2024-ade14de4.md
+    cache_dir: raw/manuals/api/vf-e34-2024-ade14de4
+    markdown_path: processed/manuals/markdown/vf-e34-2024-ade14de4.md
     status: complete
     sections_expected: 48
     sections_collected: 48
@@ -426,8 +466,8 @@ manuals:
     doc_id: lachong900lx-2026-f5fe296a
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=LacHong900LX&version=2026&lang=vi&country=vn&content=chapter
     format: markdown
-    cache_dir: processed/manuals/cache/lachong900lx-2026-f5fe296a
-    markdown_path: raw/manuals/html/lachong900lx-2026-f5fe296a.md
+    cache_dir: raw/manuals/api/lachong900lx-2026-f5fe296a
+    markdown_path: processed/manuals/markdown/lachong900lx-2026-f5fe296a.md
     status: complete
     sections_expected: 50
     sections_collected: 50
@@ -514,8 +554,8 @@ manuals:
     doc_id: vf6-2026-9f841fe5
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=VF6&version=2026&lang=vi&country=vn&content=chapter
     format: markdown
-    cache_dir: processed/manuals/cache/vf6-2026-9f841fe5
-    markdown_path: raw/manuals/html/vf6-2026-9f841fe5.md
+    cache_dir: raw/manuals/api/vf6-2026-9f841fe5
+    markdown_path: processed/manuals/markdown/vf6-2026-9f841fe5.md
     status: complete
     sections_expected: 59
     sections_collected: 59
@@ -623,8 +663,8 @@ manuals:
     doc_id: vf7-2026-1af0368f
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=VF7&version=2026&lang=vi&country=vn&content=chapter
     format: markdown
-    cache_dir: processed/manuals/cache/vf7-2026-1af0368f
-    markdown_path: raw/manuals/html/vf7-2026-1af0368f.md
+    cache_dir: raw/manuals/api/vf7-2026-1af0368f
+    markdown_path: processed/manuals/markdown/vf7-2026-1af0368f.md
     status: complete
     sections_expected: 59
     sections_collected: 59
@@ -725,8 +765,8 @@ manuals:
     doc_id: vf5-2026-35158ee8
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=VF5&version=2026&lang=vi&country=vn&content=chapter
     format: markdown
-    cache_dir: processed/manuals/cache/vf5-2026-35158ee8
-    markdown_path: raw/manuals/html/vf5-2026-35158ee8.md
+    cache_dir: raw/manuals/api/vf5-2026-35158ee8
+    markdown_path: processed/manuals/markdown/vf5-2026-35158ee8.md
     status: complete
     sections_expected: 51
     sections_collected: 51
@@ -830,9 +870,9 @@ manuals:
     doc_id: vf8np-2026-651d464f
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=VF8NP&version=2026&lang=vi&country=vn&content=chapter
     format: markdown
-    cache_dir: processed/manuals/cache/vf8np-2026-651d464f
-    markdown_path: raw/manuals/html/vf8np-2026-651d464f.md
-    status: error
+    cache_dir: raw/manuals/api/vf8np-2026-651d464f
+    markdown_path: processed/manuals/markdown/vf8np-2026-651d464f.md
+    status: complete
     sections_expected: 59
     sections_collected: 59
     sections_accounted_for: 59
@@ -897,7 +937,9 @@ manuals:
     - '1370991'
     - '1370992'
     - '1370993'
-    error: Manual content changed; register a new document version
+    checksum_sha256: ca99bb44fba1d7c3c965f4d6ce21e7e78fd904ec4a4a2bde8acd8df33ba8c2c5
+    retrieved_at: '2026-11-10T10:55:28.089168+00:00'
+    bytes: 800938
 - model_name: VF9
   model_code: VF 9
   category: SUV
@@ -916,8 +958,8 @@ manuals:
     doc_id: vf9-2026-b2010b9a
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=VF9&version=2026&lang=vi&country=vn&content=chapter
     format: markdown
-    cache_dir: processed/manuals/cache/vf9-2026-b2010b9a
-    markdown_path: raw/manuals/html/vf9-2026-b2010b9a.md
+    cache_dir: raw/manuals/api/vf9-2026-b2010b9a
+    markdown_path: processed/manuals/markdown/vf9-2026-b2010b9a.md
     status: complete
     sections_expected: 61
     sections_collected: 61
@@ -1026,8 +1068,8 @@ manuals:
     doc_id: vf8-2026-994ff936
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=VF8&version=2026&lang=vi&country=vn&content=chapter
     format: markdown
-    cache_dir: processed/manuals/cache/vf8-2026-994ff936
-    markdown_path: raw/manuals/html/vf8-2026-994ff936.md
+    cache_dir: raw/manuals/api/vf8-2026-994ff936
+    markdown_path: processed/manuals/markdown/vf8-2026-994ff936.md
     status: complete
     sections_expected: 56
     sections_collected: 56
@@ -1143,8 +1185,8 @@ manuals:
     doc_id: minio-green-2026-5658d489
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=Minio+Green&version=2026&lang=vi&country=vn&content=chapter
     format: markdown
-    cache_dir: processed/manuals/cache/minio-green-2026-5658d489
-    markdown_path: raw/manuals/html/minio-green-2026-5658d489.md
+    cache_dir: raw/manuals/api/minio-green-2026-5658d489
+    markdown_path: processed/manuals/markdown/minio-green-2026-5658d489.md
     status: complete
     sections_expected: 42
     sections_collected: 42
@@ -1212,18 +1254,66 @@ manuals:
     category: MiniCar
     model_year: 2026
     menu_api_url: https://omapi.vinfastauto.com/fe/v1/menu?carModel=VF3&version=2026&lang=vi&country=vn&content=chapter
-    markdown_path: raw/manuals/html/vf3-2026-6c18b5f1.md
-    status: complete
-    sections_expected: 45
-    sections_collected: 45
-    missing_sections: []
-    checksum_sha256: cc6be7226a3a7220a6a75ee5f000de51343bdbcaaaa77dcdcf4794e294860733
-    retrieved_at: '2026-11-05T23:08:36+07:00'
-    bytes: 430176
-    cache_dir: processed/manuals/cache/vf3-2026-6c18b5f1
     doc_id: vf3-2026-6c18b5f1
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=VF3&version=2026&lang=vi&country=vn&content=chapter
     format: markdown
+    cache_dir: raw/manuals/api/vf3-2026-6c18b5f1
+    markdown_path: processed/manuals/markdown/vf3-2026-6c18b5f1.md
+    status: complete
+    sections_expected: 45
+    sections_collected: 45
+    sections_accounted_for: 45
+    empty_sections: []
+    missing_sections: []
+    linked_sections: []
+    image_sections:
+    - '1272216'
+    - '1272217'
+    - '1272218'
+    - '1272219'
+    - '1272220'
+    - '1272221'
+    - '1272222'
+    - '1272223'
+    - '1272224'
+    - '1272225'
+    - '1272226'
+    - '1272227'
+    - '1272228'
+    - '1272229'
+    - '1272230'
+    - '1272231'
+    - '1272232'
+    - '1272233'
+    - '1272234'
+    - '1272235'
+    - '1272236'
+    - '1272237'
+    - '1272238'
+    - '1272239'
+    - '1272240'
+    - '1272241'
+    - '1272242'
+    - '1272243'
+    - '1272244'
+    - '1272245'
+    - '1272246'
+    - '1272247'
+    - '1272248'
+    - '1272249'
+    - '1272250'
+    - '1272251'
+    - '1272252'
+    - '1272253'
+    - '1272254'
+    - '1272255'
+    - '1272256'
+    - '1272257'
+    - '1272259'
+    - '1272260'
+    checksum_sha256: cc6be7226a3a7220a6a75ee5f000de51343bdbcaaaa77dcdcf4794e294860733
+    retrieved_at: '2026-11-05T23:08:36+07:00'
+    bytes: 430176
 - model_name: VF3
   model_code: VF 3
   category: MiniCar
@@ -1255,18 +1345,63 @@ manuals:
     category: MiniCar
     model_year: 2026
     menu_api_url: https://omapi.vinfastauto.com/fe/v1/menu?carModel=VF2&version=2026&lang=vi&country=vn&content=chapter
-    markdown_path: raw/manuals/html/vf2-2026-a9c9c96c.md
-    status: complete
-    sections_expected: 42
-    sections_collected: 42
-    missing_sections: []
-    checksum_sha256: 4b420461c7a7e6b9193a8055ee158c52a8b233631d46c2570a8b6274664b0c61
-    retrieved_at: '2026-11-05T23:08:35+07:00'
-    bytes: 321284
-    cache_dir: processed/manuals/cache/vf2-2026-a9c9c96c
     doc_id: vf2-2026-a9c9c96c
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=VF2&version=2026&lang=vi&country=vn&content=chapter
     format: markdown
+    cache_dir: raw/manuals/api/vf2-2026-a9c9c96c
+    markdown_path: processed/manuals/markdown/vf2-2026-a9c9c96c.md
+    status: complete
+    sections_expected: 42
+    sections_collected: 42
+    sections_accounted_for: 42
+    empty_sections: []
+    missing_sections: []
+    linked_sections: []
+    image_sections:
+    - '1316729'
+    - '1316730'
+    - '1316731'
+    - '1316732'
+    - '1316733'
+    - '1316734'
+    - '1316735'
+    - '1316736'
+    - '1316737'
+    - '1316738'
+    - '1316739'
+    - '1316740'
+    - '1316741'
+    - '1316742'
+    - '1316743'
+    - '1316744'
+    - '1316745'
+    - '1316746'
+    - '1316747'
+    - '1316748'
+    - '1316749'
+    - '1316750'
+    - '1316751'
+    - '1316752'
+    - '1316753'
+    - '1316754'
+    - '1316755'
+    - '1316756'
+    - '1316757'
+    - '1316758'
+    - '1316759'
+    - '1316760'
+    - '1316761'
+    - '1316762'
+    - '1316763'
+    - '1316764'
+    - '1316765'
+    - '1316766'
+    - '1316767'
+    - '1316768'
+    - '1316769'
+    checksum_sha256: 4b420461c7a7e6b9193a8055ee158c52a8b233631d46c2570a8b6274664b0c61
+    retrieved_at: '2026-11-05T23:08:35+07:00'
+    bytes: 321284
 - model_name: EB 6
   model_code: EB 6
   category: E-BUS
@@ -1282,18 +1417,89 @@ manuals:
     category: E-BUS
     model_year: 2025
     menu_api_url: https://omapi.vinfastauto.com/fe/v1/menu?carModel=EB+6&version=2025&lang=vi&country=vn&content=chapter
-    markdown_path: raw/manuals/html/eb-6-2025-37544c92.md
-    status: complete
-    sections_expected: 70
-    sections_collected: 70
-    missing_sections: []
-    checksum_sha256: ce56c52da44e8291368326188d92d2ebf65c2bdfe86acdbfc91ed67afe44ae58
-    retrieved_at: '2026-11-05T23:09:07+07:00'
-    bytes: 169229
-    cache_dir: processed/manuals/cache/eb-6-2025-37544c92
     doc_id: eb-6-2025-37544c92
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=EB+6&version=2025&lang=vi&country=vn&content=chapter
     format: markdown
+    cache_dir: raw/manuals/api/eb-6-2025-37544c92
+    markdown_path: processed/manuals/markdown/eb-6-2025-37544c92.md
+    status: complete
+    sections_expected: 70
+    sections_collected: 70
+    sections_accounted_for: 70
+    empty_sections: []
+    missing_sections: []
+    linked_sections: []
+    image_sections:
+    - '674693'
+    - '674701'
+    - '674703'
+    - '674708'
+    - '674710'
+    - '674712'
+    - '674715'
+    - '674717'
+    - '674721'
+    - '674723'
+    - '674733'
+    - '674735'
+    - '674745'
+    - '674747'
+    - '674749'
+    - '674751'
+    - '674753'
+    - '674755'
+    - '674757'
+    - '674759'
+    - '674761'
+    - '674763'
+    - '674765'
+    - '674767'
+    - '674769'
+    - '674777'
+    - '674779'
+    - '674781'
+    - '674783'
+    - '674785'
+    - '674787'
+    - '674789'
+    - '674791'
+    - '674796'
+    - '674798'
+    - '674800'
+    - '674802'
+    - '674804'
+    - '674806'
+    - '674808'
+    - '674810'
+    - '674813'
+    - '674815'
+    - '674817'
+    - '674819'
+    - '674821'
+    - '674823'
+    - '674825'
+    - '674828'
+    - '674830'
+    - '674832'
+    - '674834'
+    - '674836'
+    - '674841'
+    - '674843'
+    - '674845'
+    - '674847'
+    - '674849'
+    - '674851'
+    - '674855'
+    - '674857'
+    - '674859'
+    - '674861'
+    - '674863'
+    - '674865'
+    - '674869'
+    - '674872'
+    checksum_sha256: ce56c52da44e8291368326188d92d2ebf65c2bdfe86acdbfc91ed67afe44ae58
+    retrieved_at: '2026-11-05T23:09:07+07:00'
+    bytes: 169229
 - model_name: EB 10
   model_code: EB 10
   category: E-BUS
@@ -1308,6 +1514,16 @@ manuals:
   retrieved_at: '2026-11-05T22:48:12+07:00'
   bytes: 3158942
   doc_id: eb-10-2021-423fe099
+  collection:
+    doc_id: eb-10-2021-423fe099
+    source_uri: https://om.vinfastauto.com/vfom/1e/e8ca/8ca83/260811_OwnerManualEBUS10MVN.pdf?c=6ae0868f7ea1b
+    format: pdf
+    checksum_sha256: 10537af5f3899e7a766bbcbf3eb174f112939c3a4b853167769aa8839cf7f4df
+    retrieved_at: '2026-11-10T09:58:37.873383+00:00'
+    bytes: 3158942
+    final_uri: https://om.vinfastauto.com/vfom/1e/e8ca/8ca83/260811_OwnerManualEBUS10MVN.pdf?c=6ae0868f7ea1b
+    local_path: raw/manuals/pdf/eb-10-2021-423fe099.pdf
+    status: downloaded
 - model_name: EB 8
   model_code: EB 8
   category: E-BUS
@@ -1323,18 +1539,92 @@ manuals:
     category: E-BUS
     model_year: 2025
     menu_api_url: https://omapi.vinfastauto.com/fe/v1/menu?carModel=EB+8&version=2025&lang=vi&country=vn&content=chapter
-    markdown_path: raw/manuals/html/eb-8-2025-461b1cbe.md
-    status: complete
-    sections_expected: 74
-    sections_collected: 74
-    missing_sections: []
-    checksum_sha256: 5a357019d036f992d0d0693daf55b4628daa4e28af4a274a94d1d271b72dbf12
-    retrieved_at: '2026-11-05T23:08:37+07:00'
-    bytes: 167685
-    cache_dir: processed/manuals/cache/eb-8-2025-461b1cbe
     doc_id: eb-8-2025-461b1cbe
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=EB+8&version=2025&lang=vi&country=vn&content=chapter
     format: markdown
+    cache_dir: raw/manuals/api/eb-8-2025-461b1cbe
+    markdown_path: processed/manuals/markdown/eb-8-2025-461b1cbe.md
+    status: complete
+    sections_expected: 74
+    sections_collected: 74
+    sections_accounted_for: 74
+    empty_sections: []
+    missing_sections: []
+    linked_sections: []
+    image_sections:
+    - '1030282'
+    - '1030290'
+    - '1030292'
+    - '1030297'
+    - '1030299'
+    - '1030301'
+    - '1030304'
+    - '1030306'
+    - '1030310'
+    - '1030312'
+    - '1030322'
+    - '1030324'
+    - '1030334'
+    - '1030336'
+    - '1030338'
+    - '1030340'
+    - '1030342'
+    - '1030344'
+    - '1030346'
+    - '1030348'
+    - '1030350'
+    - '1030352'
+    - '1030354'
+    - '1030356'
+    - '1030358'
+    - '1030360'
+    - '1030362'
+    - '1030364'
+    - '1030366'
+    - '1030368'
+    - '1030370'
+    - '1030372'
+    - '1030374'
+    - '1030376'
+    - '1030380'
+    - '1030382'
+    - '1030384'
+    - '1030386'
+    - '1030388'
+    - '1030390'
+    - '1030392'
+    - '1030394'
+    - '1030397'
+    - '1030399'
+    - '1030401'
+    - '1030403'
+    - '1030405'
+    - '1030407'
+    - '1030409'
+    - '1030411'
+    - '1030414'
+    - '1030416'
+    - '1030418'
+    - '1030420'
+    - '1030422'
+    - '1030424'
+    - '1030429'
+    - '1030431'
+    - '1030433'
+    - '1030435'
+    - '1030437'
+    - '1030439'
+    - '1030443'
+    - '1030445'
+    - '1030447'
+    - '1030449'
+    - '1030451'
+    - '1030457'
+    - '1030460'
+    - '1030464'
+    checksum_sha256: 5a357019d036f992d0d0693daf55b4628daa4e28af4a274a94d1d271b72dbf12
+    retrieved_at: '2026-11-05T23:08:37+07:00'
+    bytes: 167685
 - model_name: Limo Green
   model_code: Limo Green
   category: MPV
@@ -1350,7 +1640,11 @@ manuals:
     category: MPV
     model_year: 2026
     menu_api_url: https://omapi.vinfastauto.com/fe/v1/menu?carModel=Limo+Green&version=2026&lang=vi&country=vn&content=chapter
-    markdown_path: raw/manuals/html/limo-green-2026-3196d63d.md
+    doc_id: limo-green-2026-3196d63d
+    source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=Limo+Green&version=2026&lang=vi&country=vn&content=chapter
+    format: markdown
+    cache_dir: raw/manuals/api/limo-green-2026-3196d63d
+    markdown_path: processed/manuals/markdown/limo-green-2026-3196d63d.md
     status: complete
     sections_expected: 48
     sections_collected: 47
@@ -1361,13 +1655,56 @@ manuals:
       - Thông tin tham khảo
       - Khuyến nghị và lưu ý khi sử dụng xe
     missing_sections: []
+    linked_sections: []
+    image_sections:
+    - '1369293'
+    - '1369294'
+    - '1369295'
+    - '1369296'
+    - '1369297'
+    - '1369298'
+    - '1369299'
+    - '1369300'
+    - '1369301'
+    - '1369302'
+    - '1369303'
+    - '1369304'
+    - '1369305'
+    - '1369306'
+    - '1369307'
+    - '1369308'
+    - '1369309'
+    - '1369310'
+    - '1369311'
+    - '1369312'
+    - '1369313'
+    - '1369315'
+    - '1369316'
+    - '1369317'
+    - '1369318'
+    - '1369319'
+    - '1369320'
+    - '1369321'
+    - '1369322'
+    - '1369323'
+    - '1369324'
+    - '1369325'
+    - '1369326'
+    - '1369327'
+    - '1369328'
+    - '1369329'
+    - '1369330'
+    - '1369331'
+    - '1369332'
+    - '1369333'
+    - '1369334'
+    - '1369335'
+    - '1369336'
+    - '1369337'
+    - '1369339'
     checksum_sha256: 3be07fc44047885408641e7c66276ff9768a499b2ce862461fbc8df1d7715362
     retrieved_at: '2026-11-05T23:13:26+07:00'
     bytes: 529183
-    cache_dir: processed/manuals/cache/limo-green-2026-3196d63d
-    doc_id: limo-green-2026-3196d63d
-    source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=Limo+Green&version=2026&lang=vi&country=vn&content=chapter
-    format: markdown
 - model_name: Limo Green
   model_code: Limo Green
   category: MPV
@@ -1391,18 +1728,70 @@ manuals:
     category: MPV
     model_year: 2026
     menu_api_url: https://omapi.vinfastauto.com/fe/v1/menu?carModel=VF+MPV+7&version=2026&lang=vi&country=vn&content=chapter
-    markdown_path: raw/manuals/html/vf-mpv-7-2026-65986ea7.md
-    status: complete
-    sections_expected: 50
-    sections_collected: 50
-    missing_sections: []
-    checksum_sha256: 6eb80c3519c2d8c174c009238c0902e406bb786f4d9bf1dde17d6166c9313026
-    retrieved_at: '2026-11-05T23:09:20+07:00'
-    bytes: 562718
-    cache_dir: processed/manuals/cache/vf-mpv-7-2026-65986ea7
     doc_id: vf-mpv-7-2026-65986ea7
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=VF+MPV+7&version=2026&lang=vi&country=vn&content=chapter
     format: markdown
+    cache_dir: raw/manuals/api/vf-mpv-7-2026-65986ea7
+    markdown_path: processed/manuals/markdown/vf-mpv-7-2026-65986ea7.md
+    status: complete
+    sections_expected: 50
+    sections_collected: 50
+    sections_accounted_for: 50
+    empty_sections: []
+    missing_sections: []
+    linked_sections: []
+    image_sections:
+    - '1369506'
+    - '1369507'
+    - '1369508'
+    - '1369509'
+    - '1369510'
+    - '1369511'
+    - '1369512'
+    - '1369513'
+    - '1369514'
+    - '1369515'
+    - '1369516'
+    - '1369517'
+    - '1369518'
+    - '1369519'
+    - '1369520'
+    - '1369521'
+    - '1369522'
+    - '1369523'
+    - '1369524'
+    - '1369525'
+    - '1369526'
+    - '1369527'
+    - '1369529'
+    - '1369530'
+    - '1369531'
+    - '1369532'
+    - '1369533'
+    - '1369534'
+    - '1369535'
+    - '1369536'
+    - '1369537'
+    - '1369538'
+    - '1369539'
+    - '1369540'
+    - '1369541'
+    - '1369542'
+    - '1369543'
+    - '1369544'
+    - '1369545'
+    - '1369546'
+    - '1369547'
+    - '1369548'
+    - '1369549'
+    - '1369550'
+    - '1369551'
+    - '1369553'
+    - '1369554'
+    - '1369555'
+    checksum_sha256: 6eb80c3519c2d8c174c009238c0902e406bb786f4d9bf1dde17d6166c9313026
+    retrieved_at: '2026-11-05T23:09:20+07:00'
+    bytes: 562718
 - model_name: EC VAN
   model_code: EC VAN
   category: VAN
@@ -1418,18 +1807,57 @@ manuals:
     category: VAN
     model_year: 2026
     menu_api_url: https://omapi.vinfastauto.com/fe/v1/menu?carModel=EC+VAN&version=2026&lang=vi&country=vn&content=chapter
-    markdown_path: raw/manuals/html/ec-van-2026-8893a9eb.md
-    status: complete
-    sections_expected: 37
-    sections_collected: 37
-    missing_sections: []
-    checksum_sha256: ab6b11aa97af965206361e1bf4d82e86557d64f2800f3b795934d2781fc64d53
-    retrieved_at: '2026-11-05T23:09:23+07:00'
-    bytes: 262635
-    cache_dir: processed/manuals/cache/ec-van-2026-8893a9eb
     doc_id: ec-van-2026-8893a9eb
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=EC+VAN&version=2026&lang=vi&country=vn&content=chapter
     format: markdown
+    cache_dir: raw/manuals/api/ec-van-2026-8893a9eb
+    markdown_path: processed/manuals/markdown/ec-van-2026-8893a9eb.md
+    status: complete
+    sections_expected: 37
+    sections_collected: 37
+    sections_accounted_for: 37
+    empty_sections: []
+    missing_sections: []
+    linked_sections: []
+    image_sections:
+    - '1338855'
+    - '1338856'
+    - '1338857'
+    - '1338858'
+    - '1338859'
+    - '1338860'
+    - '1338861'
+    - '1338862'
+    - '1338863'
+    - '1338864'
+    - '1338865'
+    - '1338866'
+    - '1338867'
+    - '1338868'
+    - '1338869'
+    - '1338870'
+    - '1338872'
+    - '1338873'
+    - '1338874'
+    - '1338875'
+    - '1338876'
+    - '1338877'
+    - '1338878'
+    - '1338879'
+    - '1338880'
+    - '1338881'
+    - '1338882'
+    - '1338883'
+    - '1338884'
+    - '1338885'
+    - '1338886'
+    - '1338887'
+    - '1338888'
+    - '1338889'
+    - '1338890'
+    checksum_sha256: ab6b11aa97af965206361e1bf4d82e86557d64f2800f3b795934d2781fc64d53
+    retrieved_at: '2026-11-05T23:09:23+07:00'
+    bytes: 262635
 - model_name: EC VAN
   model_code: EC VAN
   category: VAN
@@ -1453,15 +1881,66 @@ manuals:
     category: Pickup
     model_year: 2026
     menu_api_url: https://omapi.vinfastauto.com/fe/v1/menu?carModel=VF+WILD&version=2026&lang=vi&country=vn&content=chapter
-    markdown_path: raw/manuals/html/vf-wild-2026-13f04120.md
-    status: complete
-    sections_expected: 50
-    sections_collected: 50
-    missing_sections: []
-    checksum_sha256: 7d7f15ed270ca9a070f086ef65d235afc28dc67313a688bf32b7ffa33665467f
-    retrieved_at: '2026-11-05T23:13:11+07:00'
-    bytes: 579593
-    cache_dir: processed/manuals/cache/vf-wild-2026-13f04120
     doc_id: vf-wild-2026-13f04120
     source_uri: https://omapi.vinfastauto.com/fe/v1/menu?carModel=VF+WILD&version=2026&lang=vi&country=vn&content=chapter
     format: markdown
+    cache_dir: raw/manuals/api/vf-wild-2026-13f04120
+    markdown_path: processed/manuals/markdown/vf-wild-2026-13f04120.md
+    status: complete
+    sections_expected: 50
+    sections_collected: 50
+    sections_accounted_for: 50
+    empty_sections: []
+    missing_sections: []
+    linked_sections: []
+    image_sections:
+    - '1378140'
+    - '1378141'
+    - '1378142'
+    - '1378143'
+    - '1378144'
+    - '1378145'
+    - '1378146'
+    - '1378147'
+    - '1378148'
+    - '1378149'
+    - '1378150'
+    - '1378151'
+    - '1378152'
+    - '1378153'
+    - '1378154'
+    - '1378155'
+    - '1378156'
+    - '1378157'
+    - '1378158'
+    - '1378159'
+    - '1378160'
+    - '1378161'
+    - '1378163'
+    - '1378164'
+    - '1378165'
+    - '1378166'
+    - '1378167'
+    - '1378168'
+    - '1378169'
+    - '1378170'
+    - '1378171'
+    - '1378172'
+    - '1378173'
+    - '1378174'
+    - '1378175'
+    - '1378176'
+    - '1378177'
+    - '1378178'
+    - '1378179'
+    - '1378180'
+    - '1378181'
+    - '1378182'
+    - '1378183'
+    - '1378184'
+    - '1378185'
+    - '1378186'
+    - '1378188'
+    checksum_sha256: e209702b22a03b1705b679cc11b6f1c6e9017300b26e2a18c153e6a1fded0b8a
+    retrieved_at: '2026-11-10T10:55:21.327386+00:00'
+    bytes: 577116

@@ -22,6 +22,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from scripts.ingest import _app_path
+from scripts.scape.common.paths import artifact_path
 from src.core.config import get_settings
 from src.ingestion.export import _atomic_write
 from src.ingestion.om_figures import image_file, read_figures
@@ -120,8 +121,8 @@ def main() -> int:
     parser.add_argument("--images-only", action="store_true", help="Chỉ tải ảnh cho file đã gộp")
     args = parser.parse_args()
     raw = _app_path(get_settings().data_dir) / "raw"
-    html_path = raw / f"{args.doc_id}.html"
-    images = raw / args.doc_id / "images"
+    html_path = artifact_path(raw, args.doc_id, "html", "manual")
+    images = html_path.parent / args.doc_id / "images"  # figures._html_figures đọc cạnh file HTML
     if args.images_only:
         if not html_path.is_file():
             print(f"chưa có {html_path.name}; chạy fetch_om đầy đủ trước", file=sys.stderr)
@@ -131,7 +132,7 @@ def main() -> int:
         return 1 if failed else 0
     if not (args.car and args.version and args.chapter):
         parser.error("cần --car, --version, --chapter (hoặc --images-only)")
-    cache = raw / args.doc_id
+    cache = raw / "manuals" / "api" / args.doc_id
     cache.mkdir(parents=True, exist_ok=True)
     try:
         menu = _cached(cache / "menu.json", args.car, args.version, args.chapter)
@@ -140,7 +141,8 @@ def main() -> int:
     except (urllib.error.URLError, ValueError) as exc:
         print(f"lỗi tải: {exc}", file=sys.stderr)
         return 1
-    print(f"gộp {bundle(cache, menu, html_path)} mục")
+    html_path.parent.mkdir(parents=True, exist_ok=True)
+    print(f"gộp {bundle(cache, menu, html_path)} mục → {html_path}")
     new, failed = download_images(html_path, images)
     print(f"tải {new} ảnh mới, lỗi {failed}")
     return 1 if failed else 0

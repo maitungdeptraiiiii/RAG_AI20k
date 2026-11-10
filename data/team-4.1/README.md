@@ -2,6 +2,69 @@
 
 [Trang team](../../teams/team-4.1/README.md) · [Quy chuẩn chung](../README.md)
 
+## Quy ước thư mục thống nhất
+
+| Thư mục | Lưu gì | Ví dụ |
+|---|---|---|
+| `manifest/` | Danh mục nguồn, metadata, checksum, tiến độ và quyết định duyệt; không chứa nội dung tài liệu | `brochures.yaml`, `manuals.yaml`, `vf3-manual.yaml` |
+| `raw/` | Tài liệu/phản hồi nguồn trước khi trích xuất hoặc chuẩn hóa; kèm provenance | PDF, HTML trang xe, ảnh gốc, JSON API OM/locator, sidecar metadata |
+| `processed/` | Sản phẩm đã trích xuất, ghép hoặc chuẩn hóa và báo cáo chạy | Markdown xe, `sections.json`, HTML sách ghép từ API, CSV địa điểm, chunks/snapshot |
+
+Phân loại theo nguồn gốc, không chỉ theo đuôi file: HTML tải trực tiếp là raw;
+HTML ghép từ nhiều chương là processed. JSON phản hồi API là raw; JSON các trường
+giá/thông số đã bóc tách là processed. Markdown do scraper tạo chỉ nằm trong processed.
+Không giữ thêm một bản Markdown trích xuất trong raw.
+
+```text
+data/team-4.1/
+├── manifest/                         # Commit danh mục và metadata
+├── raw/                              # Local, giữ nội dung nguồn
+│   ├── brochures/                    # PDF + provenance
+│   ├── manuals/
+│   │   ├── pdf/                      # PDF hướng dẫn gốc
+│   │   └── api/<doc_id>/              # Menu và phản hồi JSON từng chương
+│   ├── warranty/                     # PDF sổ bảo hành
+│   ├── sale-policies/                # PDF chính sách bán hàng
+│   ├── vinfastvn/                    # HTML trang xe
+│   │   └── images/<slug>/             # Ảnh gốc tải từ trang
+│   ├── vinfast_locators/              # JSON locator + provenance
+│   ├── discovery/warranty/<run_id>/   # HTML nguồn để đối chiếu discovery
+│   └── samples/                      # File nguồn mẫu chưa thuộc catalog
+└── processed/                        # Local, kết quả xử lý
+    ├── manuals/
+    │   ├── markdown/<doc_id>.md       # Nội dung OM đã trích/ghép
+    │   └── html/<doc_id>.html         # HTML ghép bởi fetch_om
+    ├── vinfastvn/
+    │   ├── <slug>/sections.json       # Giá, màu, mục nội dung, bảng, ảnh
+    │   ├── <slug>/sections.md         # Bản Markdown để đọc/đối chiếu
+    │   ├── car_urls.json
+    │   └── crawl-report.json
+    ├── vinfast_locators/              # CSV/JSON chuẩn hóa và báo cáo ingest
+    ├── brochures/<run_id>/report.json
+    ├── manuals/<run_id>/report.json
+    ├── warranty/<run_id>/report.json
+    ├── layout_migration/              # Nhật ký chuyển cấu trúc cũ
+    ├── chunks.jsonl
+    └── snapshot.json
+```
+
+Các manifest riêng `vf3-manual.yaml`/`vf6-manual.yaml` mô tả HTML đã ghép trong
+`processed/manuals/html/`; `manuals.yaml` mô tả PDF gốc hoặc Markdown đã trích.
+Resolver dùng chung quyết định đường dẫn để collector và ingest cùng đọc/ghi đúng file.
+Ingest có thể đọc raw (PDF) hoặc processed (Markdown/HTML đã ghép); có file không
+đồng nghĩa đã nạp database. Vector nằm trong PostgreSQL/pgvector.
+
+Chuyển dữ liệu local từ cấu trúc cũ, chạy từ `app/team-4.1/`:
+
+```bash
+python -m scripts.migrate_data_layout          # Chỉ xem kế hoạch
+python -m scripts.migrate_data_layout --apply  # Chuyển file, kiểm checksum, ghi nhật ký
+```
+
+Migration giữ nguyên byte của file và metadata nguồn. File trùng hoặc khác nội dung
+với đích đã có được chuyển vào `raw/legacy/` hoặc `processed/legacy/` theo loại đích;
+không ghi đè hay xóa bản hiện có. Không tạo thêm `derived/`.
+
 Pipeline ingestion đã có trong `app/team-4.1/`; xem
 [hướng dẫn chạy](../../app/team-4.1/docs/INGESTION.md).
 
@@ -17,6 +80,27 @@ Brochure dùng manifest riêng `manifest/brochures.yaml` và CLI
 và CLI `scripts.scrape warranty`. Chính sách bán hàng dùng catalog gộp
 `manifest/sales_policies.yaml` và CLI `scripts.scrape sales`. Dữ liệu raw được đặt theo nhóm.
 
+Trang xe `vinfastvn.vn` có collector `scripts.scrape vinfastvn` để thu thập và đối chiếu.
+Chạy từ `app/team-4.1/`: `python -m scripts.scrape vinfastvn` để tự lấy danh sách
+và crawl toàn bộ; thêm `--list-urls` để chỉ lấy danh sách, hoặc truyền URL để chọn xe.
+Collector lưu HTML tại `raw/vinfastvn/vinfastvn-<slug>.html` và
+JSON/Markdown tại `processed/vinfastvn/<slug>/`. Đây là nguồn phân phối,
+được đăng ký trong `manifest/vinfastvn.yaml` để duyệt, chưa tự ingest DB;
+dữ liệu dùng trả lời cần nguồn chính thức.
+Giá/khuyến mại, màu xe (nhãn, hex, mã nếu có, phụ phí và ảnh), các mục nội dung,
+bảng và gallery đều được lưu. Bảng giữ cả lưới ô và `tables_html` với ô gộp.
+Ảnh gốc tải mặc định vào `raw/vinfastvn/images/<slug>/`, có checksum và đường dẫn
+trong `sections.json`; Markdown dùng URL nguồn. `--skip-images` bỏ tải ảnh;
+`--data-dir PATH` đổi thư mục dữ liệu. Báo cáo `processed/vinfastvn/crawl-report.json`
+ghi lỗi từng trang/ảnh và các mục thiếu; ảnh bảng/thông số chưa OCR.
+
+Sau khi thu thập, chạy `.venv/bin/python -m scripts.prepare_ingest` từ `app/team-4.1/`.
+Lệnh kiểm tra các manifest canonical và tạo gói bàn giao `processed/ingest_ready/`:
+manifest tài liệu được chọn, ứng viên cần duyệt, dữ liệu locator chuẩn hóa, kế hoạch
+chạy ingest và báo cáo toàn bộ nguồn. Không ghi DB hoặc gọi LLM. PDF ít hơn 30 từ/trang
+theo trung vị cần OCR/đối chiếu ảnh; nguồn không chính thức giữ riêng.
+Xem [contract bàn giao](../../app/team-4.1/docs/INGEST-PREPARATION.md).
+
 - `manifest/catalog.yaml`: danh mục khảo sát nguồn (URL đầu mối, nhóm nội dung, lịch kiểm tra, trạng thái).
 - `manifest/brochures.yaml`: 9 brochure PDF theo model `Document`; collector chỉ cập nhật manifest này.
 - `manifest/sources.yaml`: nguồn đã xác minh ngoài các catalog nhóm; hiện giữ ERG VF 3.
@@ -28,13 +112,13 @@ và CLI `scripts.scrape warranty`. Chính sách bán hàng dùng catalog gộp
 - `processed/brochures/<run_id>/report.json`: kết quả `downloaded`, `present`, `error` theo từng lượt chạy.
 - `manifest/warranty_books.yaml`: catalog duy nhất chứa metadata PDF và discovery cho ba trang đầu mối.
 - `raw/warranty/<doc_id>.pdf`: sổ bảo hành PDF nguyên bản; thư mục này chỉ chứa PDF.
-- `processed/warranty/<run_id>/report.json`: kết quả discovery/tải; HTML đối chiếu được lưu cùng lượt discovery.
-- `raw/samples/`: tài liệu mẫu Theon.
+- `processed/warranty/<run_id>/report.json`: kết quả discovery/tải; HTML nguồn nằm trong `raw/discovery/warranty/<run_id>/`.
+- `raw/samples/`: file mẫu chưa thuộc catalog; Theon nằm trong `raw/manuals/pdf/` theo `sample.yaml`.
 - `manifest/manual_survey.yaml`: khảo sát xe/năm, PDF/HTML và kết quả thu thập gần nhất.
 - `manifest/manuals.yaml`: tài liệu hướng dẫn đã đăng ký ingestion, theo schema `Document`.
 - `raw/manuals/pdf/<doc_id>.pdf`: PDF hướng dẫn gốc; sidecar `<doc_id>.meta.json` giữ provenance.
-- `raw/manuals/html/<doc_id>.md`: một Markdown đủ mục lục cho từng xe/năm; thư mục này chỉ chứa `.md`.
-- `processed/manuals/cache/<doc_id>/`: menu và JSON từng chương để chạy tiếp/đối chiếu.
+- `processed/manuals/markdown/<doc_id>.md`: một Markdown đủ mục lục cho từng xe/năm; thư mục này chỉ chứa `.md`.
+- `raw/manuals/api/<doc_id>/`: menu và phản hồi JSON từng chương để chạy tiếp/đối chiếu.
 - `processed/manuals/<run_id>/report.json`: báo cáo từng lượt khảo sát/thu thập.
 - `processed/chunks.jsonl`: chunk đúng contract, không commit.
 - `processed/snapshot.json`: checksum nguồn, cấu hình và ID snapshot, không commit.
@@ -151,7 +235,7 @@ python -m scripts.collect_manual_html --model 'EB 8'
 
 `manual_pdfs.yaml` và `manual_html.yaml` đã được gộp vào `manual_survey.yaml`:
 giữ đủ 50 cặp xe/năm và tiến độ 20 hướng dẫn HTML trong trường `collection`.
-Dữ liệu cache cũ trong `raw/manuals-html/` được chuyển về `processed/manuals/cache/`
+Dữ liệu cache cũ trong `raw/manuals-html/` được chuyển về `raw/manuals/api/`
 khi thu thập mẫu xe tương ứng. PDF cũ trong `raw/manuals/` và Markdown cũ trong
 `derived/manuals/` chỉ được chuyển sang cấu trúc mới khi checksum khớp manifest.
 Collector không tạo thêm `derived/manuals/`.

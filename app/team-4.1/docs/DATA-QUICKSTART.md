@@ -12,8 +12,8 @@ gốc và cách xử lý từng nhóm, không phụ thuộc dữ liệu đang c�
 
 | # | Nhóm | Nguồn gốc | `doc_type` | Manifest | Lệnh thu thập | File sau khi tải | Xử lý khi ingest |
 |---|---|---|---|---|---|---|---|
-| 1a | HDSD dạng PDF | PDF trên om.vinfastauto.com, cho xe không có bản HTML | `manual` | `manuals.yaml` (mục `format: pdf`) | `scrape manuals collect --kind pdf` | `raw/manuals/pdf/<doc_id>.pdf` | `StructuredPDFParser`, chunker `structured`; `--skip-figures`: không gọi VLM, hình lưu PNG + trang + bbox + chú giải đọc bằng code vào bảng `figures`, không tạo chunk, không embed |
-| 1b | HDSD dạng HTML | API om.vinfastauto.com, mỗi xe một manifest riêng | `manual` | `<xe>-manual.yaml` (hiện có `vf3-manual.yaml`, `vf6-manual.yaml`) | `scripts.fetch_om` | `processed/manuals/html/<doc_id>.html` + `<doc_id>/images/` | `OmHtmlParser`, chunker `structured`; chunk theo mục `om-<id>`; hình lưu kèm chú giải đọc bằng code |
+| 1a | HDSD dạng PDF | PDF trên om.vinfastauto.com, cho xe không có bản HTML | `manual` | `manuals.yaml` (mục `format: pdf`); President dùng `president-manual.yaml` | `scrape manuals collect --kind pdf` | `raw/manuals/pdf/<doc_id>.pdf` | `StructuredPDFParser`, chunker `structured`; `--skip-figures`: không gọi VLM, hình lưu PNG + trang + bbox + chú giải đọc bằng code vào bảng `figures`, không tạo chunk, không embed |
+| 1b | HDSD dạng HTML | API om.vinfastauto.com, mỗi xe một manifest riêng | `manual` | `<xe>-manual.yaml` (15 xe, trừ `president-manual.yaml` là PDF) | `scripts.fetch_om` | `processed/manuals/html/<doc_id>.html` + `<doc_id>/images/` | `OmHtmlParser`, chunker `structured`; chunk theo mục `om-<id>`; hình lưu kèm chú giải đọc bằng code |
 | 2 | Sổ bảo hành | PDF trên static-cms-prod.vinfastauto.com, theo từng xe | `warranty_policy` | `warranty_books.yaml` | `scrape warranty collect` | `raw/warranty/<doc_id>.pdf` | PDF parser, `model` theo từng xe |
 | 3 | Bảng giá | Trang xe trên vinfastvn.vn (danh sách xe lấy từ API sản phẩm) | `vehicle_profile` | `vinfastvn.yaml` (scraper tự cập nhật) | `scrape vinfastvn` | `processed/vinfastvn/<slug>/sections.json` + `sections.md` | `ingest_tool_data --vinfastvn`: ghi thẳng `vehicle_versions` + `prices`, không qua duyệt; chỉ giá niêm yết, bỏ giá ưu đãi; `valid_from` = ngày trang cập nhật |
 | 4 | Showroom, xưởng dịch vụ, trạm sạc | File locator toàn quốc trên CDN VinFast | (bảng `locations`) | sidecar `*.meta.json` | `scrape locators` | `raw/vinfast_locators/vinfast-locators-<n>.json` + `.meta.json` | `scripts.ingest_locations`, không đi qua document pipeline |
@@ -87,12 +87,29 @@ source .venv/bin/activate
 
 # 1a. Hướng dẫn sử dụng PDF
 python -m scripts.scrape manuals collect --kind pdf
+# President: tải theo president-manual.yaml (doc_id vinfast-president-2020-manual-vi, khớp eval)
+python -m scripts.download_sources --manifest ../../data/team-4.1/manifest/president-manual.yaml
 
-# 1b. Hướng dẫn sử dụng HTML (chapter = id một mục bất kỳ, lấy từ tham số lv2 trên URL)
-python -m scripts.fetch_om --car VF3 --version 2026 --chapter 1272216 \
-    --doc-id vinfast-vf3-2026-manual-vi
-python -m scripts.fetch_om --car VF6 --version 2026 --chapter 1341368 \
-    --doc-id vinfast-vf6-2026-manual-vi
+# 1b. Hướng dẫn sử dụng HTML: xe | năm | chapter (id một mục bất kỳ, tham số lv2 trên URL) | doc_id
+while IFS='|' read car ver chapter doc; do
+  python -m scripts.fetch_om --car "$car" --version "$ver" --chapter "$chapter" --doc-id "$doc"
+done <<'LIST'
+VF2|2026|1316729|vinfast-vf2-2026-manual-vi
+VF3|2026|1272216|vinfast-vf3-2026-manual-vi
+VF5|2026|1366864|vinfast-vf5-2026-manual-vi
+VF6|2026|1341368|vinfast-vf6-2026-manual-vi
+VF7|2026|1345298|vinfast-vf7-2026-manual-vi
+VF8|2026|1375657|vinfast-vf8-2026-manual-vi
+VF9|2026|1372699|vinfast-vf9-2026-manual-vi
+VF e34|2024|1325184|vinfast-vf-e34-2024-manual-vi
+VF MPV 7|2026|1369506|vinfast-vf-mpv7-2026-manual-vi
+LacHong900LX|2026|1326624|vinfast-lac-hong-900lx-2026-manual-vi
+Limo Green|2026|1369293|vinfast-limo-green-2026-manual-vi
+Minio Green|2026|1271250|vinfast-minio-green-2026-manual-vi
+Herio Green|2026|1275999|vinfast-herio-green-2026-manual-vi
+Nerio Green|2026|1323824|vinfast-nerio-green-2026-manual-vi
+EC VAN|2026|1338855|vinfast-ec-van-2026-manual-vi
+LIST
 
 # 2. Sổ bảo hành
 python -m scripts.scrape warranty collect
@@ -144,26 +161,26 @@ Exit code 1 nghĩa là còn nguồn chưa qua kiểm; các mục `ready` vẫn �
 |---|---|
 | `missing_file` | Chạy lại collector của nhóm đó |
 | `checksum_mismatch` / `source_changed` | Nguồn đã đổi; báo owner cập nhật manifest, không sửa checksum tay |
-| `needs_ocr` | Bỏ qua ở đợt này (Fadil, LUX A2.0, LUX SA2.0, 2 brochure) |
+| `needs_ocr` | Bỏ qua; pipeline chưa có OCR |
+| `duplicate` | Bình thường nếu cùng file với mục khác (vd. President trong `manuals.yaml`) |
 
 ## 5. Nạp vào database
 
 Mọi lệnh `ingest` chạy với `--skip-figures`: không gọi VLM, giữ nguyên `chunk_config_hash`
 (không sửa `ingestion.figures` trong `configs/base.yaml`). Hình được lưu kèm chú giải đọc bằng
-code; agent trích "số N trên hình pXXX-YY" và code kiểm số đó có trong chú giải. Báo cáo
-chi tiết: `data/team-4.1/processed/review/week2-data-report.html` (mục 2).
-
-> Cần code từ nhánh `feat/team-4.1/w02-multi-vehicle-retrieval` (commit `bd26495`, `fa33600`).
-> Nhánh chưa có `--skip-figures` sẽ báo `unrecognized arguments`.
+code; agent trích "số N trên hình pXXX-YY" và code kiểm số đó có trong chú giải.
 
 ```bash
 D=../../data/team-4.1/processed/ingest_ready
 
 # Tài liệu: HDSD, sổ bảo hành
 python -m scripts.ingest --manifest $D/documents.yaml --skip-figures
-# HDSD HTML: preparer đánh dấu superseded nên không có trong documents.yaml; ingest trực tiếp
-python -m scripts.ingest --manifest ../../data/team-4.1/manifest/vf3-manual.yaml --skip-figures
-python -m scripts.ingest --manifest ../../data/team-4.1/manifest/vf6-manual.yaml --skip-figures
+# HDSD HTML: preparer không đưa manifest HTML vào documents.yaml; ingest trực tiếp từng xe
+# president-manual.yaml đã vào documents.yaml qua prepare_ingest nên bỏ qua ở đây
+for f in ../../data/team-4.1/manifest/*-manual.yaml; do
+  [ "$(basename "$f")" = president-manual.yaml ] && continue
+  python -m scripts.ingest --manifest "$f" --skip-figures
+done
 # Tài liệu chung: bảo hành, bảo dưỡng, sửa chữa
 python -m scripts.ingest --manifest ../../data/team-4.1/manifest/shared-policies.yaml --skip-figures
 # Trang giá vinfastvn: cần có trong documents + chunks thì snapshot tool mới nhận
@@ -171,12 +188,16 @@ python -m scripts.ingest --manifest ../../data/team-4.1/manifest/vinfastvn.yaml 
 python -m scripts.build_index
 
 # Showroom/xưởng/trạm sạc (lấy file locator mới nhất)
-python -m scripts.ingest_locations --input "$(ls -t ../../data/team-4.1/raw/vinfast_locators/vinfast-locators-*.json | head -1)"
+python -m scripts.ingest_locations --input "$(ls -t ../../data/team-4.1/raw/vinfast_locators/vinfast-locators-*.json | grep -v '\.meta\.json$' | head -1)"
 
 # Đăng ký tài liệu cho tool, tạo và kích hoạt snapshot
 python -m scripts.ingest_tool_data --manifest $D/documents.yaml --reviewed-by <tên>
 python -m scripts.ingest_tool_data \
     --manifest ../../data/team-4.1/manifest/shared-policies.yaml --reviewed-by <tên>
+for f in ../../data/team-4.1/manifest/*-manual.yaml; do
+  [ "$(basename "$f")" = president-manual.yaml ] && continue
+  python -m scripts.ingest_tool_data --manifest "$f" --reviewed-by <tên>
+done
 
 # Bảng giá: ghi thẳng phiên bản + giá niêm yết, tự tạo và kích hoạt snapshot (không qua duyệt)
 python -m scripts.ingest_tool_data --vinfastvn ../../data/team-4.1/manifest/vinfastvn.yaml
@@ -206,4 +227,5 @@ Mỗi câu phải trả về chunk đúng xe/loại tài liệu, có số trang 
 | PDF có trung vị dưới 30 từ/trang hoặc quá nửa trang rỗng bị gắn `needs_ocr` | Tài liệu đó không vào `documents.yaml` | Chưa có bước OCR trong pipeline |
 | Nguồn vinfastvn.vn bị preparer gắn `non_official_source` | Trang giá không có trong `documents.yaml` | Ingest trực tiếp `vinfastvn.yaml` như mục 5; `ingest_tool_data` chấp nhận vinfastvn.vn cho giá |
 | `ingest` dừng khi checksum file khác manifest | `fetch_om` tải lại hoặc file Drive đổi nội dung thì không ingest được | Đăng ký phiên bản mới trong manifest, không sửa checksum tay. Riêng `scrape vinfastvn` tự ghi checksum mới vào `vinfastvn.yaml` |
+| `documents.checksum_sha256` là UNIQUE; `president-manual.yaml` và mục President trong `manuals.yaml` cùng một PDF | Chỉ ingest được một doc_id | `prepare_ingest` đọc `president-manual.yaml` trước `manuals.yaml`: giữ `vinfast-president-2020-manual-vi` (khớp eval), mục `president-2020-f51c35b5` báo `duplicate` |
 | `create_snapshot` gom mọi batch trong DB | Một batch có mẫu xe ngoài `vehicles.yaml` hoặc thiếu chunk làm cả snapshot dừng | Thêm mẫu xe vào `vehicles.yaml` hoặc ingest tài liệu trước khi chạy `ingest_tool_data` |

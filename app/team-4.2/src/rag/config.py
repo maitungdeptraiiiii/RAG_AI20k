@@ -15,7 +15,6 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass, fields
 from pathlib import Path
-import math
 from typing import Any
 
 DEFAULT_ENV_FILES = (Path("app/team-4.2/.env"), Path(".env"))
@@ -67,16 +66,6 @@ class Settings:
     llm_base_url: str | None = None
     llm_api_key: str | None = None
     llm_temperature: float | None = None  # None = không gửi tham số (gpt-6-luna chỉ nhận mặc định)
-    condense_model: str = "gpt-4o-mini"   # Model nhẹ cho QueryCondenser gộp ngữ cảnh chat nhanh
-
-    # OCR (W02-02c): "none" | "gemini". Gemini gửi ẢNH ra ngoài (OpenRouter -> Google) trước khi
-    # mask PII -> chỉ bật cho tài liệu công khai. Tesseract local làm tín hiệu chất lượng.
-    ocr_engine: str = "none"
-    ocr_model: str = "google/gemini-3.5-flash-lite"
-    openrouter_api_key: str | None = None       # OPENROUTER_API_KEY (hoặc "openrouter=" trong .env cũ)
-    ocr_cost_cap_usd: float = 1.0               # dừng OCR khi tổng chi phí trong cache/ocr vượt ngưỡng
-    tesseract_cmd: str = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-    ocr_min_confidence: float = 65.0            # chọn trên split dev của fixtures
 
     # Chunking (TV1)
     max_syllables: int = 300
@@ -84,9 +73,6 @@ class Settings:
     # Retrieval (TV2)
     arm_k: int = 20
     rrf_k: int = 60
-    bm25_rrf_weight: float = 1.0
-    query_rewrite_enabled: bool = False
-    rewrite_for_rerank: bool = True       # false: rewrite for BM25 only; Jev sees original
     top_k: int = 5
     rerank_backend: str = "none"           # none | jev
     rerank_n: int = 20
@@ -95,32 +81,10 @@ class Settings:
     # Khi gộp: mỗi arm lấy ARM_K * factor chunk, pool rerank = RERANK_N Điều khác nhau
     article_pool_factor: int = 2
 
-    # Query decomposition: runtime only; independent of HyDE and retrieval mode.
-    decomp_enabled: bool = False
-    decomp_max_subqueries: int = 3
-    decomp_include_original: bool = True
-    decomp_per_query_k: int = 10
-    decomp_pool_size: int = 30
-    decomp_max_new_articles: int = 10
-
-    # Optional post-Jev evidence selection; no additional model calls.
-    coverage_enabled: bool = False
-    coverage_anchor_k: int = 2
-    coverage_min_p: float = 0.5
-    coverage_weight: float = 0.25
-    coverage_branch_k: int = 5
-
-    listwise_enabled: bool = False
-    listwise_model: str = "gpt-6-luna"
-    listwise_candidate_n: int = 10
-    listwise_margin: float = 0.05
-    listwise_min_p: float = 0.5
-    listwise_excerpt_words: int = 300
-
     # Context (retrieve/context.py)
-    context_min_p: float = 0.4
-    context_max_blocks: int = 10
-    context_max_words: int = 2800
+    context_min_p: float = 0.7
+    context_max_blocks: int = 8
+    context_max_words: int = 2400
 
     # Phương pháp nâng cao (src/rag/advanced/), vd. "hyde,contextual"; rỗng = baseline
     advanced: str = ""
@@ -162,12 +126,6 @@ class Settings:
             if raw is None or raw == "":
                 continue
             kwargs[f.name] = _convert(f.name, raw, getattr(cls, f.name))
-        if "openrouter_api_key" not in kwargs:
-            legacy = {k.strip().lower(): v for k, v in env.items()}.get("openrouter")
-            if legacy:
-                kwargs["openrouter_api_key"] = legacy
-        if kwargs.get("ocr_engine", "none").lower() not in {"none", "gemini"}:
-            raise ValueError(f"OCR_ENGINE phải là none|gemini, nhận {kwargs['ocr_engine']!r}")
         return cls(**kwargs)
 
     @classmethod
@@ -184,27 +142,11 @@ class Settings:
         if self.rerank_backend not in ("none", "jev"):
             raise ValueError(f"RERANK_BACKEND phải là none | jev, nhận {self.rerank_backend!r}")
         for name in ("embed_dim", "max_syllables", "arm_k", "top_k", "rerank_n", "article_pool_factor",
-                     "context_max_blocks", "context_max_words", "decomp_max_subqueries",
-                     "decomp_per_query_k", "decomp_pool_size"):
+                     "context_max_blocks", "context_max_words"):
             if getattr(self, name) < 1:
                 raise ValueError(f"{name.upper()} phải >= 1")
         if self.rrf_k < 0:
             raise ValueError("RRF_K phải >= 0")
-        if not math.isfinite(self.bm25_rrf_weight) or self.bm25_rrf_weight < 0:
-            raise ValueError('BM25_RRF_WEIGHT must be finite and nonnegative')
-        if self.decomp_max_new_articles < 0:
-            raise ValueError("DECOMP_MAX_NEW_ARTICLES phải >= 0")
-        if self.coverage_anchor_k < 0 or self.coverage_branch_k < 1:
-            raise ValueError('Invalid coverage anchor/branch limits')
-        if any(not math.isfinite(v) or not 0<=v<=1
-               for v in (self.coverage_min_p,self.coverage_weight)):
-            raise ValueError('Coverage probabilities/weight must be finite and in [0,1]')
-        if self.coverage_enabled and self.listwise_enabled:
-            raise ValueError('Enable coverage or listwise selection separately')
-        if not 8<=self.listwise_candidate_n<=12 or self.listwise_excerpt_words<1:
-            raise ValueError('Invalid listwise shortlist/excerpt limits')
-        if any(not math.isfinite(v) or not 0<=v<=1 for v in (self.listwise_margin,self.listwise_min_p)):
-            raise ValueError('Listwise thresholds must be finite and in [0,1]')
 
 
 def _convert(name: str, raw: str, default: Any) -> Any:

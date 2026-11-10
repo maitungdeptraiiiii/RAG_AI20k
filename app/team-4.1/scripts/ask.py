@@ -21,6 +21,7 @@ from src.generation.answer import answer_question
 from src.generation.llm.openai_compat import make_llm
 from src.generation.prompts import format_pages, load_prompt
 from src.retrieval.factory import load_retrievers
+from src.retrieval.rerank import answer_retriever
 from src.retrieval.runfile import load_snapshot
 
 
@@ -59,7 +60,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         with load_retrievers(settings, snapshot=snapshot, methods=[args.method]) as retrievers:
             top_k = args.top_k or retrievers.config.top_k
-            results = retrievers[args.method].search(args.question, top_k=top_k)
+            retriever = answer_retriever(settings, retrievers.config)(retrievers[args.method])
+            results = retriever.search(args.question, top_k=top_k)
     except RetrievalError as e:
         print(f"{e}", file=sys.stderr)
         return 1

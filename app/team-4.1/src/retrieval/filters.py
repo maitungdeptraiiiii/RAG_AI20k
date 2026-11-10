@@ -13,7 +13,7 @@ _METADATA_FILTERS = tuple(name for name in SearchFilter.model_fields if name != 
 DocumentCatalog = Mapping[str, Mapping[str, Any]]  # doc_id → metadata trong snapshot
 
 
-def _same_model(a: str, b: str) -> bool:
+def same_model(a: str, b: str) -> bool:
     """`VF 3`, `VF3`, `vf 3` là cùng một xe."""
     return "".join(a.split()).casefold() == "".join(b.split()).casefold()
 
@@ -27,7 +27,7 @@ def _matches(document: Mapping[str, Any], filters: SearchFilter) -> bool:
     return (
         (filters.doc_type is None or document.get("doc_type") in filters.doc_type)
         and (filters.language is None or document.get("language") == filters.language)
-        and (filters.model is None or model is None or _same_model(model, filters.model))
+        and (filters.model is None or model is None or same_model(model, filters.model))
         and (filters.model_year is None or year is None or year == filters.model_year)
         and (
             filters.vehicle_group is None

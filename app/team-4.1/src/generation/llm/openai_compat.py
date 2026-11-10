@@ -9,7 +9,7 @@ from openai import OpenAI, OpenAIError
 
 from src.core.config import OPENROUTER_BASE_URL, Settings
 from src.core.errors import LLMError
-from src.domain.ports import LLMResponse
+from src.domain.ports import ChatTurn, LLMResponse, ToolCall
 
 # Provider → base URL; cả ba nhận cùng request /chat/completions của OpenAI SDK
 BASE_URLS = {
@@ -58,6 +58,46 @@ class OpenAICompatibleLLM:
         usage = resp.usage
         return LLMResponse(
             text=text,
+            model=resp.model or self.model,
+            input_tokens=usage.prompt_tokens if usage else 0,
+            output_tokens=usage.completion_tokens if usage else 0,
+        )
+
+    def chat(
+        self,
+        messages: list[dict[str, Any]],
+        *,
+        tools: list[dict[str, Any]],
+        tool_choice: str | dict[str, Any] = "auto",
+        max_tokens: int = 1024,
+    ) -> ChatTurn:
+        """Một lượt chat có function calling (agent loop). `temperature = 0`.
+
+        `tool_choice`: "auto", "none" hoặc {"type": "function", "function": {"name": ...}}.
+        """
+        try:
+            resp = self._client.chat.completions.create(
+                model=self.model,
+                messages=messages,
+                tools=tools,
+                tool_choice=tool_choice,
+                temperature=0.0,
+                max_tokens=max_tokens,
+            )
+        except OpenAIError as e:
+            raise LLMError(f"gọi LLM thất bại ({self.model}): {e}") from e
+        choice = resp.choices[0] if resp.choices else None
+        if choice is None:
+            raise LLMError(f"LLM trả nội dung rỗng ({self.model})")
+        calls = [
+            ToolCall(id=c.id, name=c.function.name, arguments=c.function.arguments or "{}")
+            for c in (choice.message.tool_calls or [])
+        ]
+        text = None if calls else self._text(resp, max_tokens)
+        usage = resp.usage
+        return ChatTurn(
+            text=text,
+            tool_calls=calls,
             model=resp.model or self.model,
             input_tokens=usage.prompt_tokens if usage else 0,
             output_tokens=usage.completion_tokens if usage else 0,

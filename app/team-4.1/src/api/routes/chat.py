@@ -16,7 +16,8 @@ router = APIRouter()
 @router.post("/chat", response_model=ChatResponse)
 def chat(req: ChatRequest, svc: Svc) -> ChatResponse:
     try:
-        context = svc.retrievers[req.method].search(req.question, req.top_k, req.filters)
+        retriever = svc.rerank(svc.retrievers[req.method])
+        context = retriever.search(req.question, req.top_k, req.filters)
     except Exception as exc:
         raise RetrievalError(f"Truy xuất thất bại: {exc}") from exc
     try:

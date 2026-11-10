@@ -107,3 +107,17 @@ def test_long_bracketed_number_is_content_not_marker(text):
 )
 def test_clarify_prefix_tolerates_case_and_markdown(text):
     assert parse_answer(text, load_retrieved(), {}) == ("clarify", "Bạn dùng xe đời nào?", [])
+
+
+def test_known_behavior_skips_prefix_parsing():
+    # Agent trả JSON: behavior đã biết, text không có tiền tố; clarify không có [n] vẫn giữ nội dung
+    assert parse_answer("Bạn dùng xe nào?", [], {}, behavior="clarify") == (
+        "clarify",
+        "Bạn dùng xe nào?",
+        [],
+    )
+    behavior, answer, citations = parse_answer(
+        "Chỉ thấy [1].", load_retrieved(), {}, behavior="abstain"
+    )
+    assert (behavior, answer, [c.marker for c in citations]) == ("abstain", "Chỉ thấy [1].", [1])
+    assert parse_answer("Không nguồn.", [], {}, behavior="answer") == ("abstain", NO_EVIDENCE, [])

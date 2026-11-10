@@ -28,6 +28,7 @@ class DocType(StrEnum):
     SPEC_SHEET = "spec_sheet"
     MAINTENANCE_SCHEDULE = "maintenance_schedule"
     FAQ = "faq"
+    SERVICE_POLICY = "service_policy"
 
 
 class SourceFormat(StrEnum):

@@ -12,6 +12,7 @@ DOC_TYPE_LABELS = {
     "spec_sheet": "Bảng thông số",
     "maintenance_schedule": "Lịch bảo dưỡng",
     "faq": "FAQ",
+    "service_policy": "Dịch vụ",
 }
 
 

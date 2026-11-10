@@ -11,7 +11,7 @@ from pathlib import Path
 import yaml
 
 from src.api.schemas import IngestMetadata, IngestResponse
-from src.core.config import Settings, load_generation_config
+from src.core.config import Settings, load_generation_config, load_retrieval_config
 from src.core.errors import AppError, UnsupportedFormat, ValidationFailed
 from src.domain.citations import Answer
 from src.domain.documents import Document, RetrievalMethod, RetrievedChunk, SourceFormat
@@ -27,6 +27,7 @@ from src.ingestion.export import export_snapshot
 from src.ingestion.pipeline import IngestionPipeline
 from src.retrieval.embedder import make_embedder
 from src.retrieval.factory import Retrievers, load_retrievers
+from src.retrieval.rerank import answer_retriever
 from src.retrieval.runfile import Snapshot, load_snapshot
 from src.storage.db import make_engine, make_session_factory
 from src.storage.repositories.documents import PostgresDocumentStore
@@ -168,7 +169,10 @@ def _chunker(settings: Settings) -> FixedSizeChunker:
 
 
 def build_real(settings: Settings):
-    """Trả (store, retrievers, generator, ingest) thật; cần DATABASE_URL và LLM_*/embedding key."""
+    """Trả (store, retrievers, generator, ingest, rerank) thật.
+
+    Cần DATABASE_URL, LLM_*/embedding key và OPENROUTER_API_KEY khi bật retrieval.rerank.
+    """
     if not settings.database_url:
         raise AppError("Thiếu DATABASE_URL trong .env (hoặc chạy với USE_FAKES=1)")
     sessions = make_session_factory(make_engine(settings.database_url))
@@ -183,4 +187,5 @@ def build_real(settings: Settings):
         live,
         RealGenerator(settings, live),
         RealIngestService(IngestionPipeline(store, chunker), indexer, live),
+        answer_retriever(settings, load_retrieval_config(settings.config_path)),
     )

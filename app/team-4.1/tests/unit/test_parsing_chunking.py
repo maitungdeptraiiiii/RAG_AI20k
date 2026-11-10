@@ -84,6 +84,63 @@ def test_markdown_h1_and_nested_headings(markdown_file, make_document):
     assert validate_parsed(parsed) == []
 
 
+def test_markdown_blocks_keep_tables_with_caption_and_header(tmp_path, make_document):
+    path = tmp_path / "policy.md"
+    path.write_text(
+        "# Bảo hành\n\n## Thời hạn\n\nĐoạn mở đầu dài\nhai dòng.\n\n"
+        "**Xe dịch vụ**\n\n| Dòng xe | Thời hạn |\n| --- | --- |\n"
+        "| VF 3 | 3 năm |\n| VF 7 | 3 năm |\n\n"
+        "- Mục một\n  tiếp dòng\n- Mục hai\n",
+        encoding="utf-8",
+    )
+    parsed = MarkdownParser().parse(path, make_document(path))
+    page = parsed.pages[1]
+    assert page.section_path == ["Bảo hành", "Thời hạn"]
+    assert page.blocks == [
+        TextBlock(header="Bảo hành\nThời hạn", rows=["Đoạn mở đầu dài hai dòng."]),
+        TextBlock(
+            header="Bảo hành\nThời hạn\n**Xe dịch vụ**\n| Dòng xe | Thời hạn |\n| --- | --- |",
+            rows=["| VF 3 | 3 năm |", "| VF 7 | 3 năm |"],
+        ),
+        TextBlock(header="Bảo hành\nThời hạn", rows=["- Mục một tiếp dòng", "- Mục hai"]),
+    ]
+    # Fixed chunker vẫn cắt theo text gốc, snapshot cũ không đổi
+    assert "| VF 3 | 3 năm |" in page.text
+
+
+def test_markdown_long_table_split_repeats_table_header(tmp_path, make_document):
+    rows = "".join(f"| Dòng xe số {i:02d} có tên khá dài | {i} năm |\n" for i in range(30))
+    path = tmp_path / "table.md"
+    path.write_text(f"# Bảng\n\n| Dòng xe | Thời hạn |\n| --- | --- |\n{rows}", encoding="utf-8")
+    chunks = StructuredChunker(chunk_size=300, chunk_overlap=50).chunk(
+        MarkdownParser().parse(path, make_document(path))
+    )
+    assert len(chunks) > 1
+    assert all(c.text.startswith("Bảng\n| Dòng xe | Thời hạn |\n| --- | --- |\n|") for c in chunks)
+    assert all(len(c.text) <= 300 for c in chunks)
+    body = [line for c in chunks for line in c.text.splitlines()[3:]]
+    assert body == rows.splitlines()  # Không mất, không lặp, không cắt giữa dòng
+
+
+def test_markdown_header_only_table_kept_as_text(tmp_path, make_document):
+    path = tmp_path / "empty.md"
+    path.write_text("# A\n\nBảng áp suất:\n\n| Lốp | Áp suất |\n| --- | --- |\n", encoding="utf-8")
+    blocks = MarkdownParser().parse(path, make_document(path)).pages[0].blocks
+    assert blocks == [
+        TextBlock(header="A", rows=["Bảng áp suất:", "| Lốp | Áp suất |", "| --- | --- |"])
+    ]
+    chunks = StructuredChunker().chunk(MarkdownParser().parse(path, make_document(path)))
+    assert "Bảng áp suất:" in chunks[0].text
+
+
+def test_markdown_caption_only_from_paragraph(tmp_path, make_document):
+    path = tmp_path / "list.md"
+    path.write_text("# A\n\n- mục\n\n| x | y |\n| - | - |\n| 1 | 2 |\n", encoding="utf-8")
+    blocks = MarkdownParser().parse(path, make_document(path)).pages[0].blocks
+    assert blocks[0] == TextBlock(header="A", rows=["- mục"])
+    assert blocks[1].header == "A\n| x | y |\n| - | - |"
+
+
 def test_markdown_fences_setext_and_unicode(tmp_path, make_document):
     path = tmp_path / "unicode.md"
     source = "Mở đầu\n\nTiêu đề\n====\nÁp suất\n```md\n# code\n```\n# Sau\nKết thúc"

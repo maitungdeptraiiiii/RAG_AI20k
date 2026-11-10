@@ -109,10 +109,44 @@ class Retriever(Protocol):
     ) -> list[RetrievedChunk]: ...
 
 
+@runtime_checkable
+class Reranker(Protocol):
+    """Owner: Retrieval. Chấm điểm liên quan của từng chunk với query; điểm càng cao càng liên quan.
+
+    Trả đúng `len(chunks)` điểm theo thứ tự đầu vào; lỗi gọi dịch vụ → RetrievalError.
+    """
+
+    model: str
+
+    def score(self, query: str, chunks: list[Chunk]) -> list[float]: ...
+
+
 class LLMResponse(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     text: str
+    model: str
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+
+class ToolCall(BaseModel):
+    """Một lời gọi tool LLM yêu cầu; `arguments` là chuỗi JSON chưa kiểm tra."""
+
+    model_config = ConfigDict(frozen=True)
+
+    id: str
+    name: str
+    arguments: str
+
+
+class ChatTurn(BaseModel):
+    """Một lượt chat có tool: hoặc `tool_calls`, hoặc `text` là câu trả lời cuối."""
+
+    model_config = ConfigDict(frozen=True)
+
+    text: str | None
+    tool_calls: list[ToolCall]
     model: str
     input_tokens: int = 0
     output_tokens: int = 0

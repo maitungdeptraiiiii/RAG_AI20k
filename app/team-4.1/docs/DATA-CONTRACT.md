@@ -47,7 +47,7 @@ Quy tắc: không sửa file trong vùng sở hữu của người khác khi ch�
 
 ### 3.1 `Document`
 
-Khớp 1-1 với mục trong [sources.yaml](../../../data/team-4.1/manifest/sources.yaml). Trường bắt buộc: `doc_id`, `title`, `source_uri`, `format`, `doc_type`, `checksum_sha256`, `retrieved_at`. `doc_type` ∈ `manual | warranty_policy | price_list | spec_sheet | maintenance_schedule | faq`. `effective_date` để `null` nếu nguồn không ghi — **không** điền ngày crawl. `vehicle_group` (contract 2.2) ∈ `CUV | SEDAN | SUV | MINICAR | E-BUS | MPV | VAN | PICKUP`, `null` nếu ngoài các nhóm này hoặc tài liệu chung.
+Khớp 1-1 với mục trong [sources.yaml](../../../data/team-4.1/manifest/sources.yaml). Trường bắt buộc: `doc_id`, `title`, `source_uri`, `format`, `doc_type`, `checksum_sha256`, `retrieved_at`. `doc_type` ∈ `manual | warranty_policy | price_list | spec_sheet | maintenance_schedule | faq | service_policy`. `effective_date` để `null` nếu nguồn không ghi — **không** điền ngày crawl. `vehicle_group` (contract 2.2) ∈ `CUV | SEDAN | SUV | MINICAR | E-BUS | MPV | VAN | PICKUP`, `null` nếu ngoài các nhóm này hoặc tài liệu chung.
 
 ### 3.2 `ParsedDocument` (đầu ra Parser)
 

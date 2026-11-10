@@ -17,8 +17,10 @@ class FakeClient:
         content: str | None = "Trả lời [1]",
         error: Exception | None = None,
         finish_reason: str = "stop",
+        tool_calls: list | None = None,
     ):
         self.content = content
+        self.tool_calls = tool_calls
         self.finish_reason = finish_reason
         self.error = error
         self.calls: list[dict] = []
@@ -28,7 +30,7 @@ class FakeClient:
         self.calls.append(kwargs)
         if self.error:
             raise self.error
-        message = SimpleNamespace(content=self.content)
+        message = SimpleNamespace(content=self.content, tool_calls=self.tool_calls)
         return SimpleNamespace(
             choices=[SimpleNamespace(message=message, finish_reason=self.finish_reason)],
             model="provider/served-model",
@@ -116,3 +118,27 @@ def test_describe_image_sends_png_and_returns_text():
 def test_describe_image_wraps_api_error():
     with pytest.raises(LLMError, match="gọi VLM thất bại"):
         _llm(FakeClient(error=OpenAIError("boom"))).describe_image("p", b"x", {})
+
+
+def test_chat_returns_tool_calls_without_text():
+    call = SimpleNamespace(
+        id="c1", function=SimpleNamespace(name="search_docs", arguments='{"query": "lốp"}')
+    )
+    client = FakeClient(content=None, finish_reason="tool_calls", tool_calls=[call])
+    turn = _llm(client).chat([{"role": "user", "content": "q"}], tools=[{"type": "function"}])
+    assert turn.text is None
+    assert [(c.id, c.name, c.arguments) for c in turn.tool_calls] == [
+        ("c1", "search_docs", '{"query": "lốp"}')
+    ]
+    assert (turn.input_tokens, turn.output_tokens) == (12, 3)
+    assert client.calls[0]["tool_choice"] == "auto"
+    assert client.calls[0]["temperature"] == 0.0
+
+
+def test_chat_final_text_and_truncation_error():
+    client = FakeClient(content="Trả lời [1]")
+    turn = _llm(client).chat([], tools=[], tool_choice="none")
+    assert (turn.text, turn.tool_calls) == ("Trả lời [1]", [])
+    assert client.calls[0]["tool_choice"] == "none"
+    with pytest.raises(LLMError, match="max_tokens"):
+        _llm(FakeClient(finish_reason="length")).chat([], tools=[])

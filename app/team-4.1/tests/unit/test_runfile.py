@@ -6,7 +6,7 @@ import pytest
 
 from scripts.ask import main as ask_main
 from scripts.run_retrieval import main as run_retrieval_main
-from src.core.config import RetrievalConfig, get_settings, load_retrieval_config
+from src.core.config import RerankConfig, RetrievalConfig, get_settings, load_retrieval_config
 from src.core.errors import RetrievalError
 from src.domain.evaluation import RunRecord
 from src.indexing.bm25 import BM25Index
@@ -41,7 +41,12 @@ def questions():
 
 def test_load_base_yaml():
     config = load_retrieval_config(APP / "configs" / "base.yaml")
-    assert config == RetrievalConfig(top_k=5, methods=["bm25", "dense", "hybrid_rrf"], rrf_k=60)
+    assert config == RetrievalConfig(
+        top_k=5,
+        methods=["bm25", "dense", "hybrid_rrf"],
+        rrf_k=60,
+        rerank=RerankConfig(backend="openrouter", model="mongodb/rerank-3", candidates=20),
+    )
     assert config.candidates == 50
 
 
@@ -244,7 +249,9 @@ def test_cli_dense_requires_database_url(tmp_path, monkeypatch, capsys):
     assert not (tmp_path / "runs").exists()
 
 
-def test_ask_bm25_prints_ranked_chunks(tmp_path, capsys):
+def test_ask_bm25_prints_ranked_chunks(tmp_path, capsys, monkeypatch):
+    # Không gọi API rerank trong unit test
+    monkeypatch.setattr("scripts.ask.answer_retriever", lambda settings, config: lambda r: r)
     directory = write_snapshot(tmp_path / "processed", (CONTRACT / "chunks.jsonl").read_bytes())
     question = "Đèn cảnh báo áp suất lốp màu vàng"
     assert ask_main([question, "--method", "bm25", "--snapshot-dir", str(directory)]) == 0
@@ -273,3 +280,8 @@ def test_ask_answer_with_bad_generation_config_returns_error(tmp_path, monkeypat
     assert code == 1
     err = capsys.readouterr().err
     assert err and "snapshot" not in err  # Dừng ở bước kiểm tra config, trước retrieval
+
+
+def test_rerank_candidates_cannot_exceed_candidates():
+    with pytest.raises(ValueError, match="rerank.candidates"):
+        RetrievalConfig(candidates=10, rerank=RerankConfig(candidates=20))

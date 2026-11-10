@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Annotated, Protocol
@@ -17,6 +17,7 @@ from src.core.config import Settings, get_settings
 from src.domain.citations import Answer
 from src.domain.documents import RetrievalMethod, RetrievedChunk
 from src.domain.ports import DocumentStore, Retriever
+from src.retrieval.rerank import no_rerank
 
 
 class IngestService(Protocol):
@@ -37,6 +38,8 @@ class Services:
     retrievers: Mapping[RetrievalMethod, Retriever]
     generator: Generator
     ingest: IngestService
+    # Bọc retriever cho /chat theo retrieval.rerank; /search giữ method gốc
+    rerank: Callable[[Retriever], Retriever] = no_rerank
 
 
 def _build_fake_services() -> Services:
@@ -59,8 +62,10 @@ def _build_fake_services() -> Services:
 def _build_real_services(settings: Settings) -> Services:
     from src.api.real import build_real
 
-    store, retrievers, generator, ingest = build_real(settings)
-    return Services(store=store, retrievers=retrievers, generator=generator, ingest=ingest)
+    store, retrievers, generator, ingest, rerank = build_real(settings)
+    return Services(
+        store=store, retrievers=retrievers, generator=generator, ingest=ingest, rerank=rerank
+    )
 
 
 @lru_cache

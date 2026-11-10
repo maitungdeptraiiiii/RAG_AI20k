@@ -50,6 +50,16 @@ def get_settings() -> Settings:
     return Settings()
 
 
+class RerankConfig(BaseModel):
+    """Mục `retrieval.rerank`: xếp lại ứng viên trước khi trả lời (/chat, scripts.ask, agent)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    backend: Literal["openrouter", "jev"] = "openrouter"  # jev: TypeSafe Jev, giữ để eval
+    model: str = "mongodb/rerank-3"  # jev: typesafe/jev-1.14
+    candidates: int = Field(default=20, ge=1, le=100)  # Số ứng viên đưa vào reranker
+
+
 class RetrievalConfig(BaseModel):
     """Mục `retrieval` trong configs/*.yaml."""
 
@@ -59,12 +69,19 @@ class RetrievalConfig(BaseModel):
     methods: list[RetrievalMethod] = Field(default=["bm25", "dense", "hybrid_rrf"])
     rrf_k: int = Field(default=60, ge=1)
     candidates: int = Field(default=50, ge=1)  # Top mỗi method trước khi fusion (contract mục 4)
+    rerank: RerankConfig | None = None  # None: không rerank
 
     @model_validator(mode="after")
     def _check_candidates(self) -> RetrievalConfig:
         # Ít candidates hơn top_k thì hybrid trả thiếu kết quả dù corpus đủ chunk khớp
         if self.candidates < self.top_k:
             raise ValueError(f"candidates ({self.candidates}) phải >= top_k ({self.top_k})")
+        # Hybrid trả tối đa `candidates` mỗi method: rerank xin nhiều hơn thì nhận thiếu ứng viên
+        if self.rerank is not None and self.rerank.candidates > self.candidates:
+            raise ValueError(
+                f"rerank.candidates ({self.rerank.candidates}) "
+                f"phải <= candidates ({self.candidates})"
+            )
         return self
 
 
@@ -131,6 +148,26 @@ class GenerationConfig(BaseModel):
 
     prompt: Path = Path("prompts/answer.v2.md")  # Tương đối theo thư mục file config
     max_context_chunks: int = Field(default=5, ge=1)
+
+
+class AgentConfig(BaseModel):
+    """Mục `agent` trong configs/*.yaml (docs/design/AGENT-TOOLS.md §2.3)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    prompt: Path = Path("prompts/agent.v3.md")  # Tương đối theo thư mục file config
+    max_steps: int = Field(default=6, ge=1)  # Số lượt gọi LLM, kể cả lượt cuối không có tool
+    max_tool_calls: int = Field(default=8, ge=1)
+    max_same_call: int = Field(default=2, ge=1)  # Cùng tool + cùng input quá số này → chặn
+    top_k: int = Field(default=5, ge=1, le=8)  # Số chunk mỗi lần search_docs
+    max_history_turns: int = Field(default=6, ge=0)
+
+
+def load_agent_config(path: Path) -> AgentConfig:
+    with path.open(encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
+    config = AgentConfig.model_validate(data.get("agent") or {})
+    return config.model_copy(update={"prompt": path.parent / config.prompt})
 
 
 def load_generation_config(path: Path) -> GenerationConfig:

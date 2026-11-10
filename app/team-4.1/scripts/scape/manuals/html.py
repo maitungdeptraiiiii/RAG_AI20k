@@ -290,7 +290,22 @@ def collect(
         markdown = "\n".join(parts).encode("utf-8")
         checksum = hashlib.sha256(markdown).hexdigest()
         if expected and checksum != expected:
-            raise ValueError("Manual content changed; register a new document version")
+            candidate_path = (
+                data_dir / "processed/manuals/review" / key / checksum / "candidate.md"
+            )
+            atomic_bytes(candidate_path, markdown)
+            result.update(
+                status="error",
+                error_code="artifact_checksum_mismatch",
+                error="Rendered Markdown checksum differs from registered artifact; "
+                "review candidate before registering a new document version",
+                expected_checksum_sha256=expected,
+                candidate_checksum_sha256=checksum,
+                candidate_path=str(candidate_path.relative_to(data_dir)),
+                candidate_bytes=len(markdown),
+            )
+            atomic_json(candidate_path.with_name("comparison.json"), result)
+            return result
         if not output_path.is_file() or checksum_file(output_path) != checksum:
             atomic_bytes(output_path, markdown)
         result.update(

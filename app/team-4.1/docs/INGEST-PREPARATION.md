@@ -55,7 +55,7 @@ Các mục FAQ, lịch bảo dưỡng, shop chỉ có catalog và chưa có coll
 | `missing_file` | Metadata có nhưng file local thiếu/rỗng |
 | `checksum_mismatch` | Bytes local khác metadata |
 | `needs_ocr` | Text PDF thiếu hoặc mật độ thấp; cần OCR/đối chiếu ảnh |
-| `source_changed` | Collector phát hiện nội dung khác bản đăng ký; cần phiên bản/review |
+| `artifact_checksum_mismatch` | Markdown dựng lại khác hash đăng ký; chưa kết luận nội dung nghiệp vụ thay đổi, cần đối chiếu bản chờ review |
 | `parse_error` / `unsupported_document_format` | Chưa đọc được bằng contract/parser hiện có |
 | `duplicate` | Trùng định danh/checksum với nguồn khác |
 | `superseded` | Tham chiếu legacy đã có manual canonical thay thế |

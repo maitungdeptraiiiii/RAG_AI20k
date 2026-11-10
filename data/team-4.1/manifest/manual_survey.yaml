@@ -1,7 +1,7 @@
 # Khảo sát VinFast OM theo xe/năm; gồm cả PDF và HTML.
 # Trạng thái nguồn nằm ở status; kết quả thu thập gần nhất nằm ở collection.
 source_page: https://om.vinfastauto.com/vi_vn/
-collection_updated_at: '2026-11-10T10:02:58.032564+00:00'
+collection_updated_at: '2026-11-10T10:56:01.616949+00:00'
 html_selection_rule: latest numeric year per model_name; collect only if that year is html_only
 surveyed_at: '2026-11-05T22:41:33+07:00'
 manuals:
@@ -872,7 +872,7 @@ manuals:
     format: markdown
     cache_dir: raw/manuals/api/vf8np-2026-651d464f
     markdown_path: processed/manuals/markdown/vf8np-2026-651d464f.md
-    status: error
+    status: complete
     sections_expected: 59
     sections_collected: 59
     sections_accounted_for: 59
@@ -937,7 +937,9 @@ manuals:
     - '1370991'
     - '1370992'
     - '1370993'
-    error: Manual content changed; register a new document version
+    checksum_sha256: ca99bb44fba1d7c3c965f4d6ce21e7e78fd904ec4a4a2bde8acd8df33ba8c2c5
+    retrieved_at: '2026-11-10T10:55:28.089168+00:00'
+    bytes: 800938
 - model_name: VF9
   model_code: VF 9
   category: SUV
@@ -1884,7 +1886,7 @@ manuals:
     format: markdown
     cache_dir: raw/manuals/api/vf-wild-2026-13f04120
     markdown_path: processed/manuals/markdown/vf-wild-2026-13f04120.md
-    status: error
+    status: complete
     sections_expected: 50
     sections_collected: 50
     sections_accounted_for: 50
@@ -1939,4 +1941,6 @@ manuals:
     - '1378185'
     - '1378186'
     - '1378188'
-    error: Manual content changed; register a new document version
+    checksum_sha256: e209702b22a03b1705b679cc11b6f1c6e9017300b26e2a18c153e6a1fded0b8a
+    retrieved_at: '2026-11-10T10:55:21.327386+00:00'
+    bytes: 577116

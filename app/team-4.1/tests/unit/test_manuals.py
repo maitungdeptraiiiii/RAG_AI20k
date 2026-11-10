@@ -1,6 +1,7 @@
 """Manual collection uses synthetic API responses and PDFs, without network or DB."""
 
 import copy
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -225,13 +226,16 @@ def test_new_incomplete_manual_never_exports_partial_markdown(collector, monkeyp
     assert load_manifest(collector.root / "manifest/manuals.yaml") == []
 
 
-def test_changed_content_keeps_registered_version(collector, monkeypatch):
+@pytest.mark.parametrize("missing_original", [False, True])
+def test_changed_content_keeps_registered_version(collector, monkeypatch, missing_original):
     assert main(["manuals", "collect", "--kind", "html"]) == 0
     manifest = collector.root / "manifest/manuals.yaml"
     before = manifest.read_bytes()
     (document,) = load_manifest(manifest)
     raw = source_path(collector.root / "raw", document)
     content = raw.read_bytes()
+    if missing_original:
+        raw.unlink()
 
     def changed(uri, limiter):
         payload = collector.request(uri, limiter)
@@ -241,9 +245,19 @@ def test_changed_content_keeps_registered_version(collector, monkeypatch):
 
     monkeypatch.setattr(api, "request_json", changed)
     assert main(["manuals", "collect", "--kind", "html", "--refresh"]) == 1
-    assert raw.read_bytes() == content
+    if missing_original:
+        assert not raw.exists()
+    else:
+        assert raw.read_bytes() == content
     assert manifest.read_bytes() == before
-    assert "new document version" in report(collector.root)["documents"][0]["error"]
+    result = report(collector.root)["documents"][0]
+    assert result["error_code"] == "artifact_checksum_mismatch"
+    assert result["expected_checksum_sha256"] == document.checksum_sha256
+    candidate = collector.root / result["candidate_path"]
+    assert b"New content." in candidate.read_bytes()
+    assert hashlib.sha256(candidate.read_bytes()).hexdigest() == result["candidate_checksum_sha256"]
+    assert candidate.stat().st_size == result["candidate_bytes"]
+    assert json.loads(candidate.with_name("comparison.json").read_text()) == result
 
 
 def test_dry_run_filter_and_custom_report_directory(collector):

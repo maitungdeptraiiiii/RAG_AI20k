@@ -223,9 +223,9 @@ sources:
   market: VN
   language: vi
   effective_date: null
-  version: null
-  checksum_sha256: 2ee04bb6e494116534608cc88d42cdf4426c88bc059cdafd9dbab39db5bcd9b8
-  retrieved_at: '2026-11-05T23:07:57+07:00'
+  version: recrawl-2026-11-10T10:55:28.089168+00:00
+  checksum_sha256: ca99bb44fba1d7c3c965f4d6ce21e7e78fd904ec4a4a2bde8acd8df33ba8c2c5
+  retrieved_at: '2026-11-10T10:55:28.089168+00:00'
   license_note: Bản Markdown trích từ HTML công khai trên cổng VinFast OM; phản hồi gốc và từng mục lưu trong raw/manuals/api/.
 - doc_id: vf9-2026-b2010b9a
   title: Hướng dẫn sử dụng VinFast VF9 (mục 2026, trích HTML)
@@ -373,7 +373,7 @@ sources:
   market: VN
   language: vi
   effective_date: null
-  version: null
-  checksum_sha256: 7d7f15ed270ca9a070f086ef65d235afc28dc67313a688bf32b7ffa33665467f
-  retrieved_at: '2026-11-05T23:13:11+07:00'
+  version: recrawl-2026-11-10T10:55:21.327386+00:00
+  checksum_sha256: e209702b22a03b1705b679cc11b6f1c6e9017300b26e2a18c153e6a1fded0b8a
+  retrieved_at: '2026-11-10T10:55:21.327386+00:00'
   license_note: Bản Markdown trích từ HTML công khai trên cổng VinFast OM; phản hồi gốc và từng mục lưu trong raw/manuals/api/.

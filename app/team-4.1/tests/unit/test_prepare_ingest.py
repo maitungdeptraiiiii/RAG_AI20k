@@ -117,8 +117,9 @@ def test_valid_pdf_without_text_is_held_for_ocr(tmp_path, make_document):
     assert not row["technical_ready"] and not row["customer_ingest_ready"]
 
 
+@pytest.mark.parametrize("manual_error", [None, "legacy", "structured"])
 def test_unified_manifest_excludes_secondary_and_rescue_sources(
-    tmp_path, markdown_file, make_document
+    tmp_path, markdown_file, make_document, manual_error
 ):
     root = tmp_path
     manifests = root / "manifest"
@@ -156,14 +157,36 @@ def test_unified_manifest_excludes_secondary_and_rescue_sources(
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(source.read_bytes())
         (manifests / name).write_text(yaml.safe_dump({"sources": [doc.model_dump(mode="json")]}))
+    if manual_error:
+        collection = {
+            "doc_id": "ready-manual",
+            "status": "error",
+            "error": "Manual content changed; register a new document version",
+        }
+        if manual_error == "structured":
+            collection.update(
+                error="Rendered Markdown checksum differs",
+                error_code="artifact_checksum_mismatch",
+                candidate_path="processed/manuals/review/candidate.md",
+            )
+        (manifests / "manual_survey.yaml").write_text(
+            yaml.safe_dump({"manuals": [{"collection": collection}]})
+        )
     report = prepare(root, root / "processed/ingest_ready", config, rebuild=False)
     ready = load_local_inputs(root / "processed/ingest_ready/documents.yaml", root)
-    assert [doc.doc_id for _, doc in ready] == ["ready-manual"]
-    assert ready[0][1].model == "VF 8"
-    assert ready[0][1].vehicle_group == "SUV"
+    assert [doc.doc_id for _, doc in ready] == ([] if manual_error else ["ready-manual"])
+    if not manual_error:
+        assert ready[0][1].model == "VF 8"
+        assert ready[0][1].vehicle_group == "SUV"
     assert report["database_writes"] == report["llm_calls"] == 0
-    assert report["customer_documents_ready"] == 1
+    assert report["customer_documents_ready"] == (0 if manual_error else 1)
     assert len(report["documents"]) == 3
     assert all(row["technical_ready"] for row in report["documents"])
     review = load_local_inputs(root / "processed/ingest_ready/review_candidates.yaml", root)
-    assert {doc.doc_id for _, doc in review} == {"vinfastvn-vinfast-vf-3", "vf3-emergency-response"}
+    expected = {"vinfastvn-vinfast-vf-3", "vf3-emergency-response"}
+    if manual_error:
+        expected.add("ready-manual")
+        row = next(row for row in report["documents"] if row["doc_id"] == "ready-manual")
+        assert row["status"] == "artifact_checksum_mismatch"
+        assert "artifact_review_required" in row["customer_corpus_exclusions"]
+    assert {doc.doc_id for _, doc in review} == expected

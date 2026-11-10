@@ -293,12 +293,26 @@ def prepare(root: Path, output: Path, config_path: Path, *, rebuild: bool = True
                 elif vehicle_catalog:
                     row["warnings"].append("model_not_in_vehicle_catalog")
             if group == "manuals" and entry.doc_id in manual_errors:
-                error = manual_errors[entry.doc_id].get("error", "Incomplete collection")
+                collection = manual_errors[entry.doc_id]
+                error = collection.get("error", "Incomplete collection")
                 row["collection_error"] = error
-                row["source_api_cache_dir"] = manual_errors[entry.doc_id].get("cache_dir")
-                if "content changed" in error:
-                    row.update(status="source_changed", customer_ingest_ready=False, error=error)
-                    row["customer_corpus_exclusions"].append("source_update_review_required")
+                row["source_api_cache_dir"] = collection.get("cache_dir")
+                if (
+                    collection.get("error_code") == "artifact_checksum_mismatch"
+                    or "content changed" in error
+                ):
+                    row.update(
+                        status="artifact_checksum_mismatch",
+                        customer_ingest_ready=False,
+                        error=error,
+                    )
+                    row["customer_corpus_exclusions"].append("artifact_review_required")
+                    for field in (
+                        "candidate_path",
+                        "candidate_checksum_sha256",
+                        "candidate_bytes",
+                    ):
+                        row[field] = collection.get(field)
             if row["technical_ready"]:
                 if document.doc_id in ids or document.checksum_sha256 in checksums:
                     row.update(

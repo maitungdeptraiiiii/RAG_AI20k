@@ -6,6 +6,7 @@ from pathlib import Path
 from alembic import context
 from dotenv import dotenv_values
 
+from src.storage import tool_models  # noqa: F401 -- register tool tables for autogenerate
 from src.storage.db import make_engine
 from src.storage.models import metadata
 

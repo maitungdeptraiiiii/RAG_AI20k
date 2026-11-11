@@ -12,14 +12,12 @@ from src.ingestion.chunkers.fixed import FixedSizeChunker
 from src.ingestion.errors import IngestionError
 
 
-def _atomic_write(path: Path, content: str) -> None:
+def _atomic_write(path: Path, content: str | bytes) -> None:
     temporary: str | None = None
     try:
-        with tempfile.NamedTemporaryFile(
-            dir=path.parent, mode="w", encoding="utf-8", newline="\n", delete=False
-        ) as output:
+        with tempfile.NamedTemporaryFile(dir=path.parent, mode="wb", delete=False) as output:
             temporary = output.name
-            output.write(content)
+            output.write(content.encode("utf-8") if isinstance(content, str) else content)
         os.replace(temporary, path)
         temporary = None
     finally:

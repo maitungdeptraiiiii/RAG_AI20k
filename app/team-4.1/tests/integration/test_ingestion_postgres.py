@@ -4,18 +4,21 @@ from threading import Barrier
 
 import pytest
 from alembic import command
-from sqlalchemy import inspect, text
+from sqlalchemy import inspect, select, text, update
 from sqlalchemy.exc import IntegrityError
 
 from scripts.ingest import main
 from src.domain.documents import Chunk, DocType
 from src.domain.errors import MetadataConflictError
+from src.domain.figures import Callout, Figure, FigureDescription, Icon, IconOccurrence
 from src.domain.ports import DocumentStore
 from src.ingestion.chunkers.fixed import FixedSizeChunker
 from src.ingestion.errors import IngestionError
 from src.ingestion.export import export_snapshot
 from src.ingestion.parsers.markdown import MarkdownParser
+from src.ingestion.parsers.pdf import PDFParser
 from src.ingestion.pipeline import IngestionPipeline
+from src.storage.models import figures, icons
 
 pytestmark = pytest.mark.integration
 
@@ -127,13 +130,13 @@ def test_migration_up_down_up(postgres_store, markdown_file, make_document):
     assert "section_id" not in {
         column["name"] for column in inspect(engine).get_columns("chunks", schema=schema)
     }
-    command.upgrade(config, "ingestion_v2_sections")
+    command.upgrade(config, "head")
     assert store.get_document(document.doc_id) == document
     assert len(store.list_chunks()) == len(result.chunks)
     assert all(c.section_id is None for c in store.list_chunks())
     command.downgrade(config, "base")
     assert "documents" not in inspect(engine).get_table_names(schema=schema)
-    command.upgrade(config, "ingestion_v2_sections")
+    command.upgrade(config, "head")
     assert "chunks" in inspect(engine).get_table_names(schema=schema)
 
 
@@ -141,6 +144,8 @@ def test_cli_pdf_markdown_and_duplicate_export(postgres_store, tmp_path, pdf_fil
     _, _, _ = postgres_store
     metadata = tmp_path / "metadata.yaml"
     metadata.write_text("doc_type: manual\nmodel: VF 8\n", encoding="utf-8")
+    config = tmp_path / "config.yaml"
+    config.write_text("ingestion: {figures: {enabled: false}}")
     output = tmp_path / "data"
     for path in [pdf_file, markdown_file, markdown_file]:
         assert (
@@ -150,6 +155,8 @@ def test_cli_pdf_markdown_and_duplicate_export(postgres_store, tmp_path, pdf_fil
                     str(path),
                     "--metadata",
                     str(metadata),
+                    "--config",
+                    str(config),
                     "--data-dir",
                     str(output),
                 ]
@@ -294,3 +301,52 @@ def test_cli_config_change_and_metadata_update(
     assert "model_year" in capsys.readouterr().err
     assert main(args + ["--update-metadata"]) == 0
     assert all(c.model_year == 2025 for c in store.list_chunks())
+
+
+def test_figures_round_trip_cache_and_keep_reviewed_status(postgres_store, pdf_file, make_document):
+    store, _, config = postgres_store
+    command.upgrade(config, "0004")
+    document = make_document(pdf_file)
+    chunk = FixedSizeChunker().chunk(PDFParser().parse(pdf_file, document))
+    description = FigureDescription(description_vi="Mô tả")
+    figure = Figure(
+        figure_id=f"{document.doc_id}#fig-001-01",
+        doc_id=document.doc_id,
+        pdf_page=1,
+        bbox=[1.0, 2.0, 3.0, 4.0],
+        image_path="figures/x.png",
+        image_sha256="a" * 64,
+        callouts=[Callout(label="A", text="Đèn")],
+        description=description,
+        vlm_model="fake/vlm",
+        prompt_version="figure.v1",
+    )
+    store.write(document, chunk, figures=[figure])
+    assert store.find_figure_description("a" * 64, "figure.v1", "fake/vlm") == description
+    assert store.find_figure_description("a" * 64, "figure.v2", "fake/vlm") is None
+
+    with store.sessions.begin() as session:
+        session.execute(update(figures).values(status="approved"))
+    store.write(document, chunk, figures=[figure.model_copy(update={"pdf_page": 2})])
+    with store.sessions() as session:
+        row = session.execute(select(figures.c.pdf_page, figures.c.status)).one()
+    assert tuple(row) == (2, "approved")
+
+    icon = Icon(
+        icon_id=f"{document.doc_id}#icon-abcd",
+        doc_id=document.doc_id,
+        phash="abcd",
+        image_path="figures/i.png",
+        name_vi="Đèn",
+        description_vi="Mô tả nguồn",
+        occurrences=[IconOccurrence(pdf_page=1, bbox=[1.0, 2.0, 3.0, 4.0], name_vi="Đèn")],
+    )
+    store.write(document, chunk, icons=[icon])
+    store.write(document, chunk, icons=[icon])
+    with store.sessions() as session:
+        assert session.execute(select(icons.c.name_vi)).scalars().all() == ["Đèn"]
+
+    store.delete_doc(document.doc_id)
+    assert store.find_figure_description("a" * 64, "figure.v1", "fake/vlm") is None
+    with store.sessions() as session:
+        assert session.execute(select(icons.c.icon_id)).first() is None

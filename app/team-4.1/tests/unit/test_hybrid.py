@@ -4,11 +4,10 @@ from src.domain.documents import RetrievedChunk, SearchFilter
 from src.domain.ports import Retriever
 from src.indexing.bm25 import BM25Index
 from src.indexing.vector import VectorIndexer
-from src.indexing.vector_store import InMemoryVectorStore
 from src.retrieval.bm25 import BM25Retriever
 from src.retrieval.dense import DenseRetriever
 from src.retrieval.hybrid import HybridRRFRetriever
-from tests.unit.fakes import FakeEmbedder, load_chunks
+from tests.unit.fakes import FakeEmbedder, FakeVectorStore, load_chunks
 
 CHUNKS = {c.chunk_id: c for c in load_chunks()}
 IDS = sorted(CHUNKS)
@@ -86,7 +85,7 @@ def test_with_real_bm25_and_dense():
     index = BM25Index()
     index.rebuild(chunks)
     embedder = FakeEmbedder()
-    store = InMemoryVectorStore()
+    store = FakeVectorStore()
     VectorIndexer(embedder, store).index(chunks)
     hybrid = HybridRRFRetriever([BM25Retriever(index), DenseRetriever(embedder, store)])
 

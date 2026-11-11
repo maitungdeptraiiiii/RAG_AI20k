@@ -8,11 +8,13 @@ Dành cho Generation, UI và API: gọi retrieval, đọc kết quả, giới h�
 
 ```text
 scripts.ingest      → bảng documents, chunks + data/team-4.1/processed/ (chunks.jsonl, snapshot.json)
-scripts.build_index → bảng chunk_embeddings (pgvector)
-load_retrievers()   → BM25 dựng trong RAM từ chunks.jsonl; dense đọc pgvector; hybrid_rrf ghép hai bên
+scripts.build_index → embed chunk của snapshot vào bảng chunk_embeddings (pgvector)
+load_retrievers()   → chỉ đọc: BM25 dựng trong RAM từ chunks.jsonl; dense đọc pgvector; hybrid_rrf ghép hai bên
 ```
 
-Retrieval luôn làm việc trên **một snapshot**: BM25 và dense dùng cùng bộ chunk trong `snapshot.json`. Ingest thêm tài liệu thì phải export lại snapshot (`scripts.ingest` tự export) rồi khởi tạo lại retriever.
+Thứ tự bắt buộc: `ingest → build_index → ask / run_retrieval / API`. Vector chỉ lưu ở pgvector ([ADR 0003](adr/0003-pgvector-only.md)); `load_retrievers` không embed chunk và không ghi DB.
+
+Retrieval luôn làm việc trên **một snapshot**: BM25 và dense dùng cùng bộ chunk trong `snapshot.json`. Khi load dense, vector trong DB phải khớp đúng chunk của snapshot: thiếu → lỗi "chạy scripts.build_index"; thừa (đã build snapshot mới hơn) → lỗi "export lại snapshot". Ingest thêm tài liệu thì `scripts.ingest` tự export lại snapshot; chạy `build_index` rồi khởi tạo lại retriever.
 
 ## Gọi từ code
 
@@ -28,7 +30,7 @@ with load_retrievers(get_settings()) as retrievers:
 
 - App chạy lâu (API): gọi `load_retrievers` một lần lúc khởi động, `retrievers.close()` lúc tắt; không dựng lại mỗi request.
 - `retrievers.snapshot_id`, `retrievers.config.top_k`: ghi kèm câu trả lời/log để truy lại kết quả.
-- Chỉ cần BM25 (không DB, không API key): `load_retrievers(settings, methods=["bm25"])`.
+- Chỉ cần BM25 (không DB, không API key): `load_retrievers(settings, methods=["bm25"])`. Dense / hybrid luôn cần `DATABASE_URL` và key embedding (để embed câu hỏi).
 - Mọi lỗi API embedding/thiếu cấu hình là `RetrievalError` (`src.core.errors`).
 
 Kiểm tra nhanh từ terminal: `python -m scripts.ask "câu hỏi" [--method bm25|dense|hybrid_rrf] [--top-k N]`.
@@ -59,12 +61,10 @@ from src.domain.documents import SearchFilter
 retrievers["hybrid_rrf"].search(q, top_k=5, filters=SearchFilter(doc_ids=["vinfast-theon-2021-manual-vi"]))
 ```
 
-Tuần 1 chỉ có `doc_ids`. Các trường `doc_type`, `model`, `model_year`, `language` có trong model nhưng **bị bỏ qua** (chỉ log warning, kết quả như không lọc); đừng dựa vào chúng trên UI.
+Lọc được theo `doc_ids`, `doc_type`, `model`, `model_year`, `language`, `vehicle_group`; `model` không phân biệt hoa thường và dấu cách (`VF 3`, `vf3`). Tài liệu không ghi `model` là tài liệu chung nên luôn được giữ; tài liệu thiếu `model_year` cũng được giữ.
 
 ## Giới hạn hiện tại
 
 Thấy trên tài liệu Theon, sẽ cải thiện ở các tuần sau:
 
-- Text trích từ PDF đôi khi tách dấu tiếng Việt (`N ếu`, `s ự`), làm BM25 khớp kém hơn.
-- Header và số trang lẫn vào đầu chunk (`BẢO DƯỠNG VÀ ĐIỀU CHỈNH ĐỊNH KỲ 52 ...`).
-- Bảng thông số bị chunk thành dãy số liền nhau: câu hỏi tra số liệu xếp hạng thấp (câu áp suất lốp ở hạng 4 với hybrid, ngoài top 5 với BM25/dense riêng lẻ).
+- Chunker `fixed` (pypdf): text đôi khi tách dấu tiếng Việt (`N ếu`, `s ự`), header và số trang lẫn vào đầu chunk, bảng thành dãy số liền nhau. Chunker `structured` (mặc định) xử lý ba lỗi này; `fixed` giữ để tái lập snapshot cũ.

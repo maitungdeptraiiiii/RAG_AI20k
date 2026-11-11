@@ -15,6 +15,7 @@ from src.core.errors import RetrievalError
 from src.domain.documents import Chunk
 from src.domain.evaluation import EvalQuestion, RunHit, RunRecord
 from src.domain.ports import Retriever
+from src.retrieval.tokenize import BM25_TOKENIZER_VERSION
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,13 @@ class Snapshot:
     # doc_id → thông tin tài liệu trong snapshot.json (title, source_uri, ...); Generation dùng
     # cho citation. Rỗng nếu snapshot.json không có mục `documents`.
     documents: dict[str, dict] = field(default_factory=dict)
+
+    def chunk_config_hash(self) -> str:
+        """Vector trong pgvector gắn với một chunk config; snapshot trộn nhiều config là lỗi."""
+        hashes = {c.chunk_config_hash for c in self.chunks}
+        if len(hashes) != 1:
+            raise RetrievalError(f"snapshot gồm {len(hashes)} chunk config, cần đúng 1")
+        return hashes.pop()
 
 
 def load_snapshot(processed_dir: Path) -> Snapshot:
@@ -59,13 +67,15 @@ def load_snapshot(processed_dir: Path) -> Snapshot:
 def retrieval_config_hash(config: RetrievalConfig, embedding_model: str) -> str:
     """8 hex đầu của sha256(JSON config retrieval + model embedding, sort keys).
 
-    Đổi top_k, rrf_k, candidates hoặc model embedding → hash mới → run file mới, không ghi đè.
+    Đổi top_k, rrf_k, candidates, model embedding hoặc tokenizer BM25 → hash mới → run file mới,
+    không ghi đè.
     """
     payload = {
         "top_k": config.top_k,
         "rrf_k": config.rrf_k,
         "candidates": config.candidates,
         "embedding_model": embedding_model,
+        "bm25_tokenizer": BM25_TOKENIZER_VERSION,
     }
     raw = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()[:8]

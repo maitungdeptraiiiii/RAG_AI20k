@@ -6,6 +6,7 @@ from pathlib import Path
 from src.domain.documents import Chunk, Document, WriteStatus
 from src.domain.ports import Chunker, DocumentStore, Parser
 from src.ingestion.errors import IngestionError, UnsupportedFormatError
+from src.ingestion.figures import FigureProcessor
 from src.ingestion.parsers.markdown import MarkdownParser
 from src.ingestion.parsers.pdf import PDFParser
 from src.ingestion.validate import validate_parsed, validate_source
@@ -23,15 +24,28 @@ class IngestionResult:
 
 class IngestionPipeline:
     def __init__(
-        self, store: DocumentStore, chunker: Chunker, parsers: tuple[Parser, ...] | None = None
+        self,
+        store: DocumentStore,
+        chunker: Chunker,
+        parsers: tuple[Parser, ...] | None = None,
+        figures: FigureProcessor | None = None,
     ) -> None:
         self.store = store
         self.chunker = chunker
         self.parsers = parsers if parsers is not None else (PDFParser(), MarkdownParser())
+        self.figures = figures
 
     def ingest(
-        self, path: Path, document: Document, *, update_metadata: bool = False
+        self,
+        path: Path,
+        document: Document,
+        *,
+        update_metadata: bool = False,
+        describe_figures: bool = True,
     ) -> IngestionResult:
+        """`describe_figures=False`: không gọi VLM cho tài liệu có hình chỉ minh họa cho chữ
+        (vd. sổ tay PDF có lớp chữ và chú giải đầy đủ). Hình và chú giải vẫn được lưu để trích dẫn
+        theo số; không có chunk mô tả hình, chunk config hash không đổi."""
         validate_source(path, document)
         parser = next((p for p in self.parsers if document.format in p.formats), None)
         if parser is None:
@@ -45,7 +59,25 @@ class IngestionPipeline:
         chunks = self.chunker.chunk(parsed)
         if not chunks:
             raise IngestionError("No non-empty chunks produced")
-        written = self.store.write(document, chunks, update_metadata=update_metadata)
+        # VLM chạy trước khi mở transaction ghi DB, lỗi thì không ghi gì
+        figures, figure_chunks, icons = (
+            self.figures.process(
+                path,
+                document,
+                config_hash=self.chunker.config_hash(),
+                start_seq=len(chunks),
+                describe=describe_figures,
+            )
+            if self.figures
+            else ([], [], [])
+        )
+        written = self.store.write(
+            document,
+            chunks + figure_chunks,
+            figures=figures,
+            icons=icons,
+            update_metadata=update_metadata,
+        )
         return IngestionResult(
             document=written.document,
             chunks=written.chunks,

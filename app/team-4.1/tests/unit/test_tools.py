@@ -1,0 +1,452 @@
+"""Nghiệp vụ tất định của chín tool: không dùng LLM, DB hoặc dữ liệu thật."""
+
+from datetime import date
+from decimal import Decimal
+from types import SimpleNamespace
+
+import pytest
+from pydantic import ValidationError
+
+from src.core.errors import RetrievalError
+from src.domain.documents import SearchFilter
+from src.domain.structured import FEE_TYPES, ReviewedBundle, Spec, WarrantyRule
+from src.domain.tools import ToolError
+from src.tools.draft_request import requests_write
+from src.tools.ownership import add_months
+from tests.unit.fakes import load_retrieved
+from tests.unit.tool_fixtures import FakeStore, context, registry, row
+
+
+def call(name, args, ctx=None, **kwargs):
+    return registry(**kwargs).call(name, args, ctx or context(), call_id="check-1")
+
+
+def test_historical_deposit_price_is_not_hidden_by_newer_announcement_in_same_family():
+    ctx = context()
+    docs = ctx.dataset.documents
+    ctx.dataset.documents["fx-source"] = dict(docs["fx-source"], doc_family="vehicle-catalog")
+    for doc_id, effective in (("old-price", "2026-01-01"), ("new-price", "2026-08-01")):
+        docs[doc_id] = dict(
+            docs["fx-source"], doc_id=doc_id, doc_family="price-policy", effective_date=effective
+        )
+    old = dict(
+        ctx.dataset.facts["prices"][0],
+        doc_id="old-price",
+        date_basis="deposit_date",
+        valid_to=date(2026, 7, 31),
+    )
+    new = dict(
+        old,
+        row_id="new-price-row",
+        doc_id="new-price",
+        valid_from=date(2026, 8, 1),
+        valid_to=None,
+        list_price_vnd=200_000_000,
+    )
+    ctx.dataset.facts["prices"] = [old, new]
+    result = call(
+        "get_vehicle_info",
+        {"version": "vf9eco", "date_context": {"deposit_date": "2026-02-01"}},
+        ctx,
+    )
+    assert result.result["prices"]["vf9-eco"][0]["list_price_vnd"] == 100_000_000
+    cost = call(
+        "estimate_on_road_cost",
+        {"version": "vf9eco", "date_context": {"deposit_date": "2026-02-01"}},
+        ctx,
+    )
+    assert cost.status == "ok" and cost.result["price_vnd"] == 100_000_000
+
+
+def test_location_segment_cannot_escape_request_vehicle_filter():
+    ctx = context(filters=SearchFilter(model="VF 9"))
+    result = call(
+        "find_location", {"kind": "workshop", "city": "hanoi", "vehicle_segment": "escooter"}, ctx
+    )
+    assert result.status == "no_data"
+
+
+def test_nine_tools_schema_has_one_input_source():
+    tools = registry().tools
+    assert len(tools) == 9
+    assert "compare_specs" not in tools
+    for tool in tools.values():
+        assert tool.schema()["function"]["parameters"] == tool.input_model.model_json_schema()
+    assert len(registry().schemas()) == 8
+
+
+def test_provider_error_does_not_expose_raw_error_details_to_agent():
+    class FailedRetriever:
+        def search(self, *args):
+            raise RetrievalError("provider-error-secret-value")
+
+    error = call("search_docs", {"query": "fixture"}, retriever=FailedRetriever())
+    assert error.code == "internal"
+    assert "secret-value" not in error.message
+
+
+def test_unknown_tool_invalid_json_extra_fields_and_negative_values_are_not_executed():
+    assert call("execute_sql", {}).code == "invalid_input"
+    assert call("list_vehicles", "{").code == "invalid_input"
+    assert call("list_vehicles", {"admin": True}).code == "invalid_input"
+    assert call("check_warranty", {"odometer_km": -1}).code == "invalid_input"
+
+
+def test_catalog_group_resolve_and_missing_snapshot_is_unknown_not_false():
+    ctx = context()
+    result = call("list_vehicles", {"group": "suv"}, ctx)
+    assert [v["model"] for v in result.result["vehicles"]] == ["VF 9"]
+    assert result.result["vehicles"][0]["has_current_price"] is True
+    ctx.dataset = ctx.dataset.model_copy(update={"snapshot_id": None})
+    result = call("list_vehicles", {}, ctx)
+    assert result.result["vehicles"][0]["data"] is None
+    assert call("list_vehicles", {"group": "unknown"}).missing_fields == ["group"]
+
+
+def test_vehicle_resolves_alias_falls_back_model_spec_and_keeps_cycle():
+    result = call(
+        "get_vehicle_info", {"version": "vf9eco", "attributes": ["range_km", "battery_kwh"]}
+    )
+    assert result.status == "ok"
+    assert result.result["model"] == "VF 9"
+    assert result.result["specs"][0]["test_cycle"] == "WLTP"
+    assert result.result["specs"][0]["values"][0]["value"] == Decimal(500)
+    assert result.result["missing_attributes"] == ["battery_kwh"]
+    assert all(s.doc_id == "fx-source" for s in result.sources)
+
+
+def test_tool_cannot_widen_model_filter_or_doc_ids():
+    ctx = context(filters=SearchFilter(model="VF 3"))
+    assert call("get_vehicle_info", {"model": "VF 9"}, ctx).status == "need_info"
+    ctx = context(filters=SearchFilter(doc_ids=[]))
+    assert call("get_vehicle_info", {"version": "vf9eco"}, ctx).status == "need_info"
+
+
+def test_price_date_basis_requires_the_actual_date_and_checks_expiry():
+    ctx = context()
+    price = ctx.dataset.facts["prices"][0]
+    price.update(date_basis="deposit_date", valid_to=date(2026, 3, 1))
+    result = call("get_vehicle_info", {"version": "vf9eco"}, ctx)
+    assert result.missing_fields == ["deposit_date"]
+    result = call(
+        "get_vehicle_info",
+        {
+            "version": "vf9eco",
+            "date_context": {
+                "deposit_date": "2026-03-01",
+            },
+        },
+        ctx,
+    )
+    assert result.result["prices"]["vf9-eco"][0]["list_price_vnd"] == 100_000_000
+    result = call(
+        "get_vehicle_info",
+        {
+            "version": "vf9eco",
+            "date_context": {
+                "deposit_date": "2026-03-02",
+            },
+        },
+        ctx,
+    )
+    assert not result.result["prices"]["vf9-eco"]
+
+
+def test_conflicting_price_never_used_to_compute_cost():
+    ctx = context()
+    ctx.dataset.facts["prices"].append(
+        ctx.dataset.facts["prices"][0]
+        | {
+            "row_id": "fx-price-other",
+            "list_price_vnd": 120_000_000,
+        }
+    )
+    result = call("estimate_on_road_cost", {"version": "vf9eco"}, ctx)
+    assert result.status == "conflict"
+    assert "total_vnd" not in result.result
+    assert len(result.sources) == 2
+
+
+def test_policy_choice_is_distinct_from_conflict_and_can_be_selected():
+    ctx = context()
+    ctx.dataset.facts["prices"][0]["choice_group"] = "fx-choice"
+    ctx.dataset.facts["prices"].append(
+        ctx.dataset.facts["prices"][0]
+        | {
+            "row_id": "fx-price-option",
+            "list_price_vnd": 120_000_000,
+            "condition": "Lựa chọn B",
+        }
+    )
+    result = call("estimate_on_road_cost", {"version": "vf9eco"}, ctx)
+    assert result.status == "need_info"
+    assert result.missing_fields == ["policy_choice_ref"]
+    result = call(
+        "estimate_on_road_cost",
+        {"version": "vf9eco", "policy_choice_ref": result.result["choices"][1]["ref"]},
+        ctx,
+    )
+    assert result.result["price_vnd"] == 120_000_000
+
+
+def test_spec_conflict_is_kept_and_different_cycles_are_separate():
+    ctx = context()
+    original = ctx.dataset.facts["specs"][0]
+    ctx.dataset.facts["specs"].extend(
+        [
+            original | {"row_id": "fx-spec-other", "value_num": Decimal(501)},
+            original | {"row_id": "fx-spec-nedc", "value_num": Decimal(600), "test_cycle": "NEDC"},
+        ]
+    )
+    result = call("get_vehicle_info", {"version": "vf9eco"}, ctx)
+    specs = {r["test_cycle"]: r for r in result.result["specs"]}
+    assert len(specs["WLTP"]["conflict"]) == 2
+    assert specs["NEDC"]["conflict"] is None
+
+
+@pytest.mark.parametrize(
+    ("when", "km", "coverage"),
+    [
+        ("2026-11-09", 10000, "covered"),
+        ("2026-11-10", 10000, "not_covered"),
+        ("2026-11-09", 10001, "not_covered"),
+    ],
+)
+def test_warranty_calendar_anniversary_and_km_boundaries(when, km, coverage):
+    result = call(
+        "check_warranty",
+        {
+            "model": "vf9",
+            "purchase_date": "2025-11-09",
+            "odometer_km": km,
+            "component": "pin",
+            "as_of": when,
+        },
+    )
+    assert result.result["coverage"] == coverage
+    assert result.result["conditions_to_confirm"][0]["condition_key"] == "damage"
+
+
+def test_calendar_leap_year_and_month_end():
+    assert add_months(date(2024, 2, 29), 12) == date(2025, 2, 28)
+    assert add_months(date(2026, 1, 31), 1) == date(2026, 2, 28)
+
+
+def test_warranty_missing_start_and_rule_conflict():
+    ctx = context()
+    args = {"model": "VF 9", "purchase_date": "2025-11-09", "component": "pin", "odometer_km": 1}
+    ctx.dataset.facts["warranty_rules"][0]["start_basis"] = "activation_date"
+    assert call("check_warranty", args, ctx).missing_fields == ["activation_date"]
+    ctx.dataset.facts["warranty_rules"].append(
+        ctx.dataset.facts["warranty_rules"][0]
+        | {
+            "row_id": "fx-rule-2",
+            "max_months": 24,
+        }
+    )
+    assert call("check_warranty", args, ctx).status == "conflict"
+
+
+def test_maintenance_marks_due_now_and_does_not_extrapolate():
+    args = {"model": "VF9", "odometer_km": 5000, "months_in_use": 2}
+    result = call("maintenance_schedule", args)
+    assert result.result["due_now"][0]["milestone_km"] == 5000
+    assert result.result["next"]["milestone_km"] == 10000
+    result = call("maintenance_schedule", args | {"odometer_km": 20000})
+    assert result.status == "no_data"
+    assert result.result["next"] is None
+
+
+def test_maintenance_missing_dimension_is_explicit():
+    result = call("maintenance_schedule", {"model": "VF9", "odometer_km": 10})
+    assert result.result["partial"] is True
+    assert result.missing_fields == ["months_in_use"]
+
+
+def test_cost_partial_and_integer_rounding_region_priority():
+    ctx = context()
+    result = call("estimate_on_road_cost", {"version": "VF9Eco"}, ctx)
+    assert result.result["total_vnd"] == 100_000_000
+    assert result.result["not_included"] == list(FEE_TYPES)
+    for i, fee_type in enumerate(FEE_TYPES):
+        ctx.dataset.facts["fee_rules"].append(
+            row(
+                "fee" + str(i),
+                fee_type=fee_type,
+                region="*",
+                vehicle_class="fx-class",
+                calc="fixed_vnd",
+                amount_vnd=i + 1,
+                rate=None,
+                valid_from=date(2020, 1, 1),
+                valid_to=None,
+                condition="",
+            )
+        )
+    first = ctx.dataset.facts["fee_rules"][0]
+    ctx.dataset.facts["fee_rules"].append(
+        first
+        | {
+            "row_id": "fx-fee-local",
+            "region": "hanoi",
+            "calc": "rate_of_price",
+            "amount_vnd": None,
+            "rate": Decimal("0.000000015"),
+        }
+    )
+    args = {"version": "VF9Eco", "vehicle_class": "fx-class", "province": "hanoi"}
+    result = call("estimate_on_road_cost", args, ctx)
+    assert result.result["complete"] is True
+    assert result.result["items"][0]["amount_vnd"] == 2
+    assert result.result["total_vnd"] == 100_000_016
+    for vat in (None, False):
+        ctx.dataset.facts["prices"][0]["vat_included"] = vat
+        partial = call("estimate_on_road_cost", args, ctx)
+        assert partial.result["complete"] is False
+        assert partial.result["not_included"] == ["vat"]
+
+
+def test_location_maps_codes_and_needs_vehicle_segment():
+    store = FakeStore()
+    assert call("find_location", {"kind": "showroom", "city": "hanoi"}).missing_fields == [
+        "vehicle_segment"
+    ]
+    result = call(
+        "find_location",
+        {"kind": "showroom", "city": "hanoi", "vehicle_segment": "car"},
+        store=store,
+    )
+    assert store.locations_args[0] == ["2471"]
+    assert result.sources[0].doc_id is None
+    assert result.sources[0].kind == "locator"
+    assert result.result["locations"][0]["needs_review"]
+
+
+def test_document_and_price_history_not_only_current_rows():
+    ctx = context()
+    doc = ctx.dataset.documents["fx-source"]
+    ctx.dataset.documents["fx-old"] = doc | {"doc_id": "fx-old", "effective_date": "2019-01-01"}
+    result = call("document_versions", {"doc_family": "fx-family"}, ctx)
+    assert len(result.result["versions"]) == 2
+    assert result.result["versions"][0]["effective_until"] == date(2020, 1, 1)
+    assert call("document_versions", {"version": "vf9eco"}, ctx).result["prices"]
+
+
+def test_draft_guard_requires_current_user_intent_and_same_request_warranty():
+    store = FakeStore()
+    args = {"kind": "warranty_request", "model": "VF9", "summary": "Kiểm thử"}
+    assert isinstance(call("draft_request", args, store=store), ToolError)
+    ctx = context(question="Tạo yêu cầu bảo hành", write_allowed=True)
+    assert call("draft_request", args, ctx, store=store).code == "not_permitted"
+    result = call(
+        "check_warranty",
+        {"model": "VF9", "purchase_date": "2026-01-01", "odometer_km": 5, "component": "pin"},
+        ctx,
+    )
+    assert result.status == "ok"
+    result = call("draft_request", args | {"warranty_check_ref": "check-1"}, ctx, store=store)
+    assert result.status == "ok"
+    assert store.created
+    assert "secret-contact-token" not in result.model_dump_json()
+    assert ctx.actions[0]["token"] == "secret-contact-token"
+    assert call("draft_request", args, ctx, store=store).code == "not_permitted"
+
+
+def test_write_negation_is_not_permission():
+    assert requests_write("Đăng ký lái thử VF 3")
+    assert requests_write("Tạo giúp tôi yêu cầu bảo hành")
+    assert not requests_write("Đừng gửi yêu cầu bảo hành")
+    assert not requests_write("Tôi chưa định đăng ký lái thử")
+    assert not requests_write("Hướng dẫn cách đăng ký lái thử")
+    assert not requests_write("Đăng ký lái thử như thế nào?")
+    assert not requests_write("Tôi muốn biết thủ tục tạo yêu cầu bảo hành")
+    assert not requests_write("Tài liệu có nói về bảo hành")
+
+
+def test_search_uses_intersection_and_returns_original_chunks():
+    hit = load_retrieved()[0]
+    ctx = context(filters=SearchFilter(doc_ids=[hit.chunk.doc_id]))
+    ctx.dataset.documents[hit.chunk.doc_id] = {
+        "doc_id": hit.chunk.doc_id,
+        "title": "Fixture",
+        "model": "VF 8",
+        "model_year": 2024,
+        "doc_type": "manual",
+        "language": "vi",
+        "vehicle_group": "SUV",
+        "source_uri": "https://example.test/manual",
+        "retrieved_at": "2020-01-01T00:00:00Z",
+    }
+    seen = []
+
+    def search(query, top_k, filters):
+        seen.append(filters)
+        return [hit]
+
+    result = call(
+        "search_docs",
+        {"query": "fixture", "model": "VF 8"},
+        ctx,
+        retriever=SimpleNamespace(search=search),
+    )
+    assert result.result["hits"][0]["text"] == hit.chunk.text
+    assert seen[0].doc_ids == [hit.chunk.doc_id]
+    assert ctx.chunks[hit.chunk.chunk_id] == hit
+
+
+def test_reviewed_input_types_reject_inconsistent_values():
+    with pytest.raises(ValidationError):
+        Spec(
+            source_locator="p1",
+            source_quote="x",
+            model="VF 9",
+            attribute="range_km",
+            raw_value="500",
+            value_num=500,
+            value_text="500",
+        )
+    with pytest.raises(ValidationError):
+        WarrantyRule(source_locator="p1", source_quote="x", model="VF 9", component_group="pin")
+    with pytest.raises(ValidationError):
+        ReviewedBundle(
+            doc_id="fx",
+            checksum_sha256="a" * 64,
+            doc_family="fx",
+            reviewed_by="test",
+            extractor_version="v1",
+            validity_review_status="rejected",
+        )
+
+
+def test_vinfastvn_bundle_keeps_list_price_only_and_dates_from_page():
+    from scripts.ingest_tool_data import vinfastvn_bundle
+    from src.domain.documents import Document
+
+    doc = Document(
+        doc_id="vinfastvn-vinfast-vf-3",
+        title="VF 3",
+        source_uri="https://vinfastvn.vn/vinfast-vf-3/",
+        format="markdown",
+        doc_type="vehicle_profile",
+        model="VF 3",
+        checksum_sha256="a" * 64,
+        retrieved_at="2026-11-06T12:00:00+07:00",
+    )
+    page = {
+        "retrieved_at": "2026-11-06T12:00:00+07:00",
+        "page_date_modified": "2026-10-10T08:00:00+07:00",
+        "price_notes": ["Giá trên đã bao gồm VAT"],
+        "prices": [
+            {"version": "VinFast VF3 Eco", "list_price": "285.000.000 VND", "promo_price": "1"},
+            {"version": "VinFast VF3 Plus", "list_price": "", "promo_price": "2"},
+        ],
+    }
+    bundle = vinfastvn_bundle(doc, page)
+    assert [v.version_key for v in bundle.vehicle_versions] == ["vinfast-vf3-eco"]
+    price = bundle.prices[0]
+    assert (price.list_price_vnd, price.vat_included, str(price.valid_from)) == (
+        285000000,
+        True,
+        "2026-10-10",
+    )
+    assert bundle.reviewed_by == "auto:vinfastvn-prices-v1"

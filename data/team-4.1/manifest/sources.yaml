@@ -1,9 +1,18 @@
-# Danh sách tài liệu nguồn. Commit file này; tài liệu gốc tải về data/team-4.1/raw/ (đã gitignore).
-# Mỗi mục khớp model Document (không dùng tên cũ id/url/checksum).
-# Bắt buộc: doc_id, title, source_uri, format (pdf/markdown), doc_type,
-# checksum_sha256 (64 hex), retrieved_at (ISO 8601 có timezone).
-# Metadata tùy chọn: brand, model, model_year, trim, market, language,
-# effective_date (null nếu không biết), version, license_note.
-# File cache: raw/<doc_id>.pdf hoặc raw/<doc_id>.md.
-# Chỉ thêm nguồn đã xác minh URL, checksum, ngày tải và quyền sử dụng.
-sources: []
+# Nguồn đã xác minh ngoài các catalog collector; giữ ERG VF 3 từ nhánh gốc.
+# File local theo resolver: raw/manuals/pdf/<doc_id>.pdf.
+sources:
+- doc_id: vinfast-vf3-emergency-response-vi-v4
+  title: Hướng dẫn ứng phó khẩn cấp VinFast VF 3 EV
+  source_uri: https://static-cms-prod.vinfastauto.com/VF3-ERG_VN_V4.pdf
+  format: pdf
+  doc_type: manual
+  brand: VinFast
+  model: VF 3
+  model_year: null
+  market: VN
+  language: vi
+  effective_date: null
+  version: V4
+  checksum_sha256: 25720c345c53aa83e90ea2ba3f7004b070698287e52f0ff47efb16d33154d004
+  retrieved_at: '2026-11-04T18:17:54+07:00'
+  license_note: Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ. Hướng dẫn dành cho nhân viên cứu hộ và ứng phó khẩn cấp đã qua đào tạo.

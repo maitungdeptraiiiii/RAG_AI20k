@@ -12,6 +12,7 @@ DOC_TYPE_LABELS = {
     "spec_sheet": "Bảng thông số",
     "maintenance_schedule": "Lịch bảo dưỡng",
     "faq": "FAQ",
+    "service_policy": "Dịch vụ",
 }
 
 
@@ -23,6 +24,8 @@ def location_text(item: dict) -> str:
         parts.append(f"trang {start}" if end in (None, start) else f"trang {start}–{end}")
     if item.get("section_path"):
         parts.append(" > ".join(item["section_path"]))
+    if not parts and item.get("locator"):
+        parts.append(item["locator"])
     return " · ".join(parts) or "—"
 
 

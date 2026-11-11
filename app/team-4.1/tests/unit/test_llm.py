@@ -17,8 +17,10 @@ class FakeClient:
         content: str | None = "Trả lời [1]",
         error: Exception | None = None,
         finish_reason: str = "stop",
+        tool_calls: list | None = None,
     ):
         self.content = content
+        self.tool_calls = tool_calls
         self.finish_reason = finish_reason
         self.error = error
         self.calls: list[dict] = []
@@ -28,7 +30,7 @@ class FakeClient:
         self.calls.append(kwargs)
         if self.error:
             raise self.error
-        message = SimpleNamespace(content=self.content)
+        message = SimpleNamespace(content=self.content, tool_calls=self.tool_calls)
         return SimpleNamespace(
             choices=[SimpleNamespace(message=message, finish_reason=self.finish_reason)],
             model="provider/served-model",
@@ -100,3 +102,79 @@ def test_make_llm_uses_provider_base_url(provider):
 def test_make_llm_requires_config(override, message):
     with pytest.raises(LLMError, match=message):
         make_llm(_settings(**override))
+
+
+def test_describe_image_sends_png_and_returns_text():
+    client = FakeClient(content='{"description_vi": "Hình"}')
+    result = _llm(client).describe_image("mô tả", b"png", {"type": "object"})
+    assert result == '{"description_vi": "Hình"}'
+    call = client.calls[0]
+    text, image = call["messages"][0]["content"]
+    assert text == {"type": "text", "text": "mô tả"}
+    assert image["image_url"]["url"] == "data:image/png;base64,cG5n"
+    assert call["response_format"]["json_schema"]["strict"] is True
+
+
+def test_describe_image_wraps_api_error():
+    with pytest.raises(LLMError, match="gọi VLM thất bại"):
+        _llm(FakeClient(error=OpenAIError("boom"))).describe_image("p", b"x", {})
+
+
+def test_chat_returns_tool_calls_without_text():
+    call = SimpleNamespace(
+        id="c1", function=SimpleNamespace(name="search_docs", arguments='{"query": "lốp"}')
+    )
+    client = FakeClient(content=None, finish_reason="tool_calls", tool_calls=[call])
+    turn = _llm(client).chat([{"role": "user", "content": "q"}], tools=[{"type": "function"}])
+    assert turn.text is None
+    assert [(c.id, c.name, c.arguments) for c in turn.tool_calls] == [
+        ("c1", "search_docs", '{"query": "lốp"}')
+    ]
+    assert (turn.input_tokens, turn.output_tokens) == (12, 3)
+    assert client.calls[0]["tool_choice"] == "auto"
+    assert client.calls[0]["temperature"] == 0.0
+
+
+def test_chat_final_text_and_truncation_error():
+    client = FakeClient(content="Trả lời [1]")
+    turn = _llm(client).chat([], tools=[], tool_choice="none")
+    assert (turn.text, turn.tool_calls) == ("Trả lời [1]", [])
+    assert client.calls[0]["tool_choice"] == "none"
+    with pytest.raises(LLMError, match="max_tokens"):
+        _llm(FakeClient(finish_reason="length")).chat([], tools=[])
+
+
+def test_tool_only_turn_accepts_empty_text_and_keeps_call_id():
+    client = FakeClient()
+    options = []
+    client.with_options = lambda **kwargs: options.append(kwargs) or client
+
+    def create(**kwargs):
+        client.calls.append(kwargs)
+        return SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    finish_reason="tool_calls",
+                    message=SimpleNamespace(
+                        content=None,
+                        tool_calls=[
+                            SimpleNamespace(
+                                id="call-1",
+                                function=SimpleNamespace(
+                                    name="list_vehicles",
+                                    arguments='{"group":"SUV"}',
+                                ),
+                            )
+                        ],
+                    ),
+                )
+            ],
+            model="served",
+            usage=None,
+        )
+
+    client.chat.completions.create = create
+    result = _llm(client).complete_with_tools([], [{"type": "function"}], timeout=2)
+    assert result.text is None and result.tool_calls[0].id == "call-1"
+    assert options == [{"timeout": 2, "max_retries": 0}]
+    assert client.calls[0]["tool_choice"] == "auto"

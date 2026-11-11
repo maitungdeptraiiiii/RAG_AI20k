@@ -131,6 +131,8 @@ figures = Table(
     Column("status", Text, nullable=False, server_default="draft"),
     Column("vlm_model", Text, nullable=False),
     Column("prompt_version", Text, nullable=False),
+    # Chunk riêng của hình theo lần ingest gần nhất; không FK vì chunk đổi theo config
+    Column("chunk_id", Text),
     Index("ix_figures_description_cache", "image_sha256", "prompt_version", "vlm_model"),
 )
 

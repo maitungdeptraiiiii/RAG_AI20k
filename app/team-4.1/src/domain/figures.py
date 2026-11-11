@@ -8,6 +8,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 # Chunk mô tả hình: nhận ra bằng `chunker`, dòng đầu `text` cho LLM và người đọc thấy khi trích dẫn
 FIGURE_CHUNKER = "figure_vlm"
+# Chunk chú thích hình (ingest --skip-figures): chỉ chữ nguồn đọc bằng code, không qua VLM
+FIGURE_CAPTION_CHUNKER = "figure_caption"
 GENERATED_PREFIX = "[Mô tả do AI sinh, chưa xác minh]"
 
 # Hình lưu không mô tả (ingest --skip-figures): chỉ có ảnh, vị trí và chú giải đọc bằng code
@@ -61,6 +63,9 @@ class Figure(_Frozen):
     status: FigureStatus = "draft"
     vlm_model: str
     prompt_version: str
+    # Chunk riêng của hình (`figure_caption` hoặc `figure_vlm`); None: hình không có chữ nguồn,
+    # không tìm được, agent không đưa ra
+    chunk_id: str | None = None
 
     @model_validator(mode="after")
     def _one_place(self) -> Figure:

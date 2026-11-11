@@ -21,9 +21,10 @@ import pymupdf
 
 from src.core.config import FigureConfig
 from src.core.errors import LLMError
-from src.domain.documents import Chunk, Document, SourceFormat
+from src.domain.documents import Chunk, Document, ParsedDocument, SourceFormat
 from src.domain.figures import (
     BADGE_MISMATCH,
+    FIGURE_CAPTION_CHUNKER,
     FIGURE_CHUNKER,
     GENERATED_PREFIX,
     HTML_LEGEND,
@@ -63,9 +64,11 @@ LABEL_LINE = re.compile(r"^([A-Z]|\d{1,2})\.?$")  # Nhãn chú giải đứng ri
 # Dòng đã ghép theo vị trí (`page_rows`): nhãn số và nội dung cùng hàng, có thể không có dấu chấm
 ROW_LEGEND = re.compile(r"^(\d{1,2})\.?\s+(\D.*)$")
 LEGEND_ENTRY_MAX_CHARS = 80  # Mục chú giải là cụm danh từ ngắn; dài hơn thường là câu hướng dẫn
+TITLE_GAP_PT = 40  # Tiêu đề hình nằm sát trên hình trong khoảng này
+TITLE_MAX_CHARS = 90
 STEP_CAPTION_GAP_PT = 20  # Dòng "N. …" cách mép trên hình không quá khoảng này là chú thích bước
 ROW_GAP_PT = 20  # Hai đoạn chữ cùng hàng cách nhau ít hơn khoảng này thì ghép thành một dòng
-PROCESSING_VERSION = "figure-v2"  # Đổi cách tìm hoặc tạo chunk thì tăng để ra config hash mới
+PROCESSING_VERSION = "figure-v3"  # Đổi cách tìm hoặc tạo chunk thì tăng để ra config hash mới
 MERGE_GAP_PT = 5  # Sơ đồ vector hay bị tách thành nhiều cụm sát nhau
 FULL_WIDTH_RATIO = 0.8  # Nét thẳng gần hết bề ngang là đường kẻ trang, không phải hình
 
@@ -228,6 +231,49 @@ def step_caption_row(rows: list[Row], region: pymupdf.Rect) -> int | None:
     return i if _numbered(rows[i][1]) else None
 
 
+def _title_above(rows: list[Row], region: pymupdf.Rect, caption: int | None) -> str:
+    """Dòng ngắn không đánh số sát trên hình, cùng cột: tiêu đề hình; không có thì rỗng."""
+    near = [
+        (rect, text)
+        for j, (rect, text) in enumerate(rows)
+        if j != caption
+        and region.y0 - TITLE_GAP_PT <= rect.y1 <= region.y0 + 2
+        and _same_column(rect, region)
+        and len(text) <= TITLE_MAX_CHARS
+        and not _numbered(text)
+    ]
+    return max(near, key=lambda row: row[0].y1)[1] if near else ""
+
+
+def _step_detail(rows: list[Row], caption: int, regions: list[pymupdf.Rect]) -> str:
+    """Câu hướng dẫn của bước: dòng đầu tiên sau dòng `N. …`, cùng cột, không thuộc hình nào,
+    không phải bước khác."""
+    head = rows[caption][0]
+    for rect, text in rows[caption + 1 :]:
+        if rect.y0 < head.y1 or not _same_column(rect, head):
+            continue
+        if any(rect.intersects(r) for r in regions):
+            continue
+        return "" if _numbered(text) else text
+    return ""
+
+
+def caption_text(header: str, figure: Figure, title: str = "", detail: str = "") -> str:
+    """Chữ của chunk `figure_caption`: ngữ cảnh mục, tiêu đề hình, chú giải; toàn chữ nguồn."""
+    lines = list(dict.fromkeys(line for line in header.split("\n") if line.strip()))
+    if STEP_CAPTION in figure.callout_issues:
+        step = figure.callouts[0]
+        lines.append(f"Hình minh họa bước {step.label}: {step.text}")
+        if detail:
+            lines.append(detail)
+        return "\n".join(lines)
+    if title and title not in lines:
+        lines.append(f"Hình: {title}")
+    lines.append("Chú giải hình:")
+    lines += [f"{c.label}. {c.text}" for c in figure.callouts]
+    return "\n".join(lines)
+
+
 def legend_after(
     rows: list[Row],
     regions: list[pymupdf.Rect],
@@ -353,6 +399,8 @@ class _Extracted:
     callouts: list[Callout]
     issues: list[str]
     prompt: str
+    title: str = ""  # Dòng tiêu đề sát trên hình (vd. `CÁC VỊ TRÍ QUAN TRỌNG…`), nếu có
+    step_detail: str = ""  # Hình minh họa bước: câu hướng dẫn ngay sau dòng `N. …`
 
 
 @dataclass(frozen=True)
@@ -421,7 +469,9 @@ class FigureProcessor:
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_bytes(png)
                     caption = captions[i].get(order - 1)
+                    title, detail = _title_above(rows[i], region, caption), ""
                     if caption is not None:
+                        detail = _step_detail(rows[i], caption, regions)
                         match = _numbered(rows[i][caption][1])
                         callouts = [Callout(label=match[1], text=match[2].strip())]
                         issues = [STEP_CAPTION]
@@ -452,6 +502,8 @@ class FigureProcessor:
                             callouts=callouts,
                             issues=issues,
                             prompt=build_prompt(self.template, document, pdf_page, callouts),
+                            title=title,
+                            step_detail=detail,
                         )
                     )
         return extracted, icons
@@ -531,38 +583,44 @@ class FigureProcessor:
         config_hash: str,
         start_seq: int,
         describe: bool = True,
+        parsed: ParsedDocument | None = None,
     ) -> tuple[list[Figure], list[Chunk], list[Icon]]:
-        """Trả hình, chunk mô tả theo thứ tự trang và từ điển icon; không ghi DB, chỉ ghi PNG.
+        """Trả hình, chunk riêng của hình và từ điển icon; không ghi DB, chỉ ghi PNG.
 
-        `describe=False`: vẫn lưu hình và chú giải (để trích dẫn hình theo số), không gọi VLM,
-        không tạo chunk mô tả.
+        `describe=False`: không gọi VLM. Hình có chú giải (hoặc chú thích bước) được một chunk
+        `figure_caption` gồm ngữ cảnh mục trong `parsed` và chú giải; `Figure.chunk_id` trỏ tới
+        chunk đó. Hình không có chữ nguồn thì không có chunk (`chunk_id=None`).
         """
+        captions = _Captions(document, config_hash, start_seq, parsed)
         if document.format == SourceFormat.HTML:
-            return self._html_figures(path, document), [], []
+            return captions.attach(self._html_figures(path, document)), captions.chunks, []
         if document.format != SourceFormat.PDF:
             return [], [], []
         extracted, instances = self._extract(path, document)
         if not describe:
-            figures = [
-                Figure(
-                    figure_id=item.figure_id,
-                    doc_id=document.doc_id,
-                    pdf_page=item.pdf_page,
-                    bbox=item.bbox,
-                    image_path=item.image_path,
-                    image_sha256=item.sha256,
-                    callouts=item.callouts,
-                    callout_issues=item.issues,
-                    description=FigureDescription(description_vi=""),
-                    vlm_model=NO_VLM,
-                    prompt_version=NO_VLM,
-                )
-                for item in extracted
-            ]
+            figures = captions.attach(
+                [
+                    Figure(
+                        figure_id=item.figure_id,
+                        doc_id=document.doc_id,
+                        pdf_page=item.pdf_page,
+                        bbox=item.bbox,
+                        image_path=item.image_path,
+                        image_sha256=item.sha256,
+                        callouts=item.callouts,
+                        callout_issues=item.issues,
+                        description=FigureDescription(description_vi=""),
+                        vlm_model=NO_VLM,
+                        prompt_version=NO_VLM,
+                    )
+                    for item in extracted
+                ],
+                extracted,
+            )
             icons = link_icons_to_callouts(
                 build_icon_dictionary(instances, document, self.output_dir), figures
             )
-            return figures, [], icons
+            return figures, captions.chunks, icons
         with ThreadPoolExecutor(max_workers=self.config.vlm_workers) as pool:
             descriptions = list(pool.map(self._describe, extracted))
         figures: list[Figure] = []
@@ -586,10 +644,11 @@ class FigureProcessor:
                 prompt_version=self.config.prompt.stem,
             )
             seq = start_seq + len(chunks)
-            figures.append(figure)
+            chunk_id = f"{document.doc_id}#{config_hash}#{seq:05d}"
+            figures.append(figure.model_copy(update={"chunk_id": chunk_id}))
             chunks.append(
                 Chunk(
-                    chunk_id=f"{document.doc_id}#{config_hash}#{seq:05d}",
+                    chunk_id=chunk_id,
                     doc_id=document.doc_id,
                     seq=seq,
                     text=build_chunk_text(figure),
@@ -607,6 +666,71 @@ class FigureProcessor:
             build_icon_dictionary(instances, document, self.output_dir), figures
         )
         return figures, chunks, icons
+
+
+class _Captions:
+    """Tạo chunk `figure_caption` cho hình có chữ nguồn và gắn `chunk_id` vào hình."""
+
+    def __init__(
+        self, document: Document, config_hash: str, start_seq: int, parsed: ParsedDocument | None
+    ) -> None:
+        self.document, self.config_hash, self.start_seq = document, config_hash, start_seq
+        pages = parsed.pages if parsed else []
+        self._by_page = {p.page: p for p in pages if p.page is not None}
+        self._by_section = {p.section_id: p for p in pages if p.section_id}
+        self.chunks: list[Chunk] = []
+
+    def _header(self, figure: Figure) -> tuple[str, list[str]]:
+        if figure.section_id is not None:
+            page = self._by_section.get(figure.section_id)
+            path = page.section_path if page else [self.document.title]  # Citation cần mục
+            return " › ".join(x for x in path if x), path
+        page = self._by_page.get(figure.pdf_page)
+        if page is None:
+            return "", []
+        # Header khối đầu tiên có ngữ cảnh; không có thì dòng đầu trang (tên chương), bỏ số trang
+        header = next((b.header for b in page.blocks if b.header.strip()), "")
+        if not header and page.text.strip():
+            header = re.sub(r"^\d+\s*\|?\s*", "", page.text.strip().split("\n", 1)[0])
+        return header, []
+
+    def attach(
+        self, figures: list[Figure], extracted: list[_Extracted] | None = None
+    ) -> list[Figure]:
+        out = []
+        for i, figure in enumerate(figures):
+            if not figure.callouts:
+                out.append(figure)
+                continue
+            item = extracted[i] if extracted else None
+            header, path = self._header(figure)
+            seq = self.start_seq + len(self.chunks)
+            chunk_id = f"{self.document.doc_id}#{self.config_hash}#{seq:05d}"
+            self.chunks.append(
+                Chunk(
+                    chunk_id=chunk_id,
+                    doc_id=self.document.doc_id,
+                    seq=seq,
+                    text=caption_text(
+                        header,
+                        figure,
+                        item.title if item else "",
+                        item.step_detail if item else "",
+                    ),
+                    page_start=figure.pdf_page,
+                    page_end=figure.pdf_page,
+                    section_path=path,
+                    section_id=figure.section_id,
+                    chunker=FIGURE_CAPTION_CHUNKER,
+                    chunk_config_hash=self.config_hash,
+                    doc_type=self.document.doc_type,
+                    model=self.document.model,
+                    model_year=self.document.model_year,
+                    language=self.document.language,
+                )
+            )
+            out.append(figure.model_copy(update={"chunk_id": chunk_id}))
+        return out
 
 
 def figure_processing_key(prompt_version: str, vlm_model: str) -> str:

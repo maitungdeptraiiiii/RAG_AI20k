@@ -12,7 +12,7 @@ vehicles:
   - {model: VF 5, group: SUV, aliases: [VF5]}
   - {model: VF 6, group: SUV, aliases: [VF6]}
   - {model: VF 7, group: SUV, aliases: [VF7]}
-  - {model: VF 8, group: SUV, aliases: [VF8]}
+  - {model: VF 8, group: SUV, aliases: [VF8, VF 8 All New, VF 8 The All New, VF8 All New]}
   - {model: VF 9, group: SUV, aliases: [VF9]}
   - {model: Minio Green, group: MINICAR, aliases: [Minio]}
   - {model: VF 2, group: MINICAR, aliases: [VF2]}
@@ -20,3 +20,4 @@ vehicles:
   - {model: Limo Green, group: MPV, aliases: [Limo]}
   - {model: VF MPV 7, group: MPV, aliases: [MPV 7, VF MPV7]}
   - {model: VF EC VAN, group: VAN, aliases: [EC Van, VF EC]}
+  - {model: VF Wild, group: PICKUP, aliases: [VFWild, VF Wild 2026]}

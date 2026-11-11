@@ -552,16 +552,11 @@ def _trace_hits(numbered: list[tuple[int, RetrievedChunk]]) -> list[dict[str, An
 
 
 class _FigureCatalog:
-    """Hình có chú giải theo (doc_id, trang); nhớ mã đã đưa cho LLM để kiểm tra lựa chọn cuối."""
+    """Hình theo chunk riêng của nó (`Figure.chunk_id`); nhớ mã đã đưa cho LLM để kiểm tra."""
 
     def __init__(self, figures: Sequence[Figure]) -> None:
-        # Hình PDF theo (doc_id, trang); hình sách HTML theo (doc_id, section_id)
-        self._by_place: dict[tuple[str, int | str], list[Figure]] = {}
-        for figure in figures:
-            # Hình minh họa bước không có số trên hình: không trích theo số
-            if figure.callouts and STEP_CAPTION not in figure.callout_issues:
-                place = figure.pdf_page if figure.pdf_page is not None else figure.section_id
-                self._by_place.setdefault((figure.doc_id, place), []).append(figure)
+        # Chỉ hình có chunk: tìm thấy chunk chú thích của hình thì mới đưa hình ra
+        self._by_chunk: dict[str, Figure] = {f.chunk_id: f for f in figures if f.chunk_id}
         self._offered: dict[str, Figure] = {}
         self._pending: list[str] = []  # Mã hình đã liệt kê, chưa gửi ảnh
 
@@ -578,34 +573,26 @@ class _FigureCatalog:
         )
 
     def offer(self, numbered: list[tuple[int, RetrievedChunk]]) -> str:
-        """Dòng mô tả hình trên các trang của kết quả, nối sau <tool_result>."""
-        lines, listed = [], set()
+        """Dòng mô tả hình của các chunk chú thích trong kết quả, nối sau <tool_result>."""
+        lines = []
         for n, hit in numbered:
-            c = hit.chunk
-            if c.page_start is not None:
-                places = [
-                    (page, f"trang {page}, cùng trang với [{n}]")
-                    for page in range(c.page_start, (c.page_end or c.page_start) + 1)
-                ]
-            elif c.section_id:
-                places = [(c.section_id, f"cùng mục với [{n}]")]
-            else:
+            figure = self._by_chunk.get(hit.chunk.chunk_id)
+            if figure is None:
                 continue
-            for place, where in places:
-                for figure in self._by_place.get((c.doc_id, place), []):
-                    if figure.figure_id in listed:
-                        continue
-                    listed.add(figure.figure_id)
-                    label = self._label(figure)
-                    if label not in self._offered:
-                        self._pending.append(label)
-                    self._offered[label] = figure
-                    legend = "; ".join(f"số {x.label} = {x.text}" for x in figure.callouts)
-                    lines.append(f"- {label} ({where}): {legend}")
+            label = self._label(figure)
+            if label not in self._offered:
+                self._pending.append(label)
+            self._offered[label] = figure
+            if STEP_CAPTION in figure.callout_issues:
+                step = figure.callouts[0]
+                legend = f"hình minh họa bước {step.label}: {step.text}; không có số trên hình"
+            else:
+                legend = "; ".join(f"số {x.label} = {x.text}" for x in figure.callouts)
+            lines.append(f"- {label} (hình của [{n}]): {legend}")
         if not lines:
             return ""
         return (
-            '\n<figures trust="data">\nHình trên các trang này (chú giải do code đọc từ sách):\n'
+            '\n<figures trust="data">\nHình của các kết quả trên (chú giải do code đọc từ sách):\n'
             + "\n".join(lines).replace("</figures>", "&lt;/figures&gt;")
             + "\n</figures>"
         )

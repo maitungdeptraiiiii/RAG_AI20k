@@ -320,7 +320,11 @@ def test_vehicle_with_docs_matched_loosely():
     assert result.steps[0].error is None
 
 
-def _figure(page=42, order=1, callouts=(("1", "Đèn áp suất lốp"), ("2", "Còi"))):
+OTHER_CHUNK = "fx-vf8-2024-manual-vi#00000000#99999"  # Chunk không có trong kết quả tìm
+
+
+def _figure(page=42, order=1, callouts=(("1", "Đèn áp suất lốp"), ("2", "Còi")), chunk_id=None):
+    """Mặc định hình là của chunk đầu tiên trong kết quả tìm (chunk chú thích của nó)."""
     return Figure(
         figure_id=f"fx-vf8-2024-manual-vi#fig-{page:03d}-{order:02d}",
         doc_id="fx-vf8-2024-manual-vi",
@@ -332,6 +336,7 @@ def _figure(page=42, order=1, callouts=(("1", "Đèn áp suất lốp"), ("2", "
         description=FigureDescription(description_vi=""),
         vlm_model=NO_VLM,
         prompt_version=NO_VLM,
+        chunk_id=chunk_id or load_retrieved()[0].chunk.chunk_id,
     )
 
 
@@ -370,33 +375,31 @@ def test_images_of_offered_figures_follow_tool_result(tmp_path):
         _search({"query": "còi"}),
         _final_with_figures("Đèn [1].", []),
     )
-    _run_with_figures(llm, [_figure(), _figure(page=99)], image_dir=tmp_path)
+    _run_with_figures(llm, [_figure(), _figure(page=99, chunk_id=OTHER_CHUNK)], image_dir=tmp_path)
     images = llm.calls[1]["messages"][-1]
     assert images["role"] == "user"
     parts = images["content"]
     assert parts[1] == {"type": "text", "text": "Hình p042-01:"}
     assert parts[2]["image_url"]["url"] == "data:image/png;base64,cG5nLWZpZy0wNDItMDE="
-    assert len(parts) == 3  # p099-01 không cùng trang với kết quả
-    # Lần tìm thứ hai ra cùng trang: hình đã gửi ảnh thì không gửi lại
+    assert len(parts) == 3  # Chunk của p099-01 không có trong kết quả
+    # Lần tìm thứ hai ra lại chunk đó: hình đã gửi ảnh thì không gửi lại
     assert llm.calls[2]["messages"][-1]["role"] == "tool"
 
 
-def test_figures_on_result_pages_are_offered_and_valid_ref_is_cited():
+def test_figures_of_result_chunks_are_offered_and_valid_ref_is_cited():
     llm = ScriptedLLM(
         _search({"query": "đèn lốp"}),
         _final_with_figures(
             "Đèn báo áp suất lốp thấp [1].", [{"figure": "p042-01", "callout": "1"}]
         ),
     )
-    result = _run_with_figures(llm, [_figure(), _figure(page=99), _figure(order=2, callouts=())])
+    same_page = _figure(order=2).model_copy(update={"chunk_id": None})  # Không có chunk
+    result = _run_with_figures(llm, [_figure(), _figure(page=99, chunk_id=OTHER_CHUNK), same_page])
     tool_message = llm.calls[1]["messages"][-1]["content"]
     assert "<figures" in tool_message
-    assert (
-        "- p042-01 (trang 42, cùng trang với [1]): số 1 = Đèn áp suất lốp; số 2 = Còi"
-        in tool_message
-    )
-    assert "p099-01" not in tool_message  # Không cùng trang với kết quả
-    assert "p042-02" not in tool_message  # Hình không có chú giải
+    assert "- p042-01 (hình của [1]): số 1 = Đèn áp suất lốp; số 2 = Còi" in tool_message
+    assert "p099-01" not in tool_message  # Chunk của hình không có trong kết quả
+    assert "p042-02" not in tool_message  # Cùng trang nhưng hình không có chunk: không ghép
     (cited,) = result.figures
     assert (cited.label, cited.callout, cited.callout_text, cited.pdf_page) == (
         "p042-01",
@@ -479,14 +482,19 @@ def test_several_searches_in_one_turn_keep_order():
     assert len(tool_messages) == 2
 
 
-def test_step_caption_figures_are_not_offered():
-    step = _figure().model_copy(update={"callout_issues": ["step_caption"]})
+def test_step_caption_figures_are_offered_as_whole_figure():
+    step = _figure(callouts=(("1", "Độ cao"),)).model_copy(
+        update={"callout_issues": ["step_caption"]}
+    )
     llm = ScriptedLLM(_search({"query": "đèn lốp"}), _final_json("answer", "Đèn [1]."))
     _run_with_figures(llm, [step])
-    assert "<figures" not in llm.calls[1]["messages"][-1]["content"]
+    assert (
+        "- p042-01 (hình của [1]): hình minh họa bước 1: Độ cao; không có số trên hình"
+        in llm.calls[1]["messages"][-1]["content"]
+    )
 
 
-def test_html_figures_are_offered_by_section():
+def test_html_figures_are_offered_by_chunk():
     from src.agent.loop import FigureRef, _FigureCatalog
 
     hit = load_retrieved()[0]
@@ -504,8 +512,9 @@ def test_html_figures_are_offered_by_section():
         description=FigureDescription(description_vi=""),
         vlm_model=NO_VLM,
         prompt_version=NO_VLM,
+        chunk_id=chunk.chunk_id,
     )
     catalog = _FigureCatalog([figure])
-    assert "- om-5-01 (cùng mục với [3]): số 1 = Cổng sạc" in catalog.offer([(3, html_hit)])
+    assert "- om-5-01 (hình của [3]): số 1 = Cổng sạc" in catalog.offer([(3, html_hit)])
     (cited,) = catalog.resolve([FigureRef(figure="om-5-01", callout="1")])
     assert (cited.section_id, cited.pdf_page, cited.callout_text) == ("om-5", None, "Cổng sạc")

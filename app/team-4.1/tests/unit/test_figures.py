@@ -198,16 +198,22 @@ def test_ingest_keeps_image_and_separates_generated_chunk(tmp_path, figure_pdf, 
     assert (tmp_path / "processed" / figure.image_path).stat().st_size > 0
 
 
-def test_skip_figures_keeps_config_hash_and_calls_no_vlm(tmp_path, figure_pdf, make_document):
+def test_skip_figures_makes_caption_chunk_and_calls_no_vlm(tmp_path, figure_pdf, make_document):
     store, describer = fake_store(), FakeDescriber()
     chunker = FixedSizeChunker(figure_processing="test")
     pipeline = IngestionPipeline(store, chunker, figures=processor(tmp_path, store, describer))
-    result = pipeline.ingest(figure_pdf, make_document(figure_pdf), describe_figures=False)
+    pipeline.ingest(figure_pdf, make_document(figure_pdf), describe_figures=False)
     assert describer.calls == []
-    assert {c.chunker for c in result.chunks} == {"fixed"}
-    assert {c.chunk_config_hash for c in result.chunks} == {chunker.config_hash()}
-    # Hình và chú giải vẫn được lưu để trích dẫn theo số, không có mô tả VLM
+    chunks = store.write.call_args.args[1]
+    assert {c.chunk_config_hash for c in chunks} == {chunker.config_hash()}
+    caption = chunks[-1]
+    assert [c.chunker for c in chunks].count("figure_caption") == 1
+    # Chunk chú thích: chữ nguồn, không có nhãn AI sinh
+    assert caption.text.endswith("Chú giải hình:\nA. Synthetic warning light")
+    assert "[Mô tả do AI sinh" not in caption.text
     (figure,) = store.write.call_args.kwargs["figures"]
+    assert figure.chunk_id == caption.chunk_id
+    assert caption.page_start == figure.pdf_page
     assert (figure.vlm_model, figure.description.description_vi) == (NO_VLM, "")
     assert [(c.label, c.text) for c in figure.callouts] == [("A", "Synthetic warning light")]
     assert (tmp_path / "processed" / figure.image_path).stat().st_size > 0

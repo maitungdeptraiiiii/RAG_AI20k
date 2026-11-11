@@ -79,6 +79,7 @@ class CachedReranker:
                 raise RuntimeError(f"rerank lỗi: {e}") from e
             for i, value in zip(todo, values):
                 self.cache[keys[i]] = value
+            self.cache_path.parent.mkdir(parents=True, exist_ok=True)
             self.cache_path.write_text(json.dumps(self.cache, ensure_ascii=False), encoding="utf-8")
         return [self.cache[k] for k in keys]
 

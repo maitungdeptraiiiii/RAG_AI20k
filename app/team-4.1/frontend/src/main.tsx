@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { ArrowDown, ArrowRight, CarFront, Check, ChevronLeft, Compass, Headphones, Menu, MessageCircle, Minus, RotateCcw, Send, ShieldCheck, Sparkles, CircleGauge, Wallet, X, ChartNoAxesCombined, GitCompareArrows } from 'lucide-react';
 import './styles.css';
 import { Website } from './website';
+import { ask, getCatalog, safeUrl, type ChatAnswer, type Vehicle } from './api';
 
 const actions = [
   { title: 'Tư vấn chọn xe', description: 'Tìm chiếc xe dành cho bạn', icon: Compass, prompt: 'Tôi muốn được tư vấn chọn xe.' },
@@ -12,9 +13,23 @@ const actions = [
   { title: 'Đăng ký lái thử', description: 'Trải nghiệm trước khi chọn', icon: CircleGauge, prompt: 'Tôi muốn đăng ký lái thử.' },
   { title: 'Đăng ký tư vấn', description: 'Kết nối cùng tư vấn viên', icon: Headphones, prompt: 'Tôi muốn đăng ký tư vấn.' },
 ];
-type Message = { role: 'user' | 'assistant'; text: string };
+type Message = { role: 'user' | 'assistant'; text: string; response?: ChatAnswer };
 
-export function Chat({ mode = 'widget', onClose }: { mode?: 'widget' | 'page' | 'embed'; onClose: () => void }) {
+export function Chat({ mode = 'widget', onClose, initialModel = '' }: { initialModel?: string; mode?: 'widget' | 'page' | 'embed'; onClose: () => void }) {
+  const [model, setModel] = useState(initialModel);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [catalogError, setCatalogError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const busy = useRef(false);
+  const session = useRef(crypto.randomUUID());
+  useEffect(() => {
+    let active = true;
+    getCatalog().then(data => { if (active) setVehicles(data.vehicles); })
+      .catch(reason => { if (active) setCatalogError(reason.message); });
+    return () => { active = false; };
+  }, []);
+  useEffect(() => { setModel(initialModel); }, [initialModel]);
   const [menu, setMenu] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -22,17 +37,30 @@ export function Chat({ mode = 'widget', onClose }: { mode?: 'widget' | 'page' | 
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages]);
 
-  function send(text: string) {
-    if (!text.trim()) return;
-    setMessages(previous => [...previous,
-      { role: 'user', text: text.trim() },
-      { role: 'assistant', text: 'Mình đã ghi nhận yêu cầu của bạn. Đây là bản xem trước giao diện; tính năng này sẽ hoạt động khi kết nối dữ liệu và backend. Hiện chưa gửi thông tin hay tạo đăng ký nào.' },
-    ]);
-    setInput('');
-    setMenu(false);
-    inputRef.current?.focus();
+  async function send(text: string) {
+    const question = text.trim();
+    if (!question || busy.current) return;
+    busy.current = true;
+    setLoading(true); setError('');
+    const history = messages.map(message => ({ role: message.role, content: message.text }));
+    setMessages(previous => [...previous, { role: 'user', text: question }]);
+    setInput(''); setMenu(false);
+    try {
+      const response = await ask(question, history, model, session.current);
+      setMessages(previous => [...previous, { role: 'assistant', text: response.answer, response }]);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Không kết nối được backend.');
+      setInput(question);
+      setMessages(previous => previous.slice(0, -1));
+    } finally {
+      busy.current = false; setLoading(false); inputRef.current?.focus();
+    }
   }
-  function reset() { setMessages([]); setInput(''); setMenu(false); }
+  function reset() {
+    if (busy.current) return;
+    setMessages([]); setInput(''); setMenu(false); setError('');
+    session.current = crypto.randomUUID();
+  }
 
   return <section className={`chat-panel chat-${mode}`} aria-label="Trợ lý VinFast">
       <header className="chat-header">
@@ -47,6 +75,11 @@ export function Chat({ mode = 'widget', onClose }: { mode?: 'widget' | 'page' | 
         <button onClick={() => { setMenu(false); onClose(); }}><Minus size={16} /> Thu nhỏ cửa sổ</button>
       </nav>}
 
+      <div className="vehicle-selector"><label>Mẫu xe <select value={model} disabled={loading} onChange={event => { reset(); setModel(event.target.value); }}>
+        <option value="">Tự xác định từ câu hỏi</option>
+        {initialModel && !vehicles.some(vehicle => vehicle.model === initialModel) && <option>{initialModel}</option>}
+        {vehicles.map(vehicle => <option key={vehicle.model}>{vehicle.model}</option>)}
+      </select></label>{catalogError && <small role="status">Không tải được danh mục: {catalogError}. Bạn vẫn có thể nhập tên xe trong câu hỏi.</small>}</div>
       <div className="chat-body">
         {messages.length === 0 ? <>
           <div className="welcome">
@@ -67,19 +100,24 @@ export function Chat({ mode = 'widget', onClose }: { mode?: 'widget' | 'page' | 
           <div className="conversation" aria-live="polite" aria-relevant="additions">{messages.map((message, index) =>
             <div className={`message ${message.role}`} key={index}>
               {message.role === 'assistant' && <span className="message-avatar"><Sparkles size={15} /></span>}
-              <div><p>{message.text}</p>{message.role === 'user' && <span className="message-status">Đã nhập <Check size={11} /></span>}</div>
+              <div><p>{message.text}</p>{message.response && <>
+                {message.response.citations.length > 0 && <details className="chat-sources"><summary>Nguồn tham khảo ({message.response.citations.length})</summary>{message.response.citations.map((citation, i) => <blockquote key={i}><strong>[{citation.marker}] {citation.title}</strong><small>{citation.page_start != null ? `Trang ${citation.page_start}` : citation.section_path?.join(' > ') || citation.locator}</small><p>{citation.quote}</p>{safeUrl(citation.source_uri) && <a href={safeUrl(citation.source_uri)} target="_blank" rel="noreferrer">Mở nguồn ↗</a>}</blockquote>)}</details>}
+                {message.response.warnings.map((warning, i) => <small className="chat-warning" key={i}>{warning}</small>)}
+              </>}{message.role === 'user' && <span className="message-status">Đã nhập <Check size={11} /></span>}</div>
             </div>)}</div>
         </>}
+        {loading && <p role="status" className="chat-loading">Đang tìm thông tin và soạn câu trả lời…</p>}
+        {error && <p role="alert" className="chat-error">{error} Bạn có thể gửi lại câu hỏi.</p>}
         <div ref={end} />
       </div>
 
       <footer className="chat-footer">
         <form className="composer" onSubmit={event => { event.preventDefault(); send(input); }}>
           <label className="sr-only" htmlFor="chat-input">Nhập câu hỏi của bạn</label>
-          <input ref={inputRef} id="chat-input" placeholder="Bạn muốn tìm hiểu điều gì?" value={input} onChange={event => setInput(event.target.value)} maxLength={2000} autoComplete="off" />
-          <button className="send-button" disabled={!input.trim()} aria-label="Gửi tin nhắn"><Send size={17} /></button>
+          <input ref={inputRef} id="chat-input" placeholder="Bạn muốn tìm hiểu điều gì?" value={input} onChange={event => setInput(event.target.value)} disabled={loading} maxLength={2000} autoComplete="off" />
+          <button className="send-button" disabled={loading || !input.trim()} aria-label="Gửi tin nhắn"><Send size={17} /></button>
         </form>
-        <div className="footer-note"><ShieldCheck size={12} /> Bản xem trước · Chưa kết nối backend</div>
+        <div className="footer-note"><ShieldCheck size={12} /> Thông tin tham khảo · Kiểm tra nguồn trích dẫn</div>
       </footer>
     </section>;
 }

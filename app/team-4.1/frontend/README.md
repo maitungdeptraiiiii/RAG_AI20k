@@ -1,37 +1,44 @@
-# Frontend — Trợ lý VinFast
+# Chạy frontend local
 
-Khung giao diện React + TypeScript + Vite, lấy cảm hứng từ chatbot tham khảo, biến tấu tông trắng/xanh, thẻ chức năng và màn hình chào. Hiện dùng CSS thuần cho khung đầu tiên; chưa thêm Tailwind/shadcn khi chưa cần component phức tạp.
+Backend và dữ liệu phải được chuẩn bị theo `../docs/DATA-QUICKSTART.md`.
 
-## Chạy local
+Terminal backend, từ `app/team-4.1`:
 
-Cài Node.js 22 LTS trở lên, sau đó từ thư mục này:
+```bash
+source .venv/bin/activate
+unset USE_FAKES
+python -m uvicorn src.api.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Terminal frontend, từ `app/team-4.1/frontend`:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Mở địa chỉ Vite in trong terminal. Kiểm tra TypeScript và build bằng `npm run build`.
+Mở URL Vite in ra (thường là http://localhost:5173). Vite proxy `/api` tới
+http://127.0.0.1:8000. Không đặt API key trong frontend.
 
-## Phạm vi
+## Kiểm tra thủ công
 
-- Sáu nút chức năng, nhập/gửi tin nhắn, menu bắt đầu lại, đóng/mở/thu nhỏ cửa sổ.
-- Máy tính: widget góc phải. Điện thoại: giao diện toàn màn hình.
-- Chưa gọi API, chưa có dữ liệu xe hoặc kết quả tư vấn. Mọi thao tác chỉ ở trình duyệt và phản hồi thông báo chưa tích hợp backend, không tạo đăng ký thật.
-- Có script nhúng/iframe; chưa lưu hội thoại khi tải lại trang.
-- Font tải từ Google Fonts; khi offline dùng font sans-serif hệ thống.
+1. Mở `http://127.0.0.1:8000/api/v1/health`: phải trả `{"status":"ok"}`.
+2. Chọn **Khám phá xe**: danh mục lấy từ `/api/v1/catalog/vehicles`.
+3. Chọn **Hỏi về xe** trên VF 3: khung chat phải chọn VF 3.
+4. Hỏi “Hướng dẫn sạc VF 3”. Trong DevTools → Network, `POST /api/v1/chat`
+   phải có `filters.model: "VF 3"`, `method: "hybrid_rrf"`.
+5. Kiểm tra loading, câu trả lời và mở **Nguồn tham khảo**.
+6. Gửi câu hỏi tiếp: request kèm tối đa 6 tin lịch sử và cùng session_id.
+7. Đổi mẫu xe: bắt đầu hội thoại mới. Thử VF 6 với câu hỏi bảo hành pin.
+8. Tắt backend rồi gửi câu hỏi: giao diện phải báo lỗi, giữ lại câu hỏi để gửi lại.
+9. Thử kích thước mobile và chế độ `/?view=widget`.
 
-Điểm bắt đầu: `src/main.tsx` (giao diện/tương tác), `src/styles.css` (giao diện responsive). UI Streamlit hiện tại và backend được giữ nguyên.
-
-## Website và widget
-
-Website: `/#home`, `/#vehicles`, `/#compare`, `/#consult`. Chỉ chatbot: `/?view=widget`.
-Chat dùng chung trong `src/main.tsx`, website trong `src/website.tsx`. Form nhu cầu chỉ tương tác local, chưa gửi/lưu hay đề xuất thật. Hội thoại trang tư vấn và widget độc lập, có thể reset khi chuyển trang. Website responsive cho điện thoại, chưa phải app native.
-
-Nhúng sau khi host frontend ở gốc tên miền (thay địa chỉ ví dụ):
-
-```html
-<script src="https://YOUR-HOST/widget.js" defer></script>
+```bash
+npm run build
 ```
 
-Script tạo nút mở iframe và xác minh origin/source của thông điệp đóng. CSP của trang chủ cần cho phép script/frame từ host frontend; host frontend cần cho phép iframe qua X-Frame-Options/frame-ancestors.
+Build tạo `dist/`. Khi triển khai cần reverse proxy `/api` tới backend;
+proxy trong vite.config.ts chỉ phục vụ môi trường dev.
+
+Danh mục hiện phản ánh dữ liệu API catalog; trang so sánh chỉ hiển thị nhóm xe
+và độ phủ tài liệu. Chất lượng nội dung trả lời và dữ liệu catalog do backend cung cấp.

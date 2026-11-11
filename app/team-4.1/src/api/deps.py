@@ -40,12 +40,14 @@ class Services:
     ingest: IngestService
     chat: object
     tools: object
+    agent: object = None  # POST /agent/chat (src/api/agent_service.py)
     # Bọc retriever theo retrieval.rerank; /search giữ method gốc
     rerank: Callable[[Retriever], Retriever] = no_rerank
 
 
 def _build_fake_services() -> Services:
     from src.api.fakes import (
+        FakeAgentService,
         FakeChatService,
         FakeDocumentStore,
         FakeGenerator,
@@ -64,13 +66,14 @@ def _build_fake_services() -> Services:
         ingest=FakeIngestService(store),
         chat=FakeChatService(retrievers, generator),
         tools=FakeToolRuntime(store, retrievers),
+        agent=FakeAgentService(retrievers, generator),
     )
 
 
 def _build_real_services(settings: Settings) -> Services:
     from src.api.real import build_real
 
-    store, retrievers, generator, ingest, rerank, runtime = build_real(settings)
+    store, retrievers, generator, ingest, rerank, runtime, agent = build_real(settings)
     return Services(
         store=store,
         retrievers=retrievers,
@@ -79,6 +82,7 @@ def _build_real_services(settings: Settings) -> Services:
         rerank=rerank,
         chat=runtime,
         tools=runtime,
+        agent=agent,
     )
 
 

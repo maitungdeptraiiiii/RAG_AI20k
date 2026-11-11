@@ -49,6 +49,32 @@ class FakeChatService:
         return AgentAnswer(**answer.model_dump(), trace_id=str(uuid.uuid4()), stop_reason="fake")
 
 
+class FakeAgentService:
+    """USE_FAKES=1 cho POST /agent/chat: một lần tìm hybrid_rrf + FakeGenerator, không có hình."""
+
+    def __init__(self, retrievers, generator):
+        self.retrievers, self.generator = retrievers, generator
+
+    def answer(self, req, *, debug=False):
+        from src.api.schemas import AgentChatResponse
+
+        hits = self.retrievers["hybrid_rrf"].search(req.question, 5, None)
+        answer = self.generator.generate(req.question, hits)
+        return AgentChatResponse(
+            **answer.model_dump(),
+            session_id=req.session_id,
+            request_id=req.request_id,
+            stop_reason="fake",
+            llm_calls=0,
+            steps=[{"tool": "search_docs", "arguments": {"query": req.question}}],
+        )
+
+    def figure_image(self, doc_id, figure_id):
+        from src.api.agent_service import NotFound
+
+        raise NotFound(f"Không có hình {doc_id}/{figure_id}")
+
+
 class FakeToolRuntime:
     """USE_FAKES=1: tool đọc trên fixture, không có bảng nghiệp vụ hay ghi DB thật."""
 

@@ -173,6 +173,10 @@ class AgentResult(BaseModel):
     stop_reason: StopReason
     llm_calls: int
     output_format: OutputFormat = "json"
+    # Mã hiển thị → figure_id của mọi hình đã liệt kê cho LLM (trước khi LLM chọn)
+    figures_offered: dict[str, str] = Field(default_factory=dict)
+    # Lựa chọn thô của LLM trong final_answer, trước khi code kiểm tra
+    figures_requested: list[dict[str, str]] = Field(default_factory=list)
     # Từng bước theo AGENT-TOOLS §5: llm, tool, search câu hỏi gốc, ảnh gửi kèm, post_check
     trace: list[dict[str, Any]] = Field(default_factory=list)
 
@@ -423,6 +427,8 @@ def run_agent(
         llm_calls=llm_calls,
         output_format="json" if final else "text",
         figures=cited_figures,
+        figures_offered=catalog.offered(),
+        figures_requested=[r.model_dump() for r in final.figures] if final else [],
         trace=trace,
     )
 
@@ -596,6 +602,9 @@ class _FigureCatalog:
             + "\n".join(lines).replace("</figures>", "&lt;/figures&gt;")
             + "\n</figures>"
         )
+
+    def offered(self) -> dict[str, str]:
+        return {label: f.figure_id for label, f in self._offered.items()}
 
     def take_images(self, image_dir: Path) -> tuple[list[str], dict[str, Any]] | None:
         """(mã hình, message user chứa ảnh PNG) của các hình mới liệt kê; không có thì None."""

@@ -110,6 +110,38 @@ class ApiClient:
                 body[key] = value
         return self._request("POST", "/chat", json=body)
 
+    def agent_chat(
+        self,
+        question: str,
+        *,
+        history: list[dict] | None = None,
+        session_id: str | None = None,
+        request_id: str | None = None,
+        debug: bool = False,
+    ) -> dict:
+        """Agent RAG (prompt agent.vN). Trả Answer + `figures` (mỗi hình có `image_url`)."""
+        body: dict[str, Any] = {"question": question}
+        for key, value in (
+            ("history", history),
+            ("session_id", session_id),
+            ("request_id", request_id),
+        ):
+            if value is not None:
+                body[key] = value
+        params = {"debug": "true"} if debug else None
+        return self._request("POST", "/agent/chat", json=body, params=params)
+
+    def figure_image(self, image_url: str) -> bytes:
+        """Ảnh PNG của hình; `image_url` lấy nguyên từ response agent_chat (/api/v1/...)."""
+        path = image_url.removeprefix("/api/v1")
+        try:
+            resp = self._http.get(path)
+        except httpx.HTTPError as exc:
+            raise ApiError("internal", f"Không kết nối được API: {exc}") from exc
+        if resp.status_code >= 400:
+            raise ApiError("not_found", f"HTTP {resp.status_code}")
+        return resp.content
+
     def set_contact(self, review_id: str, token: str, contact: dict) -> dict:
         return self._request(
             "POST",

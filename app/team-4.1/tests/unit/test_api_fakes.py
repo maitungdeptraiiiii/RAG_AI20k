@@ -171,3 +171,29 @@ def test_search_applies_model_and_year_filters(client):
         },
     ).json()
     assert all(not hits for hits in body["results"].values())
+
+
+def test_agent_chat(client):
+    r = client.post(
+        "/api/v1/agent/chat",
+        json={
+            "question": "Áp suất lốp bao nhiêu?",
+            "history": [{"role": "user", "content": "Xe của tôi là VF 8"}],
+        },
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["behavior"] in {"answer", "clarify", "abstain"}
+    assert {"figures", "steps", "stop_reason", "session_id", "request_id"} <= set(body)
+
+
+def test_agent_chat_rejects_empty_question(client):
+    r = client.post("/api/v1/agent/chat", json={"question": ""})
+    assert r.status_code == 422
+    assert r.json()["error"]["code"] == "validation_error"
+
+
+def test_figure_image_not_found(client):
+    r = client.get("/api/v1/figures/image", params={"doc_id": "x", "figure_id": "y"})
+    assert r.status_code == 404
+    assert r.json()["error"]["code"] == "not_found"

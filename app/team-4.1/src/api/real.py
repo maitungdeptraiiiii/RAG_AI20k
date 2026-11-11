@@ -8,6 +8,7 @@ import threading
 from datetime import UTC, datetime
 from pathlib import Path
 
+from src.api.agent_service import AgentChatService
 from src.api.schemas import IngestMetadata, IngestResponse
 from src.core.config import Settings, load_generation_config, load_retrieval_config
 from src.core.errors import AppError, UnsupportedFormat, ValidationFailed
@@ -73,6 +74,20 @@ class LiveRetrievers:
             if self._current is None:
                 return _EmptyRetriever(method)
             return self._current[method]
+
+
+class PinnedChunker:
+    """Chunker có config hash ghim sẵn, để đọc/export snapshot đã ingest bằng config cũ."""
+
+    def __init__(self, inner: FixedSizeChunker, config_hash: str) -> None:
+        self._inner = inner
+        self._hash = config_hash
+
+    def config_hash(self) -> str:
+        return self._hash
+
+    def configuration(self) -> dict:
+        return {**self._inner.configuration(), "pinned_chunk_config_hash": self._hash}
 
 
 class _EmptyRetriever:
@@ -160,7 +175,7 @@ class RealIngestService:
 
 
 def build_real(settings: Settings):
-    """Trả (store, retrievers, generator, ingest, rerank, tool runtime) thật.
+    """Trả (store, retrievers, generator, ingest, rerank, tool runtime, agent chat) thật.
 
     Cần DATABASE_URL, LLM_*/embedding key và OPENROUTER_API_KEY khi bật retrieval.rerank.
     """
@@ -169,15 +184,22 @@ def build_real(settings: Settings):
     sessions = make_session_factory(make_engine(settings.database_url))
     store = PostgresDocumentStore(sessions)
     chunker = make_chunker(settings)
-    live = LiveRetrievers(settings, store, chunker)
+    served = (
+        PinnedChunker(chunker, settings.chunk_config_hash)
+        if settings.chunk_config_hash
+        else chunker
+    )
+    live = LiveRetrievers(settings, store, served)
     indexer = VectorIndexer(
         make_embedder(settings), PgVectorStore(sessions, chunk_config_hash=chunker.config_hash())
     )
+    rerank = answer_retriever(settings, load_retrieval_config(settings.config_path))
     return (
         store,
         live,
         RealGenerator(settings, live),
         RealIngestService(build_ingestion(settings, store, make_llm), indexer, live),
-        answer_retriever(settings, load_retrieval_config(settings.config_path)),
+        rerank,
         ToolRuntime(settings, sessions),
+        AgentChatService(settings, live, rerank, store.list_figures),
     )

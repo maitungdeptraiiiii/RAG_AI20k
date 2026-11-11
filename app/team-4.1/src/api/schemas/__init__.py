@@ -10,6 +10,7 @@ from uuid import uuid4
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.domain.agent import AgentAnswer, HistoryMessage
+from src.domain.citations import Answer
 from src.domain.documents import DocType, Language, RetrievalMethod, RetrievedChunk, SearchFilter
 
 
@@ -70,6 +71,52 @@ class ChatRequest(_Schema):
 
 class ChatResponse(AgentAnswer):
     pass
+
+
+class AgentChatRequest(_Schema):
+    """POST /api/v1/agent/chat: agent RAG chỉ có search_docs (src/agent/loop.py, prompt agent.vN).
+
+    Mẫu xe lấy từ lời người dùng trong `question`/`history`, không nhận filter từ UI.
+    """
+
+    question: str = Field(min_length=1, max_length=2000)
+    history: list[HistoryMessage] = Field(default_factory=list, max_length=12)
+    session_id: str = Field(default_factory=lambda: str(uuid4()), min_length=1, max_length=100)
+    request_id: str = Field(default_factory=lambda: str(uuid4()), min_length=1, max_length=100)
+
+
+class FigureOut(_Schema):
+    """Hình được trích theo số chú thích; ảnh lấy qua `image_url`."""
+
+    label: str
+    figure_id: str
+    doc_id: str
+    pdf_page: int | None
+    section_id: str | None
+    callout: str
+    callout_text: str
+    image_url: str
+
+
+class OfferedFigure(_Schema):
+    """Hình đã liệt kê cho agent (kèm ảnh) trong lúc tìm, dù agent có chọn hay không."""
+
+    label: str  # Mã agent thấy, vd. om-1375663-09
+    figure_id: str
+    doc_id: str
+    image_url: str
+
+
+class AgentChatResponse(Answer):
+    session_id: str
+    request_id: str
+    stop_reason: str
+    llm_calls: int
+    figures: list[FigureOut] = Field(default_factory=list)  # Hình đã chọn và qua kiểm tra
+    figures_offered: list[OfferedFigure] = Field(default_factory=list)
+    figures_requested: list[dict] = Field(default_factory=list)  # {figure, callout} thô của LLM
+    steps: list[dict] = Field(default_factory=list)
+    trace: list[dict] = Field(default_factory=list)  # Chỉ trả khi ?debug=true
 
 
 class ToolCallRequest(_Schema):

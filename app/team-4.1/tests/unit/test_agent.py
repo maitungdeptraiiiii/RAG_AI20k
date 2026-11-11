@@ -82,7 +82,7 @@ QUESTION = "Đèn áp suất lốp màu vàng trên vf8 là gì?"
 
 
 def _run(llm, retriever=None, config=None, history=None, question=QUESTION, documents=None):
-    version, template = load_prompt(APP_DIR / "configs" / "prompts" / "agent.v4.md")
+    version, template = load_prompt(APP_DIR / "configs" / "prompts" / "agent.v7.md")
     return run_agent(
         question,
         llm=llm,
@@ -240,7 +240,7 @@ def test_tool_schema_and_base_config():
     assert final["required"] == ["behavior", "answer"]
     assert final["properties"]["behavior"]["enum"] == ["answer", "clarify", "abstain"]
     config = load_agent_config(APP_DIR / "configs" / "base.yaml")
-    assert config.prompt == APP_DIR / "configs" / "prompts" / "agent.v4.md"
+    assert config.prompt == APP_DIR / "configs" / "prompts" / "agent.v7.md"
     assert config.prompt.is_file()
 
 
@@ -350,7 +350,7 @@ def _final_with_figures(answer, refs):
 
 
 def _run_with_figures(llm, figures, image_dir=None):
-    version, template = load_prompt(APP_DIR / "configs" / "prompts" / "agent.v4.md")
+    version, template = load_prompt(APP_DIR / "configs" / "prompts" / "agent.v7.md")
     return run_agent(
         QUESTION,
         llm=llm,
@@ -421,6 +421,12 @@ def test_invalid_figure_refs_are_dropped():
     result = _run_with_figures(llm, [_figure()])
     assert result.figures == []
     assert "Xem số" not in result.answer.answer
+    # Vẫn biết agent đã thấy hình nào và đã chọn gì trước khi code kiểm tra
+    assert list(result.figures_offered) == ["p042-01"]
+    assert result.figures_requested == [
+        {"figure": "p042-01", "callout": "9"},
+        {"figure": "p777-01", "callout": "1"},
+    ]
 
 
 def test_no_figures_means_plain_tool_result():

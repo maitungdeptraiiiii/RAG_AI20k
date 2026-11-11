@@ -81,10 +81,19 @@ def test_html_figures_numbered_by_row_and_badges_checked(tmp_path, make_document
         output_dir=tmp_path / "processed",
     )
     document = make_document(path, format="html")
-    figures, chunks, icons = processor.process(path, document, config_hash="h", start_seq=0)
-    assert chunks == [] and icons == []
+    figures, chunks, icons = processor.process(
+        path, document, config_hash="0000000h".replace("h", "a"), start_seq=7
+    )
+    assert icons == []
     by_id = {f.figure_id.split("#")[1]: f for f in figures}
     car = by_id["om-100-01"]
+    # Chỉ hình có chú giải mới có chunk; chunk cùng mục với hình
+    assert len(chunks) == sum(1 for f in figures if f.callouts)
+    caption = next(c for c in chunks if c.chunk_id == car.chunk_id)
+    assert (caption.seq, caption.section_id) == (7, "om-100")
+    assert caption.chunker == "figure_caption"
+    assert caption.text.endswith("Chú giải hình:\n1. Cổng sạc\n2. Ăng-ten")
+    assert by_id["om-200-01"].chunk_id is None
     assert (car.section_id, car.pdf_page, car.bbox, car.vlm_model) == ("om-100", None, None, NO_VLM)
     assert [(c.label, c.text) for c in car.callouts] == [("1", "Cổng sạc"), ("2", "Ăng-ten")]
     assert car.callout_issues == ["callouts_from_html_table"]

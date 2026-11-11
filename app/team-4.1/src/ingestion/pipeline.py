@@ -100,7 +100,7 @@ class IngestionPipeline:
     ) -> IngestionResult:
         """`describe_figures=False`: không gọi VLM cho tài liệu có hình chỉ minh họa cho chữ
         (vd. sổ tay PDF có lớp chữ và chú giải đầy đủ). Hình và chú giải vẫn được lưu để trích dẫn
-        theo số; không có chunk mô tả hình, chunk config hash không đổi."""
+        theo số; hình có chú giải được một chunk `figure_caption` (chữ nguồn, không qua VLM)."""
         validate_source(path, document)
         parser = next((p for p in self.parsers if document.format in p.formats), None)
         if parser is None:
@@ -125,6 +125,7 @@ class IngestionPipeline:
                 config_hash=self.chunker.config_hash(),
                 start_seq=len(chunks),
                 describe=describe_figures,
+                parsed=parsed,
             )
             if self.figures
             else ([], [], [])

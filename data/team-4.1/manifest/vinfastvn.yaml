@@ -192,9 +192,9 @@ sources:
   format: markdown
   doc_type: vehicle_profile
   brand: VinFast
-  model: null
+  model: VF 8
   model_year: null
-  vehicle_group: null
+  vehicle_group: SUV
   trim: null
   market: VN
   language: vi
@@ -243,9 +243,9 @@ sources:
   format: markdown
   doc_type: vehicle_profile
   brand: VinFast
-  model: null
+  model: VF Wild
   model_year: null
-  vehicle_group: null
+  vehicle_group: PICKUP
   trim: null
   market: VN
   language: vi

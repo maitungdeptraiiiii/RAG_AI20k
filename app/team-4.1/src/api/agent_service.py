@@ -15,6 +15,7 @@ from src.agent.vehicles import load_vehicle_names
 from src.api.schemas import AgentChatRequest, AgentChatResponse, FigureOut, OfferedFigure
 from src.core.config import Settings, load_agent_config
 from src.core.errors import AppError
+from src.core.privacy import mask_text
 from src.domain.figures import Figure
 from src.domain.ports import LLMClient, Retriever
 from src.generation.llm.openai_compat import make_llm
@@ -94,8 +95,9 @@ class AgentChatService:
         version, template = load_prompt(config.prompt)
         retriever = self._rerank(self._live["hybrid_rrf"])  # Truy cập trước để nạp snapshot
         documents = self._live.documents
+        # Mask PII trước khi câu hỏi và lịch sử đi vào LLM, trace và câu trả lời (như /chat)
         result = run_agent(
-            req.question,
+            mask_text(req.question),
             llm=self._llm,
             retriever=retriever,
             documents=documents,
@@ -105,7 +107,7 @@ class AgentChatService:
             vehicle_names=load_vehicle_names(
                 self._settings.data_dir / "manifest" / "vehicles.yaml"
             ),
-            history=[m.model_dump() for m in req.history],
+            history=[{**m.model_dump(), "content": mask_text(m.content)} for m in req.history],
             figures=self._figures_for(documents),
             image_dir=self._image_dir,
         )

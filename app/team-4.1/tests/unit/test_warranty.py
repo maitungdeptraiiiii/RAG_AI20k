@@ -349,9 +349,9 @@ def test_repository_catalog_contains_pdf_sources_only_and_keeps_groups_separate(
     root = Path(__file__).resolve().parents[4] / "data/team-4.1/manifest"
     data = load_warranty_manifest(root / "warranty_books.yaml")
     assert data.sources
+    # Xe máy điện ngoài phạm vi (chỉ ô tô và xe buýt), đã bỏ khỏi catalog
     assert {meta.vehicle_group for meta in data.discovery.documents.values()} == {
         "cars",
-        "motorcycles",
         "buses",
     }
     assert all(source.format == "pdf" for source in data.sources)

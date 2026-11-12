@@ -22,7 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, ".")
 sys.path.insert(0, str(Path(__file__).parent))
-from run_eval import load_db_snapshot, make_reranker, norm, rerank_tag  # noqa: E402
+from run_eval import in_scope, load_db_snapshot, make_reranker, norm, rerank_tag  # noqa: E402
 
 from src.agent.loop import run_agent  # noqa: E402
 from src.agent.vehicles import detect_models, load_vehicle_names  # noqa: E402
@@ -102,6 +102,7 @@ def main():
     parser.add_argument("--reranker", default="jev", help="jev hoặc id model rerank (vd. mongodb/rerank-3)")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--only", help="chỉ chạy các qid này, phân cách bằng dấu phẩy")
+    parser.add_argument("--scope", default="rag", choices=["rag", "tool", "all"])
     parser.add_argument("--config-hash", default="211ee764", help="chunk config trong DB")
     parser.add_argument(
         "--prompt", default="prompts/agent.v6.md",
@@ -119,7 +120,7 @@ def main():
     engine.dispose()
     names = load_vehicle_names(settings.data_dir / "manifest" / "vehicles.yaml")
     meta = json.loads((HERE / "meta.json").read_text(encoding="utf-8"))
-    questions = load_questions(HERE / "cases.jsonl")
+    questions = in_scope(load_questions(HERE / "cases.jsonl"), meta, args.scope)
     if args.only:
         questions = [q for q in questions if q.id in args.only.split(",")]
     key = settings.openrouter_api_key.get_secret_value()

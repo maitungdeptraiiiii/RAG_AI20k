@@ -22,7 +22,7 @@ generation:
   max_context_chunks: 5
 
 agent:                   # Agent loop chỉ có search_docs (docs/design/AGENT-TOOLS.md)
-  prompt: prompts/agent.v7.md   # Cũng dùng cho POST /api/v1/agent/chat
+  prompt: prompts/agent.v8.md   # Cũng dùng cho POST /api/v1/agent/chat
   max_steps: 6
   max_tool_calls: 8
   max_same_call: 2

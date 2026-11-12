@@ -539,40 +539,6 @@ sources:
       local_file: raw/warranty/vinfast-vf-mpv7-warranty-vi.pdf
       status: discovered
     notes: Thu thập PDF nguyên bản vào raw/warranty/. Nguồn và metadata trong warranty_books.yaml; chưa suy ra ngày hiệu lực.
-  - source_id: vinfast-warranty-motorcycles
-    category: after_sales
-    title: Sổ bảo hành xe máy điện
-    entry_url: https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-xe-may-dien
-    content_types:
-    - warranty_policy
-    vehicle_scope:
-    - motorcycles
-    discovery_method: warranty_pdf_anchor_discovery
-    check_frequency: monthly
-    status: discovered
-    documents:
-    - title: Sổ bảo hành Xe máy điện pin LFP (đối với xe xuất hóa đơn trước 15/08/2025)
-      doc_id: escooter-lfp-before-20250815-warranty-book-vi
-      url: https://static-cms-prod.vinfastauto.com/sbh-xmd-lfp-5-nam.pdf
-      format: pdf
-      model: null
-      local_file: raw/warranty/escooter-lfp-before-20250815-warranty-book-vi.pdf
-      status: discovered
-    - title: Sổ bảo hành Xe máy điện pin LFP (đối với xe xuất hóa đơn sau 15/08/2025)
-      doc_id: escooter-lfp-after-20250815-warranty-book-vi
-      url: https://static-cms-prod.vinfastauto.com/statics/e-scooter/sbh/SBH_XM%C4%90_LFP_6_n%C4%83m_t%E1%BB%AB_15-8-2025.pdf
-      format: pdf
-      model: null
-      local_file: raw/warranty/escooter-lfp-after-20250815-warranty-book-vi.pdf
-      status: discovered
-    - title: Sổ bảo hành Xe máy điện pin khác
-      doc_id: escooter-other-battery-warranty-book-vi
-      url: https://static-cms-prod.vinfastauto.com/250528-xmd-pin-khac.pdf
-      format: pdf
-      model: null
-      local_file: raw/warranty/escooter-other-battery-warranty-book-vi.pdf
-      status: discovered
-    notes: Thu thập PDF nguyên bản vào raw/warranty/. Nguồn và metadata trong warranty_books.yaml; chưa suy ra ngày hiệu lực.
   - source_id: vinfast-warranty-buses
     category: after_sales
     title: Sổ bảo hành EBus

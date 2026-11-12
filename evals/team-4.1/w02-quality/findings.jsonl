@@ -1,0 +1,11 @@
+{"fixture_id": "q01", "issue_code": "source.checksum_mismatch", "stage": "inspect_document", "detail": "checksum_mismatch: "}
+{"fixture_id": "q02", "issue_code": "source.missing", "stage": "inspect_document", "detail": "missing_file: "}
+{"fixture_id": "q03", "issue_code": "source.duplicate", "stage": "load_source_entries", "detail": "Duplicate checksum in manifest"}
+{"fixture_id": "q04", "issue_code": "store.identity_conflict", "stage": "store.write", "detail": "Metadata conflict for fx-q04-a: {\"doc_id\": {\"stored\": \"fx-q04-a\", \"incoming\": \"fx-q04-b\"}}. Use the stored doc_id/format; identity changes require a separate operation"}
+{"fixture_id": "q05", "issue_code": "store.metadata_conflict", "stage": "store.write", "detail": "Metadata conflict for fx-q05: {\"model\": {\"stored\": \"President\", \"incoming\": \"VF 7\"}}. Use --update-metadata to apply these changes explicitly"}
+{"fixture_id": "q06", "issue_code": "pdf.needs_ocr", "stage": "inspect_document", "detail": "No usable text; scanned PDF needs OCR (outside week-1 scope)"}
+{"fixture_id": "q07", "issue_code": "pdf.needs_ocr", "stage": "inspect_document", "detail": "Median extracted words per page below 30; OCR or visual review required"}
+{"fixture_id": "q08", "issue_code": "text.nul", "stage": "inspect_document", "detail": "Removed 1 NUL character(s) from Markdown line 3; Removed 1 NUL character(s) from Markdown line 5; Removed 1 NUL character(s) from Markdown line 7"}
+{"fixture_id": "q09", "issue_code": "text.empty", "stage": "inspect_document", "detail": "Markdown has no usable text"}
+{"fixture_id": "q10", "issue_code": "figure.legend_mismatch", "stage": "figures", "detail": "fx-q10#om-1341369-01: figure.legend_mismatch"}
+{"fixture_id": "q11", "issue_code": "figure.legend_missing", "stage": "figures", "detail": "fx-q11#fig-002-01: figure.legend_missing"}

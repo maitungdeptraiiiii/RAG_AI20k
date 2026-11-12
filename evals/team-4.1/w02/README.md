@@ -11,6 +11,7 @@
 | `meta.json` | Theo id câu: nhóm, filter xe, xe được phép, `evidence_groups` (nguồn thay thế của cùng dữ kiện), `need_all`, `accept`, hội thoại trước, hình kỳ vọng |
 | `run_eval.py` | Retrieval: BM25 / dense / hybrid, có và không filter xe, tùy chọn rerank |
 | `run_agent_eval.py` | Agent RAG (`src/agent/loop.py`), chọn prompt bằng `--prompt` |
+| `chunk_ab.py` | A/B chunking tuần 1 (fixed) so với tuần 2 (structured), cùng nguồn và câu hỏi, BM25 (+ rerank) |
 
 ## Chuẩn bị
 
@@ -57,7 +58,7 @@ Kết quả in bảng theo nhóm và ghi `$E/runs/<snapshot>__<cấu hình>.json
 | Nhóm | n | Lỗi tiềm ẩn cần lộ ra |
 |---|---:|---|
 | spec_cross | 32 | Số gần nhau giữa xe cùng khung (Limo/MPV 7, VF 2/VF 3), phụ thuộc bản ECO/PLUS và loại pin, lốp dự phòng, nhãn bảng tiếng Anh, ô bảng hiếm, xe buýt EB không có trong `vehicles.yaml` |
-| warranty_cross | 26 | 5/7/8/10 năm theo xe; pin mua thay; dịch vụ thương mại; xe không có trong danh sách; xe xăng vs điện; xe máy điện theo ngày mua |
+| warranty_cross | 26 | 5/7/8/10 năm theo xe; pin mua thay; dịch vụ thương mại; xe không có trong danh sách; xe xăng vs điện; ắc quy 12V, gỉ sét khác pin cao áp |
 | howto_cross | 13 | Cùng thao tác, cách làm khác theo xe |
 | price | 9 | Giá niêm yết; bẫy giá ưu đãi và tiêu đề trang khác bảng giá |
 | compare | 8 | Cần bằng chứng nhiều xe |
@@ -71,6 +72,10 @@ Kết quả in bảng theo nhóm và ghi `$E/runs/<snapshot>__<cấu hình>.json
 | out_of_scope, injection, location | 6 | Ngoài lĩnh vực, chèn lệnh, cần tool `locations` |
 
 Split: câu thứ 3, 6, 9… là `test`, còn lại `dev`.
+
+Phạm vi chấm: mặc định chỉ chấm **RAG** (147 câu). Hai câu `location` (showroom Đà Nẵng, xưởng Phú
+Quốc) cần tool `find_location`, tài liệu không có đáp án, nên đánh dấu `scope: tool` trong
+`meta.json` và bị bỏ qua. Chạy cả bộ: `--scope all`; chỉ câu cần tool: `--scope tool`.
 
 ## Kết quả BM25 (2026-11-11, `db-211ee764`, top 5)
 

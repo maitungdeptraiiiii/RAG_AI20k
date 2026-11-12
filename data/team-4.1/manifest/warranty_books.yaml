@@ -276,39 +276,6 @@ sources:
   checksum_sha256: 853caa324de890f0c96042bae46255a4db782570052efbf3f9ac4cd5f76af2dd
   retrieved_at: '2026-11-06T17:00:00+07:00'
   license_note: Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ
-- doc_id: escooter-lfp-before-20250815-warranty-book-vi
-  title: Sổ bảo hành Xe máy điện pin LFP (đối với xe xuất hóa đơn trước 15/08/2025)
-  source_uri: https://static-cms-prod.vinfastauto.com/sbh-xmd-lfp-5-nam.pdf
-  format: pdf
-  doc_type: warranty_policy
-  model: null
-  language: vi
-  effective_date: null
-  checksum_sha256: 4171b039b1ec43f5e16de7a641fabe6942c1c3107f8901ae695b51f233b459c0
-  retrieved_at: '2026-11-10T09:55:51.919147+00:00'
-  license_note: Sổ bảo hành PDF nguyên bản công khai trên website chính thức VinFast.
-- doc_id: escooter-lfp-after-20250815-warranty-book-vi
-  title: Sổ bảo hành Xe máy điện pin LFP (đối với xe xuất hóa đơn sau 15/08/2025)
-  source_uri: https://static-cms-prod.vinfastauto.com/statics/e-scooter/sbh/SBH_XM%C4%90_LFP_6_n%C4%83m_t%E1%BB%AB_15-8-2025.pdf
-  format: pdf
-  doc_type: warranty_policy
-  model: null
-  language: vi
-  effective_date: null
-  checksum_sha256: f52bc4d1560a755fbcea213df93d7b6289e617a157216dfd59dfa5237a8794ab
-  retrieved_at: '2026-11-10T09:55:53.352446+00:00'
-  license_note: Sổ bảo hành PDF nguyên bản công khai trên website chính thức VinFast.
-- doc_id: escooter-other-battery-warranty-book-vi
-  title: Sổ bảo hành Xe máy điện pin khác
-  source_uri: https://static-cms-prod.vinfastauto.com/250528-xmd-pin-khac.pdf
-  format: pdf
-  doc_type: warranty_policy
-  model: null
-  language: vi
-  effective_date: null
-  checksum_sha256: 08b7c7a72a05a4d5c8d36c278be74c0c8f9e422dd1ba9bea2cc546abebf03142
-  retrieved_at: '2026-11-10T09:55:55.818368+00:00'
-  license_note: Sổ bảo hành PDF nguyên bản công khai trên website chính thức VinFast.
 - doc_id: eb-6-warranty-book-vi
   title: Sổ bảo hành EB 6
   source_uri: https://static-cms-prod.vinfastauto.com/250909_wb_ebus6m_vi_v1-svc43000000aa.pdf
@@ -346,8 +313,6 @@ discovery:
   pages:
   - vehicle_group: cars
     url: https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-oto
-  - vehicle_group: motorcycles
-    url: https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-xe-may-dien
   - vehicle_group: buses
     url: https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-ebus
   documents:
@@ -527,36 +492,6 @@ discovery:
       legacy_policy_doc_id: vf-mpv7-warranty-policy-vi
       bytes: 298947
       final_uri: https://static-cms-prod.vinfastauto.com/260325_wb_mpv7_vn_vi_1.0.pdf
-    escooter-lfp-before-20250815-warranty-book-vi:
-      vehicle_group: motorcycles
-      source_pages:
-      - https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-xe-may-dien
-      title: Sổ bảo hành Xe máy điện pin LFP (đối với xe xuất hóa đơn trước 15/08/2025)
-      applicability_text: Sổ bảo hành Xe máy điện pin LFP (đối với xe xuất hóa đơn trước 15/08/2025)
-      listed: true
-      status: downloaded
-      bytes: 466033
-      final_uri: https://static-cms-prod.vinfastauto.com/sbh-xmd-lfp-5-nam.pdf
-    escooter-lfp-after-20250815-warranty-book-vi:
-      vehicle_group: motorcycles
-      source_pages:
-      - https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-xe-may-dien
-      title: Sổ bảo hành Xe máy điện pin LFP (đối với xe xuất hóa đơn sau 15/08/2025)
-      applicability_text: Sổ bảo hành Xe máy điện pin LFP (đối với xe xuất hóa đơn sau 15/08/2025)
-      listed: true
-      status: downloaded
-      bytes: 577799
-      final_uri: https://static-cms-prod.vinfastauto.com/statics/e-scooter/sbh/SBH_XM%C4%90_LFP_6_n%C4%83m_t%E1%BB%AB_15-8-2025.pdf
-    escooter-other-battery-warranty-book-vi:
-      vehicle_group: motorcycles
-      source_pages:
-      - https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-xe-may-dien
-      title: Sổ bảo hành Xe máy điện pin khác
-      applicability_text: Sổ bảo hành Xe máy điện pin khác
-      listed: true
-      status: downloaded
-      bytes: 570112
-      final_uri: https://static-cms-prod.vinfastauto.com/250528-xmd-pin-khac.pdf
     eb-6-warranty-book-vi:
       vehicle_group: buses
       source_pages:

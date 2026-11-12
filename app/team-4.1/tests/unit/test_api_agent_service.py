@@ -74,3 +74,36 @@ def test_figure_image_ok(tmp_path):
     live = SimpleNamespace(documents={"d": {}})
     svc = AgentChatService(settings, live, lambda r: r, lambda ids: [_figure("x.png")])
     assert svc.figure_image("d", "d#p001-01").read_bytes() == b"png"
+
+
+class _Live(dict):
+    documents = {"d": {}}
+
+
+def test_answer_masks_pii_in_question_and_history(monkeypatch):
+    from src.api import agent_service
+    from src.core.config import get_settings
+
+    seen = {}
+
+    def fake_run_agent(question, **kwargs):
+        seen["question"], seen["history"] = question, kwargs["history"]
+        raise RuntimeError("stop")  # Chỉ cần dữ liệu đưa vào agent
+
+    monkeypatch.setattr(agent_service, "run_agent", fake_run_agent)
+    svc = AgentChatService(get_settings(), _Live(hybrid_rrf=None), lambda r: r, lambda ids: [])
+    svc._llm = object()
+    req = AgentChatRequest(
+        question="Xe VF 6 của tôi, gọi 0901234567",
+        history=[
+            {"role": "user", "content": "Email tôi là a.b@gmail.com"},
+            {"role": "assistant", "content": "Vâng"},
+        ],
+    )
+    with pytest.raises(RuntimeError):
+        svc.answer(req)
+    assert seen["question"] == "Xe VF 6 của tôi, gọi <PHONE>"
+    assert seen["history"] == [
+        {"role": "user", "content": "Email tôi là <EMAIL>"},
+        {"role": "assistant", "content": "Vâng"},
+    ]

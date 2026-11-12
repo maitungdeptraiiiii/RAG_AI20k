@@ -21,3 +21,6 @@ vehicles:
   - {model: VF MPV 7, group: MPV, aliases: [MPV 7, VF MPV7]}
   - {model: VF EC VAN, group: VAN, aliases: [EC Van, VF EC]}
   - {model: VF Wild, group: PICKUP, aliases: [VFWild, VF Wild 2026]}
+  - {model: EB 6, group: E-BUS, aliases: [EB6, VinFast EB 6, xe buýt EB 6]}
+  - {model: EB 8, group: E-BUS, aliases: [EB8, VinFast EB 8, xe buýt EB 8]}
+  - {model: EB 10, group: E-BUS, aliases: [EB10, VinFast EB 10, xe buýt EB 10]}

@@ -240,7 +240,7 @@ def test_tool_schema_and_base_config():
     assert final["required"] == ["behavior", "answer"]
     assert final["properties"]["behavior"]["enum"] == ["answer", "clarify", "abstain"]
     config = load_agent_config(APP_DIR / "configs" / "base.yaml")
-    assert config.prompt == APP_DIR / "configs" / "prompts" / "agent.v7.md"
+    assert config.prompt == APP_DIR / "configs" / "prompts" / "agent.v8.md"
     assert config.prompt.is_file()
 
 

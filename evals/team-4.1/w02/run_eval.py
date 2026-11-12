@@ -33,6 +33,16 @@ def norm(value):
     return re.sub(r"\s+", " ", value.replace("﻿", "")).strip()
 
 
+def in_scope(questions, meta, scope):
+    """`meta[id].scope`: `rag` (mặc định) hoặc `tool` (chỉ tool trả lời được, vd. showroom).
+
+    Mặc định chấm RAG; `--scope all` chạy cả câu cần tool.
+    """
+    if scope == "all":
+        return questions
+    return [q for q in questions if meta[q.id].get("scope", "rag") == scope]
+
+
 def load_db_snapshot(settings, config_hash):
     engine = make_engine(settings.database_url)
     with engine.connect() as conn:
@@ -145,13 +155,15 @@ def main():
     parser.add_argument("--config-hash", default="211ee764")
     parser.add_argument("--rerank-jev", type=int, metavar="N", help="rerank N ứng viên đầu bằng Jev")
     parser.add_argument("--reranker", default="jev", help="jev hoặc id model rerank (vd. mongodb/rerank-3)")
+    parser.add_argument("--scope", default="rag", choices=["rag", "tool", "all"])
     args = parser.parse_args()
     settings = get_settings()
     snapshot = load_db_snapshot(settings, args.config_hash)
     meta = json.loads((HERE / "meta.json").read_text(encoding="utf-8"))
-    questions = load_questions(HERE / "cases.jsonl")
+    questions = in_scope(load_questions(HERE / "cases.jsonl"), meta, args.scope)
     methods = args.methods.split(",")
     print(f"{snapshot.snapshot_id}: {len(snapshot.chunks)} chunk, {len(snapshot.documents)} tài liệu, top_k={args.top_k}")
+    print(f"scope={args.scope}: {len(questions)} câu")
     out_dir = HERE / "runs"
     out_dir.mkdir(exist_ok=True)
     with load_retrievers(settings, snapshot=snapshot, methods=methods) as retrievers:

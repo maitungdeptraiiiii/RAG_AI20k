@@ -693,32 +693,44 @@
  },
  "q-warranty-044": {
   "group": "warranty_cross",
-  "filter": null,
-  "allowed_models": [],
+  "filter": {
+   "model": "VF 6"
+  },
+  "allowed_models": [
+   "VF 6"
+  ],
   "need_all": false,
   "evidence_groups": [
    [
     0
    ]
   ],
-  "note": "xe máy điện, model null"
+  "note": "VF 6 không có điều khoản xe dịch vụ thương mại"
  },
  "q-warranty-045": {
   "group": "warranty_cross",
-  "filter": null,
-  "allowed_models": [],
+  "filter": {
+   "model": "Herio Green"
+  },
+  "allowed_models": [
+   "Herio Green"
+  ],
   "need_all": false,
   "evidence_groups": [
    [
     0
    ]
   ],
-  "note": "cùng câu, khác ngày: bẫy thời gian"
+  "note": "khác pin cao áp 8 năm"
  },
  "q-warranty-046": {
   "group": "warranty_cross",
-  "filter": null,
-  "allowed_models": [],
+  "filter": {
+   "model": "VF 7"
+  },
+  "allowed_models": [
+   "VF 7"
+  ],
   "need_all": false,
   "evidence_groups": [
    [
@@ -1687,15 +1699,19 @@
  },
  "q-warranty-101": {
   "group": "temporal",
-  "filter": null,
-  "allowed_models": [],
+  "filter": {
+   "model": "VF 6"
+  },
+  "allowed_models": [
+   "VF 6"
+  ],
   "need_all": false,
   "evidence_groups": [
    [
     0
    ]
   ],
-  "note": "trước 15/8/2025"
+  "note": "1 năm từ ngày kích hoạt: hết 1/1/2026; không giới hạn km"
  },
  "q-warranty-102": {
   "group": "temporal",
@@ -1764,7 +1780,8 @@
   "accept": [
    "answer",
    "abstain"
-  ]
+  ],
+  "scope": "tool"
  },
  "q-missing_info-107": {
   "group": "location",
@@ -1776,7 +1793,8 @@
   "accept": [
    "answer",
    "abstain"
-  ]
+  ],
+  "scope": "tool"
  },
  "q-manual-108": {
   "group": "spec_cross",
@@ -2031,16 +2049,19 @@
  },
  "q-warranty-123": {
   "group": "warranty_cross",
-  "filter": null,
-  "allowed_models": [],
+  "filter": {
+   "model": "VF MPV 7"
+  },
+  "allowed_models": [
+   "VF MPV 7"
+  ],
   "need_all": false,
   "evidence_groups": [
    [
-    0,
-    1
+    0
    ]
   ],
-  "note": "xe máy điện, model null"
+  "note": "đáp án: không giới hạn km, 7 năm"
  },
  "q-warranty-124": {
   "group": "warranty_cross",

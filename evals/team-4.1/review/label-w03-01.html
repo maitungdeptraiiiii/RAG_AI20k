@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gán nhãn W03-01</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1b;--muted:#6b6b66;--line:#e2e2dd;--accent:#2f5fd0;--ok:#1f8a4c;--warn:#b26b00}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#20201f;--fg:#ececea;--muted:#9a9a94;--line:#353533;--accent:#7b9dff;--ok:#4cc27f;--warn:#e0a040}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;z-index:2}
+header h1{font-size:16px;margin:0 12px 0 0}
+button,select,input[type=text]{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+.bar{flex:1;min-width:120px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ok);width:0}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;grid-template-columns:280px 1fr;gap:16px}
+@media (max-width:760px){main{grid-template-columns:1fr}#list{max-height:220px}}
+#list{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:calc(100vh - 110px)}
+#list div{padding:6px 10px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px;display:flex;gap:6px}
+#list div.cur{background:color-mix(in srgb,var(--accent) 15%,transparent)}
+#list .tag{margin-left:auto;color:var(--ok);white-space:nowrap}
+#list .no{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.q{font-size:19px;font-weight:600;margin:6px 0 12px}
+.meta{color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:12px}
+.ev{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;margin-top:6px;font-size:13px;white-space:pre-wrap}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:16px 0}
+.types button{text-align:left;padding:10px}
+.types button.on{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.types b{display:block}.types small{color:var(--muted)}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
+textarea{width:100%;min-height:60px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px}
+.nav{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#empty{max-width:600px;margin:60px auto;text-align:center;padding:16px}
+.stats{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gán nhãn W03-01</h1>
+  <input type="file" id="file" accept=".jsonl,.json">
+  <select id="filter">
+    <option value="all">Tất cả</option><option value="todo">Chưa gán</option><option value="done">Đã gán</option>
+  </select>
+  <div class="bar"><i id="prog"></i></div>
+  <span id="count" class="stats"></span>
+  <button id="exportJsonl">Xuất JSONL</button>
+  <button id="exportCsv">Xuất CSV</button>
+</header>
+
+<div id="empty">
+  <p>Chọn file <code>evals/team-4.1/w02/cases.jsonl</code> để bắt đầu.</p>
+  <p class="stats">Dữ liệu chỉ ở trong trình duyệt này (localStorage), không gửi đi đâu. Phím tắt: <kbd>1</kbd>–<kbd>6</kbd> gán loại, <kbd>←</kbd>/<kbd>→</kbd> chuyển câu, <kbd>N</kbd> tới câu chưa gán.</p>
+</div>
+
+<main id="app" hidden>
+  <div id="list"></div>
+  <section class="card">
+    <div class="meta" id="meta"></div>
+    <div class="q" id="q"></div>
+    <div id="ev"></div>
+    <div class="types" id="types"></div>
+    <label class="stats">Ghi chú (tuỳ chọn)</label>
+    <textarea id="note" placeholder="VD: câu mơ hồ, nên hỏi lại phiên bản..."></textarea>
+    <div class="nav">
+      <button id="prev">← Trước</button>
+      <button id="next">Sau →</button>
+      <button id="nextTodo">Câu chưa gán (N)</button>
+      <button id="clear">Xoá nhãn</button>
+    </div>
+    <p class="stats" id="dist"></p>
+  </section>
+</main>
+
+<script>
+const TYPES=[
+  {k:"direct",n:"Trực tiếp",m:"RAG",d:"Câu trả lời nằm trong một đoạn tài liệu"},
+  {k:"metadata",n:"Metadata",m:"Bảng",d:"Thông số / giá / thuộc tính của xe"},
+  {k:"calculation",n:"Tính toán",m:"Bảng + tool tính",d:"Cần tính: lăn bánh, trả góp, chênh lệch"},
+  {k:"temporal",n:"Thời điểm",m:"Bảng có hiệu lực",d:"Phụ thuộc thời gian: khuyến mãi, giá hiện hành"},
+  {k:"multi_step",n:"Nhiều bước",m:"Router → nhiều tool",d:"So sánh / kết hợp nhiều nguồn"},
+  {k:"insufficient",n:"Không đủ dữ liệu",m:"Hỏi lại / từ chối",d:"Thiếu dữ liệu hoặc ngoài phạm vi"}
+];
+const KEY="w03-01-labels";
+let rows=[],labels={},idx=0,view=[];
+try{labels=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){labels={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(labels))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+$("file").onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const t=await f.text();
+  try{
+    rows=t.trim().startsWith("[")?JSON.parse(t):t.split("\n").filter(l=>l.trim()).map(l=>JSON.parse(l));
+  }catch(err){alert("Không đọc được file: "+err.message);return}
+  rows.forEach(r=>{ if(r.question_type && !labels[r.id]) labels[r.id]={type:r.question_type,note:r.question_type_note||""} });
+  save(); $("empty").hidden=true; $("app").hidden=false;
+  buildView(); const firstTodo=view.findIndex(i=>!labels[rows[i].id]); idx=firstTodo<0?0:firstTodo; render();
+};
+
+function buildView(){
+  const f=$("filter").value;
+  view=rows.map((r,i)=>i).filter(i=>f==="all"||(f==="todo"?!labels[rows[i].id]:!!labels[rows[i].id]));
+}
+$("filter").onchange=()=>{buildView();idx=0;render()};
+
+function render(){
+  const done=rows.filter(r=>labels[r.id]).length;
+  $("prog").style.width=(rows.length?done/rows.length*100:0)+"%";
+  $("count").textContent=`${done}/${rows.length} đã gán`;
+  $("list").innerHTML=view.map((i,vi)=>{const r=rows[i],l=labels[r.id];
+    return `<div data-v="${vi}" class="${vi===idx?"cur":""}"><span class="no">${i+1}</span><span>${esc(r.question).slice(0,60)}</span><span class="tag">${l?esc(TYPES.find(t=>t.k===l.type)?.n||l.type):""}</span></div>`}).join("");
+  $("list").querySelectorAll("div").forEach(d=>d.onclick=()=>{idx=+d.dataset.v;render()});
+  const cur=$("list").querySelector(".cur"); cur&&cur.scrollIntoView({block:"nearest"});
+  const dist={};rows.forEach(r=>{const l=labels[r.id];if(l)dist[l.type]=(dist[l.type]||0)+1});
+  $("dist").textContent="Phân bố: "+TYPES.map(t=>`${t.n} ${dist[t.k]||0}`).join(" · ");
+  if(!view.length){$("q").textContent="Không có câu nào trong bộ lọc này.";$("meta").innerHTML="";$("ev").innerHTML="";$("types").innerHTML="";return}
+  idx=Math.max(0,Math.min(idx,view.length-1));
+  const r=rows[view[idx]],l=labels[r.id];
+  $("meta").innerHTML=[`#${view[idx]+1}`,r.id,`nhóm: ${r.task_group}`,`kỳ vọng: ${r.expected_behavior}`,`split: ${r.split}`].map(x=>`<span>${esc(x)}</span>`).join("");
+  $("q").textContent=r.question;
+  $("ev").innerHTML=(r.evidence||[]).map(e=>`<div class="ev"><b>${esc(e.doc_id)}</b> ${esc(e.section_id||"")}\n${esc(e.quote)}</div>`).join("")||`<div class="stats">Không có evidence</div>`;
+  $("types").innerHTML=TYPES.map((t,i)=>`<button data-k="${t.k}" class="${l&&l.type===t.k?"on":""}"><b><kbd>${i+1}</kbd> ${t.n}</b><small>${t.m} — ${t.d}</small></button>`).join("");
+  $("types").querySelectorAll("button").forEach(b=>b.onclick=()=>setType(b.dataset.k));
+  $("note").value=l?.note||"";
+}
+function setType(k){
+  const r=rows[view[idx]]; labels[r.id]={type:k,note:$("note").value}; save();
+  if($("filter").value==="todo"){buildView();render()} else {idx=Math.min(idx+1,view.length-1);render()}
+}
+$("note").oninput=()=>{const r=rows[view[idx]];if(labels[r.id]){labels[r.id].note=$("note").value;save()}};
+$("prev").onclick=()=>{idx--;render()};
+$("next").onclick=()=>{idx++;render()};
+$("clear").onclick=()=>{delete labels[rows[view[idx]].id];save();buildView();render()};
+function nextTodo(){const n=view.findIndex((i,vi)=>vi>idx&&!labels[rows[i].id]);const a=n>=0?n:view.findIndex(i=>!labels[rows[i].id]);if(a>=0){idx=a;render()}}
+$("nextTodo").onclick=nextTodo;
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="TEXTAREA"||!rows.length)return;
+  if(e.key>="1"&&e.key<="6")setType(TYPES[+e.key-1].k);
+  else if(e.key==="ArrowRight"){idx++;render()}
+  else if(e.key==="ArrowLeft"){idx--;render()}
+  else if(e.key.toLowerCase()==="n")nextTodo();
+});
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$("exportJsonl").onclick=()=>{
+  const out=rows.map(r=>{const l=labels[r.id];const o={...r};if(l){o.question_type=l.type;if(l.note)o.question_type_note=l.note}return JSON.stringify(o)}).join("\n")+"\n";
+  download("cases.w03-01.jsonl",out,"application/json");
+};
+$("exportCsv").onclick=()=>{
+  const q=s=>`"${String(s??"").replace(/"/g,'""')}"`;
+  const out="id,question,task_group,expected_behavior,question_type,note\n"+rows.map(r=>{const l=labels[r.id]||{};return [r.id,r.question,r.task_group,r.expected_behavior,l.type||"",l.note||""].map(q).join(",")}).join("\n");
+  download("w03-01-labels.csv","﻿"+out,"text/csv");
+};
+</script>
+</body>
+</html>

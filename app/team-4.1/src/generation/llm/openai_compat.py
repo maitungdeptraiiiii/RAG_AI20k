@@ -72,13 +72,20 @@ class OpenAICompatibleLLM:
         tools: list[dict[str, Any]],
         tool_choice: str | dict[str, Any] = "auto",
         max_tokens: int = 1024,
+        timeout: float | None = None,
     ) -> ChatTurn:
         """Một lượt chat có function calling (agent loop). `temperature = 0`.
 
         `tool_choice`: "auto", "none" hoặc {"type": "function", "function": {"name": ...}}.
+        `timeout`: thời gian còn lại của request; có thì không retry để không vượt deadline.
         """
+        client = (
+            self._client
+            if timeout is None
+            else self._client.with_options(timeout=timeout, max_retries=0)
+        )
         try:
-            resp = self._client.chat.completions.create(
+            resp = client.chat.completions.create(
                 model=self.model,
                 messages=messages,
                 tools=tools,

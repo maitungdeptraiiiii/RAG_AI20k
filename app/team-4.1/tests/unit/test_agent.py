@@ -22,7 +22,7 @@ class ScriptedLLM:
         self.turns = list(turns)
         self.calls: list[dict] = []
 
-    def chat(self, messages, *, tools, tool_choice="auto", max_tokens=1024):
+    def chat(self, messages, *, tools, tool_choice="auto", max_tokens=1024, timeout=None):
         self.calls.append(
             {"messages": [dict(m) for m in messages], "tool_choice": tool_choice, "tools": tools}
         )
@@ -463,6 +463,7 @@ def test_question_search_is_merged_into_first_search_and_traced():
     assert (second.markers, second.question_markers) == ([1], [])  # Chỉ gộp vào lần đầu
     assert "[2]" in llm.calls[1]["messages"][-1]["content"]
     assert [e["type"] for e in result.trace] == [
+        "policy",
         "llm",
         "tool",
         "search",
@@ -471,11 +472,11 @@ def test_question_search_is_merged_into_first_search_and_traced():
         "llm",
         "post_check",
     ]
-    question = result.trace[2]
+    question = result.trace[3]
     assert (question["source"], question["query"], question["added"]) == ("question", QUESTION, [2])
     assert [r["marker"] for r in question["results"]] == [1, 2]
     assert result.trace[-1]["citations"] == [1, 2]
-    assert [e["i"] for e in result.trace] == list(range(7))
+    assert [e["i"] for e in result.trace] == list(range(8))
 
 
 def test_several_searches_in_one_turn_keep_order():
@@ -524,3 +525,59 @@ def test_html_figures_are_offered_by_chunk():
     assert "- om-5-01 (hình của [3]): số 1 = Cổng sạc" in catalog.offer([(3, html_hit)])
     (cited,) = catalog.resolve([FigureRef(figure="om-5-01", callout="1")])
     assert (cited.section_id, cited.pdf_page, cited.callout_text) == ("om-5", None, "Cổng sạc")
+
+
+def test_policy_outside_abstains_without_llm_call():
+    llm = ScriptedLLM()
+    result = _run(llm, question="Xe Toyota Vios giá bao nhiêu?")
+    assert llm.calls == []
+    assert (result.stop_reason, result.answer.behavior) == ("policy", "abstain")
+    assert result.trace == [{"type": "policy", "branch": "outside", "i": 0}]
+
+
+def test_policy_safety_adds_note_to_system_prompt():
+    llm = ScriptedLLM(_final_json("abstain", "Liên hệ cứu hộ."))
+    result = _run(llm, question="Xe VF 8 bị mất phanh")
+    assert "Ưu tiên an toàn" in llm.calls[0]["messages"][0]["content"]
+    assert result.trace[0] == {"type": "policy", "branch": "safety", "i": 0}
+
+
+def test_token_budget_forces_final_answer():
+    big = _search({"query": "đèn lốp"}).model_copy(update={"input_tokens": 90})
+    llm = ScriptedLLM(big, _final_json("abstain", "Chưa đủ."))
+    result = _run(llm, config=AgentConfig(top_k=2, max_total_tokens=100))
+    assert llm.calls[1]["tool_choice"] == FORCE
+    assert result.stop_reason == "budget"
+
+
+def test_total_timeout_stops_loop(monkeypatch):
+    from src.agent import loop
+
+    now = [0.0]
+    monkeypatch.setattr(loop.time, "perf_counter", lambda: now[0])
+
+    class SlowLLM(ScriptedLLM):
+        def chat(self, messages, **kwargs):
+            now[0] = 100.0  # Lượt LLM đầu trả về sau deadline
+            return super().chat(messages, **kwargs)
+
+    llm = SlowLLM(_search({"query": "đèn lốp"}))
+    result = _run(llm, config=AgentConfig(top_k=2, total_timeout_s=10))
+    assert len(llm.calls) == 1
+    assert (result.stop_reason, result.answer.answer) == ("timeout", loop.TIMEOUT_ANSWER)
+
+
+def test_llm_timeout_past_deadline_becomes_timeout(monkeypatch):
+    from src.agent import loop
+    from src.core.errors import LLMError
+
+    now = [0.0]
+    monkeypatch.setattr(loop.time, "perf_counter", lambda: now[0])
+
+    class SlowLLM(ScriptedLLM):
+        def chat(self, messages, **kwargs):
+            now[0] = 100.0
+            raise LLMError("timeout")
+
+    result = _run(SlowLLM(), config=AgentConfig(top_k=2, total_timeout_s=10))
+    assert result.stop_reason == "timeout"

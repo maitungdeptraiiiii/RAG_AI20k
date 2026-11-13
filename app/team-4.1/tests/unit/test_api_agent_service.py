@@ -62,7 +62,9 @@ def test_to_response_maps_figures_and_hides_trace():
 def test_figure_image_rejects_bad_paths(tmp_path, path):
     settings = SimpleNamespace(data_dir=tmp_path)
     live = SimpleNamespace(documents={"d": {}})
-    svc = AgentChatService(settings, live, lambda r: r, lambda ids: [_figure(path)])
+    svc = AgentChatService(
+        settings, live, lambda r: r, lambda ids: [_figure(path)], lambda *a: None
+    )
     with pytest.raises(NotFound):
         svc.figure_image("d", "d#p001-01")
 
@@ -72,7 +74,9 @@ def test_figure_image_ok(tmp_path):
     (tmp_path / "processed" / "x.png").write_bytes(b"png")
     settings = SimpleNamespace(data_dir=tmp_path)
     live = SimpleNamespace(documents={"d": {}})
-    svc = AgentChatService(settings, live, lambda r: r, lambda ids: [_figure("x.png")])
+    svc = AgentChatService(
+        settings, live, lambda r: r, lambda ids: [_figure("x.png")], lambda *a: None
+    )
     assert svc.figure_image("d", "d#p001-01").read_bytes() == b"png"
 
 
@@ -91,7 +95,14 @@ def test_answer_masks_pii_in_question_and_history(monkeypatch):
         raise RuntimeError("stop")  # Chỉ cần dữ liệu đưa vào agent
 
     monkeypatch.setattr(agent_service, "run_agent", fake_run_agent)
-    svc = AgentChatService(get_settings(), _Live(hybrid_rrf=None), lambda r: r, lambda ids: [])
+    traces = []
+    svc = AgentChatService(
+        get_settings(),
+        _Live(hybrid_rrf=None),
+        lambda r: r,
+        lambda ids: [],
+        lambda tid, payload: traces.append(payload),
+    )
     svc._llm = object()
     req = AgentChatRequest(
         question="Xe VF 6 của tôi, gọi 0901234567",
@@ -107,3 +118,6 @@ def test_answer_masks_pii_in_question_and_history(monkeypatch):
         {"role": "user", "content": "Email tôi là <EMAIL>"},
         {"role": "assistant", "content": "Vâng"},
     ]
+    # Request lỗi vẫn có trace
+    assert [t["status"] for t in traces] == ["error"]
+    assert traces[0]["error"] == "RuntimeError"

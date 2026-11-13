@@ -5,10 +5,13 @@ Dựng giống evals/team-4.1/w02/run_agent_eval.py, nhưng đọc snapshot đan
 
 from __future__ import annotations
 
+import logging
 import threading
+import time
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from urllib.parse import urlencode
+from uuid import uuid4
 
 from src.agent.loop import AgentResult, run_agent
 from src.agent.vehicles import load_vehicle_names
@@ -20,6 +23,8 @@ from src.domain.figures import Figure
 from src.domain.ports import LLMClient, Retriever
 from src.generation.llm.openai_compat import make_llm
 from src.generation.prompts import load_prompt
+
+logger = logging.getLogger(__name__)
 
 
 class NotFound(AppError):
@@ -61,7 +66,9 @@ def to_response(req: AgentChatRequest, result: AgentResult, *, debug: bool) -> A
 
 
 class AgentChatService:
-    """`live`: retriever theo method + `documents` của snapshot hiện tại (LiveRetrievers)."""
+    """`live`: retriever theo method + `documents` của snapshot hiện tại (LiveRetrievers).
+    `record_trace(trace_id, payload)`: lưu trace mọi request (bảng traces, tự mask PII).
+    """
 
     def __init__(
         self,
@@ -69,8 +76,10 @@ class AgentChatService:
         live,
         rerank: Callable[[Retriever], Retriever],
         list_figures: Callable[[list[str]], list[Figure]],
+        record_trace: Callable[[str, dict], None],
     ) -> None:
         self._settings = settings
+        self._record_trace = record_trace
         self._live = live
         self._rerank = rerank
         self._list_figures = list_figures
@@ -93,25 +102,65 @@ class AgentChatService:
             self._llm = make_llm(self._settings)
         config = load_agent_config(self._settings.config_path)
         version, template = load_prompt(config.prompt)
-        retriever = self._rerank(self._live["hybrid_rrf"])  # Truy cập trước để nạp snapshot
-        documents = self._live.documents
-        # Mask PII trước khi câu hỏi và lịch sử đi vào LLM, trace và câu trả lời (như /chat)
-        result = run_agent(
-            mask_text(req.question),
-            llm=self._llm,
-            retriever=retriever,
-            documents=documents,
-            template=template,
-            prompt_version=version,
-            config=config,
-            vehicle_names=load_vehicle_names(
-                self._settings.data_dir / "manifest" / "vehicles.yaml"
-            ),
-            history=[{**m.model_dump(), "content": mask_text(m.content)} for m in req.history],
-            figures=self._figures_for(documents),
-            image_dir=self._image_dir,
-        )
+        started = time.perf_counter()
+        result: AgentResult | None = None
+        error: Exception | None = None
+        try:
+            retriever = self._rerank(self._live["hybrid_rrf"])  # Truy cập trước để nạp snapshot
+            documents = self._live.documents
+            # Mask PII trước khi câu hỏi và lịch sử đi vào LLM, trace và câu trả lời (như /chat)
+            result = run_agent(
+                mask_text(req.question),
+                llm=self._llm,
+                retriever=retriever,
+                documents=documents,
+                template=template,
+                prompt_version=version,
+                config=config,
+                vehicle_names=load_vehicle_names(
+                    self._settings.data_dir / "manifest" / "vehicles.yaml"
+                ),
+                history=[{**m.model_dump(), "content": mask_text(m.content)} for m in req.history],
+                figures=self._figures_for(documents),
+                image_dir=self._image_dir,
+            )
+        except Exception as e:
+            error = e
+            raise
+        finally:
+            self._save_trace(req, version, started, result, error)
         return to_response(req, result, debug=debug)
+
+    def _save_trace(self, req, version, started, result, error) -> None:
+        """Ghi trace cả khi lỗi; lỗi ghi trace chỉ log, không làm hỏng câu trả lời."""
+        payload = {
+            "endpoint": "/agent/chat",
+            "request_id": req.request_id,
+            "session_id": req.session_id,
+            "index": self._settings.chunk_config_hash,
+            "prompt_version": version,
+            "question": req.question,  # record_trace mask PII trước khi lưu
+            "latency_ms": int((time.perf_counter() - started) * 1000),
+        }
+        if result is not None:
+            usage = result.answer.usage
+            payload.update(
+                status="ok",
+                stop_reason=result.stop_reason,
+                behavior=result.answer.behavior,
+                llm_calls=result.llm_calls,
+                input_tokens=usage.input_tokens,
+                output_tokens=usage.output_tokens,
+                answer=result.answer.answer,
+                steps=result.trace,
+            )
+        else:
+            # Chỉ tên lỗi: message của provider có thể chứa input/credential
+            payload.update(status="error", error=type(error).__name__)
+        try:
+            self._record_trace(str(uuid4()), payload)
+        except Exception:
+            logger.exception("không ghi được trace /agent/chat %s", req.request_id)
 
     def figure_image(self, doc_id: str, figure_id: str) -> Path:
         figure = next(

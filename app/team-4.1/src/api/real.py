@@ -194,12 +194,13 @@ def build_real(settings: Settings):
         make_embedder(settings), PgVectorStore(sessions, chunk_config_hash=chunker.config_hash())
     )
     rerank = answer_retriever(settings, load_retrieval_config(settings.config_path))
+    runtime = ToolRuntime(settings, sessions)
     return (
         store,
         live,
         RealGenerator(settings, live),
         RealIngestService(build_ingestion(settings, store, make_llm), indexer, live),
         rerank,
-        ToolRuntime(settings, sessions),
-        AgentChatService(settings, live, rerank, store.list_figures),
+        runtime,
+        AgentChatService(settings, live, rerank, store.list_figures, runtime.store.record_trace),
     )

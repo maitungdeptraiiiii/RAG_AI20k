@@ -18,14 +18,17 @@ import time
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from src.agent.policy import policy
 from src.agent.vehicles import detect_models
 from src.core.config import AgentConfig
+from src.core.errors import LLMError
 from src.domain.citations import Answer, Behavior, Usage
 from src.domain.documents import DocType, RetrievedChunk, SearchFilter
 from src.domain.figures import STEP_CAPTION, Figure
@@ -38,11 +41,14 @@ from src.retrieval.filters import same_model
 logger = logging.getLogger(__name__)
 
 # no_final: hết lượt mà LLM không gửi được kết quả (final_answer hỏng ở lượt cuối, hoặc
-# provider bỏ qua tool_choice bắt buộc)
-StopReason = Literal["final", "max_steps", "no_final"]
+# provider bỏ qua tool_choice bắt buộc). timeout: hết total_timeout_s. budget: ép final_answer vì
+# tới 80% max_total_tokens. policy: policy() chặn trước khi gọi LLM.
+StopReason = Literal["final", "max_steps", "no_final", "timeout", "budget", "policy"]
 NO_FINAL_ANSWER = (
     "Chưa tạo được câu trả lời trong giới hạn xử lý; vui lòng hỏi lại hoặc diễn đạt cụ thể hơn."
 )
+TIMEOUT_ANSWER = "Đã hết thời gian xử lý câu hỏi; vui lòng hỏi lại hoặc diễn đạt cụ thể hơn."
+_BUDGET_RATIO = 0.8  # Phần max_total_tokens được dùng trước khi ép trả lời
 OutputFormat = Literal["json", "text"]  # json: qua final_answer; text: LLM trả văn bản thường
 _FINAL_NOTE = (
     "Đã hết lượt tìm kiếm. Gọi final_answer ngay từ bằng chứng đã có, nêu rõ phần còn thiếu; "
@@ -205,6 +211,26 @@ def run_agent(
     cho LLM dạng thông báo để nó sửa.
     """
     start = time.perf_counter()
+    deadline = start + config.total_timeout_s
+    trace: list[dict[str, Any]] = []
+    branch, policy_message = policy(question)
+    trace.append({"type": "policy", "branch": branch, "i": 0})
+    if branch == "outside":
+        return AgentResult(
+            answer=Answer(
+                question=question,
+                answer=policy_message,
+                behavior="abstain",
+                llm_model=llm.model,
+                prompt_version=prompt_version,
+                latency_ms=int((time.perf_counter() - start) * 1000),
+            ),
+            steps=[],
+            stop_reason="policy",
+            llm_calls=0,
+            output_format="text",
+            trace=trace,
+        )
     turns = (history or [])[-2 * config.max_history_turns :] if config.max_history_turns else []
     # Xe trong câu hỏi hiện tại được ưu tiên; không có thì lấy từ các lượt người dùng trước đó
     user_models = detect_models([question], vehicle_names) or detect_models(
@@ -221,7 +247,8 @@ def run_agent(
         {
             "role": "system",
             # replace thay vì format: prompt có ví dụ JSON chứa dấu ngoặc nhọn
-            "content": template.replace("{user_vehicles}", ", ".join(user_models) or "chưa nêu"),
+            "content": template.replace("{user_vehicles}", ", ".join(user_models) or "chưa nêu")
+            + (f"\n{policy_message}" if policy_message else ""),
         },
         *turns,
         {"role": "user", "content": question},
@@ -229,7 +256,6 @@ def run_agent(
     context: list[RetrievedChunk] = []  # Thứ tự = marker [n], dùng chung qua mọi bước
     markers: dict[str, int] = {}
     steps: list[AgentStep] = []
-    trace: list[dict[str, Any]] = []
     seen: Counter[str] = Counter()
     catalog = _FigureCatalog(figures)
     tool_calls = input_tokens = output_tokens = llm_calls = 0
@@ -247,12 +273,30 @@ def run_agent(
 
     try:
         for step in range(config.max_steps):
-            forced = step == config.max_steps - 1 or tool_calls >= config.max_tool_calls
+            remaining = deadline - time.perf_counter()
+            if remaining <= 0:
+                stop_reason = "timeout"
+                break
+            over_budget = input_tokens + output_tokens >= _BUDGET_RATIO * config.max_total_tokens
+            forced = (
+                step == config.max_steps - 1 or tool_calls >= config.max_tool_calls or over_budget
+            )
             if forced and step > 0:
                 messages.append({"role": "user", "content": _FINAL_NOTE})
-                stop_reason = "max_steps"
+                stop_reason = "budget" if over_budget else "max_steps"
             llm_start = time.perf_counter()
-            turn = llm.chat(messages, tools=tools, tool_choice=_FORCE_FINAL if forced else "auto")
+            try:
+                turn = llm.chat(
+                    messages,
+                    tools=tools,
+                    tool_choice=_FORCE_FINAL if forced else "auto",
+                    timeout=remaining,
+                )
+            except LLMError:
+                if time.perf_counter() < deadline:
+                    raise
+                stop_reason = "timeout"  # Lượt LLM bị cắt bởi deadline của request
+                break
             llm_calls += 1
             served_model = turn.model
             input_tokens += turn.input_tokens
@@ -329,7 +373,7 @@ def run_agent(
                         content = plan.error
                     messages.append({"role": "tool", "tool_call_id": call_id, "content": content})
                     continue
-                hits, latency_ms = search.result()
+                hits, latency_ms = search.result(timeout=max(deadline - time.perf_counter(), 0))
                 numbered = _number(hits, context, markers)
                 trace.append(
                     {
@@ -343,7 +387,9 @@ def run_agent(
                 )
                 extra: list[tuple[int, RetrievedChunk]] = []
                 if question_search is not None:
-                    q_hits, q_latency_ms = question_search.result()
+                    q_hits, q_latency_ms = question_search.result(
+                        timeout=max(deadline - time.perf_counter(), 0)
+                    )
                     question_search = None
                     shown = {hit.chunk.chunk_id for _, hit in numbered}
                     extra = _number(
@@ -381,6 +427,8 @@ def run_agent(
                 labels, message = images
                 messages.append(message)
                 trace.append({"type": "images", "figures": labels})
+    except FutureTimeout:
+        stop_reason = "timeout"  # Lần tìm chưa xong khi hết deadline
     finally:
         # Lần tìm câu hỏi gốc chưa dùng (vd. LLM hỏi lại ngay) không cần chờ
         pool.shutdown(wait=False, cancel_futures=True)
@@ -392,6 +440,8 @@ def run_agent(
         )
     elif text:
         behavior, answer, citations = parse_answer(text, context, documents)
+    elif stop_reason == "timeout":
+        behavior, answer, citations = "abstain", TIMEOUT_ANSWER, []
     else:
         logger.warning("agent dừng không có kết quả sau %d lượt LLM", llm_calls)
         behavior, answer, citations, stop_reason = "abstain", NO_FINAL_ANSWER, [], "no_final"

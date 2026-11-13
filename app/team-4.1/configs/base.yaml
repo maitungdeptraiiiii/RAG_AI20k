@@ -1,19 +1,19 @@
 # Config mặc định. Mỗi lần chạy evaluation ghi lại file config cùng commit và snapshot.
 ingestion:
-  chunker: structured    # fixed: tái lập snapshot cũ; structured: PyMuPDF, theo đề mục và bảng
-  chunk_size: 800        # ký tự
+  chunker: structured # fixed: tái lập snapshot cũ; structured: PyMuPDF, theo đề mục và bảng
+  chunk_size: 800 # ký tự
   chunk_overlap: 100
-  figures:               # Tìm hình trong PDF và mô tả bằng VLM lúc ingest (cần LLM_*)
-    enabled: true        # false: tái lập snapshot tuần 1 (hash 5c941c6d), không gọi VLM
+  figures: # Tìm hình trong PDF và mô tả bằng VLM lúc ingest (cần LLM_*)
+    enabled: true # false: tái lập snapshot tuần 1 (hash 5c941c6d), không gọi VLM
     prompt: prompts/figure.v1.md
-    vlm_model: openai/gpt-5.4-mini  # gpt-4o-mini không đọc được icon nhỏ trên HMI
+    vlm_model: openai/gpt-5.4-mini # gpt-4o-mini không đọc được icon nhỏ trên HMI
 
 retrieval:
   top_k: 5
   methods: [bm25, dense, hybrid_rrf]
   rrf_k: 60
-  rerank:                # Xếp lại ứng viên trước khi trả lời (/chat, scripts.ask, agent); null: tắt
-    backend: openrouter  # openrouter: POST /rerank · jev: TypeSafe Jev (/systemone), để so sánh khi eval
+  rerank: # Xếp lại ứng viên trước khi trả lời (/chat, scripts.ask, agent); null: tắt
+    backend: openrouter # openrouter: POST /rerank · jev: TypeSafe Jev (/systemone), để so sánh khi eval
     model: mongodb/rerank-3
     candidates: 20
 
@@ -21,15 +21,17 @@ generation:
   prompt: prompts/answer.v3.md
   max_context_chunks: 5
 
-agent:                   # Agent loop chỉ có search_docs (docs/design/AGENT-TOOLS.md)
-  prompt: prompts/agent.v8.md   # Cũng dùng cho POST /api/v1/agent/chat
+agent: # Agent loop chỉ có search_docs (docs/design/AGENT-TOOLS.md)
+  prompt: prompts/agent.v8.md # Cũng dùng cho POST /api/v1/agent/chat
   max_steps: 6
   max_tool_calls: 8
   max_same_call: 2
   top_k: 5
   max_history_turns: 6
+  total_timeout_s: 45
+  max_total_tokens: 24000
 
-tool_agent:              # Agent chín tool cho /chat qua ToolRuntime (src/agent/tool_loop.py)
+tool_agent: # Agent chín tool cho /chat qua ToolRuntime (src/agent/tool_loop.py)
   prompt: prompts/tool_agent.v1.md
   max_steps: 6
   max_tool_calls: 8

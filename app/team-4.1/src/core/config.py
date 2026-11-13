@@ -165,6 +165,9 @@ class AgentConfig(BaseModel):
     max_same_call: int = Field(default=2, ge=1)  # Cùng tool + cùng input quá số này → chặn
     top_k: int = Field(default=5, ge=1, le=8)  # Số chunk mỗi lần search_docs
     max_history_turns: int = Field(default=6, ge=0)
+    total_timeout_s: float = Field(default=45, gt=0, le=120)  # Wall-clock cho cả request
+    # Trần token (input + output) cả request; tới 80% thì ép final_answer
+    max_total_tokens: int = Field(default=24000, ge=100)
 
 
 def load_agent_config(path: Path) -> AgentConfig:

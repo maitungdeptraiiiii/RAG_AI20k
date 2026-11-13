@@ -6,7 +6,7 @@
 
 Với câu **thông số, giá, so sánh và tính toán**, đọc bảng dữ kiện cho đúng giá trị và đúng đơn vị cao hơn Hybrid + rerank, rò số liệu sang xe khác bằng 0, latency p50 không quá 1,5 lần baseline.
 
-Với câu **thao tác và bảo hành**, router giữ đường RAG nên không tụt so với baseline.
+Với câu **thao tác và bảo hành**, agent vẫn chọn tool tìm tài liệu (RAG) nên không tụt so với baseline.
 
 Tiêu chí kiểm chứng:
 
@@ -48,7 +48,7 @@ Eval tuần 2 chạy trên index `2b6fa32c` với prompt `v7`, nên số tuần 
 | Metadata         | "Dung lượng pin của VF 3 bản tiêu chuẩn là bao nhiêu kWh?"                           | Bảng                | Dòng bảng dữ kiện + nguồn   | TBD           |
 | Tính toán        | "Mua VF 3 trả góp 70%, vay 5 năm thì mỗi tháng trả khoảng bao nhiêu?"                | Bảng + tool tính    | Giá trị đầu vào + công thức | TBD           |
 | Thời điểm        | "Tháng này VF 3 có chương trình khuyến mãi nào đang áp dụng?"                        | Bảng có hiệu lực    | Khoảng hiệu lực + nguồn     | TBD           |
-| Nhiều bước       | "So sánh quãng đường mỗi lần sạc của VF 3 và VF 5, xe nào lăn bánh ở Hà Nội rẻ hơn?" | Router → nhiều tool | Trace các lượt gọi tool     | TBD           |
+| Nhiều bước       | "So sánh quãng đường mỗi lần sạc của VF 3 và VF 5, xe nào lăn bánh ở Hà Nội rẻ hơn?" | Agent gọi nhiều tool | Trace các lượt gọi tool     | TBD           |
 | Không đủ dữ liệu | "Fadil đời 2019 thay má phanh hết bao nhiêu tiền?"                                   | Hỏi lại / từ chối   | Ghi rõ dữ liệu còn thiếu    | TBD           |
 
 > Gán loại cho 147 câu cũ: TBD.

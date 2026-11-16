@@ -189,7 +189,7 @@ class ToolAgentConfig(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    prompt: Path = Path("prompts/tool_agent.v1.md")
+    prompt: Path = Path("prompts/tool_agent.v2.md")
     max_steps: int = Field(default=6, ge=1, le=20)
     max_tool_calls: int = Field(default=8, ge=1, le=30)
     max_same_call: int = Field(default=2, ge=1, le=5)

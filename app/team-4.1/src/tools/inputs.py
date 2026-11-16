@@ -34,6 +34,7 @@ class DateContext(StrictModel):
 
 class VehicleInfoInput(StrictModel):
     model: str | None = None
+    line: str | None = Field(default=None, description="Đời xe, vd. 'VF 8 All New'")
     version: str | None = None
     attributes: list[str] = Field(default_factory=list, max_length=30)
     as_of: date | None = None
@@ -91,3 +92,17 @@ class DraftRequestInput(StrictModel):
     warranty_check_ref: str | None = None
     preferred_city: str | None = None
     preferred_date: date | None = None
+
+
+class PromotionsInput(StrictModel):
+    model: str | None = None
+    line: str | None = Field(default=None, description="Đời xe, vd. 'VF 8 All New'")
+    as_of: date | None = None
+
+
+class FeaturesInput(StrictModel):
+    model: str | None = None
+    line: str | None = Field(default=None, description="Đời xe, vd. 'VF 8 All New'")
+    sections: list[Literal["overview", "exterior", "interior", "safety", "performance"]] = Field(
+        default_factory=list, max_length=5
+    )

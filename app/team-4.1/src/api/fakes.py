@@ -16,7 +16,6 @@ from pathlib import Path
 
 from src.api.schemas import IngestMetadata, IngestResponse
 from src.core.errors import UnsupportedFormat, ValidationFailed
-from src.domain.agent import AgentAnswer
 from src.domain.citations import Answer, Citation, Usage
 from src.domain.documents import (
     Chunk,
@@ -35,18 +34,6 @@ from src.tools.registry import build_registry
 FIXTURE_DIR = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "contract"
 FAKE_CONFIG_HASH = "00000000"
 RRF_K = 60
-
-
-class FakeChatService:
-    """Giữ fixture demo tuần 1; production dùng Agent thật qua cùng interface."""
-
-    def __init__(self, retrievers, generator):
-        self.retrievers, self.generator = retrievers, generator
-
-    def answer(self, req):
-        hits = self.retrievers[req.method].search(req.question, req.top_k, req.filters)
-        answer = self.generator.generate(req.question, hits)
-        return AgentAnswer(**answer.model_dump(), trace_id=str(uuid.uuid4()), stop_reason="fake")
 
 
 class FakeAgentService:
@@ -135,6 +122,9 @@ class FakeToolRuntime:
 
     def activate_snapshot(self, *args, **kwargs):
         raise ToolFailure("not_permitted", "Chế độ fake không kích hoạt snapshot")
+
+    def vehicle_facts(self, snapshot_id=None):
+        return None
 
 
 def _read_jsonl(name: str) -> list[dict]:

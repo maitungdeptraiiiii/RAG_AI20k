@@ -18,6 +18,16 @@ export type ChatAnswer = {
   figures: Figure[]; request_id: string; prompt_version: string; latency_ms: number;
 };
 export type History = { role: 'user' | 'assistant'; content: string };
+export type Check = { code: string; severity: 'error' | 'warning' | 'info'; message: string; version_key: string | null };
+export type Line = { line_key: string; line_name: string };
+export type AdminVehicleSummary = { model: string; group: string; aliases: string[]; lines: Line[]; counts: Record<string, number>; lowest_current_price_vnd: number | null; issues: Record<string, number> };
+type SourceFields = { source_locator: string; source_quote: string; from_image: boolean };
+export type AdminPrice = SourceFields & { list_price_vnd: number; vat_included: boolean | null; valid_from: string; valid_to: string | null; condition: string; choice_group: string | null; is_current: boolean };
+export type AdminVersion = SourceFields & { version_key: string; version_name: string; line_key: string | null; line_name: string | null; prices: AdminPrice[] };
+export type AdminColor = SourceFields & { line_key: string | null; color_group: 'basic' | 'advanced'; color_name: string | null; hex: string | null; swatch_uri: string | null; image_uri: string | null; surcharge_vnd: number | null };
+export type AdminPromotion = SourceFields & { line_key: string | null; title: string; benefit_type: string; percent: string | null; amount_vnd: number | null; up_to: boolean; eligibility: string; valid_from: string; valid_to: string | null; is_current: boolean };
+export type AdminVehicleDetail = { snapshot_id: string; today: string; vehicle: { model: string; group: string; aliases: string[] }; lines: Line[]; versions: AdminVersion[]; specs: Record<string, unknown>[]; warranty_rules: Record<string, unknown>[]; warranty_exclusions: Record<string, unknown>[]; maintenance_items: Record<string, unknown>[]; colors: AdminColor[]; promotions: AdminPromotion[]; vehicle_sections: AdminSection[]; checks: Check[] };
+export type AdminSection = SourceFields & { line_key: string | null; section: 'overview' | 'exterior' | 'interior' | 'safety' | 'performance'; seq: number; text: string };
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const controller = new AbortController();
@@ -34,6 +44,8 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   } finally { window.clearTimeout(timeout); }
 }
 export const getCatalog = () => request<Catalog>('/catalog/vehicles');
+export const getAdminVehicles = () => request<{ snapshot_id: string; activated_at: string; today: string; vehicles: AdminVehicleSummary[] }>('/admin/vehicles');
+export const getAdminVehicle = (model: string) => request<AdminVehicleDetail>(`/admin/vehicles/${encodeURIComponent(model)}`);
 // Agent v7 (POST /agent/chat): mẫu xe chỉ lấy từ lời người dùng, nên mẫu chọn ở UI được
 // gửi như một lượt hội thoại đầu "Xe của tôi là …" (giống eval), không qua filter.
 export function ask(question: string, history: History[], model: string, sessionId: string) {

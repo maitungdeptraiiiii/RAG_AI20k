@@ -113,9 +113,12 @@ class ToolRuntime:
             top_k=req.top_k,
             filters=req.filters,
         )
-        prompt = load_prompt(self.config.prompt)[1]
+        version, prompt = load_prompt(self.config.prompt)
         llm = make_llm(self.settings)
-        return Agent(llm, self.registry, self.config, prompt, self.store.record_trace).run(
+        agent = Agent(
+            llm, self.registry, self.config, prompt, self.store.record_trace, prompt_version=version
+        )
+        return agent.run(
             req.question,
             ctx,
             req.history,

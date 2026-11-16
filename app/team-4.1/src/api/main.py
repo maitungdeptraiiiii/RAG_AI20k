@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from src.api.routes import agent, chat, health, ingest, search, tools
+from src.api.routes import agent, health, ingest, search, tools, vehicles
 from src.core.errors import AppError
 
 API_PREFIX = "/api/v1"
@@ -18,7 +18,7 @@ def _error(status: int, code: str, message: str) -> JSONResponse:
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Team 4.1 RAG API", version="1.0")
-    for module in (health, ingest, search, chat, agent, tools):
+    for module in (health, ingest, search, agent, tools, vehicles):
         app.include_router(module.router, prefix=API_PREFIX)
     tools.install_handlers(app)
 

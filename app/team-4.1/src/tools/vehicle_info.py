@@ -3,13 +3,17 @@
 import json
 
 from src.domain.tools import ToolResult, ToolSource
+from src.tools.catalog import name_key
 from src.tools.common import (
     day,
     facts,
+    lines_for,
     model_for,
+    model_from_line,
     need,
     no_data,
     price_rows,
+    resolve_line,
     resolve_version,
     source,
     sources,
@@ -135,11 +139,27 @@ def get_vehicle_info(args, ctx):
                 "versions": sorted({v["version_key"] for v in facts(ctx, "vehicle_versions", at)})
             },
         )
-    model = model_for(args.model, ctx) if args.model else model_for(resolved[0], ctx)
+    model = (
+        model_for(args.model, ctx) or model_from_line(args.model, ctx, at)
+        if args.model
+        else model_for(resolved[0], ctx)
+    )
     if model is None or (resolved and resolved[0] != model):
         return need("model", result={"models": [v["model"] for v in ctx.dataset.catalog]})
     key = resolved[1] if resolved else None
     versions = [v for v in facts(ctx, "vehicle_versions", at) if v["model"] == model]
+    # Đời xe: theo phiên bản đã chọn, hoặc tham số line, hoặc tên gõ khác tên mẫu ("VF 8 All New").
+    lines = lines_for(ctx, model, at)
+    hint = args.line or (
+        args.model if args.model and name_key(args.model) != name_key(model) else None
+    )
+    line = next((v.get("line_key") for v in versions if v["version_key"] == key), None) or (
+        resolve_line(hint, lines) if hint else None
+    )
+    if args.line and line is None and lines:
+        return need("line", result={"lines": sorted(lines.values())})
+    if line:
+        versions = [v for v in versions if v.get("line_key") == line]
     keys = {v["version_key"] for v in versions}
     selected_specs = [
         r
@@ -215,22 +235,49 @@ def get_vehicle_info(args, ctx):
             | {"ref": source(ctx, r, "prices").ref}
             for r in rows
         ]
-    if not selected_specs and not any(output_prices.values()) and not missing:
-        return no_data("Không có thông số/giá được duyệt cho mẫu hoặc phiên bản này")
+    color_rows = [
+        r
+        for r in facts(ctx, "colors", at)
+        if r["model"] == model and (line is None or r.get("line_key") in (None, line))
+    ]
+    output_colors = [
+        {
+            "line_key": r.get("line_key"),
+            "color_group": r["color_group"],
+            "color_name": r["color_name"],
+            "hex": r["hex"],
+            "surcharge_vnd": r["surcharge_vnd"],
+            "ref": source(ctx, r, "colors").ref,
+        }
+        for r in color_rows
+    ]
+    if not selected_specs and not any(output_prices.values()) and not missing and not color_rows:
+        return no_data("Không có thông số/giá/màu được duyệt cho mẫu hoặc phiên bản này")
+    warnings = [
+        "Chỉ so sánh quãng đường khi cùng test_cycle; chưa rõ chu trình thì không xếp hạng"
+    ]
+    if any(c["color_name"] is None for c in output_colors):
+        warnings.append("Nguồn chỉ có mã màu/ảnh mẫu, không có tên màu; không tự đặt tên màu")
+    if line is None and len(lines) > 1:
+        warnings.append("Mẫu có nhiều đời xe; giá và màu tách theo line_key, không gộp")
     return ToolResult(
         status="need_info" if missing else "conflict" if conflicts and not selected_specs else "ok",
         result={
             "model": model,
+            "line_key": line,
             "version_key": key,
             "versions": list(
                 {
                     v["version_key"]: {
                         "version_key": v["version_key"],
                         "version_name": v["version_name"],
+                        "line_key": v.get("line_key"),
+                        "line_name": v.get("line_name"),
                     }
                     for v in versions
                 }.values()
             ),
+            "colors": output_colors,
             "specs": output_specs,
             "prices": output_prices,
             "price_conflict": conflicts,
@@ -239,8 +286,8 @@ def get_vehicle_info(args, ctx):
             ),
         },
         missing_fields=sorted(missing),
-        sources=sources(ctx, selected_specs, "specs") + price_sources,
-        warnings=[
-            "Chỉ so sánh quãng đường khi cùng test_cycle; chưa rõ chu trình thì không xếp hạng"
-        ],
+        sources=sources(ctx, selected_specs, "specs")
+        + price_sources
+        + sources(ctx, color_rows, "colors"),
+        warnings=warnings,
     )

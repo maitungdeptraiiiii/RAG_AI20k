@@ -66,13 +66,14 @@ def test_location_segment_cannot_escape_request_vehicle_filter():
     assert result.status == "no_data"
 
 
-def test_nine_tools_schema_has_one_input_source():
+def test_tools_schema_has_one_input_source():
     tools = registry().tools
-    assert len(tools) == 9
+    assert len(tools) == 11
+    assert {"get_promotions", "get_vehicle_features"} <= set(tools)
     assert "compare_specs" not in tools
     for tool in tools.values():
         assert tool.schema()["function"]["parameters"] == tool.input_model.model_json_schema()
-    assert len(registry().schemas()) == 8
+    assert len(registry().schemas()) == 10
 
 
 def test_provider_error_does_not_expose_raw_error_details_to_agent():
@@ -449,4 +450,75 @@ def test_vinfastvn_bundle_keeps_list_price_only_and_dates_from_page():
         True,
         "2026-10-10",
     )
-    assert bundle.reviewed_by == "auto:vinfastvn-prices-v1"
+    assert bundle.reviewed_by == "auto:vinfastvn-v3"
+    assert bundle.colors == [] and bundle.promotions == []
+
+
+def test_vinfastvn_colors_and_promotions_keep_only_what_page_states():
+    from scripts.ingest_tool_data import vinfastvn_bundle
+    from src.domain.documents import Document
+
+    doc = Document(
+        doc_id="vinfastvn-vinfast-vf-5",
+        title="VF 5",
+        source_uri="https://vinfastvn.vn/vinfast-vf-5/",
+        format="markdown",
+        doc_type="vehicle_profile",
+        model="VF 5",
+        checksum_sha256="a" * 64,
+        retrieved_at="2026-11-06T12:00:00+07:00",
+    )
+    page = {
+        "retrieved_at": "2026-11-06T12:00:00+07:00",
+        "page_date_modified": "2026-10-11T00:00:44+07:00",
+        "prices": [],
+        "colors": [
+            {"group": "basic", "index": 0, "label": "Màu cơ bản #dd3333", "hex": "#dd3333",
+             "swatch_uri": None, "image_uri": "https://x/vf5-91.png", "group_label": "MÀU CƠ BẢN"},
+            {"group": "advanced", "index": 3, "label": "Màu nâng cao", "hex": None,
+             "swatch_uri": "https://x/111U.webp", "image_uri": "https://x/11.webp",
+             "group_label": "MÀU NÂNG CAO + 8.000.000 VNĐ"},
+        ],
+        "promotions": [
+            "🎯 ƯU ĐÃI VINFAST VF 5 MỚI NHẤT:",
+            "Đặt cọc 15 triệu",
+            "Miễn 100% thuế trước bạ",
+            "Vì tương lai xanh giảm 9%",
+            "Giảm tới 80 triệu VNĐ đối với khách hàng là chủ sở hữu đầu tiên của xe xăng VinFast",
+            "Giảm 61 triệu đặt cọc sớm",
+            "Ưu đãi riêng xin vui lòng liên hệ",
+            "Sạc pin miễn phí 3 năm tại các trạm sạch V-GREEN tới hết 2/2029",
+            "Bảo hành 7 năm hoặc 160.000km",
+            "Tặng ngay gói phụ kiện (Liên hệ)",
+        ],
+    }
+    bundle = vinfastvn_bundle(doc, page)
+    basic, advanced = bundle.colors
+    assert (basic.color_name, basic.hex, basic.surcharge_vnd) == (None, "#dd3333", None)
+    assert (advanced.swatch_uri, advanced.surcharge_vnd) == ("https://x/111U.webp", 8_000_000)
+    rows = {p.title: p for p in bundle.promotions}
+    assert [p.benefit_type for p in bundle.promotions] == [
+        "fee_waiver", "discount_percent", "discount_vnd", "discount_vnd", "free_service", "gift",
+    ]
+    first_owner = rows[page["promotions"][4]]
+    assert (first_owner.amount_vnd, first_owner.up_to) == (80_000_000, True)
+    assert first_owner.eligibility.startswith("khách hàng là chủ sở hữu")
+    assert rows["Giảm 61 triệu đặt cọc sớm"].amount_vnd == 61_000_000
+    assert rows["Vì tương lai xanh giảm 9%"].percent == 9
+    # "tới hết 2/2029" là hạn quyền lợi, không phải hạn chương trình
+    assert all(p.valid_to is None for p in bundle.promotions)
+    assert {str(p.valid_from) for p in bundle.promotions} == {"2026-10-11"}
+
+
+def test_color_and_promotion_models_reject_invalid_rows():
+    from src.domain.structured import Promotion, VehicleColor
+
+    source = {"source_locator": "x", "source_quote": "q"}
+    with pytest.raises(ValidationError):
+        VehicleColor(model="VF 5", color_group="basic", **source)
+    with pytest.raises(ValidationError):
+        Promotion(model="VF 5", title="t", benefit_type="discount_percent",
+                  valid_from="2026-01-01", **source)
+    with pytest.raises(ValidationError):
+        Promotion(model="VF 5", title="t", benefit_type="discount_vnd", amount_vnd=1,
+                  percent=1, valid_from="2026-01-01", **source)

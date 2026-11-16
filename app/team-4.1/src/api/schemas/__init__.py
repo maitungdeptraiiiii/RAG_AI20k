@@ -9,7 +9,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from src.domain.agent import AgentAnswer, HistoryMessage
+from src.domain.agent import HistoryMessage
 from src.domain.citations import Answer
 from src.domain.documents import DocType, Language, RetrievalMethod, RetrievedChunk, SearchFilter
 
@@ -57,20 +57,6 @@ class SearchResponse(_Schema):
     query: str
     results: dict[RetrievalMethod, list[RetrievedChunk]]  # Mỗi method một danh sách riêng
     latency_ms: dict[RetrievalMethod, int]
-
-
-class ChatRequest(_Schema):
-    question: str = Field(min_length=1, max_length=2000)
-    method: RetrievalMethod = "hybrid_rrf"
-    top_k: int = Field(default=5, ge=1, le=20)
-    filters: SearchFilter | None = None
-    session_id: str = Field(default_factory=lambda: str(uuid4()), min_length=1, max_length=100)
-    request_id: str = Field(default_factory=lambda: str(uuid4()), min_length=1, max_length=100)
-    history: list[HistoryMessage] = Field(default_factory=list, max_length=6)
-
-
-class ChatResponse(AgentAnswer):
-    pass
 
 
 class AgentChatRequest(_Schema):

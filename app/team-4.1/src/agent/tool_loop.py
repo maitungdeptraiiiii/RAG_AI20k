@@ -18,12 +18,13 @@ from src.domain.tools import ToolError, ToolFailure, ToolResult
 
 
 class Agent:
-    def __init__(self, llm, registry, config, prompt, recorder):
+    def __init__(self, llm, registry, config, prompt, recorder, prompt_version="tool_agent.v1"):
         self.llm = llm
         self.registry = registry
         self.config = config
         self.prompt = prompt
         self.recorder = recorder
+        self.prompt_version = prompt_version
 
     def run(self, question, ctx, history=()):
         started = time.monotonic()
@@ -221,7 +222,7 @@ class Agent:
             citations=citations,
             context=list(ctx.chunks.values()),
             llm_model=self.llm.model,
-            prompt_version="tool_agent.v1",
+            prompt_version=self.prompt_version,
             usage=Usage(
                 input_tokens=input_tokens,
                 output_tokens=output_tokens,

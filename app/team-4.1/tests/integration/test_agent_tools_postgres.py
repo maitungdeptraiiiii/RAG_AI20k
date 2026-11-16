@@ -28,7 +28,6 @@ from src.storage.models import chunks, documents
 from src.storage.repositories.locations import PostgresLocationStore
 from src.storage.repositories.tool_data import ToolDataStore, digest, official_uri
 from src.tools.runtime import ToolRuntime
-from tests.unit.test_agent_tools import ScriptedLLM, final_turn, tool_turn
 from tests.unit.tool_fixtures import dataset
 
 pytestmark = pytest.mark.integration
@@ -296,27 +295,23 @@ def test_reviews_idempotency_contact_revisions_and_trace_privacy(tool_db):
     assert "0912345678" not in serialized and "me@example.test" not in serialized
 
 
-def test_api_chat_uses_agent_and_protects_admin_routes(tool_db, monkeypatch):
+def test_api_tools_trace_and_admin_routes_are_protected(tool_db, monkeypatch):
     db = tool_db
-    llm = ScriptedLLM(
-        [tool_turn(("list_vehicles", {"group": "SUV"})), final_turn("Danh mục có VF 9 [1].")]
-    )
-    monkeypatch.setattr("src.tools.runtime.make_llm", lambda settings: llm)
     settings = Settings(_env_file=None, admin_api_keys=SecretStr("fixture=fixture-secret"))
     app = create_app()
-    app.dependency_overrides[get_services] = lambda: SimpleNamespace(
-        tools=db.runtime, chat=db.runtime
-    )
+    app.dependency_overrides[get_services] = lambda: SimpleNamespace(tools=db.runtime)
     app.dependency_overrides[get_settings] = lambda: settings
     # admin_actor calls the central settings function directly.
     monkeypatch.setattr("src.api.routes.tools.get_settings", lambda: settings)
     with TestClient(app) as client:
-        assert len(client.get("/api/v1/tools").json()["tools"]) == 9
-        reply = client.post("/api/v1/chat", json={"question": "Tra danh mục SUV", "method": "bm25"})
+        assert len(client.get("/api/v1/tools").json()["tools"]) == 11
+        reply = client.post(
+            "/api/v1/tools/list_vehicles",
+            json={"arguments": {"group": "SUV"}, "question": "Tra danh mục SUV"},
+        )
         assert reply.status_code == 200, reply.text
         body = reply.json()
-        assert body["snapshot_id"] == db.snapshot_id and body["behavior"] == "answer"
-        assert body["steps"][1]["tool_calls"][0]["name"] == "list_vehicles"
+        assert body["snapshot_id"] == db.snapshot_id and body["result"]["status"] == "ok"
         trace_url = "/api/v1/traces/" + body["trace_id"]
         assert client.get(trace_url).status_code == 403
         assert client.get(trace_url, headers={"X-API-Key": "fixture-secret"}).status_code == 200
@@ -411,9 +406,7 @@ def test_api_draft_contact_and_review_workflow(tool_db, monkeypatch):
     settings = Settings(_env_file=None, admin_api_keys=SecretStr("fixture=fixture-secret"))
     monkeypatch.setattr("src.api.routes.tools.get_settings", lambda: settings)
     app = create_app()
-    app.dependency_overrides[get_services] = lambda: SimpleNamespace(
-        tools=db.runtime, chat=db.runtime
-    )
+    app.dependency_overrides[get_services] = lambda: SimpleNamespace(tools=db.runtime)
     admin = {"X-API-Key": "fixture-secret"}
     with TestClient(app) as client:
         response = client.post(

@@ -3,23 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { ArrowDown, ArrowRight, CarFront, Check, ChevronLeft, Compass, Headphones, Menu, MessageCircle, Minus, RotateCcw, Send, ShieldCheck, Sparkles, CircleGauge, Wallet, X, ChartNoAxesCombined, GitCompareArrows } from 'lucide-react';
 import './styles.css';
 import { Website } from './website';
-import { ask, safeUrl, type ChatAnswer, type Figure } from './api';
+import { ask, safeUrl } from './api';
+import { answerText, groupFigures, type Message } from './chat-utils';
 import { Markdown } from './markdown';
 
-// Backend nối "Xem số X trên hình …" vào cuối answer; UI đã hiện hình nên bỏ câu đó.
-const FIGURE_REF = /\n*Xem số [^\n]*trên hình [^\n]*\.\s*$/;
-function answerText(message: { text: string; response?: ChatAnswer }) {
-  return message.response?.figures?.length ? message.text.replace(FIGURE_REF, '') : message.text;
-}
-// Một hình có thể được trích nhiều số: gom theo figure_id, mỗi hình một ảnh.
-function groupFigures(figures: Figure[] = []) {
-  const groups = new Map<string, { figure: Figure; callouts: Figure[] }>();
-  for (const figure of figures) {
-    const group = groups.get(figure.figure_id) ?? { figure, callouts: [] };
-    group.callouts.push(figure); groups.set(figure.figure_id, group);
-  }
-  return [...groups.values()];
-}
 
 const actions = [
   { title: 'Tư vấn chọn xe', description: 'Tìm chiếc xe dành cho bạn', icon: Compass, prompt: 'Tôi muốn được tư vấn chọn xe.' },
@@ -29,7 +16,6 @@ const actions = [
   { title: 'Đăng ký lái thử', description: 'Trải nghiệm trước khi chọn', icon: CircleGauge, prompt: 'Tôi muốn đăng ký lái thử.' },
   { title: 'Đăng ký tư vấn', description: 'Kết nối cùng tư vấn viên', icon: Headphones, prompt: 'Tôi muốn đăng ký tư vấn.' },
 ];
-type Message = { role: 'user' | 'assistant'; text: string; response?: ChatAnswer };
 
 export function Chat({ mode = 'widget', onClose, initialModel = '' }: { initialModel?: string; mode?: 'widget' | 'page' | 'embed'; onClose: () => void }) {
   // Mẫu xe do backend nhận từ chữ người dùng gõ; initialModel chỉ để trang "Hỏi về xe" đặt sẵn xe

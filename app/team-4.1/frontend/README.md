@@ -25,10 +25,10 @@ http://127.0.0.1:8000. Không đặt API key trong frontend.
 1. Mở `http://127.0.0.1:8000/api/v1/health`: phải trả `{"status":"ok"}`.
 2. Chọn **Khám phá xe**: danh mục lấy từ `/api/v1/catalog/vehicles`.
 3. Chọn **Hỏi về xe** trên VF 3: khung chat phải chọn VF 3.
-4. Hỏi “Hướng dẫn sạc VF 3”. Trong DevTools → Network, `POST /api/v1/chat`
-   phải có `filters.model: "VF 3"`, `method: "hybrid_rrf"`.
+4. Hỏi “Hướng dẫn sạc VF 3”. Trong DevTools → Network, `POST /api/v1/agent/chat`
+   phải có `history` mở đầu bằng lượt “Xe của tôi là VF 3.” (mẫu xe không gửi qua filter).
 5. Kiểm tra loading, câu trả lời và mở **Nguồn tham khảo**.
-6. Gửi câu hỏi tiếp: request kèm tối đa 6 tin lịch sử và cùng session_id.
+6. Gửi câu hỏi tiếp: request kèm tối đa 12 tin lịch sử và cùng session_id.
 7. Đổi mẫu xe: bắt đầu hội thoại mới. Thử VF 6 với câu hỏi bảo hành pin.
 8. Tắt backend rồi gửi câu hỏi: giao diện phải báo lỗi, giữ lại câu hỏi để gửi lại.
 9. Thử kích thước mobile và chế độ `/?view=widget`.

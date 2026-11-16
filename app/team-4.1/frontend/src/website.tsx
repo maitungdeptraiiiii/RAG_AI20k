@@ -2,14 +2,17 @@ import { useEffect, useState, type ComponentType } from 'react';
 import { ArrowRight, CarFront, Compass, GitCompareArrows, Menu, MessageCircle, ShieldCheck, Sparkles, X } from 'lucide-react';
 
 import { CatalogView } from './catalog-view';
+import { AdminVehicles } from './admin-vehicles';
+import { ChatPage } from './chat-page';
 
-type Page = 'home' | 'vehicles' | 'compare' | 'consult';
+type Page = 'home' | 'vehicles' | 'compare' | 'consult' | 'admin' | 'chat';
 const links: { id: Page; label: string }[] = [
   { id: 'home', label: 'Trang chủ' }, { id: 'vehicles', label: 'Khám phá xe' },
   { id: 'compare', label: 'So sánh' }, { id: 'consult', label: 'Tư vấn' },
 ];
 function currentPage(): Page {
   const hash = window.location.hash.slice(1);
+  if (hash === 'admin' || hash === 'chat') return hash;
   return links.some(link => link.id === hash) ? hash as Page : 'home';
 }
 
@@ -32,6 +35,7 @@ export function Website({ Chat }: { Chat: ComponentType<{ mode?: 'widget' | 'pag
     return () => window.removeEventListener('keydown', escape);
   }, []);
   if (embedded) return <Chat mode="embed" onClose={() => { if (window.parent !== window) window.parent.postMessage({ type: 'vinfast:close' }, '*'); }} />;
+  if (page === 'chat') return <ChatPage />;
 
   return <div className="website">
     <header className="site-header">
@@ -56,6 +60,7 @@ export function Website({ Chat }: { Chat: ComponentType<{ mode?: 'widget' | 'pag
       {page === 'vehicles' && <section className="inner-page"><span className="eyebrow">KHÔNG GIAN KHÁM PHÁ</span><h1>Tìm hiểu chiếc xe<br /><span>bạn quan tâm.</span></h1><CatalogView compare={false} onConsult={consult} /></section>}
       {page === 'compare' && <section className="inner-page"><span className="eyebrow">HIỂU RÕ TỪNG LỰA CHỌN</span><h1>Cạnh nhau để<br /><span>thấy khác biệt.</span></h1><CatalogView compare onConsult={consult} /></section>}
       {page === 'consult' && <section className="consult-page"><aside className="needs-panel"><span className="eyebrow">BẮT ĐẦU TỪ BẠN</span><h1>Hành trình nào<br /><span>đang chờ bạn?</span></h1><p>Chọn mẫu xe trong khung chat và nhập câu hỏi của bạn. Trợ lý sẽ trả lời kèm nguồn tham khảo khi có thông tin phù hợp.</p><p className="subtle-note">Bạn có thể hỏi về hướng dẫn sử dụng, sạc pin, bảo hành hoặc địa điểm dịch vụ.</p></aside><div className="consult-chat"><Chat key={consultModel} initialModel={consultModel} mode="page" onClose={() => { window.location.hash = 'home'; }} /></div></section>}
+      {page === 'admin' && <AdminVehicles />}
     </main>
     <footer className="site-footer"><a className="site-brand" href="#home"><span className="brand-symbol">V</span> Companion</a><p>Trợ lý VinFast · Team 4.1</p><a href="?view=widget" target="_blank" rel="noreferrer">Xem chế độ nhúng <ArrowRight size={13} /></a></footer>
     {page !== 'consult' && <><div hidden={!chatOpen}><Chat mode="widget" onClose={() => setChatOpen(false)} /></div>{!chatOpen && <button className="chat-launcher" onClick={() => setChatOpen(true)} aria-label="Mở trợ lý"><MessageCircle size={23} /><span>Trò chuyện cùng mình</span><Sparkles size={15} /></button>}</>}

@@ -17,6 +17,11 @@ from src.domain.tools import ToolFailure
 from src.storage import tool_models as tm
 from src.storage.models import chunk_embeddings, chunks, documents, locations
 
+VEHICLE_FACTS = (
+    "vehicle_versions", "prices", "specs", "warranty_rules",
+    "warranty_exclusions", "maintenance_items", "colors", "promotions", "vehicle_sections",
+)
+
 
 def digest(value) -> str:
     return hashlib.sha256(
@@ -38,6 +43,30 @@ def official_uri(uri: str, *, government: bool = False) -> bool:
 class ToolDataStore:
     def __init__(self, sessions):
         self.sessions = sessions
+
+    def vehicle_facts(self, snapshot_id: str | None = None) -> dict | None:
+        """Read only the business facts pinned by a snapshot; never load chunks."""
+        with self.sessions.begin() as session:
+            session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
+            session.execute(select(func.set_config("statement_timeout", "10000", True)))
+            s = tm.snapshots.c
+            query = select(s.snapshot_id, s.activated_at, s.catalog)
+            query = query.where(
+                s.snapshot_id == snapshot_id if snapshot_id else s.status == "active"
+            )
+            snapshot = session.execute(query).mappings().one_or_none()
+            if snapshot is None:
+                return None
+            batches = select(tm.snapshot_documents.c.batch_id).where(
+                tm.snapshot_documents.c.snapshot_id == snapshot["snapshot_id"]
+            )
+            facts = {
+                kind: [dict(row) for row in session.execute(
+                    select(tm.FACT_TABLES[kind]).where(tm.FACT_TABLES[kind].c.batch_id.in_(batches))
+                ).mappings()]
+                for kind in VEHICLE_FACTS
+            }
+            return {"snapshot": dict(snapshot), "facts": facts}
 
     def import_bundle(self, bundle: ReviewedBundle, *, allow_synthetic: bool = False) -> str:
         payload = bundle.model_dump(mode="json")
@@ -157,17 +186,25 @@ class ToolDataStore:
             models = {row["model"] for row in catalog}
             if any(row["model"] not in models for row in versions):
                 raise ValueError("Phiên bản không thuộc mẫu xe trong catalog")
-            version_models = {}
+            version_models, version_lines, line_models = {}, {}, {}
             for row in versions:
                 key, model = row["version_key"], row["model"]
                 if key in version_models and version_models[key] != model:
                     raise ValueError("version_key ánh xạ tới nhiều mẫu xe")
                 version_models[key] = model
+                # Một phiên bản thuộc đúng một đời; một đời thuộc đúng một mẫu xe.
+                if version_lines.setdefault(key, row["line_key"]) != row["line_key"]:
+                    raise ValueError("version_key ánh xạ tới nhiều đời xe")
+                if row["line_key"] and line_models.setdefault(row["line_key"], model) != model:
+                    raise ValueError("line_key ánh xạ tới nhiều mẫu xe")
             for table in (
                 tm.specs,
                 tm.warranty_rules,
                 tm.warranty_exclusions,
                 tm.maintenance_items,
+                tm.colors,
+                tm.promotions,
+                tm.vehicle_sections,
             ):
                 rows = session.execute(
                     select(table).where(table.c.batch_id.in_(selected))
@@ -180,7 +217,9 @@ class ToolDataStore:
                         and version_models.get(row["version_key"]) != row["model"]
                     ):
                         raise ValueError("Phiên bản không thuộc mẫu xe của thông số")
-            for table in (tm.prices, tm.specs):
+                    if row.get("line_key") and line_models.get(row["line_key"]) != row["model"]:
+                        raise ValueError(f"Đời xe chưa khai báo hoặc khác mẫu: {row['line_key']}")
+            for table in (tm.prices, tm.specs, tm.colors, tm.promotions):
                 keys = set(
                     session.execute(
                         select(table.c.version_key).where(

@@ -55,7 +55,12 @@ vehicle_versions = _fact(
     Column("version_key", Text, nullable=False),
     Column("version_name", Text, nullable=False),
     Column("aliases", JSONB, nullable=False),
-    constraints=(UniqueConstraint("batch_id", "version_key"),),
+    Column("line_key", Text),
+    Column("line_name", Text),
+    constraints=(
+        UniqueConstraint("batch_id", "version_key"),
+        CheckConstraint("(line_key IS NULL) = (line_name IS NULL)"),
+    ),
 )
 prices = _fact(
     "prices",
@@ -163,6 +168,66 @@ fee_rules = _fact(
         ),
     ),
 )
+colors = _fact(
+    "colors",
+    Column("model", Text, nullable=False),
+    Column("line_key", Text),
+    Column("version_key", Text),
+    Column("color_group", Text, nullable=False),
+    Column("color_name", Text),
+    Column("hex", Text),
+    Column("swatch_uri", Text),
+    Column("image_uri", Text),
+    Column("surcharge_vnd", BigInteger),
+    constraints=(
+        CheckConstraint("color_group IN ('basic','advanced')"),
+        CheckConstraint("surcharge_vnd IS NULL OR surcharge_vnd >= 0"),
+        CheckConstraint("num_nonnulls(color_name, hex, swatch_uri) >= 1"),
+        Index("ix_colors_model", "model"),
+    ),
+)
+promotions = _fact(
+    "promotions",
+    Column("model", Text, nullable=False),
+    Column("line_key", Text),
+    Column("version_key", Text),
+    Column("title", Text, nullable=False),
+    Column("benefit_type", Text, nullable=False),
+    Column("percent", Numeric),
+    Column("amount_vnd", BigInteger),
+    Column("up_to", Boolean, nullable=False),
+    Column("eligibility", Text, nullable=False),
+    Column("valid_from", Date, nullable=False),
+    Column("valid_to", Date),
+    constraints=(
+        CheckConstraint(
+            "benefit_type IN ('discount_percent','discount_vnd','fee_waiver',"
+            "'free_service','gift','other')"
+        ),
+        CheckConstraint("percent IS NULL OR (percent > 0 AND percent <= 100)"),
+        CheckConstraint("amount_vnd IS NULL OR amount_vnd > 0"),
+        CheckConstraint("percent IS NULL OR amount_vnd IS NULL"),
+        CheckConstraint("benefit_type <> 'discount_percent' OR percent IS NOT NULL"),
+        CheckConstraint("benefit_type <> 'discount_vnd' OR amount_vnd IS NOT NULL"),
+        CheckConstraint("valid_to IS NULL OR valid_to >= valid_from"),
+        Index("ix_promotions_model", "model"),
+    ),
+)
+vehicle_sections = _fact(
+    "vehicle_sections",
+    Column("model", Text, nullable=False),
+    Column("line_key", Text),
+    Column("section", Text, nullable=False),
+    Column("seq", Integer, nullable=False),
+    Column("text", Text, nullable=False),
+    constraints=(
+        CheckConstraint(
+            "section IN ('overview','exterior','interior','safety','performance')"
+        ),
+        CheckConstraint("seq >= 0"),
+        Index("ix_vehicle_sections_model", "model", "section"),
+    ),
+)
 FACT_TABLES = {
     t.name: t
     for t in (
@@ -173,6 +238,9 @@ FACT_TABLES = {
         warranty_exclusions,
         maintenance_items,
         fee_rules,
+        colors,
+        promotions,
+        vehicle_sections,
     )
 }
 

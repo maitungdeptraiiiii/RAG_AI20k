@@ -12,10 +12,12 @@ from src.tools.draft_request import DraftRequest
 from src.tools.inputs import (
     DocumentVersionsInput,
     DraftRequestInput,
+    FeaturesInput,
     ListVehiclesInput,
     LocationInput,
     MaintenanceInput,
     OnRoadCostInput,
+    PromotionsInput,
     SearchDocsInput,
     VehicleInfoInput,
     WarrantyInput,
@@ -23,6 +25,7 @@ from src.tools.inputs import (
 from src.tools.locations import FindLocation
 from src.tools.ownership import check_warranty, estimate_on_road_cost, maintenance_schedule
 from src.tools.search_docs import SearchDocs
+from src.tools.vehicle_content import get_promotions, get_vehicle_features
 from src.tools.vehicle_info import get_vehicle_info, list_vehicles
 from src.tools.versions import document_versions
 
@@ -110,9 +113,21 @@ def build_registry(retrievers, store, review) -> ToolRegistry:
             ),
             ToolDefinition(
                 "get_vehicle_info",
-                "Tra một mẫu/phiên bản: specs và giá; so sánh gọi từng xe.",
+                "Tra một mẫu/đời/phiên bản: giá, màu (phụ phí), specs; so sánh gọi từng xe.",
                 VehicleInfoInput,
                 get_vehicle_info,
+            ),
+            ToolDefinition(
+                "get_promotions",
+                "Ưu đãi đang ghi nhận của một mẫu/đời xe, kèm đối tượng và hạn; không trừ vào giá.",
+                PromotionsInput,
+                get_promotions,
+            ),
+            ToolDefinition(
+                "get_vehicle_features",
+                "Mô tả nguyên văn nội thất/ngoại thất/an toàn/vận hành của một mẫu/đời xe.",
+                FeaturesInput,
+                get_vehicle_features,
             ),
             ToolDefinition(
                 "estimate_on_road_cost",

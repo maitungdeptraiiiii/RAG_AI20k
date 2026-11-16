@@ -1,10 +1,12 @@
 import { Fragment, type ReactNode } from 'react';
 
-// Markdown tối giản cho câu trả lời: đoạn, danh sách (-, *, 1.), bảng |…|, **đậm**, marker [n].
+// Markdown tối giản cho câu trả lời: đoạn, danh sách (-, *, 1.), bảng |…|, **đậm**, *nghiêng*, marker [n].
 // React tự escape chuỗi nên không có HTML thô từ LLM lọt vào trang.
 function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|\[\d+\])/g).map((part, i) => {
+  // *nghiêng* chỉ khi sát chữ hai đầu (không nhầm "5 * 3"); **đậm** khớp trước
+  return text.split(/(\*\*[^*]+\*\*|\*(?=\S)[^*\n]*\S\*|\*\S\*|\[\d+\])/g).map((part, i) => {
     if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={i}>{part.slice(2, -2)}</strong>;
+    if (/^\*\S(?:[^*\n]*\S)?\*$/.test(part)) return <em key={i}>{part.slice(1, -1)}</em>;
     if (/^\[\d+\]$/.test(part)) return <sup className="cite" key={i}>{part.slice(1, -1)}</sup>;
     return <Fragment key={i}>{part}</Fragment>;
   });
@@ -52,6 +54,14 @@ export function Markdown({ text }: { text: string }) {
     const bullet = line.match(/^[-*•]\s+(.*)$/);
     const numbered = line.match(/^\d+[.)]\s+(.*)$/);
     if (!line) { flush(); continue; }
+    const heading = line.match(/^#{1,3}\s+(.*)$/);
+    if (heading) {
+      flush();
+      const level = Math.min(line.match(/^#+/)?.[0].length ?? 3, 3);
+      const Heading = `h${level}` as 'h1' | 'h2' | 'h3';
+      blocks.push(<Heading className="md-heading" key={blocks.length}>{inline(heading[1])}</Heading>);
+      continue;
+    }
     if (line.startsWith('|')) {
       if (!table.length) flush();
       table.push(line);

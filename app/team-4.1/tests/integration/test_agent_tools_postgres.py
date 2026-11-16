@@ -19,9 +19,11 @@ from src.core.config import Settings, get_settings
 from src.domain.documents import SearchFilter
 from src.domain.structured import FACT_MODELS, ReviewedBundle
 from src.domain.tools import ToolFailure
+from src.indexing.bm25 import BM25Index
 from src.ingestion.chunkers.fixed import FixedSizeChunker
 from src.ingestion.locations import prepare_locations
 from src.ingestion.pipeline import IngestionPipeline
+from src.retrieval.bm25 import BM25Retriever
 from src.review.service import ReviewConflict, ReviewService
 from src.storage import tool_models as tm
 from src.storage.models import chunks, documents
@@ -31,6 +33,19 @@ from src.tools.runtime import ToolRuntime
 from tests.unit.tool_fixtures import dataset
 
 pytestmark = pytest.mark.integration
+
+
+class _Bm25Live:
+    """Retriever đang phục vụ cho search_docs trong test: BM25 trên chunk đã ingest."""
+
+    def __init__(self, store):
+        self.documents = {d.doc_id: d.model_dump(mode="json") for d in store.list_documents()}
+        index = BM25Index()
+        index.rebuild(store.list_chunks())
+        self._retriever = BM25Retriever(index, self.documents)
+
+    def __getitem__(self, method):
+        return self._retriever
 
 
 @pytest.fixture
@@ -73,7 +88,9 @@ def tool_db(postgres_store, markdown_file, make_document, tmp_path):
     (data_dir / "manifest" / "vehicles.yaml").write_text(
         yaml.safe_dump({"vehicles": fixture.catalog})
     )
-    runtime = ToolRuntime(Settings(_env_file=None, data_dir=data_dir), documents.sessions)
+    runtime = ToolRuntime(
+        Settings(_env_file=None, data_dir=data_dir), documents.sessions, live=_Bm25Live(documents)
+    )
     return SimpleNamespace(
         store=store,
         review=review,
@@ -193,7 +210,7 @@ def test_database_rejects_invalid_fee_and_spec_values(tool_db):
         )
 
 
-def test_all_nine_tools_run_against_published_data(tool_db, make_locator_snapshot):
+def test_all_tools_run_against_published_data(tool_db, make_locator_snapshot):
     db = tool_db
     path, meta = make_locator_snapshot(
         rows=[
@@ -211,11 +228,24 @@ def test_all_nine_tools_run_against_published_data(tool_db, make_locator_snapsho
     ctx = db.runtime.context(question="Tạo yêu cầu bảo hành giúp tôi", method="bm25")
     ctx.as_of = date(2026, 11, 9)
     calls = [
-        ("list_vehicles", {}),
-        ("get_vehicle_info", {"version": "vf9eco"}),
+        ("filter_vehicles", {}),
+        (
+            "get_vehicle_info",
+            {"vehicles": [{"model": "VF 9", "version": "vf9eco"}], "include": ["prices", "specs"]},
+        ),
         (
             "estimate_on_road_cost",
-            {"version": "vf9eco", "province": "hanoi", "vehicle_class": "electric_car"},
+            {"model": "VF 9", "version": "vf9eco", "province": "hanoi"},
+        ),
+        (
+            "estimate_installment",
+            {
+                "model": "VF 9",
+                "version": "vf9eco",
+                "down_payment_percent": 20,
+                "term_months": 12,
+                "annual_interest_rate_percent": 9,
+            },
         ),
         (
             "check_warranty",
@@ -228,7 +258,6 @@ def test_all_nine_tools_run_against_published_data(tool_db, make_locator_snapsho
         ),
         ("maintenance_schedule", {"model": "VF9", "odometer_km": 1000, "months_in_use": 1}),
         ("find_location", {"kind": "workshop", "vehicle_segment": "car", "city": "hanoi"}),
-        ("document_versions", {"doc_family": "fx-family"}),
         ("search_docs", {"query": "áp suất lốp"}),
         (
             "draft_request",
@@ -304,9 +333,9 @@ def test_api_tools_trace_and_admin_routes_are_protected(tool_db, monkeypatch):
     # admin_actor calls the central settings function directly.
     monkeypatch.setattr("src.api.routes.tools.get_settings", lambda: settings)
     with TestClient(app) as client:
-        assert len(client.get("/api/v1/tools").json()["tools"]) == 11
+        assert len(client.get("/api/v1/tools").json()["tools"]) == 9
         reply = client.post(
-            "/api/v1/tools/list_vehicles",
+            "/api/v1/tools/filter_vehicles",
             json={"arguments": {"group": "SUV"}, "question": "Tra danh mục SUV"},
         )
         assert reply.status_code == 200, reply.text
@@ -329,11 +358,11 @@ def test_api_tools_trace_and_admin_routes_are_protected(tool_db, monkeypatch):
         )
 
 
-def test_version_history_and_search_respect_outer_document_scope(tool_db):
+def test_vehicle_facts_and_search_respect_outer_document_scope(tool_db):
     db = tool_db
     ctx = db.runtime.context(method="bm25", filters=SearchFilter(doc_ids=["not-in-snapshot"]))
-    history = db.runtime.registry.call("document_versions", {"doc_family": "fx-family"}, ctx)
-    assert history.status == "no_data" and history.sources == []
+    prices = db.runtime.registry.call("filter_vehicles", {}, ctx)
+    assert prices.status == "no_data" and prices.sources == []
     search = db.runtime.registry.call("search_docs", {"query": "áp suất"}, ctx)
     assert search.status == "no_data"
 

@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import logging
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 from src.domain.citations import QUOTE_MAX_CHARS, Behavior, Citation
 from src.domain.documents import RetrievedChunk
+from src.domain.tools import ToolSource
 
 logger = logging.getLogger(__name__)
 
@@ -33,11 +34,14 @@ def _marker_numbers(group: str) -> list[int]:
 
 def parse_answer(
     text: str,
-    context: list[RetrievedChunk],
+    context: Sequence[RetrievedChunk | ToolSource],
     documents: Mapping[str, Mapping],
     behavior: Behavior | None = None,
 ) -> tuple[Behavior, str, list[Citation]]:
     """Output LLM → (behavior, answer, citations).
+
+    `context`: nguồn theo thứ tự marker [n]; chunk tài liệu hoặc nguồn bảng của tool
+    (`ToolSource`, vd. dòng giá/ưu đãi), dùng chung một dãy số.
 
     `behavior`: đã biết sẵn (vd. JSON của agent) thì dùng luôn; None thì đọc tiền tố
     `CLARIFY:`/`ABSTAIN:` trong text.
@@ -71,7 +75,24 @@ def parse_answer(
 
     citations: list[Citation] = []
     for n in valid:
-        chunk = context[n - 1].chunk
+        item = context[n - 1]
+        if isinstance(item, ToolSource):
+            citations.append(
+                Citation(
+                    marker=n,
+                    doc_id=item.doc_id,
+                    ref=item.ref,
+                    kind=item.kind,
+                    locator=item.locator,
+                    title=item.title,
+                    page_start=item.page_start,
+                    page_end=item.page_end,
+                    quote=item.quote[:QUOTE_MAX_CHARS],
+                    source_uri=item.source_uri,
+                )
+            )
+            continue
+        chunk = item.chunk
         source = documents.get(chunk.doc_id, {})
         citations.append(
             Citation(

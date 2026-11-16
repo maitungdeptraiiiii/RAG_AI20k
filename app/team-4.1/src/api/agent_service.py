@@ -1,4 +1,5 @@
-"""Service cho POST /agent/chat: nối retriever (kèm rerank) + figures + vehicles.yaml vào run_agent.
+"""Service cho POST /agent/chat: nối retriever (kèm rerank) + figures + vehicles.yaml + tool bảng
+(giá, màu, ưu đãi, mô tả xe qua ToolRuntime) vào run_agent.
 
 Dựng giống evals/team-4.1/w02/run_agent_eval.py, nhưng đọc snapshot đang phục vụ của API.
 """
@@ -13,9 +14,17 @@ from pathlib import Path
 from urllib.parse import urlencode
 from uuid import uuid4
 
+from sqlalchemy.exc import SQLAlchemyError
+
 from src.agent.loop import AgentResult, run_agent
 from src.agent.vehicles import load_vehicle_names
-from src.api.schemas import AgentChatRequest, AgentChatResponse, FigureOut, OfferedFigure
+from src.api.schemas import (
+    AgentChatRequest,
+    AgentChatResponse,
+    FigureOut,
+    OfferedFigure,
+    VehicleImageOut,
+)
 from src.core.config import Settings, load_agent_config
 from src.core.errors import AppError
 from src.core.privacy import mask_text
@@ -32,11 +41,63 @@ class NotFound(AppError):
     status_code = 404
 
 
+MAX_VEHICLE_IMAGES = 6  # Ảnh ngoại/nội thất; ảnh màu lấy đủ cho bộ chọn màu
+_IMAGE_LABEL = {"exterior": "Ngoại thất", "interior": "Nội thất"}
+
+
+def vehicle_image_url(checksum: str) -> str:
+    return f"/api/v1/vehicle-images/{checksum}"
+
+
+def vehicle_images(rows: list[dict], refs: list[str], names: dict) -> list[VehicleImageOut]:
+    """Ảnh theo thứ tự nguồn được trích rồi thứ tự trên trang; bỏ trùng.
+
+    Ảnh màu: đủ màu của mỗi đời xe được trích (bộ chọn màu). Ảnh ngoại/nội thất: tối đa
+    `MAX_VEHICLE_IMAGES`. `names`: (model, line_key) → tên đời xe. Chú thích chỉ nói ảnh thuộc mục
+    nào, không mô tả nội dung ảnh.
+    """
+    order = {ref: i for i, ref in enumerate(refs)}
+    out, seen, gallery = [], set(), 0
+    for row in sorted(rows, key=lambda r: (order.get(r["cited_ref"], len(order)), r["seq"])):
+        if row["checksum_sha256"] in seen:
+            continue
+        name = names.get((row["model"], row["line_key"])) or row["model"]
+        if row["context"] == "color":
+            advanced = row.get("color_group") == "advanced"
+            caption = "Nâng cao" if advanced else "Cơ bản"
+        else:
+            if gallery == MAX_VEHICLE_IMAGES:
+                continue
+            gallery += 1
+            caption = f"{_IMAGE_LABEL[row['context']]} {name}"
+        seen.add(row["checksum_sha256"])
+        out.append(
+            VehicleImageOut(
+                image_url=vehicle_image_url(row["checksum_sha256"]),
+                context=row["context"],
+                vehicle=name,
+                caption=caption,
+                color_group=row.get("color_group"),
+                hex=row.get("hex"),
+                surcharge_vnd=row.get("surcharge_vnd"),
+                source_uri=row["source_locator"].split("#", 1)[0],
+                cited_ref=row["cited_ref"],
+            )
+        )
+    return out
+
+
 def figure_url(doc_id: str, figure_id: str) -> str:
     return "/api/v1/figures/image?" + urlencode({"doc_id": doc_id, "figure_id": figure_id})
 
 
-def to_response(req: AgentChatRequest, result: AgentResult, *, debug: bool) -> AgentChatResponse:
+def to_response(
+    req: AgentChatRequest,
+    result: AgentResult,
+    *,
+    debug: bool,
+    images: list[VehicleImageOut] = (),
+) -> AgentChatResponse:
     return AgentChatResponse(
         **result.answer.model_dump(),
         session_id=req.session_id,
@@ -60,6 +121,7 @@ def to_response(req: AgentChatRequest, result: AgentResult, *, debug: bool) -> A
             for label, figure_id in result.figures_offered.items()
         ],
         figures_requested=result.figures_requested,
+        vehicle_images=list(images),
         steps=[s.model_dump(exclude_defaults=True) for s in result.steps],
         trace=result.trace if debug else [],
     )
@@ -68,6 +130,7 @@ def to_response(req: AgentChatRequest, result: AgentResult, *, debug: bool) -> A
 class AgentChatService:
     """`live`: retriever theo method + `documents` của snapshot hiện tại (LiveRetrievers).
     `record_trace(trace_id, payload)`: lưu trace mọi request (bảng traces, tự mask PII).
+    `tools`: ToolRuntime (registry + context snapshot bảng); None thì agent chỉ có search_docs.
     """
 
     def __init__(
@@ -77,8 +140,10 @@ class AgentChatService:
         rerank: Callable[[Retriever], Retriever],
         list_figures: Callable[[list[str]], list[Figure]],
         record_trace: Callable[[str, dict], None],
+        tools=None,
     ) -> None:
         self._settings = settings
+        self._tools = tools
         self._record_trace = record_trace
         self._live = live
         self._rerank = rerank
@@ -105,12 +170,15 @@ class AgentChatService:
         started = time.perf_counter()
         result: AgentResult | None = None
         error: Exception | None = None
+        images: list[VehicleImageOut] = []
         try:
             retriever = self._rerank(self._live["hybrid_rrf"])  # Truy cập trước để nạp snapshot
             documents = self._live.documents
+            question = mask_text(req.question)
+            tool_ctx = self._tool_context(req, question)
             # Mask PII trước khi câu hỏi và lịch sử đi vào LLM, trace và câu trả lời (như /chat)
             result = run_agent(
-                mask_text(req.question),
+                question,
                 llm=self._llm,
                 retriever=retriever,
                 documents=documents,
@@ -123,13 +191,61 @@ class AgentChatService:
                 history=[{**m.model_dump(), "content": mask_text(m.content)} for m in req.history],
                 figures=self._figures_for(documents),
                 image_dir=self._image_dir,
+                table_tools=self._tools.registry if tool_ctx is not None else None,
+                tool_ctx=tool_ctx,
             )
+            images = self._images_for(result, tool_ctx)
         except Exception as e:
             error = e
             raise
         finally:
             self._save_trace(req, version, started, result, error)
-        return to_response(req, result, debug=debug)
+        return to_response(req, result, debug=debug, images=images)
+
+    def _images_for(self, result: AgentResult, tool_ctx) -> list[VehicleImageOut]:
+        """Ảnh theo nguồn bảng được trích (màu, ngoại/nội thất); lỗi DB thì bỏ ảnh, giữ trả lời."""
+        if tool_ctx is None or tool_ctx.snapshot_id is None or result.answer.behavior != "answer":
+            return []
+        refs = [c.ref for c in result.answer.citations if c.kind == "table" and c.ref]
+        if not refs:
+            return []
+        try:
+            queries = self._tools.queries
+            rows = queries.images_for_refs(tool_ctx.snapshot_id, refs)
+            names = {
+                (r["model"], r["line_key"]): r["line_name"]
+                for r in queries.lines(tool_ctx.snapshot_id)
+            }
+        except SQLAlchemyError:
+            logger.exception("không đọc được ảnh xe; trả lời không kèm ảnh")
+            return []
+        return vehicle_images(rows, refs, names)
+
+    def vehicle_image(self, checksum: str) -> tuple[Path, str]:
+        """(file, content type) của ảnh thuộc snapshot đang dùng; ngoài DATA_DIR/raw thì 404."""
+        snapshot = self._tools.queries.snapshot() if self._tools is not None else None
+        row = self._tools.queries.image(snapshot["snapshot_id"], checksum) if snapshot else None
+        if row is None:
+            raise NotFound(f"Không có ảnh {checksum}")
+        root = (self._settings.data_dir / "raw").resolve()
+        path = (self._settings.data_dir / row["local_path"]).resolve()
+        if not path.is_relative_to(root) or not path.is_file():
+            raise NotFound(f"Thiếu file ảnh {checksum}")
+        return path, row["content_type"]
+
+    def _tool_context(self, req: AgentChatRequest, question: str):
+        """Context snapshot bảng, không nạp chunk. DB bảng lỗi thì chạy tiếp chỉ với search_docs."""
+        if self._tools is None:
+            return None
+        try:
+            return self._tools.context(
+                question=question,
+                session_id=req.session_id,
+                request_id=req.request_id,
+            )
+        except SQLAlchemyError:
+            logger.exception("không đọc được snapshot bảng; /agent/chat chỉ dùng search_docs")
+            return None
 
     def _save_trace(self, req, version, started, result, error) -> None:
         """Ghi trace cả khi lỗi; lỗi ghi trace chỉ log, không làm hỏng câu trả lời."""

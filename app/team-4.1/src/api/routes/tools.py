@@ -48,7 +48,7 @@ def call_tool(name: str, req: ToolCallRequest, svc: Svc):
     payload = {
         "tool": name,
         "result": result.model_dump(mode="json"),
-        "snapshot_id": ctx.dataset.snapshot_id,
+        "snapshot_id": ctx.snapshot_id,
     }
     svc.tools.store.record_trace(ctx.trace_id, payload)
     return payload | {"trace_id": ctx.trace_id, "actions": ctx.actions}

@@ -1,1 +1,1 @@
-"""Agent RAG `run_agent` (loop.py, chỉ search_docs) và agent điều phối chín tool (tool_loop.py)."""
+"""Agent RAG `run_agent` (loop.py): search_docs + tool bảng (giá, màu, ưu đãi, mô tả xe)."""

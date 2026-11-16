@@ -5,7 +5,8 @@ import math
 from src.domain.locations import LOCATION_GROUPS
 from src.domain.tools import ToolResult, ToolSource
 from src.tools.catalog import resolve_model
-from src.tools.common import need, no_data
+from src.tools.common import catalog_of, need, no_data
+from src.tools.provinces import province_key
 
 _KINDS = {
     "showroom": "showrooms",
@@ -31,13 +32,15 @@ class FindLocation:
     def run(self, args, ctx):
         if not args.city and not args.near:
             return need("city")
-        if args.city and args.city not in ("hanoi", "hcmc"):
+        city = province_key(args.city) if args.city else None  # "Hà Nội", "HN" → hanoi
+        if args.city and city not in ("hanoi", "hcmc"):
             return no_data("Bản tra cứu này chỉ xác định thành phố Hà Nội/TP.HCM theo địa chỉ")
         group = LOCATION_GROUPS[_KINDS[args.kind]]
         segment = args.vehicle_segment or ("battery_swap" if args.kind == "battery_swap" else None)
         if ctx.filters and (ctx.filters.model or ctx.filters.vehicle_group):
-            resolved = resolve_model(ctx.filters.model or "", ctx.dataset.catalog)
-            vehicle = next((v for v in ctx.dataset.catalog if v["model"] == resolved), None)
+            catalog = catalog_of(ctx)
+            resolved = resolve_model(ctx.filters.model or "", catalog)
+            vehicle = next((v for v in catalog if v["model"] == resolved), None)
             selected_group = vehicle["group"] if vehicle else ctx.filters.vehicle_group
             if selected_group:
                 expected = "bus" if selected_group == "E-BUS" else "car"
@@ -53,7 +56,7 @@ class FindLocation:
             return need("vehicle_segment", result={"segments": sorted(set(group.values()))})
         rows = self.store.search_locations(
             codes,
-            city=args.city,
+            city=city,
             near=(args.near.lat, args.near.lng) if args.near else None,
             address=args.near_address,
             limit=args.limit,

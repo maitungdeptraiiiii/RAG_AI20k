@@ -1,24 +1,18 @@
-"""Bảo hành, bảo dưỡng và chi phí: tính bằng code từ dòng đã duyệt."""
+"""Bảo hành, bảo dưỡng: tính bằng code từ dòng đã duyệt; còn đọc ctx.dataset, chưa sang SQL."""
 
 import calendar
 from datetime import date
-from decimal import ROUND_HALF_UP, Decimal
 
-from src.domain.structured import FEE_TYPES
 from src.domain.tools import ToolResult
 from src.tools.catalog import name_key
 from src.tools.common import (
-    day,
     facts,
     model_for,
     need,
     no_data,
-    price_rows,
-    resolve_version,
     source,
     sources,
 )
-from src.tools.vehicle_info import select_prices
 
 
 def add_months(start: date, months: int) -> date:
@@ -213,118 +207,4 @@ def maintenance_schedule(args, ctx):
                 else []
             ),
         ],
-    )
-
-
-def estimate_on_road_cost(args, ctx):
-    if not args.version:
-        return need("version")
-    at = args.as_of or ctx.as_of
-    resolved = resolve_version(args.version, ctx, at)
-    if not resolved or model_for(resolved[0], ctx) is None:
-        return need("version")
-    rows, status, missing = select_prices(
-        [r for r in price_rows(ctx) if r["version_key"] == resolved[1]],
-        at,
-        args.date_context,
-    )
-    if missing:
-        return need(*missing)
-    if status == "conflict":
-        return ToolResult(
-            status="conflict",
-            result={
-                "prices": [
-                    {
-                        "price_vnd": r["list_price_vnd"],
-                        "condition": r["condition"],
-                        "ref": source(ctx, r, "prices").ref,
-                    }
-                    for r in rows
-                ]
-            },
-            sources=sources(ctx, rows, "prices"),
-        )
-    if not rows:
-        return no_data("Không có giá hiệu lực theo ngày/điều kiện đã cung cấp")
-    if args.policy_choice_ref:
-        rows = [r for r in rows if source(ctx, r, "prices").ref == args.policy_choice_ref]
-        if not rows:
-            return need("policy_choice_ref")
-    if len({r["list_price_vnd"] for r in rows}) > 1:
-        return need(
-            "policy_choice_ref",
-            result={
-                "choices": [
-                    {
-                        "condition": r["condition"],
-                        "price_vnd": r["list_price_vnd"],
-                        "ref": source(ctx, r, "prices").ref,
-                    }
-                    for r in rows
-                ]
-            },
-        )
-    price = rows[0]["list_price_vnd"]
-    fees = [
-        r
-        for r in facts(ctx, "fee_rules", at)
-        if day(r["valid_from"]) <= at and (r["valid_to"] is None or day(r["valid_to"]) >= at)
-    ]
-    if fees and args.vehicle_class is None:
-        return need("vehicle_class", result={"classes": sorted({r["vehicle_class"] for r in fees})})
-    if any(r["region"] != "*" for r in fees) and not args.province:
-        return need("province")
-    fees = [
-        r
-        for r in fees
-        if r["vehicle_class"] == args.vehicle_class and r["region"] in ("*", args.province)
-    ]
-    items, selected, not_included = [], [], []
-    for fee_type in FEE_TYPES:
-        matching = [r for r in fees if r["fee_type"] == fee_type]
-        specific = [r for r in matching if r["region"] == args.province and args.province]
-        matching = specific or matching
-        if not matching or any(r["condition"] for r in matching):
-            not_included.append(fee_type)
-            continue
-        values = {(r["calc"], str(r["rate"]), r["amount_vnd"]) for r in matching}
-        if len(values) > 1:
-            return ToolResult(
-                status="conflict",
-                result={"fee_type": fee_type},
-                sources=sources(ctx, matching, "fee_rules"),
-            )
-        row = matching[0]
-        amount = (
-            row["amount_vnd"]
-            if row["calc"] == "fixed_vnd"
-            else int(
-                (Decimal(price) * Decimal(row["rate"])).quantize(Decimal(1), rounding=ROUND_HALF_UP)
-            )
-        )
-        selected.extend(matching)
-        items.append(
-            {"fee_type": fee_type, "amount_vnd": amount, "ref": source(ctx, row, "fee_rules").ref}
-        )
-    vat_values = {r["vat_included"] for r in rows}
-    vat_included = next(iter(vat_values)) if len(vat_values) == 1 else None
-    if vat_included is not True:
-        not_included.append("vat")
-    return ToolResult(
-        status="ok",
-        result={
-            "version_key": resolved[1],
-            "price_vnd": price,
-            "price_vat_included": vat_included,
-            "price_ref": source(ctx, rows[0], "prices").ref,
-            "items": items,
-            "total_vnd": price + sum(item["amount_vnd"] for item in items),
-            "not_included": not_included,
-            "complete": not not_included,
-        },
-        sources=sources(ctx, rows, "prices") + sources(ctx, selected, "fee_rules"),
-        warnings=["Kết quả chưa gồm các khoản not_included; chưa phải chi phí lăn bánh đầy đủ"]
-        if not_included
-        else [],
     )

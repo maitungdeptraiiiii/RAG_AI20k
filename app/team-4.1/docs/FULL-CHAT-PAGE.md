@@ -449,9 +449,11 @@ phần đó. Thay đổi ngoài danh sách trên phải được đồng ý trư
 
 ---
 
-## Phụ lục — Agent đủ tool
+## Phụ lục — Tool bảng trong `/agent/chat`
 
-Trang dùng `POST /api/v1/agent/chat`: agent chỉ có `search_docs`, prompt `agent.v8.md`, giống ô chat cũ.
-Route `POST /api/v1/chat` (agent đủ tool, prompt `tool_agent.v2.md`) **đã bị xóa**. Code agent đủ tool
-(`src/agent/tool_loop.py`, `ToolRuntime.answer`) vẫn giữ để sau nối vào `/agent/chat`. Khi đó làm thành việc
-riêng: thêm hàm mới trong `api.ts`, **không** sửa `ask()`, vì ô chat cũ đang dùng `ask()`.
+`POST /api/v1/agent/chat` (prompt `agent.v9.md`) có `search_docs` và các tool bảng: `get_vehicle_info`
+(giá, màu, ưu đãi, mô tả, so sánh), `filter_vehicles`, `estimate_on_road_cost`, `estimate_installment`,
+`find_location`. Nguồn
+bảng dùng chung dãy `[n]` với đoạn tài liệu; citation của nguồn bảng có `kind: "table"`, không có
+`page_start`, vị trí nằm ở `locator`. Khối "Nguồn tham khảo" (Bước 3) đã xử lý trường hợp này:
+không có trang thì hiện `section_path`, rồi tới `locator`. Không cần sửa `ask()` hay `api.ts`.

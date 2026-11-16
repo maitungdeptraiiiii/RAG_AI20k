@@ -228,6 +228,22 @@ vehicle_sections = _fact(
         Index("ix_vehicle_sections_model", "model", "section"),
     ),
 )
+vehicle_images = _fact(
+    "vehicle_images",
+    Column("model", Text, nullable=False),
+    Column("line_key", Text),
+    Column("context", Text, nullable=False),
+    Column("seq", Integer, nullable=False),
+    Column("local_path", Text, nullable=False),
+    Column("checksum_sha256", Text, nullable=False),
+    Column("content_type", Text, nullable=False),
+    constraints=(
+        CheckConstraint("context IN ('color','exterior','interior')"),
+        CheckConstraint("seq >= 0"),
+        Index("ix_vehicle_images_model", "model", "context"),
+        Index("ix_vehicle_images_checksum", "checksum_sha256"),
+    ),
+)
 FACT_TABLES = {
     t.name: t
     for t in (
@@ -241,6 +257,7 @@ FACT_TABLES = {
         colors,
         promotions,
         vehicle_sections,
+        vehicle_images,
     )
 }
 

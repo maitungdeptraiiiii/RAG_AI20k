@@ -205,6 +205,7 @@ class ToolDataStore:
                 tm.colors,
                 tm.promotions,
                 tm.vehicle_sections,
+                tm.vehicle_images,
             ):
                 rows = session.execute(
                     select(table).where(table.c.batch_id.in_(selected))
@@ -277,11 +278,16 @@ class ToolDataStore:
                 )
             return snapshot_id
 
-    def dataset(self, catalog: list[dict], catalog_hash: str, snapshot_id=None) -> ToolDataset:
+    def dataset(
+        self, catalog: list[dict], catalog_hash: str, snapshot_id=None, *, with_chunks=True
+    ) -> ToolDataset:
+        """`with_chunks=False`: chỉ bảng nghiệp vụ, không nạp chunks_payload (tool bảng không cần;
+        agent /agent/chat tìm chunk qua retriever riêng)."""
         with self.sessions.begin() as session:
             session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
             session.execute(select(func.set_config("statement_timeout", "10000", True)))
-            query = select(tm.snapshots)
+            columns = [c for c in tm.snapshots.c if with_chunks or c.name != "chunks_payload"]
+            query = select(*columns)
             query = (
                 query.where(tm.snapshots.c.snapshot_id == snapshot_id)
                 if snapshot_id
@@ -321,7 +327,7 @@ class ToolDataStore:
                 catalog_hash=snapshot["catalog_hash"],
                 documents=doc_meta,
                 facts=facts,
-                chunks=snapshot["chunks_payload"],
+                chunks=snapshot["chunks_payload"] if with_chunks else [],
             )
 
     def search_locations(

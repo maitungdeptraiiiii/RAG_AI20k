@@ -13,9 +13,10 @@ export type Figure = {
   label: string; figure_id: string; doc_id: string; callout: string; callout_text: string;
   pdf_page: number | null; section_id: string | null; image_url: string;
 };
+export type VehicleImage = { image_url: string; context: 'color' | 'exterior' | 'interior'; vehicle: string; caption: string; color_group?: 'basic' | 'advanced' | null; hex?: string | null; surcharge_vnd?: number | null; source_uri: string; cited_ref: string };
 export type ChatAnswer = {
   answer: string; behavior: 'answer' | 'clarify' | 'abstain'; citations: Citation[];
-  figures: Figure[]; request_id: string; prompt_version: string; latency_ms: number;
+  figures: Figure[]; vehicle_images?: VehicleImage[]; request_id: string; prompt_version: string; latency_ms: number;
 };
 export type History = { role: 'user' | 'assistant'; content: string };
 export type Check = { code: string; severity: 'error' | 'warning' | 'info'; message: string; version_key: string | null };
@@ -59,7 +60,7 @@ export function ask(question: string, history: History[], model: string, session
 }
 export function safeUrl(value: string | null): string | undefined {
   if (!value) return undefined;
-  if (value.startsWith('/api/v1/catalog/documents/') || value.startsWith('/api/v1/figures/image?')) return value;
+  if (value.startsWith('/api/v1/catalog/documents/') || value.startsWith('/api/v1/figures/image?') || /^\/api\/v1\/vehicle-images\/[0-9a-f]{64}$/.test(value)) return value;
   try { const url = new URL(value); if (['https:', 'http:'].includes(url.protocol)) return url.href; } catch { /* non-web source */ }
   return undefined;
 }

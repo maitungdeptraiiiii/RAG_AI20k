@@ -3,6 +3,7 @@
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
+from src.api.fakes import InMemoryVehicleQueries
 from src.domain.structured import ToolDataset
 from src.domain.tools import ToolContext
 from src.tools.registry import build_registry
@@ -118,14 +119,30 @@ def dataset():
 
 
 def context(**values):
+    """Ngữ cảnh như ToolRuntime.context(): snapshot + catalog + queries. `ctx.dataset` là cùng
+    ToolDataset mà `queries` đọc, nên test sửa `ctx.dataset.facts` thì tool thấy ngay."""
+    data = dataset()
     return ToolContext(
-        dataset=dataset(),
         trace_id="fx-trace",
         session_id="fx-session",
         request_id="fx-request",
+        snapshot_id=data.snapshot_id,
+        catalog=data.catalog,
+        queries=InMemoryVehicleQueries(data),
+        dataset=data,
         as_of=TODAY,
         **values,
     )
+
+
+class FixtureLive:
+    """Giống LiveRetrievers cho search_docs: một retriever cho mọi method + metadata tài liệu."""
+
+    def __init__(self, retriever, documents):
+        self.retriever, self.documents = retriever, documents
+
+    def __getitem__(self, method):
+        return self.retriever
 
 
 class FakeStore:
@@ -159,6 +176,7 @@ class FakeStore:
         return "rv-fixture", "secret-contact-token"
 
 
-def registry(retriever=None, store=None):
+def registry(retriever=None, store=None, documents=None):
     store = store or FakeStore()
-    return build_registry(lambda data, method, timeout: retriever, store, store)
+    live = FixtureLive(retriever, dataset().documents if documents is None else documents)
+    return build_registry(live, store, store)

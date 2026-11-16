@@ -1,4 +1,8 @@
-"""Chọn nguồn hiện hành và chuẩn hóa bằng chứng; dùng chung cho tool đọc."""
+"""Chuẩn hóa bằng chứng và tên xe; dùng chung cho tool đọc.
+
+`facts()`/`source()` đọc từ `ctx.dataset` (tool cũ có `needs_dataset`). Tool bảng mới đọc SQL qua
+`ctx.queries` và dựng nguồn bằng `row_source()` từ cột `doc_*` của dòng truy vấn.
+"""
 
 from datetime import date, datetime
 
@@ -38,19 +42,6 @@ def facts(ctx: ToolContext, kind: str, at: date | None = None) -> list[dict]:
     return [row for row in ctx.dataset.facts.get(kind, []) if row["doc_id"] in docs]
 
 
-def price_rows(ctx: ToolContext) -> list[dict]:
-    """Giá có hiệu lực theo từng dòng; giữ lịch sử để xét ngày cọc/hóa đơn."""
-    docs = ctx.dataset.documents
-    if not docs:
-        return []
-    allowed = allowed_doc_ids(ctx.filters, docs) if ctx.filters else None
-    return [
-        row
-        for row in ctx.dataset.facts.get("prices", [])
-        if row["doc_id"] in docs and (allowed is None or row["doc_id"] in allowed)
-    ]
-
-
 def source(ctx: ToolContext, row: dict, kind: str) -> ToolSource:
     doc = ctx.dataset.documents[row["doc_id"]]
     return ToolSource(
@@ -71,6 +62,34 @@ def sources(ctx, rows, kind):
     return list({s.ref: s for s in (source(ctx, row, kind) for row in rows)}.values())
 
 
+def row_source(row: dict, kind: str) -> ToolSource:
+    """Nguồn của một dòng SQL (`VehicleQueries`): thông tin tài liệu nằm ở cột `doc_*`."""
+    return ToolSource(
+        kind="table",
+        ref=f"table:{kind}/{row['row_id']}",
+        doc_id=row["doc_id"],
+        title=row.get("doc_title") or row["doc_id"],
+        source_uri=row.get("doc_source_uri") or "",
+        locator=row["source_locator"],
+        quote=row["source_quote"][:300],
+        effective_date=day(row.get("valid_from")) or day(row.get("doc_effective_date")),
+        valid_to=day(row.get("valid_to")),
+        retrieved_at=row.get("doc_retrieved_at"),
+    )
+
+
+def in_scope(rows: list[dict], ctx: ToolContext) -> list[dict]:
+    """Giữ dòng thuộc `doc_ids` của bộ lọc request (vd. /tools có filters); tool không nới rộng."""
+    if ctx.filters is None or ctx.filters.doc_ids is None:
+        return rows
+    allowed = set(ctx.filters.doc_ids)
+    return [r for r in rows if r["doc_id"] in allowed]
+
+
+def row_sources(rows, kind) -> list[ToolSource]:
+    return list({s.ref: s for s in (row_source(row, kind) for row in rows)}.values())
+
+
 def need(*fields: str, result=None) -> ToolResult:
     return ToolResult(status="need_info", missing_fields=list(fields), result=result or {})
 
@@ -79,43 +98,21 @@ def no_data(message: str) -> ToolResult:
     return ToolResult(status="no_data", warnings=[message])
 
 
+def catalog_of(ctx: ToolContext) -> list[dict]:
+    return ctx.catalog or (ctx.dataset.catalog if ctx.dataset else [])
+
+
 def model_for(value: str | None, ctx: ToolContext):
+    """Tên mẫu chuẩn trong catalog của snapshot; ngoài bộ lọc xe của request thì None."""
     if not value:
         return None
-    resolved = resolve_model(value, ctx.dataset.catalog)
+    catalog = catalog_of(ctx)
+    resolved = resolve_model(value, catalog)
     if ctx.filters and ctx.filters.model:
-        scope = resolve_model(ctx.filters.model, ctx.dataset.catalog) or ctx.filters.model
+        scope = resolve_model(ctx.filters.model, catalog) or ctx.filters.model
         if resolved and name_key(scope) != name_key(resolved):
             return None
     return resolved
-
-
-def resolve_version(value: str, ctx: ToolContext, at=None) -> tuple[str, str] | None:
-    key = name_key(value)
-    matches = {
-        (row["model"], row["version_key"])
-        for row in facts(ctx, "vehicle_versions", at)
-        if key
-        in {
-            name_key(v)
-            for v in (
-                row["version_key"],
-                row["version_name"],
-                f"{row['model']} {row['version_name']}",
-                *row["aliases"],
-            )
-        }
-    }
-    return next(iter(matches)) if len(matches) == 1 else None
-
-
-def lines_for(ctx: ToolContext, model: str, at=None) -> dict[str, str]:
-    """line_key → line_name của mẫu xe (đời xe), lấy từ phiên bản hiện hành."""
-    return {
-        row["line_key"]: row["line_name"]
-        for row in facts(ctx, "vehicle_versions", at)
-        if row["model"] == model and row.get("line_key")
-    }
 
 
 def resolve_line(value: str, lines: dict[str, str]) -> str | None:
@@ -130,31 +127,3 @@ def resolve_line(value: str, lines: dict[str, str]) -> str | None:
     return tail[0] if len(tail) == 1 else None
 
 
-def model_from_line(value: str | None, ctx: ToolContext, at=None) -> str | None:
-    """Tên đời xe đúng một mẫu ("VF 5 All New") → mẫu, khi catalog chưa có alias đó."""
-    if not value:
-        return None
-    key = name_key(value)
-    models = {
-        row["model"]
-        for row in facts(ctx, "vehicle_versions", at)
-        if row.get("line_name") and key in (name_key(row["line_name"]), name_key(row["line_key"]))
-    }
-    return model_for(next(iter(models)), ctx) if len(models) == 1 else None
-
-
-def model_and_line(args, ctx: ToolContext, at):
-    """(model, line_key | None, lines) hoặc ToolResult need_info.
-
-    Chỉ suy đời từ chính tên mẫu khi người dùng gõ khác tên mẫu ("VF 8 All New" ≠ "VF 8"):
-    "VF 8" vừa là tên mẫu vừa là tên đời cũ nên không tự chọn đời.
-    """
-    model = model_for(args.model, ctx) or model_from_line(args.model, ctx, at)
-    if model is None:
-        return need("model", result={"models": [v["model"] for v in ctx.dataset.catalog]})
-    lines = lines_for(ctx, model, at)
-    hint = args.line or (args.model if name_key(args.model) != name_key(model) else None)
-    line = resolve_line(hint, lines) if hint else None
-    if args.line and line is None and lines:
-        return need("line", result={"lines": sorted(lines.values())})
-    return model, line, lines

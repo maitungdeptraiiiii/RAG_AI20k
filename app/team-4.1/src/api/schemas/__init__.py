@@ -93,6 +93,23 @@ class OfferedFigure(_Schema):
     image_url: str
 
 
+class VehicleImageOut(_Schema):
+    """Ảnh xe gắn theo nguồn được trích (màu, ngoại thất, nội thất); ảnh lấy qua `image_url`.
+
+    Ảnh màu: đủ các màu của đời xe được trích, kèm nhóm/hex/phụ phí để giao diện vẽ bộ chọn màu.
+    """
+
+    image_url: str
+    context: Literal["color", "exterior", "interior"]
+    vehicle: str  # Tên đời xe (hoặc mẫu), để gom bộ chọn màu theo xe
+    caption: str
+    color_group: Literal["basic", "advanced"] | None = None
+    hex: str | None = None
+    surcharge_vnd: int | None = None
+    source_uri: str  # Trang gốc của ảnh (trang đại lý)
+    cited_ref: str  # Nguồn bảng được trích mà ảnh đi kèm
+
+
 class AgentChatResponse(Answer):
     session_id: str
     request_id: str
@@ -101,6 +118,7 @@ class AgentChatResponse(Answer):
     figures: list[FigureOut] = Field(default_factory=list)  # Hình đã chọn và qua kiểm tra
     figures_offered: list[OfferedFigure] = Field(default_factory=list)
     figures_requested: list[dict] = Field(default_factory=list)  # {figure, callout} thô của LLM
+    vehicle_images: list[VehicleImageOut] = Field(default_factory=list)  # Tối đa MAX_VEHICLE_IMAGES
     steps: list[dict] = Field(default_factory=list)
     trace: list[dict] = Field(default_factory=list)  # Chỉ trả khi ?debug=true
 

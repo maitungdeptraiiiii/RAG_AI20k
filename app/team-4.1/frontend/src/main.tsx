@@ -6,6 +6,7 @@ import { Website } from './website';
 import { ask, safeUrl } from './api';
 import { answerText, groupFigures, type Message } from './chat-utils';
 import { Markdown } from './markdown';
+import { VehicleImages } from './vehicle-images';
 
 
 const actions = [
@@ -96,6 +97,7 @@ export function Chat({ mode = 'widget', onClose, initialModel = '' }: { initialM
                   <a href={safeUrl(figure.image_url)} target="_blank" rel="noreferrer" title="Mở ảnh lớn"><img src={safeUrl(figure.image_url)} alt={`Hình ${figure.label}`} loading="lazy" /></a>
                   <figcaption><ul>{callouts.map(c => <li key={c.callout}><span className="callout-badge">{c.callout}</span>{c.callout_text}</li>)}</ul><small>Hình {figure.label} · theo hướng dẫn sử dụng</small></figcaption>
                 </figure>)}
+                <VehicleImages images={message.response.vehicle_images} />
               </>}{message.role === 'user' && <span className="message-status">Đã nhập <Check size={11} /></span>}</div>
             </div>)}</div>
         </>}

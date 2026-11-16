@@ -26,6 +26,7 @@ from src.domain.structured import (
     Promotion,
     ReviewedBundle,
     VehicleColor,
+    VehicleImage,
     VehicleSection,
     VehicleVersion,
 )
@@ -36,11 +37,16 @@ from src.storage.db import make_engine, make_session_factory
 from src.storage.repositories.tool_data import ToolDataStore
 from src.tools.catalog import name_key, read_catalog
 
-VINFASTVN_EXTRACTOR = "vinfastvn-v3"  # v2: màu + khuyến mại; v3: đời xe + mô tả theo mục
+VINFASTVN_EXTRACTOR = (
+    "vinfastvn-v4"  # v2 màu + ưu đãi; v3 đời xe + mô tả; v4 ảnh màu/nội/ngoại thất
+)
 
 
-def vinfastvn_bundle(doc: Document, page: dict) -> ReviewedBundle:
-    """Phiên bản + giá niêm yết từ sections.json; bỏ giá ưu đãi (trang ghi chỉ tham khảo)."""
+def vinfastvn_bundle(doc: Document, page: dict, data_dir: Path | None = None) -> ReviewedBundle:
+    """Phiên bản + giá niêm yết từ sections.json; bỏ giá ưu đãi (trang ghi chỉ tham khảo).
+
+    `data_dir`: có thì nhập thêm ảnh đã tải về máy (kiểm tra file tồn tại); None thì bỏ qua ảnh.
+    """
     notes = " ".join(page.get("price_notes", [])).casefold()
     vat = True if "đã bao gồm vat" in notes else False if "chưa bao gồm vat" in notes else None
     # Trang không ghi ngày hiệu lực: lấy ngày trang cập nhật, thiếu thì ngày thu thập.
@@ -87,6 +93,7 @@ def vinfastvn_bundle(doc: Document, page: dict) -> ReviewedBundle:
         colors=vinfastvn_colors(doc, page, line_key),
         promotions=vinfastvn_promotions(doc, page, valid_from, line_key),
         vehicle_sections=vinfastvn_sections(doc, page, line_key),
+        vehicle_images=vinfastvn_images(doc, page, line_key, data_dir) if data_dir else [],
     )
 
 
@@ -120,6 +127,61 @@ DEALER_NOISE = re.compile(
     r"|chính hãng tại|^video\b",
     re.I,
 )
+
+
+IMAGE_SECTIONS = {
+    "ngoai_that": "exterior",
+    "noi_that": "interior",
+}  # Không lấy ảnh thông số, tổng quan
+IMAGE_ROOT = "raw/vinfastvn"  # local_path trong sections.json tương đối với thư mục này
+
+
+def vinfastvn_images(
+    doc: Document, page: dict, line_key: str, data_dir: Path
+) -> list[VehicleImage]:
+    """Ảnh màu (cùng source_locator với dòng colors) và ảnh ngoại/nội thất; chỉ ảnh có file."""
+    by_url = {}
+    for image in page.get("images", []):
+        if image.get("status") == "downloaded" and image.get("local_path"):
+            for url in (image["source_uri"], *image.get("variants", [])):
+                by_url.setdefault(url, image)
+
+    def build(url, context, seq, locator, quote):
+        image = by_url.get(url or "")
+        if image is None:
+            return None
+        local_path = f"{IMAGE_ROOT}/{image['local_path']}"
+        if not (data_dir / local_path).is_file():
+            return None
+        return VehicleImage(
+            model=doc.model,
+            line_key=line_key,
+            context=context,
+            seq=seq,
+            local_path=local_path,
+            checksum_sha256=image["checksum_sha256"],
+            content_type=image["content_type"],
+            source_locator=locator,
+            source_quote=quote[:4000],
+        )
+
+    rows = [
+        build(
+            c.get("image_uri"),
+            "color",
+            c["index"],
+            f"{doc.source_uri}#colors-{c['index']}",
+            " · ".join(x for x in (c.get("group_label"), c.get("label")) if x) or "Ảnh màu xe",
+        )
+        for c in page.get("colors", [])
+    ]
+    for source_key, context in IMAGE_SECTIONS.items():
+        urls = page.get("sections", {}).get(source_key, {}).get("images", [])
+        rows += [
+            build(url, context, seq, f"{doc.source_uri}#{source_key}-img-{seq}", url)
+            for seq, url in enumerate(urls)
+        ]
+    return [row for row in rows if row is not None]
 
 
 def vinfastvn_sections(doc: Document, page: dict, line_key: str) -> list[VehicleSection]:
@@ -293,11 +355,12 @@ def main(argv=None):
                     print(f"{doc.doc_id}: bỏ qua, thiếu {page_path}", file=sys.stderr)
                     continue
                 page = json.loads(page_path.read_text(encoding="utf-8"))
-                bundle = vinfastvn_bundle(doc, page)
+                bundle = vinfastvn_bundle(doc, page, settings.data_dir)
                 print(
                     f"{doc.doc_id}: {len(bundle.prices)} giá, {len(bundle.colors)} màu, "
                     f"{len(bundle.promotions)} khuyến mại, "
-                    f"{len(bundle.vehicle_sections)} đoạn mô tả → {store.import_bundle(bundle)}"
+                    f"{len(bundle.vehicle_sections)} đoạn mô tả, {len(bundle.vehicle_images)} ảnh "
+                    f"→ {store.import_bundle(bundle)}"
                 )
         if args.snapshot:
             catalog, catalog_hash = read_catalog(settings.data_dir / "manifest" / "vehicles.yaml")

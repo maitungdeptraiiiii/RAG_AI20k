@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any, Literal
@@ -59,10 +60,20 @@ class ToolFailure(Exception):
 
 @dataclass
 class ToolContext:
-    dataset: ToolDataset
+    """Ngữ cảnh một request. Tool bảng đọc DB qua `queries` trong phạm vi `snapshot_id`.
+
+    `dataset` (toàn bộ dữ kiện của snapshot) chỉ dành cho tool cũ có `needs_dataset`; registry nạp
+    qua `load_dataset` khi tool đó được gọi lần đầu, không nạp sẵn mỗi request.
+    """
+
     trace_id: str
     session_id: str
     request_id: str
+    snapshot_id: str | None = None
+    catalog: list[dict] = field(default_factory=list)
+    queries: Any = None  # VehicleQueries
+    dataset: ToolDataset | None = None
+    load_dataset: Callable[[], ToolDataset] | None = None
     question: str = ""
     as_of: date = field(default_factory=date.today)
     method: RetrievalMethod = "hybrid_rrf"

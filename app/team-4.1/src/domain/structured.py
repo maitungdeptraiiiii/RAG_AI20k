@@ -212,6 +212,28 @@ class VehicleSection(SourceRow):
     text: str = Field(min_length=1, max_length=4000)
 
 
+class VehicleImage(SourceRow):
+    """Ảnh xe đã tải về máy (chỉ màu, ngoại thất, nội thất); không chú thích nội dung ảnh.
+
+    Ảnh màu có cùng `source_locator` với dòng `colors` của màu đó; ảnh ngoại/nội thất gắn theo
+    (mẫu, đời, mục) như `vehicle_sections`. `local_path` tương đối với DATA_DIR.
+    """
+
+    model: str = Field(min_length=1)
+    line_key: str | None = Field(default=None, pattern=LINE_KEY)
+    context: Literal["color", "exterior", "interior"]
+    seq: int = Field(ge=0)
+    local_path: str = Field(min_length=1, max_length=500)
+    checksum_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    content_type: Literal["image/png", "image/jpeg", "image/webp", "image/gif"]
+
+    @model_validator(mode="after")
+    def relative_path(self):
+        if self.local_path.startswith("/") or ".." in self.local_path.split("/"):
+            raise ValueError("local_path phải là đường dẫn tương đối trong DATA_DIR")
+        return self
+
+
 FACT_MODELS = {
     "vehicle_versions": VehicleVersion,
     "prices": Price,
@@ -223,6 +245,7 @@ FACT_MODELS = {
     "colors": VehicleColor,
     "promotions": Promotion,
     "vehicle_sections": VehicleSection,
+    "vehicle_images": VehicleImage,
 }
 
 
@@ -247,6 +270,7 @@ class ReviewedBundle(StrictModel):
     colors: list[VehicleColor] = Field(default_factory=list)
     promotions: list[Promotion] = Field(default_factory=list)
     vehicle_sections: list[VehicleSection] = Field(default_factory=list)
+    vehicle_images: list[VehicleImage] = Field(default_factory=list)
 
 
 class ToolDataset(StrictModel):

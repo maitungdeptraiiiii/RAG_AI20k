@@ -199,9 +199,26 @@ Hàm thuần nhận dòng đã truy vấn, nên test được bằng fixture, kh
 
 ### T6. `find_location`
 
-- Truy vấn đã là SQL trực tiếp (`search_locations`): giữ nguyên.
-- Sửa nhỏ: lấy catalog từ `ctx.catalog` thay vì `ctx.dataset.catalog`.
-- Giới hạn hiện có (chỉ Hà Nội và TP.HCM) giữ nguyên; báo rõ trong `no_data`.
+Viết lại (2026-11-16): tìm trên toàn quốc, gần vị trí người dùng hoặc gần một khu vực bất kỳ. Không
+dùng geocoding ngoài.
+
+- **Input:** `kinds` (1–4 loại trong một lần gọi), `near_me` hoặc `area` (chữ người dùng viết),
+  `vehicle_segment`, `include_unavailable` (trạm sạc), `limit` mỗi loại.
+- **Gần tôi:** giao diện gửi `user_location` (vị trí trình duyệt, chỉ khi người dùng bấm "Dùng vị trí
+  hiện tại") vào `AgentChatRequest`; tool đọc từ `ToolContext.user_location`. Chưa có vị trí thì
+  `need_info: user_location`, response có `needs_user_location: true` để hiện nút. LLM và trace không
+  thấy tọa độ.
+- **Khu vực** (migration `0012_location_search`):
+  - `vn_search_key()` bỏ dấu, là nguồn chuẩn hóa duy nhất; cột sinh `locations.search_text`.
+  - View `location_province_names`: mã tỉnh của nguồn → các tên tỉnh ở cuối địa chỉ, gồm tên cũ
+    trước sáp nhập. `write_many` refresh view.
+  - Tìm tên tỉnh trong `area`; phần còn lại khớp nguyên từ với `search_text` trong tỉnh đó. Tâm khu
+    vực là trung vị tọa độ các điểm khớp; sắp mọi điểm theo khoảng cách tới tâm.
+  - Không nêu tỉnh mà điểm khớp nằm rải nhiều tỉnh (tỉnh nhiều nhất chiếm dưới 60%) thì hỏi lại tỉnh.
+    Không khớp thì hỏi lại khu vực. Chỉ nêu tỉnh thì liệt kê trong tỉnh.
+- **Trạm sạc:** mặc định bỏ INACTIVE, OUTOFSERVICE, UNAVAILABLE (BUSY vẫn giữ).
+- **Kết quả:** mỗi điểm gồm khoảng cách (đường chim bay), giờ, hotline, trạng thái sạc, link chỉ đường
+  Google Maps của nguồn. `/agent/chat` trả mọi điểm thành `locations` (thẻ) dưới câu trả lời.
 
 ## 3. Nối vào `/agent/chat`
 

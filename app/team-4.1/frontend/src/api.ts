@@ -16,7 +16,16 @@ export type Figure = {
 export type VehicleImage = { image_url: string; context: 'color' | 'exterior' | 'interior'; vehicle: string; caption: string; color_group?: 'basic' | 'advanced' | null; hex?: string | null; surcharge_vnd?: number | null; source_uri: string; cited_ref: string };
 export type ChatAnswer = {
   answer: string; behavior: 'answer' | 'clarify' | 'abstain'; citations: Citation[];
-  figures: Figure[]; vehicle_images?: VehicleImage[]; request_id: string; prompt_version: string; latency_ms: number;
+  figures: Figure[]; vehicle_images?: VehicleImage[]; locations?: LocationCard[]; needs_user_location?: boolean; user_location_accuracy_m?: number | null;
+  request_id: string; prompt_version: string; latency_ms: number;
+};
+export type UserLocation = { lat: number; lng: number; accuracy_m?: number };
+export type LocationKind = 'showroom' | 'workshop' | 'charging' | 'battery_swap';
+export type LocationCard = {
+  kind: LocationKind; name: string; address: string | null; distance_km: number;
+  distance_basis: 'user_location' | 'area' | 'province'; hours?: Record<string, unknown> | null;
+  hotline?: string | null; service_hotline?: string | null; charging_status?: string | null;
+  maps_url?: string | null; source_url: string; data_as_of: string; ref: string;
 };
 export type History = { role: 'user' | 'assistant'; content: string };
 export type Check = { code: string; severity: 'error' | 'warning' | 'info'; message: string; version_key: string | null };
@@ -49,13 +58,14 @@ export const getAdminVehicles = () => request<{ snapshot_id: string; activated_a
 export const getAdminVehicle = (model: string) => request<AdminVehicleDetail>(`/admin/vehicles/${encodeURIComponent(model)}`);
 // Agent v7 (POST /agent/chat): mẫu xe chỉ lấy từ lời người dùng, nên mẫu chọn ở UI được
 // gửi như một lượt hội thoại đầu "Xe của tôi là …" (giống eval), không qua filter.
-export function ask(question: string, history: History[], model: string, sessionId: string) {
+export function ask(question: string, history: History[], model: string, sessionId: string, userLocation?: UserLocation) {
   const prior = history.slice(-10);
   const turns: History[] = model
     ? [{ role: 'user', content: `Xe của tôi là ${model}.` }, { role: 'assistant', content: `Vâng, tôi sẽ trả lời theo ${model}.` }, ...prior]
     : prior;
   return request<ChatAnswer>('/agent/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
     question, history: turns.map(t => ({ ...t, content: t.content.slice(0, 4000) })), session_id: sessionId,
+    ...(userLocation ? { user_location: userLocation } : {}),
   }) });
 }
 export function safeUrl(value: string | null): string | undefined {

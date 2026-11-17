@@ -257,7 +257,7 @@ def test_all_tools_run_against_published_data(tool_db, make_locator_snapshot):
             },
         ),
         ("maintenance_schedule", {"model": "VF9", "odometer_km": 1000, "months_in_use": 1}),
-        ("find_location", {"kind": "workshop", "vehicle_segment": "car", "city": "hanoi"}),
+        ("find_location", {"kinds": ["workshop"], "vehicle_segment": "car", "area": "Hà Nội"}),
         ("search_docs", {"query": "áp suất lốp"}),
         (
             "draft_request",

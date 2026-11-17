@@ -55,14 +55,6 @@ def test_historical_deposit_price_is_not_hidden_by_newer_announcement_in_same_fa
     assert cost.status == "ok" and cost.result["vehicle"]["list_price_vnd"] == 100_000_000
 
 
-def test_location_segment_cannot_escape_request_vehicle_filter():
-    ctx = context(filters=SearchFilter(model="VF 9"))
-    result = call(
-        "find_location", {"kind": "workshop", "city": "hanoi", "vehicle_segment": "escooter"}, ctx
-    )
-    assert result.status == "no_data"
-
-
 def test_tools_schema_has_one_input_source():
     tools = registry().tools
     assert set(tools) == {
@@ -310,22 +302,6 @@ def test_cost_partial_and_integer_rounding_region_priority():
         assert partial.result["not_included"] == ["vat"]
 
 
-def test_location_maps_codes_and_needs_vehicle_segment():
-    store = FakeStore()
-    assert call("find_location", {"kind": "showroom", "city": "hanoi"}).missing_fields == [
-        "vehicle_segment"
-    ]
-    result = call(
-        "find_location",
-        {"kind": "showroom", "city": "hanoi", "vehicle_segment": "car"},
-        store=store,
-    )
-    assert store.locations_args[0] == ["2471"]
-    assert result.sources[0].doc_id is None
-    assert result.sources[0].kind == "locator"
-    assert result.result["locations"][0]["needs_review"]
-
-
 def test_draft_guard_requires_current_user_intent_and_same_request_warranty():
     store = FakeStore()
     args = {"kind": "warranty_request", "model": "VF9", "summary": "Kiểm thử"}
@@ -549,14 +525,6 @@ def test_color_and_promotion_models_reject_invalid_rows():
             valid_from="2026-01-01",
             **source,
         )
-
-
-def test_location_city_name_is_normalized():
-    store = FakeStore()
-    args = {"kind": "showroom", "city": "Hà Nội", "vehicle_segment": "car"}
-    assert call("find_location", args, store=store).status == "ok"
-    assert store.locations_args[1]["city"] == "hanoi"
-    assert call("find_location", args | {"city": "Đà Nẵng"}).status == "no_data"
 
 
 def test_table_payload_for_llm_drops_empty_fields_but_keeps_zero_and_lists():

@@ -28,4 +28,4 @@ def test_model_not_mentioned_by_user_is_rejected_but_line_name_is_accepted():
 def test_vehicle_tools_need_a_user_model_but_filter_and_location_do_not():
     assert plan("estimate_on_road_cost", {}, []).error
     assert plan("filter_vehicles", {"group": "SUV"}, []).error is None
-    assert plan("find_location", {"kind": "workshop"}, []).error is None
+    assert plan("find_location", {"kinds": ["workshop"]}, []).error is None

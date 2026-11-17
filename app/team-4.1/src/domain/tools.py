@@ -85,6 +85,12 @@ class ToolContext:
     chunks: dict[str, RetrievedChunk] = field(default_factory=dict)
     draft_id: str | None = None
     actions: list[dict] = field(default_factory=list)
+    # Vị trí trình duyệt người dùng chia sẻ (lat, lng); không đưa cho LLM, không ghi trace
+    user_location: tuple[float, float] | None = None
+    user_location_accuracy_m: float | None = None  # Sai số trình duyệt báo; theo mạng: vài km
+    # find_location ghi lại: địa điểm đã trả theo `loại|ref` (để dựng thẻ), và cờ cần vị trí
+    locations: dict[str, dict] = field(default_factory=dict)
+    location_requested: bool = False
 
     def remaining(self) -> float:
         left = self.deadline - time.monotonic()

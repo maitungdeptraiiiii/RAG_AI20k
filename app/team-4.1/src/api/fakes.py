@@ -278,7 +278,16 @@ class FakeToolRuntime:
             write_allowed=requests_write(kwargs.get("question", "")),
         )
 
-    def search_locations(self, *args, **kwargs):
+    def match_provinces(self, area, **kwargs):
+        return "", []
+
+    def area_anchors(self, *args, **kwargs):
+        return []
+
+    def province_names(self, *args, **kwargs):
+        return {}
+
+    def nearby_locations(self, *args, **kwargs):
         return []
 
     def create_request(self, *args, **kwargs):

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 from uuid import uuid4
 
@@ -59,6 +59,14 @@ class SearchResponse(_Schema):
     latency_ms: dict[RetrievalMethod, int]
 
 
+class UserLocation(_Schema):
+    """Vị trí trình duyệt người dùng chủ động chia sẻ; chỉ tool tìm địa điểm dùng, không lưu."""
+
+    lat: float = Field(ge=-90, le=90, allow_inf_nan=False)
+    lng: float = Field(ge=-180, le=180, allow_inf_nan=False)
+    accuracy_m: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+
+
 class AgentChatRequest(_Schema):
     """POST /api/v1/agent/chat: agent RAG chỉ có search_docs (src/agent/loop.py, prompt agent.vN).
 
@@ -69,6 +77,7 @@ class AgentChatRequest(_Schema):
     history: list[HistoryMessage] = Field(default_factory=list, max_length=12)
     session_id: str = Field(default_factory=lambda: str(uuid4()), min_length=1, max_length=100)
     request_id: str = Field(default_factory=lambda: str(uuid4()), min_length=1, max_length=100)
+    user_location: UserLocation | None = None
 
 
 class FigureOut(_Schema):
@@ -110,6 +119,24 @@ class VehicleImageOut(_Schema):
     cited_ref: str  # Nguồn bảng được trích mà ảnh đi kèm
 
 
+class LocationCardOut(_Schema):
+    """Một địa điểm find_location trả trong lượt này, để giao diện vẽ thẻ có nút chỉ đường."""
+
+    kind: Literal["showroom", "workshop", "charging", "battery_swap"]
+    name: str
+    address: str | None
+    distance_km: float
+    distance_basis: Literal["user_location", "area", "province"]
+    hours: dict | None = None
+    hotline: str | None = None
+    service_hotline: str | None = None
+    charging_status: str | None = None
+    maps_url: str | None = None
+    source_url: str
+    data_as_of: datetime
+    ref: str
+
+
 class AgentChatResponse(Answer):
     session_id: str
     request_id: str
@@ -119,6 +146,9 @@ class AgentChatResponse(Answer):
     figures_offered: list[OfferedFigure] = Field(default_factory=list)
     figures_requested: list[dict] = Field(default_factory=list)  # {figure, callout} thô của LLM
     vehicle_images: list[VehicleImageOut] = Field(default_factory=list)  # Tối đa MAX_VEHICLE_IMAGES
+    locations: list[LocationCardOut] = Field(default_factory=list)  # Tối đa MAX_LOCATION_CARDS
+    needs_user_location: bool = False  # Tool cần vị trí: giao diện hiện nút chia sẻ vị trí
+    user_location_accuracy_m: float | None = None  # Sai số vị trí đã dùng cho thẻ (nếu có)
     steps: list[dict] = Field(default_factory=list)
     trace: list[dict] = Field(default_factory=list)  # Chỉ trả khi ?debug=true
 

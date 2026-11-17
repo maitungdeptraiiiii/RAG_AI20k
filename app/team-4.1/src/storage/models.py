@@ -7,6 +7,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     Column,
+    Computed,
     Date,
     DateTime,
     Double,
@@ -50,6 +51,12 @@ locations = Table(
     Column("needs_review", Boolean, nullable=False, server_default=text("false")),
     Column("quality_issues", JSONB, nullable=False, server_default=text("'[]'::jsonb")),
     Column("raw_payload", JSONB, nullable=False),
+    # Tên + địa chỉ không dấu (hàm vn_search_key, migration 0012) để tìm theo khu vực
+    Column(
+        "search_text",
+        Text,
+        Computed("vn_search_key(name || ' ' || coalesce(address, ''))", persisted=True),
+    ),
     UniqueConstraint("source", "entity_id", name="uq_locations_source_entity"),
     CheckConstraint("latitude BETWEEN -90 AND 90", name="ck_locations_latitude"),
     CheckConstraint("longitude BETWEEN -180 AND 180", name="ck_locations_longitude"),

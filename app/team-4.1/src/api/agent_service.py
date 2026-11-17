@@ -22,6 +22,7 @@ from src.api.schemas import (
     AgentChatRequest,
     AgentChatResponse,
     FigureOut,
+    LocationCardOut,
     OfferedFigure,
     VehicleImageOut,
 )
@@ -87,6 +88,17 @@ def vehicle_images(rows: list[dict], refs: list[str], names: dict) -> list[Vehic
     return out
 
 
+MAX_LOCATION_CARDS = 20  # 4 loại × 5 điểm mặc định
+
+
+def location_cards(found: Mapping[str, dict]) -> list[LocationCardOut]:
+    """Thẻ địa điểm: mọi điểm find_location đã trả trong lượt, theo thứ tự tool (theo loại, gần
+    trước). Thẻ là phần chính; câu trả lời chỉ tóm tắt vài điểm nên không lọc theo trích dẫn."""
+    return [
+        LocationCardOut.model_validate(item) for item in list(found.values())[:MAX_LOCATION_CARDS]
+    ]
+
+
 def figure_url(doc_id: str, figure_id: str) -> str:
     return "/api/v1/figures/image?" + urlencode({"doc_id": doc_id, "figure_id": figure_id})
 
@@ -97,7 +109,15 @@ def to_response(
     *,
     debug: bool,
     images: list[VehicleImageOut] = (),
+    tool_ctx=None,
 ) -> AgentChatResponse:
+    cards, needs_location, accuracy = [], False, None
+    if tool_ctx is not None:
+        needs_location = tool_ctx.location_requested and tool_ctx.user_location is None
+        if result.answer.behavior == "answer":
+            cards = location_cards(tool_ctx.locations)
+            if tool_ctx.user_location is not None and cards:
+                accuracy = tool_ctx.user_location_accuracy_m
     return AgentChatResponse(
         **result.answer.model_dump(),
         session_id=req.session_id,
@@ -122,6 +142,9 @@ def to_response(
         ],
         figures_requested=result.figures_requested,
         vehicle_images=list(images),
+        locations=cards,
+        needs_user_location=needs_location,
+        user_location_accuracy_m=accuracy,
         steps=[s.model_dump(exclude_defaults=True) for s in result.steps],
         trace=result.trace if debug else [],
     )
@@ -200,7 +223,7 @@ class AgentChatService:
             raise
         finally:
             self._save_trace(req, version, started, result, error)
-        return to_response(req, result, debug=debug, images=images)
+        return to_response(req, result, debug=debug, images=images, tool_ctx=tool_ctx)
 
     def _images_for(self, result: AgentResult, tool_ctx) -> list[VehicleImageOut]:
         """Ảnh theo nguồn bảng được trích (màu, ngoại/nội thất); lỗi DB thì bỏ ảnh, giữ trả lời."""
@@ -238,7 +261,7 @@ class AgentChatService:
         if self._tools is None:
             return None
         try:
-            return self._tools.context(
+            ctx = self._tools.context(
                 question=question,
                 session_id=req.session_id,
                 request_id=req.request_id,
@@ -246,6 +269,10 @@ class AgentChatService:
         except SQLAlchemyError:
             logger.exception("không đọc được snapshot bảng; /agent/chat chỉ dùng search_docs")
             return None
+        if req.user_location is not None:
+            ctx.user_location = (req.user_location.lat, req.user_location.lng)
+            ctx.user_location_accuracy_m = req.user_location.accuracy_m
+        return ctx
 
     def _save_trace(self, req, version, started, result, error) -> None:
         """Ghi trace cả khi lỗi; lỗi ghi trace chỉ log, không làm hỏng câu trả lời."""

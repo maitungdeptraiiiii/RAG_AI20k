@@ -79,3 +79,23 @@ a{color:inherit;text-decoration:none}.website{background:#fbfcfe;min-height:100s
 .vimg-vehicle{display:grid;gap:14px}
 .vimg-vehicle+.vimg-vehicle{padding-top:14px;border-top:1px solid #e4ebf5}
 .vimg-note{margin:0;font-size:11px;color:#92a1b7}
+.loc{margin-top:14px;display:grid;gap:14px}
+.loc-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.loc-card{border:1px solid #dce6f3;border-radius:14px;background:white;padding:12px 14px;display:grid;gap:6px;align-content:start}
+.loc-card header{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.loc-card header strong{font-size:14px;line-height:1.35;color:#16263d}
+.loc-distance{flex:none;font-size:12px;font-weight:600;color:#1f5fbf;background:#eaf2ff;border-radius:20px;padding:2px 8px}
+.loc-line{margin:0;display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.4;color:#40536d}
+.loc-line svg{flex:none;margin-top:2px;color:#7a8ca6}
+.loc-line a{color:#1f5fbf;text-decoration:none}
+.loc-card footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;min-height:28px}
+.loc-status{font-size:12px;font-weight:600;border-radius:20px;padding:2px 8px}
+.loc-status.is-ok{color:#17703d;background:#e6f6ec}.loc-status.is-busy{color:#8a5a00;background:#fff3d6}.loc-status.is-off{color:#9b2c2c;background:#fde8e8}
+.loc-directions{margin-left:auto;display:inline-flex;gap:5px;align-items:center;font-size:13px;font-weight:600;color:white;background:#1f5fbf;border-radius:8px;padding:6px 10px;text-decoration:none}
+.loc-directions:hover{background:#184c99}
+.loc-share{margin-top:12px;display:grid;gap:6px;justify-items:start}
+.loc-share button{display:inline-flex;gap:6px;align-items:center;border:1px solid #1f5fbf;color:#1f5fbf;background:white;border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer}
+.loc-share button:hover:not(:disabled){background:#eaf2ff}
+.loc-share button:disabled{opacity:.6;cursor:default}
+.loc-share small{color:#5c6f89}
+.loc-warn{margin:0;font-size:13px;line-height:1.45;color:#8a5a00;background:#fff3d6;border-radius:10px;padding:8px 12px}

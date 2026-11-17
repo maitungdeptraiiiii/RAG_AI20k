@@ -2,7 +2,7 @@
 
 import hashlib
 
-from sqlalchemy import func, select, tuple_
+from sqlalchemy import func, select, text, tuple_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -68,4 +68,7 @@ class PostgresLocationStore:
                             },
                         )
                     )
+            if counts["inserted"] or counts["updated"]:
+                # Tên tỉnh suy từ địa chỉ (migration 0012), cùng transaction với dữ liệu mới
+                session.execute(text("REFRESH MATERIALIZED VIEW location_province_names"))
         return LocationWriteResult(**counts)

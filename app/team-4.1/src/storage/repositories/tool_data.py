@@ -7,7 +7,7 @@ import json
 from datetime import UTC, datetime
 from urllib.parse import urlparse
 
-from sqlalchemy import func, select
+from sqlalchemy import bindparam, column, func, literal_column, or_, select, table, text
 from sqlalchemy.dialects.postgresql import insert
 
 from src.domain.documents import Chunk
@@ -16,6 +16,25 @@ from src.domain.structured import FACT_MODELS, ReviewedBundle, ToolDataset
 from src.domain.tools import ToolFailure
 from src.storage import tool_models as tm
 from src.storage.models import chunk_embeddings, chunks, documents, locations
+
+# Materialized view (migration 0012): mã tỉnh của nguồn locator → tên tỉnh xuất hiện trong địa chỉ
+_provinces = table(
+    "location_province_names",
+    column("province_id"),
+    column("name_key"),
+    column("display"),
+    column("points"),
+)
+# Không bind khóa JSON: GROUP BY phải trùng nguyên văn biểu thức trong SELECT
+_PROVINCE_ID = literal_column("locations.source_admin_codes ->> 'province_id'")
+_MATCH_PROVINCES = text(
+    r"""
+WITH q AS (SELECT vn_search_key(:area) AS key)
+SELECT q.key, p.province_id, p.name_key
+FROM q LEFT JOIN location_province_names p ON q.key ~ ('\m' || p.name_key || '\M')
+ORDER BY length(p.name_key) DESC NULLS LAST, p.points DESC
+"""
+)
 
 VEHICLE_FACTS = (
     "vehicle_versions", "prices", "specs", "warranty_rules",
@@ -330,49 +349,82 @@ class ToolDataStore:
                 chunks=snapshot["chunks_payload"] if with_chunks else [],
             )
 
-    def search_locations(
-        self,
-        type_codes: list[str],
-        *,
-        city: str | None,
-        near=None,
-        address=None,
-        limit=20,
-        timeout_s=10,
-    ):
-        query = select(locations).where(locations.c.type_codes.overlap(type_codes))
-        # Địa chỉ gốc là căn cứ hiện có; không tin province_id không được chuẩn hóa.
-        if city == "hanoi":
-            query = query.where(locations.c.address.op("~*")(r"Hà\s*Nội|Ha\s*Noi"))
-        elif city == "hcmc":
-            query = query.where(
-                locations.c.address.op("~*")(r"Hồ\s*Chí\s*Minh|Ho\s*Chi\s*Minh|TP\.?\s*HCM")
-            )
-        if address:
-            escaped = address.replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_")
-            query = query.where(locations.c.address.ilike("%" + escaped + "%", escape="\\"))
-        if near:
-            lat, lng = near
-            cosine = func.sin(func.radians(lat)) * func.sin(
-                func.radians(locations.c.latitude)
-            ) + func.cos(func.radians(lat)) * func.cos(
-                func.radians(locations.c.latitude)
-            ) * func.cos(func.radians(locations.c.longitude - lng))
-            query = query.where(locations.c.latitude.is_not(None)).order_by(
-                func.acos(func.greatest(-1.0, func.least(1.0, cosine)))
-            )
+    def _read_locations(self, query, timeout_s):
         with self.sessions.begin() as session:
             session.execute(
                 select(
                     func.set_config("statement_timeout", str(max(1, int(timeout_s * 1000))), True)
                 )
             )
-            return [
-                dict(r)
-                for r in session.execute(
-                    query.order_by(locations.c.source, locations.c.entity_id).limit(limit)
-                ).mappings()
-            ]
+            return [dict(r) for r in session.execute(query).mappings()]
+
+    def match_provinces(self, area: str, *, timeout_s=10) -> tuple[str, list[dict]]:
+        """(khu vực đã chuẩn hóa, các tên tỉnh có trong đó): tên dài khớp trước, rồi tỉnh nhiều
+        điểm mang tên đó hơn (tên tỉnh cũ có thể nằm trong địa chỉ của hai mã)."""
+        rows = self._read_locations(_MATCH_PROVINCES.bindparams(area=area), timeout_s)
+        return (rows[0]["key"] if rows else "") or "", [r for r in rows if r["province_id"]]
+
+    def province_names(self, province_ids: list[str], *, timeout_s=10) -> dict[str, str]:
+        """Tên hiển thị của mỗi mã tỉnh: cách viết của tên nhiều điểm nhất."""
+        rows = self._read_locations(
+            select(_provinces.c.province_id, _provinces.c.display)
+            .where(_provinces.c.province_id.in_(province_ids))
+            .order_by(_provinces.c.province_id, _provinces.c.points.desc()),
+            timeout_s,
+        )
+        names: dict[str, str] = {}
+        for row in rows:
+            names.setdefault(row["province_id"], row["display"])
+        return names
+
+    def area_anchors(self, term: str | None, province_id: str | None, *, timeout_s=10):
+        """Điểm có tên/địa chỉ chứa `term` (nguyên từ, đã chuẩn hóa), gom theo tỉnh: số điểm và
+        trung vị tọa độ. `term` None: mọi điểm của tỉnh."""
+        province = _PROVINCE_ID
+        query = select(
+            province.label("province_id"),
+            func.count().label("points"),
+            func.percentile_cont(0.5).within_group(locations.c.latitude).label("lat"),
+            func.percentile_cont(0.5).within_group(locations.c.longitude).label("lng"),
+        ).where(locations.c.latitude.is_not(None), province.is_not(None))
+        if term:
+            pattern = func.concat(r"\m", bindparam("term", term), r"\M")  # Nguyên từ
+            query = query.where(locations.c.search_text.op("~")(pattern))
+        if province_id:
+            query = query.where(province == province_id)
+        return self._read_locations(
+            query.group_by(province).order_by(func.count().desc()), timeout_s
+        )
+
+    def nearby_locations(
+        self,
+        type_codes: list[str],
+        center: tuple[float, float],
+        *,
+        province_id: str | None = None,
+        exclude_charging: tuple[str, ...] = (),
+        limit=5,
+        timeout_s=10,
+    ):
+        """Địa điểm của các mã loại, gần `center` nhất, kèm `distance_km` (haversine)."""
+        lat, lng = center
+        cosine = func.sin(func.radians(lat)) * func.sin(
+            func.radians(locations.c.latitude)
+        ) + func.cos(func.radians(lat)) * func.cos(func.radians(locations.c.latitude)) * func.cos(
+            func.radians(locations.c.longitude - lng)
+        )
+        distance = 6371.0088 * func.acos(func.greatest(-1.0, func.least(1.0, cosine)))
+        status = locations.c.attributes["charging_status"].astext
+        query = select(locations, distance.label("distance_km")).where(
+            locations.c.type_codes.overlap(type_codes),
+            locations.c.latitude.is_not(None),
+            locations.c.is_active.is_not(False),
+        )
+        if exclude_charging:
+            query = query.where(or_(status.is_(None), status.not_in(exclude_charging)))
+        if province_id:
+            query = query.where(locations.c.source_admin_codes["province_id"].astext == province_id)
+        return self._read_locations(query.order_by(distance).limit(limit), timeout_s)
 
     def record_trace(self, trace_id: str, payload: dict):
         from src.core.privacy import mask_payload

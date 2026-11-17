@@ -6,6 +6,7 @@ from decimal import Decimal
 from src.api.fakes import InMemoryVehicleQueries
 from src.domain.structured import ToolDataset
 from src.domain.tools import ToolContext
+from src.tools.provinces import name_key_spaced
 from src.tools.registry import build_registry
 
 TODAY = date(2026, 11, 9)
@@ -145,13 +146,31 @@ class FixtureLive:
         return self.retriever
 
 
-class FakeStore:
-    def __init__(self):
-        self.created = []
-        self.locations_args = None
+HANOI = {"province_id": "2483", "points": 3, "lat": 21.03, "lng": 105.79}
 
-    def search_locations(self, codes, **kwargs):
-        self.locations_args = codes, kwargs
+
+class FakeStore:
+    """Store địa điểm giả: một tỉnh "Hà Nội" (mã 2483); `anchors` là kết quả gom điểm theo tỉnh."""
+
+    def __init__(self, anchors=None):
+        self.created = []
+        self.locations_args = []
+        self.anchor_args = []
+        self.anchors = [HANOI] if anchors is None else anchors
+
+    def match_provinces(self, area, **kwargs):
+        key = name_key_spaced(area)
+        return key, [{"province_id": "2483", "name_key": "ha noi"}] if "ha noi" in key else []
+
+    def area_anchors(self, term, province_id, **kwargs):
+        self.anchor_args.append((term, province_id))
+        return [a for a in self.anchors if province_id in (None, a["province_id"])]
+
+    def province_names(self, province_ids, **kwargs):
+        return {"2483": "Hà Nội", "5072": "Hồ Chí Minh"}
+
+    def nearby_locations(self, codes, center, **kwargs):
+        self.locations_args.append((codes, center, kwargs))
         return [
             {
                 "source": "fixture",
@@ -161,9 +180,11 @@ class FakeStore:
                 "address": "Hà Nội",
                 "latitude": 21.02,
                 "longitude": 105.84,
+                "distance_km": 1.234,
                 "hotline": None,
                 "service_hotline": None,
                 "hours": {},
+                "attributes": {"get_direction": "https://www.google.com/maps/search/?q=1"},
                 "is_active": None,
                 "needs_review": True,
                 "retrieved_at": datetime(2026, 11, 1, tzinfo=UTC),

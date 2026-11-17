@@ -3,10 +3,11 @@ import { createRoot } from 'react-dom/client';
 import { ArrowDown, ArrowRight, CarFront, Check, ChevronLeft, Compass, Headphones, Menu, MessageCircle, Minus, RotateCcw, Send, ShieldCheck, Sparkles, CircleGauge, Wallet, X, ChartNoAxesCombined, GitCompareArrows } from 'lucide-react';
 import './styles.css';
 import { Website } from './website';
-import { ask, safeUrl } from './api';
-import { answerText, groupFigures, type Message } from './chat-utils';
+import { ask, safeUrl, type UserLocation } from './api';
+import { answerText, groupFigures, LOCATION_MARK, questionBefore, type Message } from './chat-utils';
 import { Markdown } from './markdown';
 import { VehicleImages } from './vehicle-images';
+import { LocationCards, ShareLocation } from './locations';
 
 
 const actions = [
@@ -33,16 +34,16 @@ export function Chat({ mode = 'widget', onClose, initialModel = '' }: { initialM
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages]);
 
-  async function send(text: string) {
+  async function send(text: string, location?: UserLocation) {
     const question = text.trim();
     if (!question || busy.current) return;
     busy.current = true;
     setLoading(true); setError('');
     const history = messages.map(message => ({ role: message.role, content: message.text }));
-    setMessages(previous => [...previous, { role: 'user', text: question }]);
+    setMessages(previous => [...previous, { role: 'user', text: location ? LOCATION_MARK + question : question }]);
     setInput(''); setMenu(false);
     try {
-      const response = await ask(question, history, model, session.current);
+      const response = await ask(question, history, model, session.current, location);
       setMessages(previous => [...previous, { role: 'assistant', text: response.answer, response }]);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Không kết nối được backend.');
@@ -98,6 +99,8 @@ export function Chat({ mode = 'widget', onClose, initialModel = '' }: { initialM
                   <figcaption><ul>{callouts.map(c => <li key={c.callout}><span className="callout-badge">{c.callout}</span>{c.callout_text}</li>)}</ul><small>Hình {figure.label} · theo hướng dẫn sử dụng</small></figcaption>
                 </figure>)}
                 <VehicleImages images={message.response.vehicle_images} />
+                <LocationCards locations={message.response.locations} accuracyM={message.response.user_location_accuracy_m ?? undefined} />
+                {message.response.needs_user_location && index === messages.length - 1 && <ShareLocation disabled={loading} onLocation={location => send(questionBefore(messages, index), location)} />}
               </>}{message.role === 'user' && <span className="message-status">Đã nhập <Check size={11} /></span>}</div>
             </div>)}</div>
         </>}

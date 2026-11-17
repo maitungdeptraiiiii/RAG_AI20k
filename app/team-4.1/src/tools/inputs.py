@@ -162,22 +162,30 @@ class MaintenanceInput(StrictModel):
     months_in_use: int | None = Field(default=None, ge=0, le=1200)
 
 
-class Coordinates(StrictModel):
-    lat: float = Field(ge=-90, le=90)
-    lng: float = Field(ge=-180, le=180)
+LocationKind = Literal["showroom", "workshop", "charging", "battery_swap"]
 
 
 class LocationInput(StrictModel):
-    kind: Literal["showroom", "workshop", "charging", "battery_swap"]
-    vehicle_segment: str | None = None
-    city: str | None = Field(
-        default=None,
-        max_length=100,
-        description="Thành phố, vd. 'Hà Nội', 'TP.HCM'; hiện chỉ có dữ liệu Hà Nội và TP.HCM",
+    kinds: list[LocationKind] = Field(
+        min_length=1,
+        max_length=4,
+        description="showroom; workshop (xưởng dịch vụ); charging (trạm sạc); battery_swap",
     )
-    near: Coordinates | None = None
-    near_address: str | None = Field(default=None, max_length=300)
-    limit: int = Field(default=5, ge=1, le=10)
+    area: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200,
+        description="Khu vực người dùng nêu, giữ nguyên chữ: tỉnh, quận/phường, tên đường, "
+        "vd. 'Cầu Giấy, Hà Nội', '455 Hoàng Quốc Việt'",
+    )
+    near_me: bool = Field(
+        default=False, description="Người dùng hỏi gần vị trí hiện tại ('gần tôi', 'gần đây')"
+    )
+    vehicle_segment: str | None = None
+    include_unavailable: bool = Field(
+        default=False, description="Trạm sạc: lấy cả trạm đang ngừng, hỏng, không khả dụng"
+    )
+    limit: int = Field(default=5, ge=1, le=10, description="Số điểm mỗi loại")
 
 
 class DraftRequestInput(StrictModel):
@@ -187,5 +195,3 @@ class DraftRequestInput(StrictModel):
     warranty_check_ref: str | None = None
     preferred_city: str | None = None
     preferred_date: date | None = None
-
-

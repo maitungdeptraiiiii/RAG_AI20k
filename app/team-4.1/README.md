@@ -244,3 +244,9 @@ streamlit run ui/app.py
 ```
 
 UI có 3 tab: **Hỏi đáp** (chat + trạng thái trả lời + nguồn dẫn và bằng chứng), **So sánh truy xuất** (BM25 | Dense | RRF cạnh nhau), **Tài liệu** (upload + danh sách). Quyết định stack UI: [ADR-0002](docs/adr/0002-ui-streamlit.md).
+
+### OCR PDF cục bộ
+
+Pipeline OCR dùng chung nhận PDF, cấu hình và output riêng theo tài liệu; có resume,
+correction khóa theo checksum và bộ review từng trang. Xem [hướng dẫn OCR](docs/OCR.md).
+Dependency OCR là tùy chọn (`requirements-ocr.txt`), không được nạp tự động bởi API/ingest.

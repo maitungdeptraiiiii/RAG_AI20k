@@ -1,0 +1,439 @@
+{
+  "source_sha256": "efa0d5f4629810fc376571c66e45ae6357e0f8ab4f58997344cae2182439487d",
+  "dpi": 300,
+  "language": "vie+eng",
+  "engine": "tesseract 5.3.4",
+  "summary": {
+    "body_psm3": {
+      "exact": 3,
+      "samples": 10,
+      "edits": 11,
+      "characters": 821,
+      "substring_cer": 0.013398294762484775
+    },
+    "body_psm3/warning": {
+      "exact": 1,
+      "samples": 5,
+      "edits": 7,
+      "characters": 457,
+      "substring_cer": 0.015317286652078774
+    },
+    "columns_psm3": {
+      "exact": 4,
+      "samples": 10,
+      "edits": 8,
+      "characters": 821,
+      "substring_cer": 0.0097442143727162
+    },
+    "columns_psm3/warning": {
+      "exact": 1,
+      "samples": 5,
+      "edits": 6,
+      "characters": 457,
+      "substring_cer": 0.01312910284463895
+    },
+    "columns_psm6": {
+      "exact": 3,
+      "samples": 10,
+      "edits": 9,
+      "characters": 821,
+      "substring_cer": 0.010962241169305725
+    },
+    "columns_psm6/warning": {
+      "exact": 0,
+      "samples": 5,
+      "edits": 7,
+      "characters": 457,
+      "substring_cer": 0.015317286652078774
+    },
+    "body_psm3/instruction": {
+      "exact": 2,
+      "samples": 5,
+      "edits": 4,
+      "characters": 364,
+      "substring_cer": 0.01098901098901099
+    },
+    "columns_psm3/instruction": {
+      "exact": 3,
+      "samples": 5,
+      "edits": 2,
+      "characters": 364,
+      "substring_cer": 0.005494505494505495
+    },
+    "columns_psm6/instruction": {
+      "exact": 3,
+      "samples": 5,
+      "edits": 2,
+      "characters": 364,
+      "substring_cer": 0.005494505494505495
+    }
+  },
+  "evaluations": [
+    {
+      "pdf_page": 10,
+      "side": "right",
+      "printed_page": 19,
+      "kind": "warning",
+      "text": "Người hoặc vật nuôi ở lại trên xe không có người trông nom có thể khóa cửa xe từ bên trong.",
+      "mode": "body_psm3",
+      "characters": 91,
+      "exact": true,
+      "edits": 0,
+      "matched_text": "Người hoặc vật nuôi ở lại trên xe không có người trông nom có thể khóa cửa xe từ bên trong."
+    },
+    {
+      "pdf_page": 10,
+      "side": "right",
+      "printed_page": 19,
+      "kind": "warning",
+      "text": "Người hoặc vật nuôi ở lại trên xe không có người trông nom có thể khóa cửa xe từ bên trong.",
+      "mode": "columns_psm3",
+      "characters": 91,
+      "exact": true,
+      "edits": 0,
+      "matched_text": "Người hoặc vật nuôi ở lại trên xe không có người trông nom có thể khóa cửa xe từ bên trong."
+    },
+    {
+      "pdf_page": 10,
+      "side": "right",
+      "printed_page": 19,
+      "kind": "warning",
+      "text": "Người hoặc vật nuôi ở lại trên xe không có người trông nom có thể khóa cửa xe từ bên trong.",
+      "mode": "columns_psm6",
+      "characters": 91,
+      "exact": false,
+      "edits": 1,
+      "matched_text": "Người hoặc vat nuôi ở lại trên xe không có người trông nom có thể khóa cửa xe từ bên trong."
+    },
+    {
+      "pdf_page": 10,
+      "side": "right",
+      "printed_page": 19,
+      "kind": "instruction",
+      "text": "Dùng chìa khóa để bật 2 ngàm trên nắp.",
+      "mode": "body_psm3",
+      "characters": 38,
+      "exact": true,
+      "edits": 0,
+      "matched_text": "Dùng chìa khóa để bật 2 ngàm trên nắp."
+    },
+    {
+      "pdf_page": 10,
+      "side": "right",
+      "printed_page": 19,
+      "kind": "instruction",
+      "text": "Dùng chìa khóa để bật 2 ngàm trên nắp.",
+      "mode": "columns_psm3",
+      "characters": 38,
+      "exact": true,
+      "edits": 0,
+      "matched_text": "Dùng chìa khóa để bật 2 ngàm trên nắp."
+    },
+    {
+      "pdf_page": 10,
+      "side": "right",
+      "printed_page": 19,
+      "kind": "instruction",
+      "text": "Dùng chìa khóa để bật 2 ngàm trên nắp.",
+      "mode": "columns_psm6",
+      "characters": 38,
+      "exact": true,
+      "edits": 0,
+      "matched_text": "Dùng chìa khóa để bật 2 ngàm trên nắp."
+    },
+    {
+      "pdf_page": 16,
+      "side": "left",
+      "printed_page": 30,
+      "kind": "warning",
+      "text": "Không điều chỉnh ghế lái trong khi đang lái xe, nếu không ghế có thể di chuyển đột ngột và gây mất kiểm soát, dẫn đến tai nạn.",
+      "mode": "body_psm3",
+      "characters": 126,
+      "exact": false,
+      "edits": 1,
+      "matched_text": "Không điều chỉnh ghế lái trong khi đang lái xe, nếu không ghế có thể di chuyển đột ngột va gây mất kiểm soát, dẫn đến tai nạn."
+    },
+    {
+      "pdf_page": 16,
+      "side": "left",
+      "printed_page": 30,
+      "kind": "warning",
+      "text": "Không điều chỉnh ghế lái trong khi đang lái xe, nếu không ghế có thể di chuyển đột ngột và gây mất kiểm soát, dẫn đến tai nạn.",
+      "mode": "columns_psm3",
+      "characters": 126,
+      "exact": false,
+      "edits": 3,
+      "matched_text": "hông điều chỉnh ghế lái trong khi dang lái xe, nếu không ghế có thể di chuyển đột ngột va gây mất kiểm soát, dẫn đến tai nạn."
+    },
+    {
+      "pdf_page": 16,
+      "side": "left",
+      "printed_page": 30,
+      "kind": "warning",
+      "text": "Không điều chỉnh ghế lái trong khi đang lái xe, nếu không ghế có thể di chuyển đột ngột và gây mất kiểm soát, dẫn đến tai nạn.",
+      "mode": "columns_psm6",
+      "characters": 126,
+      "exact": false,
+      "edits": 3,
+      "matched_text": "hông điều chỉnh ghế lái trong khi dang lái xe, nếu không ghế có thể di chuyển đột ngột va gây mất kiểm soát, dẫn đến tai nạn."
+    },
+    {
+      "pdf_page": 16,
+      "side": "right",
+      "printed_page": 31,
+      "kind": "instruction",
+      "text": "Kéo cần gạt và trượt ghế theo hướng mong muốn.",
+      "mode": "body_psm3",
+      "characters": 46,
+      "exact": false,
+      "edits": 1,
+      "matched_text": "Kéo cần gat và trượt ghế theo hướng mong muốn."
+    },
+    {
+      "pdf_page": 16,
+      "side": "right",
+      "printed_page": 31,
+      "kind": "instruction",
+      "text": "Kéo cần gạt và trượt ghế theo hướng mong muốn.",
+      "mode": "columns_psm3",
+      "characters": 46,
+      "exact": false,
+      "edits": 1,
+      "matched_text": "éo cần gạt và trượt ghế theo hướng mong muốn."
+    },
+    {
+      "pdf_page": 16,
+      "side": "right",
+      "printed_page": 31,
+      "kind": "instruction",
+      "text": "Kéo cần gạt và trượt ghế theo hướng mong muốn.",
+      "mode": "columns_psm6",
+      "characters": 46,
+      "exact": false,
+      "edits": 1,
+      "matched_text": "éo cần gạt và trượt ghế theo hướng mong muốn."
+    },
+    {
+      "pdf_page": 30,
+      "side": "right",
+      "printed_page": 59,
+      "kind": "warning",
+      "text": "Khi lên dốc hoặc xuống dốc, lưu ý bẻ vô lăng theo hướng của lề đường.",
+      "mode": "body_psm3",
+      "characters": 69,
+      "exact": false,
+      "edits": 1,
+      "matched_text": "hi lên dốc hoặc xuống dốc, lưu ý bẻ vô lăng theo hướng của lề đường."
+    },
+    {
+      "pdf_page": 30,
+      "side": "right",
+      "printed_page": 59,
+      "kind": "warning",
+      "text": "Khi lên dốc hoặc xuống dốc, lưu ý bẻ vô lăng theo hướng của lề đường.",
+      "mode": "columns_psm3",
+      "characters": 69,
+      "exact": false,
+      "edits": 1,
+      "matched_text": "hi lên dốc hoặc xuống dốc, lưu ý bẻ vô lăng theo hướng của lề đường."
+    },
+    {
+      "pdf_page": 30,
+      "side": "right",
+      "printed_page": 59,
+      "kind": "warning",
+      "text": "Khi lên dốc hoặc xuống dốc, lưu ý bẻ vô lăng theo hướng của lề đường.",
+      "mode": "columns_psm6",
+      "characters": 69,
+      "exact": false,
+      "edits": 1,
+      "matched_text": "hi lên dốc hoặc xuống dốc, lưu ý bẻ vô lăng theo hướng của lề đường."
+    },
+    {
+      "pdf_page": 30,
+      "side": "right",
+      "printed_page": 59,
+      "kind": "instruction",
+      "text": "Nếu xe giảm tốc xuống dưới 3km/h, phanh tay được kích hoạt.",
+      "mode": "body_psm3",
+      "characters": 59,
+      "exact": true,
+      "edits": 0,
+      "matched_text": "Nếu xe giảm tốc xuống dưới 3km/h, phanh tay được kích hoạt."
+    },
+    {
+      "pdf_page": 30,
+      "side": "right",
+      "printed_page": 59,
+      "kind": "instruction",
+      "text": "Nếu xe giảm tốc xuống dưới 3km/h, phanh tay được kích hoạt.",
+      "mode": "columns_psm3",
+      "characters": 59,
+      "exact": true,
+      "edits": 0,
+      "matched_text": "Nếu xe giảm tốc xuống dưới 3km/h, phanh tay được kích hoạt."
+    },
+    {
+      "pdf_page": 30,
+      "side": "right",
+      "printed_page": 59,
+      "kind": "instruction",
+      "text": "Nếu xe giảm tốc xuống dưới 3km/h, phanh tay được kích hoạt.",
+      "mode": "columns_psm6",
+      "characters": 59,
+      "exact": true,
+      "edits": 0,
+      "matched_text": "Nếu xe giảm tốc xuống dưới 3km/h, phanh tay được kích hoạt."
+    },
+    {
+      "pdf_page": 50,
+      "side": "left",
+      "printed_page": 98,
+      "kind": "warning",
+      "text": "Kiểm tra tình hình giao thông xung quanh xe bằng mắt thường.",
+      "mode": "body_psm3",
+      "characters": 60,
+      "exact": false,
+      "edits": 1,
+      "matched_text": "iểm tra tình hình giao thông xung quanh xe bằng mắt thường."
+    },
+    {
+      "pdf_page": 50,
+      "side": "left",
+      "printed_page": 98,
+      "kind": "warning",
+      "text": "Kiểm tra tình hình giao thông xung quanh xe bằng mắt thường.",
+      "mode": "columns_psm3",
+      "characters": 60,
+      "exact": false,
+      "edits": 1,
+      "matched_text": "iểm tra tình hình giao thông xung quanh xe bằng mắt thường."
+    },
+    {
+      "pdf_page": 50,
+      "side": "left",
+      "printed_page": 98,
+      "kind": "warning",
+      "text": "Kiểm tra tình hình giao thông xung quanh xe bằng mắt thường.",
+      "mode": "columns_psm6",
+      "characters": 60,
+      "exact": false,
+      "edits": 1,
+      "matched_text": "iểm tra tình hình giao thông xung quanh xe bằng mắt thường."
+    },
+    {
+      "pdf_page": 50,
+      "side": "left",
+      "printed_page": 98,
+      "kind": "instruction",
+      "text": "Hệ thống sẽ tự động tắt màn hình quan sát phía sau khi tiến xe nếu khoảng cách đến vật cản phía sau trên 50 m, hoặc tốc độ vượt quá 15 km/h.",
+      "mode": "body_psm3",
+      "characters": 140,
+      "exact": false,
+      "edits": 1,
+      "matched_text": "Hệ thống sẽ tự động tắt màn hình quan sát phía sau khi tiến xe nếu khoảng cách đến vật cản phía sau trên 5O m, hoặc tốc độ vượt quá 15 km/h."
+    },
+    {
+      "pdf_page": 50,
+      "side": "left",
+      "printed_page": 98,
+      "kind": "instruction",
+      "text": "Hệ thống sẽ tự động tắt màn hình quan sát phía sau khi tiến xe nếu khoảng cách đến vật cản phía sau trên 50 m, hoặc tốc độ vượt quá 15 km/h.",
+      "mode": "columns_psm3",
+      "characters": 140,
+      "exact": false,
+      "edits": 1,
+      "matched_text": "Hệ thống sẽ tự động tắt màn hình quan sát phía sau khi tiến xe nếu khoảng cách đến vật cản phía sau trên 5O m, hoặc tốc độ vượt quá 15 km/h."
+    },
+    {
+      "pdf_page": 50,
+      "side": "left",
+      "printed_page": 98,
+      "kind": "instruction",
+      "text": "Hệ thống sẽ tự động tắt màn hình quan sát phía sau khi tiến xe nếu khoảng cách đến vật cản phía sau trên 50 m, hoặc tốc độ vượt quá 15 km/h.",
+      "mode": "columns_psm6",
+      "characters": 140,
+      "exact": false,
+      "edits": 1,
+      "matched_text": "Hệ thống sẽ tự động tắt màn hình quan sát phía sau khi tiến xe nếu khoảng cách đến vật cản phía sau trên 5O m, hoặc tốc độ vượt quá 15 km/h."
+    },
+    {
+      "pdf_page": 70,
+      "side": "right",
+      "printed_page": 139,
+      "kind": "warning",
+      "text": "Không đổ đầy tràn bình, nếu không nhiên liệu có thể tràn ra ngoài, gây nguy hiểm cho môi trường và làm hỏng xe.",
+      "mode": "body_psm3",
+      "characters": 111,
+      "exact": false,
+      "edits": 4,
+      "matched_text": "hông đổ day tràn bình, nếu không nhiên liệu có thể tràn ra ngoài, gây nguy hiểm cho môi trường va làm hỏng xe."
+    },
+    {
+      "pdf_page": 70,
+      "side": "right",
+      "printed_page": 139,
+      "kind": "warning",
+      "text": "Không đổ đầy tràn bình, nếu không nhiên liệu có thể tràn ra ngoài, gây nguy hiểm cho môi trường và làm hỏng xe.",
+      "mode": "columns_psm3",
+      "characters": 111,
+      "exact": false,
+      "edits": 1,
+      "matched_text": "Không đổ đầy tràn bình, nếu không nhiên liệu có thể tràn ra ngoài, gây nguy hiểm cho môi trường va làm hỏng xe."
+    },
+    {
+      "pdf_page": 70,
+      "side": "right",
+      "printed_page": 139,
+      "kind": "warning",
+      "text": "Không đổ đầy tràn bình, nếu không nhiên liệu có thể tràn ra ngoài, gây nguy hiểm cho môi trường và làm hỏng xe.",
+      "mode": "columns_psm6",
+      "characters": 111,
+      "exact": false,
+      "edits": 1,
+      "matched_text": "Không đổ đầy tràn bình, nếu không nhiên liệu có thể tràn ra ngoài, gây nguy hiểm cho môi trường va làm hỏng xe."
+    },
+    {
+      "pdf_page": 70,
+      "side": "right",
+      "printed_page": 139,
+      "kind": "instruction",
+      "text": "Đậy nắp nhiên liệu và xoay theo chiều kim đồng hồ cho đến khi nghe rõ tiếng cách.",
+      "mode": "body_psm3",
+      "characters": 81,
+      "exact": false,
+      "edits": 2,
+      "matched_text": "y nắp nhiên liệu và xoay theo chiều kim đồng hồ cho đến khi nghe rõ tiếng cách."
+    },
+    {
+      "pdf_page": 70,
+      "side": "right",
+      "printed_page": 139,
+      "kind": "instruction",
+      "text": "Đậy nắp nhiên liệu và xoay theo chiều kim đồng hồ cho đến khi nghe rõ tiếng cách.",
+      "mode": "columns_psm3",
+      "characters": 81,
+      "exact": true,
+      "edits": 0,
+      "matched_text": "Đậy nắp nhiên liệu và xoay theo chiều kim đồng hồ cho đến khi nghe rõ tiếng cách."
+    },
+    {
+      "pdf_page": 70,
+      "side": "right",
+      "printed_page": 139,
+      "kind": "instruction",
+      "text": "Đậy nắp nhiên liệu và xoay theo chiều kim đồng hồ cho đến khi nghe rõ tiếng cách.",
+      "mode": "columns_psm6",
+      "characters": 81,
+      "exact": true,
+      "edits": 0,
+      "matched_text": "Đậy nắp nhiên liệu và xoay theo chiều kim đồng hồ cho đến khi nghe rõ tiếng cách."
+    }
+  ],
+  "limitations": [
+    "Development sample; assistant transcription without independent review",
+    "Minimum substring edit distance does not measure full-page completeness or hallucinations",
+    "Fixed crop is specific to this Lux A2.0 two-column layout",
+    "50 m misread as 5O m; not accepted for unattended corpus publication"
+  ]
+}

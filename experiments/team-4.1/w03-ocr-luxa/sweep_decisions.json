@@ -1,0 +1,899 @@
+{
+  "source_sha256": "efa0d5f4629810fc376571c66e45ae6357e0f8ab4f58997344cae2182439487d",
+  "scope": "64 strong indicator crops from all 108 pages; not character-level review",
+  "decisions": [
+    {
+      "id": 1,
+      "pdf_page": 4,
+      "bbox_pdf_points": [
+        726.4398059082031,
+        174.12283981323245,
+        820.5198059082031,
+        192.36283981323243
+      ],
+      "old": "LUX A2.0",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 2,
+      "pdf_page": 6,
+      "bbox_pdf_points": [
+        279.65477661132815,
+        82.68283981323242,
+        349.2547766113281,
+        93.72283981323243
+      ],
+      "old": "bên ngoài >T.58",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "bên ngoài →T.38"
+    },
+    {
+      "id": 3,
+      "pdf_page": 6,
+      "bbox_pdf_points": [
+        307.73477661132813,
+        199.80283981323242,
+        352.1347766113281,
+        212.28283981323244
+      ],
+      "old": "pha 2T.81",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "pha →T.81"
+    },
+    {
+      "id": 4,
+      "pdf_page": 6,
+      "bbox_pdf_points": [
+        830.359805908203,
+        187.56283981323244,
+        936.1998059082032,
+        200.28283981323244
+      ],
+      "old": "Rửa kính chắn gió >T.65",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "Rửa kính chắn gió →T.63"
+    },
+    {
+      "id": 5,
+      "pdf_page": 7,
+      "bbox_pdf_points": [
+        608.3598059082032,
+        106.92283981323241,
+        635.9598059082032,
+        118.68283981323242
+      ],
+      "old": ">T.55",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "→T.53"
+    },
+    {
+      "id": 6,
+      "pdf_page": 7,
+      "bbox_pdf_points": [
+        558.6798059082031,
+        273.0028398132324,
+        689.4798059082032,
+        286.2028398132324
+      ],
+      "old": "Hộp đựng găng tay T.118",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 7,
+      "pdf_page": 8,
+      "bbox_pdf_points": [
+        726.4398059082031,
+        174.12283981323245,
+        820.5198059082031,
+        192.36283981323243
+      ],
+      "old": "LUX A2.0",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 8,
+      "pdf_page": 10,
+      "bbox_pdf_points": [
+        259.0147766113281,
+        315.7228398132324,
+        473.8147766113281,
+        326.7628398132324
+      ],
+      "old": "Nhấn nút (1) ở mat sau điều khiển từ xa. Nhấn nút",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "Nhấn nút (1) ở mặt sau điều khiển từ xa. Nhấn nút"
+    },
+    {
+      "id": 9,
+      "pdf_page": 10,
+      "bbox_pdf_points": [
+        781.1598059082031,
+        221.16283981323244,
+        996.6798059082031,
+        234.36283981323243
+      ],
+      "old": "Bạn cũng có thé cài dat cách mở khóa xe. 2T.196",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "Bạn cũng có thể cài đặt cách mở khóa xe. →T.196"
+    },
+    {
+      "id": 10,
+      "pdf_page": 14,
+      "bbox_pdf_points": [
+        266.6947766113281,
+        277.0828398132324,
+        401.8147766113281,
+        288.6028398132324
+      ],
+      "old": "» M3 xe bằng điều khiển từ xa.",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "» Mở xe bằng điều khiển từ xa."
+    },
+    {
+      "id": 11,
+      "pdf_page": 14,
+      "bbox_pdf_points": [
+        799.1598059082031,
+        47.88283981323242,
+        973.3998059082031,
+        60.362839813232426
+      ],
+      "old": "Mở dễ dàng bằng điều khiển từ xa. →T.19",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 12,
+      "pdf_page": 16,
+      "bbox_pdf_points": [
+        41.81477661132813,
+        210.84283981323244,
+        145.9747766113281,
+        222.84283981323244
+      ],
+      "old": "» Dây đai an toàn2T.54",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "» Dây đai an toàn →T.34"
+    },
+    {
+      "id": 13,
+      "pdf_page": 16,
+      "bbox_pdf_points": [
+        41.81477661132813,
+        223.08283981323243,
+        113.81477661132813,
+        234.12283981323245
+      ],
+      "old": "» Tựa đầu>T.55",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "» Tựa đầu →T.35"
+    },
+    {
+      "id": 14,
+      "pdf_page": 16,
+      "bbox_pdf_points": [
+        42.53477661132813,
+        234.60283981323244,
+        109.25477661132813,
+        245.88283981323244
+      ],
+      "old": "» Túi khí»T.85",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "» Túi khí →T.83"
+    },
+    {
+      "id": 15,
+      "pdf_page": 27,
+      "bbox_pdf_points": [
+        258.53477661132814,
+        170.76283981323243,
+        473.3347766113281,
+        184.44283981323244
+      ],
+      "old": "Khi khóa ở vị trí 1, có thể mở cửa sau từ bên trong",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 16,
+      "pdf_page": 32,
+      "bbox_pdf_points": [
+        791.9598059082032,
+        293.1628398132324,
+        996.9198059082031,
+        306.6028398132324
+      ],
+      "old": "khoảng 3 giây cho đến khi cần gạt nước nằm ở",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 17,
+      "pdf_page": 33,
+      "bbox_pdf_points": [
+        556.2798059082031,
+        187.32283981323243,
+        772.0398059082031,
+        199.80283981323242
+      ],
+      "old": "Khi tắt khóa điện, 2T.55, xe tự động cài cần số",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "Khi tắt khóa điện, →T.53, xe tự động cài cần số"
+    },
+    {
+      "id": 18,
+      "pdf_page": 36,
+      "bbox_pdf_points": [
+        781.6398059082031,
+        65.16283981323242,
+        923.9598059082032,
+        77.16283981323242
+      ],
+      "old": "khác. Gợi ý nạp nhiên liệu. 2T.158",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "khác. Gợi ý nạp nhiên liệu. →T.138"
+    },
+    {
+      "id": 19,
+      "pdf_page": 36,
+      "bbox_pdf_points": [
+        556.2798059082031,
+        246.36283981323243,
+        624.9198059082031,
+        258.1228398132324
+      ],
+      "old": "5. A\\ “Kiểm tra”",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "3. [Biểu tượng cảnh báo trong PDF] “Kiểm tra”"
+    },
+    {
+      "id": 20,
+      "pdf_page": 37,
+      "bbox_pdf_points": [
+        293.5747766113281,
+        210.60283981323244,
+        474.7747766113281,
+        222.84283981323244
+      ],
+      "old": "được còn lại (2T.72), nếu không sẽ không",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "được còn lại (→T.72), nếu không sẽ không"
+    },
+    {
+      "id": 21,
+      "pdf_page": 39,
+      "bbox_pdf_points": [
+        556.7598059082031,
+        36.122839813232424,
+        606.6798059082031,
+        47.64283981323243
+      ],
+      "old": "1 “Cài đặt”",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "1. “Cài đặt”"
+    },
+    {
+      "id": 22,
+      "pdf_page": 40,
+      "bbox_pdf_points": [
+        258.29477661132813,
+        292.2028398132324,
+        357.1747766113281,
+        308.04283981323243
+      ],
+      "old": "Vị trí công tắc: 0,20, 20",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "Vị trí công tắc: 0, [hai ký hiệu đèn — xem ảnh PDF]"
+    },
+    {
+      "id": 23,
+      "pdf_page": 44,
+      "bbox_pdf_points": [
+        555.7998059082031,
+        72.12283981323242,
+        772.0398059082031,
+        84.84283981323243
+      ],
+      "old": "Nếu áp suất lốp ở cả 4 lốp vẫn đúng, màn hình",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 24,
+      "pdf_page": 47,
+      "bbox_pdf_points": [
+        799.3998059082031,
+        218.04283981323243,
+        921.0798059082031,
+        229.80283981323242
+      ],
+      "old": "góc sau xe ở khoảng 70 cm.",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 25,
+      "pdf_page": 49,
+      "bbox_pdf_points": [
+        259.2547766113281,
+        311.6428398132324,
+        442.1347766113281,
+        321.9628398132324
+      ],
+      "old": "Camera sau 2T.97Camera toàn cảnh »T.98",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "Camera sau →T.97; Camera toàn cảnh →T.98"
+    },
+    {
+      "id": 26,
+      "pdf_page": 51,
+      "bbox_pdf_points": [
+        35.09477661132813,
+        94.20283981323243,
+        249.17477661132813,
+        104.76283981323242
+      ],
+      "old": "cạnh xe ở tốc độ trên 15 km/h. Hệ thống báo liệu có",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 27,
+      "pdf_page": 51,
+      "bbox_pdf_points": [
+        797.7198059082032,
+        71.88283981323242,
+        996.6798059082031,
+        84.36283981323243
+      ],
+      "old": "Nếu vô lăng bẻ lái với góc lớn hơn 120 độ ở mọi",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 28,
+      "pdf_page": 55,
+      "bbox_pdf_points": [
+        34.614776611328125,
+        257.6428398132324,
+        249.4147766113281,
+        269.16283981323244
+      ],
+      "old": "dưới (“1”) và thân trên (“2”) cho bên lái và bên khách.",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 29,
+      "pdf_page": 55,
+      "bbox_pdf_points": [
+        258.53477661132814,
+        300.1228398132324,
+        321.41477661132814,
+        313.3228398132324
+      ],
+      "old": "“CAO\" (=52°C).",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "“CAO” (=32°C)."
+    },
+    {
+      "id": 30,
+      "pdf_page": 57,
+      "bbox_pdf_points": [
+        258.77477661132815,
+        250.20283981323243,
+        459.41477661132814,
+        263.16283981323244
+      ],
+      "old": "6 cắm không được vượt quá 140 W ở mức 12V.",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "ổ cắm không được vượt quá 140 W ở mức 12 V."
+    },
+    {
+      "id": 31,
+      "pdf_page": 57,
+      "bbox_pdf_points": [
+        780.1998059082031,
+        132.36283981323243,
+        960.4398059082032,
+        144.84283981323242
+      ],
+      "old": "_ . Chân cắm 5V DC chỉ có chức năng sac.",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "1. Chân cắm 5V DC chỉ có chức năng sạc."
+    },
+    {
+      "id": 32,
+      "pdf_page": 58,
+      "bbox_pdf_points": [
+        33.894776611328126,
+        52.442839813232425,
+        163.9747766113281,
+        65.64283981323243
+      ],
+      "old": "10 cắm x 230 V (tối đa 150 W).",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "1 Ổ cắm x 230 V (tối đa 150 W)."
+    },
+    {
+      "id": 33,
+      "pdf_page": 58,
+      "bbox_pdf_points": [
+        781.6398059082031,
+        141.96283981323242,
+        996.6798059082031,
+        153.00283981323244
+      ],
+      "old": "2. Cài chốt ở đầu dây đai an toàn vào móc cố định",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 34,
+      "pdf_page": 64,
+      "bbox_pdf_points": [
+        258.0547766113281,
+        112.44283981323242,
+        459.8947766113281,
+        124.68283981323242
+      ],
+      "old": "Lái xe ở tốc độ vừa phải trong 300 km đầu tiên.",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 35,
+      "pdf_page": 66,
+      "bbox_pdf_points": [
+        567.7998059082031,
+        133.08283981323243,
+        669.7998059082031,
+        144.12283981323242
+      ],
+      "old": "lý đã được tính ở Bước 4.",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 36,
+      "pdf_page": 70,
+      "bbox_pdf_points": [
+        68.45477661132813,
+        186.36283981323243,
+        249.65477661132812,
+        198.84283981323244
+      ],
+      "old": "được còn lại (2T.72), nếu không sẽ không",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "được còn lại (→T.72), nếu không sẽ không"
+    },
+    {
+      "id": 37,
+      "pdf_page": 72,
+      "bbox_pdf_points": [
+        258.53477661132814,
+        47.88283981323242,
+        474.0547766113281,
+        60.60283981323242
+      ],
+      "old": "Bảng áp suất lốp >T.145, bao gồm tất cả các chỉ",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "Bảng áp suất lốp →T.143, bao gồm tất cả các chỉ"
+    },
+    {
+      "id": 38,
+      "pdf_page": 72,
+      "bbox_pdf_points": [
+        832.7598059082031,
+        122.52283981323242,
+        845.2398059082032,
+        132.60283981323244
+      ],
+      "old": "251261",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "covered_by_source_transcribed_part"
+    },
+    {
+      "id": 39,
+      "pdf_page": 72,
+      "bbox_pdf_points": [
+        781.6398059082031,
+        197.88283981323244,
+        886.9998059082031,
+        209.88283981323244
+      ],
+      "old": "245: chiều rộng 16p, mm",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "covered_by_source_transcribed_part"
+    },
+    {
+      "id": 40,
+      "pdf_page": 73,
+      "bbox_pdf_points": [
+        34.37477661132813,
+        160.92283981323243,
+        162.77477661132812,
+        171.96283981323242
+      ],
+      "old": "Mã số DOT: DOT xxxx xxx 0419",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 41,
+      "pdf_page": 75,
+      "bbox_pdf_points": [
+        33.894776611328126,
+        84.12283981323242,
+        235.73477661132813,
+        96.36283981323243
+      ],
+      "old": "Lái xe ở tốc độ vừa phải trong 300 km đầu tiên.",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 42,
+      "pdf_page": 77,
+      "bbox_pdf_points": [
+        781.8798059082031,
+        48.60283981323242,
+        936.6798059082031,
+        60.60283981323242
+      ],
+      "old": "trong vòng 200 km tiếp theo 2T.154",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "trong vòng 200 km tiếp theo →T.154"
+    },
+    {
+      "id": 43,
+      "pdf_page": 78,
+      "bbox_pdf_points": [
+        781.1598059082031,
+        118.92283981323241,
+        991.8798059082031,
+        131.40283981323242
+      ],
+      "old": "LLOI] 5W-30 tại nhà máy. VinFast khuyên dùng dầu",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "LL01 5W-30 tại nhà máy. VinFast khuyên dùng dầu"
+    },
+    {
+      "id": 44,
+      "pdf_page": 78,
+      "bbox_pdf_points": [
+        781.3998059082031,
+        131.16283981323244,
+        997.1598059082031,
+        143.40283981323242
+      ],
+      "old": "Castrol Edge professional LLO15W-30 khi bảo dưỡng.",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "Castrol Edge professional LL01 5W-30 khi bảo dưỡng."
+    },
+    {
+      "id": 45,
+      "pdf_page": 78,
+      "bbox_pdf_points": [
+        782.1198059082031,
+        267.0028398132324,
+        996.1998059082032,
+        277.5628398132324
+      ],
+      "old": "8.000 km hoặc 1 năm tùy điều kiện nào đến trước.",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 46,
+      "pdf_page": 83,
+      "bbox_pdf_points": [
+        259.4947766113281,
+        71.16283981323242,
+        419.09477661132814,
+        82.44283981323242
+      ],
+      "old": "Tuân thủ hướng dẫn đèn LED 2T.162.",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "Tuân thủ hướng dẫn đèn LED →T.162."
+    },
+    {
+      "id": 47,
+      "pdf_page": 83,
+      "bbox_pdf_points": [
+        259.0147766113281,
+        197.16283981323244,
+        419.3347766113281,
+        209.40283981323245
+      ],
+      "old": "Tuân thủ hướng dẫn đèn LED >T1162.",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "Tuân thủ hướng dẫn đèn LED →T.162."
+    },
+    {
+      "id": 48,
+      "pdf_page": 84,
+      "bbox_pdf_points": [
+        556.5198059082031,
+        177.96283981323242,
+        645.7998059082031,
+        189.72283981323244
+      ],
+      "old": ". Keo vá lốp 450 ml",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "5. Keo vá lốp 450 ml"
+    },
+    {
+      "id": 49,
+      "pdf_page": 84,
+      "bbox_pdf_points": [
+        556.9998059082031,
+        242.28283981323244,
+        723.7998059082031,
+        253.56283981323244
+      ],
+      "old": "1 Tuân thủ hướng dẫn an toàn >T.165.",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "1. Tuân thủ hướng dẫn an toàn →T.165."
+    },
+    {
+      "id": 50,
+      "pdf_page": 84,
+      "bbox_pdf_points": [
+        556.7598059082031,
+        282.3628398132324,
+        760.5198059082031,
+        294.1228398132324
+      ],
+      "old": "1 Đặt kích xe ở vi tri điểm nâng gần bánh nhất",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "1. Đặt kích xe ở vị trí điểm nâng gần bánh nhất"
+    },
+    {
+      "id": 51,
+      "pdf_page": 85,
+      "bbox_pdf_points": [
+        44.45477661132813,
+        142.68283981323242,
+        71.81477661132813,
+        152.76283981323243
+      ],
+      "old": ">1I.86",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "→T.86"
+    },
+    {
+      "id": 52,
+      "pdf_page": 85,
+      "bbox_pdf_points": [
+        780.4398059082031,
+        166.20283981323243,
+        995.7198059082032,
+        178.44283981323244
+      ],
+      "old": "bơm với ồ điện 12V trên xe. Nhấn nút khởi động",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "covered_by_source_transcribed_part"
+    },
+    {
+      "id": 53,
+      "pdf_page": 87,
+      "bbox_pdf_points": [
+        556.7598059082031,
+        84.36283981323243,
+        763.3998059082031,
+        96.12283981323242
+      ],
+      "old": "3. Tắt bất kỳ hệ thống/thiết bị tiêu thụ điện ở cả",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 54,
+      "pdf_page": 92,
+      "bbox_pdf_points": [
+        34.13477661132813,
+        172.44283981323244,
+        249.65477661132812,
+        184.92283981323243
+      ],
+      "old": "sử dụng xe quá 3 tháng. Thông tin chỉ tiết có ở nhà",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 55,
+      "pdf_page": 92,
+      "bbox_pdf_points": [
+        726.4398059082031,
+        174.12283981323245,
+        820.5198059082031,
+        192.36283981323243
+      ],
+      "old": "LUX A2.0",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 56,
+      "pdf_page": 95,
+      "bbox_pdf_points": [
+        50.69477661132812,
+        78.12283981323242,
+        146.93477661132812,
+        88.92283981323243
+      ],
+      "old": "LUX A2.0 / S5B1ALRVN*",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 57,
+      "pdf_page": 95,
+      "bbox_pdf_points": [
+        726.4398059082031,
+        174.12283981323245,
+        820.5198059082031,
+        192.36283981323243
+      ],
+      "old": "LUX A2.0",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 58,
+      "pdf_page": 98,
+      "bbox_pdf_points": [
+        34.37477661132813,
+        200.28283981323244,
+        249.89477661132813,
+        213.48283981323243
+      ],
+      "old": "định dạng 24 giờ nếu muốn hiền thị thời gian ở",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 59,
+      "pdf_page": 100,
+      "bbox_pdf_points": [
+        781.8798059082031,
+        114.12283981323242,
+        996.6798059082031,
+        125.16283981323242
+      ],
+      "old": "87.5, 3, 4, 5 ở giữa. 2 đài phát đầu tiên 97.5 và 87.5",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 60,
+      "pdf_page": 100,
+      "bbox_pdf_points": [
+        780.9198059082031,
+        241.80283981323242,
+        996.1998059082032,
+        254.04283981323243
+      ],
+      "old": "Lưu đài phát ở nơi không dùng đến (3, 4, 5 trên hình)",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 61,
+      "pdf_page": 101,
+      "bbox_pdf_points": [
+        33.17477661132813,
+        37.802839813232424,
+        163.73477661132813,
+        51.24283981323242
+      ],
+      "old": "Nút 5 sẽ chuyển thành 975.",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "Nút 3 sẽ chuyển thành 97.5."
+    },
+    {
+      "id": 62,
+      "pdf_page": 101,
+      "bbox_pdf_points": [
+        34.13477661132813,
+        239.64283981323243,
+        61.73477661132813,
+        250.92283981323243
+      ],
+      "old": ">T115",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "corrected",
+      "new": "→T.113"
+    },
+    {
+      "id": 63,
+      "pdf_page": 104,
+      "bbox_pdf_points": [
+        34.37477661132813,
+        53.162839813232424,
+        233.33477661132812,
+        64.92283981323243
+      ],
+      "old": "5 liên kết nhanh được lưu ở dạng tiêu chuẩn:",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    },
+    {
+      "id": 64,
+      "pdf_page": 106,
+      "bbox_pdf_points": [
+        552.4398059082031,
+        35.162839813232424,
+        688.5198059082031,
+        48.84283981323242
+      ],
+      "old": "Ổ cắm 230V và 5V ở ghế sau",
+      "source_review": "visual_crop_from_original_pdf",
+      "status": "retained_after_source_check",
+      "reason": "Ảnh nguồn xác nhận bản đang chọn; engine đối chứng nhầm ký tự/ở với số hoặc đọc sai logo/mã."
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "oil-value",
+    "side": "right",
+    "bbox": [
+      1265,
+      221,
+      1990,
+      263
+    ],
+    "expected": "5",
+    "label": "Dung tích dầu động cơ bao gồm bộ lọc",
+    "pdf_page": 94,
+    "printed_page": 187,
+    "review": "assistant visual transcription; not independently reviewed"
+  },
+  {
+    "id": "oil-unit",
+    "side": "right",
+    "bbox": [
+      912,
+      221,
+      1253,
+      263
+    ],
+    "expected": "[L]",
+    "label": "Đơn vị dung tích dầu",
+    "pdf_page": 94,
+    "printed_page": 187,
+    "review": "assistant visual transcription; not independently reviewed"
+  },
+  {
+    "id": "fuel-value",
+    "side": "right",
+    "bbox": [
+      1265,
+      274,
+      1990,
+      314
+    ],
+    "expected": "70 + 3%",
+    "label": "Dung tích thùng nhiên liệu",
+    "pdf_page": 94,
+    "printed_page": 187,
+    "review": "assistant visual transcription; not independently reviewed"
+  },
+  {
+    "id": "rim-basic",
+    "side": "right",
+    "bbox": [
+      630,
+      686,
+      1104,
+      733
+    ],
+    "expected": "8JX18“",
+    "label": "Vành trước: cột dữ liệu thứ nhất",
+    "pdf_page": 94,
+    "printed_page": 187,
+    "review": "assistant visual transcription; not independently reviewed"
+  },
+  {
+    "id": "tyre-basic",
+    "side": "right",
+    "bbox": [
+      630,
+      745,
+      1104,
+      790
+    ],
+    "expected": "245/45 R18 100V / T",
+    "label": "Lốp: cột dữ liệu thứ nhất",
+    "pdf_page": 94,
+    "printed_page": 187,
+    "review": "assistant visual transcription; not independently reviewed"
+  },
+  {
+    "id": "offset-basic",
+    "side": "right",
+    "bbox": [
+      630,
+      804,
+      1104,
+      850
+    ],
+    "expected": "30",
+    "label": "Offset: cột dữ liệu thứ nhất",
+    "pdf_page": 94,
+    "printed_page": 187,
+    "review": "assistant visual transcription; not independently reviewed"
+  },
+  {
+    "id": "offset-middle",
+    "side": "right",
+    "bbox": [
+      1120,
+      804,
+      1547,
+      850
+    ],
+    "expected": "33",
+    "label": "Offset: cột dữ liệu thứ hai",
+    "pdf_page": 94,
+    "printed_page": 187,
+    "review": "assistant visual transcription; not independently reviewed"
+  },
+  {
+    "id": "offset-last",
+    "side": "right",
+    "bbox": [
+      1563,
+      804,
+      1990,
+      850
+    ],
+    "expected": "44",
+    "label": "Offset: cột dữ liệu thứ ba",
+    "pdf_page": 94,
+    "printed_page": 187,
+    "review": "assistant visual transcription; not independently reviewed"
+  },
+  {
+    "id": "mass-unit",
+    "side": "left",
+    "bbox": [
+      890,
+      934,
+      1227,
+      973
+    ],
+    "expected": "[kg]",
+    "label": "Đơn vị khối lượng bản thân",
+    "pdf_page": 94,
+    "printed_page": 186,
+    "review": "assistant visual transcription; not independently reviewed"
+  },
+  {
+    "id": "mass-value",
+    "side": "left",
+    "bbox": [
+      1243,
+      934,
+      1965,
+      973
+    ],
+    "expected": "1.795",
+    "label": "Khối lượng bản thân",
+    "pdf_page": 94,
+    "printed_page": 186,
+    "review": "assistant visual transcription; not independently reviewed"
+  },
+  {
+    "id": "wheelbase",
+    "side": "left",
+    "bbox": [
+      1243,
+      1238,
+      1965,
+      1277
+    ],
+    "expected": "2.968",
+    "label": "Chiều dài cơ sở [mm]",
+    "pdf_page": 94,
+    "printed_page": 186,
+    "review": "assistant visual transcription; not independently reviewed"
+  },
+  {
+    "id": "clearance",
+    "side": "left",
+    "bbox": [
+      1243,
+      1288,
+      1965,
+      1327
+    ],
+    "expected": "150",
+    "label": "Khoảng sáng gầm xe [mm]",
+    "pdf_page": 94,
+    "printed_page": 186,
+    "review": "assistant visual transcription; not independently reviewed"
+  }
+]

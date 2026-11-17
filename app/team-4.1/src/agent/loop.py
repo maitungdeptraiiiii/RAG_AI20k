@@ -204,6 +204,8 @@ class AgentResult(BaseModel):
     figures_requested: list[dict[str, str]] = Field(default_factory=list)
     # Từng bước theo AGENT-TOOLS §5: llm, tool, search câu hỏi gốc, ảnh gửi kèm, post_check
     trace: list[dict[str, Any]] = Field(default_factory=list)
+    tool_outputs: list[dict[str, Any]] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
 
 
 def run_agent(
@@ -236,6 +238,7 @@ def run_agent(
     start = time.perf_counter()
     deadline = start + config.total_timeout_s
     trace: list[dict[str, Any]] = []
+    tool_outputs: list[dict[str, Any]] = []
     branch, policy_message = policy(question)
     trace.append({"type": "policy", "branch": branch, "i": 0})
     if branch == "outside":
@@ -413,6 +416,27 @@ def run_agent(
                     result, latency_ms = search.result(
                         timeout=max(deadline - time.perf_counter(), 0)
                     )
+                    if (
+                        isinstance(result, ToolResult)
+                        and result.status == "ok"
+                        and plan.name
+                        in {
+                            "get_vehicle_info",
+                            "estimate_on_road_cost",
+                            "estimate_installment",
+                            "filter_vehicles",
+                        }
+                        and len(tool_outputs) < 4
+                    ):
+                        tool_outputs.append(
+                            {
+                                "tool": plan.name,
+                                "call_id": call_id,
+                                "arguments": plan.arguments,
+                                "result": result.result,
+                                "warnings": result.warnings,
+                            }
+                        )
                     content = _record_table(
                         plan, result, latency_ms, evidence, markers, steps, trace
                     )
@@ -525,6 +549,7 @@ def run_agent(
         figures_offered=catalog.offered(),
         figures_requested=[r.model_dump() for r in final.figures] if final else [],
         trace=trace,
+        tool_outputs=tool_outputs,
     )
 
 

@@ -138,6 +138,7 @@ class LocationCardOut(_Schema):
 
 
 class AgentChatResponse(Answer):
+    trace_id: str
     session_id: str
     request_id: str
     stop_reason: str
@@ -150,6 +151,8 @@ class AgentChatResponse(Answer):
     needs_user_location: bool = False  # Tool cần vị trí: giao diện hiện nút chia sẻ vị trí
     user_location_accuracy_m: float | None = None  # Sai số vị trí đã dùng cho thẻ (nếu có)
     steps: list[dict] = Field(default_factory=list)
+    tool_outputs: list[dict] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
     trace: list[dict] = Field(default_factory=list)  # Chỉ trả khi ?debug=true
 
 

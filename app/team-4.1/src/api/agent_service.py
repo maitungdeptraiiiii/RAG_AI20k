@@ -110,6 +110,7 @@ def to_response(
     debug: bool,
     images: list[VehicleImageOut] = (),
     tool_ctx=None,
+    trace_id: str = "",
 ) -> AgentChatResponse:
     cards, needs_location, accuracy = [], False, None
     if tool_ctx is not None:
@@ -120,6 +121,7 @@ def to_response(
                 accuracy = tool_ctx.user_location_accuracy_m
     return AgentChatResponse(
         **result.answer.model_dump(),
+        trace_id=trace_id,
         session_id=req.session_id,
         request_id=req.request_id,
         stop_reason=result.stop_reason,
@@ -146,6 +148,8 @@ def to_response(
         needs_user_location=needs_location,
         user_location_accuracy_m=accuracy,
         steps=[s.model_dump(exclude_defaults=True) for s in result.steps],
+        tool_outputs=result.tool_outputs if result.answer.behavior == "answer" else [],
+        warnings=result.warnings,
         trace=result.trace if debug else [],
     )
 
@@ -186,6 +190,7 @@ class AgentChatService:
             return self._figures
 
     def answer(self, req: AgentChatRequest, *, debug: bool = False) -> AgentChatResponse:
+        trace_id = str(uuid4())
         if self._llm is None:
             self._llm = make_llm(self._settings)
         config = load_agent_config(self._settings.config_path)
@@ -199,6 +204,8 @@ class AgentChatService:
             documents = self._live.documents
             question = mask_text(req.question)
             tool_ctx = self._tool_context(req, question)
+            if tool_ctx is not None:
+                tool_ctx.trace_id = trace_id
             # Mask PII trước khi câu hỏi và lịch sử đi vào LLM, trace và câu trả lời (như /chat)
             result = run_agent(
                 question,
@@ -222,8 +229,10 @@ class AgentChatService:
             error = e
             raise
         finally:
-            self._save_trace(req, version, started, result, error)
-        return to_response(req, result, debug=debug, images=images, tool_ctx=tool_ctx)
+            self._save_trace(req, version, started, result, error, trace_id)
+        return to_response(
+            req, result, debug=debug, images=images, tool_ctx=tool_ctx, trace_id=trace_id
+        )
 
     def _images_for(self, result: AgentResult, tool_ctx) -> list[VehicleImageOut]:
         """Ảnh theo nguồn bảng được trích (màu, ngoại/nội thất); lỗi DB thì bỏ ảnh, giữ trả lời."""
@@ -274,7 +283,7 @@ class AgentChatService:
             ctx.user_location_accuracy_m = req.user_location.accuracy_m
         return ctx
 
-    def _save_trace(self, req, version, started, result, error) -> None:
+    def _save_trace(self, req, version, started, result, error, trace_id: str) -> None:
         """Ghi trace cả khi lỗi; lỗi ghi trace chỉ log, không làm hỏng câu trả lời."""
         payload = {
             "endpoint": "/agent/chat",
@@ -301,7 +310,7 @@ class AgentChatService:
             # Chỉ tên lỗi: message của provider có thể chứa input/credential
             payload.update(status="error", error=type(error).__name__)
         try:
-            self._record_trace(str(uuid4()), payload)
+            self._record_trace(trace_id, payload)
         except Exception:
             logger.exception("không ghi được trace /agent/chat %s", req.request_id)
 

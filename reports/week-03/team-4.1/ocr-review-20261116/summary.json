@@ -1,0 +1,34 @@
+{
+  "books": [
+    {
+      "doc_id": "fadil-2019-caec6dfd",
+      "version": "review-v5",
+      "pages": 214,
+      "pages_with_issues": 112,
+      "source_sha256": "e7ac8170742df7a1ec48d9d1c8721d0ec631da25502d747f46b64ae52d569b94",
+      "changes": 141,
+      "column_repair_pages": 36,
+      "pending_issues": 255,
+      "resolved_issues": 11,
+      "source_corrections": 17
+    },
+    {
+      "doc_id": "lux-sa2-0-2019-459e41a8",
+      "version": "review-v4",
+      "pages": 218,
+      "pages_with_issues": 59,
+      "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+      "changes": 265,
+      "column_repair_pages": 0,
+      "pending_issues": 120,
+      "resolved_issues": 16,
+      "source_corrections": 16
+    }
+  ],
+  "pages_total": 432,
+  "visual_crop_decisions": 35,
+  "raw_hash_audits": "passed for both complete bundles",
+  "review_links_and_source_identity": "verified all 432 pages",
+  "independent_approval": "pending",
+  "lux_a": "Previous review-ready retained; not rescanned in this run."
+}

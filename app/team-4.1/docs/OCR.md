@@ -130,3 +130,35 @@ Tên file local phải khớp CLI. SHA thực tế và phiên bản package đư
 config.json để audit; không dựa riêng vào tên model. Đây là PP-OCR thường,
 không phải PaddleOCR-VL. Luồng tiếp theo là review dữ liệu và bàn giao theo contract
 Nhóm 1; CLI này chưa tự tạo Document/chunk hay kích hoạt snapshot.
+
+## Quét chất lượng sau OCR
+
+Chạy trên bundle đã hoàn tất; không cần chạy lại model OCR:
+
+```bash
+python -m scripts.review_ocr --source <PDF> --bundle <RAW_OUTPUT> \
+  --output <NEW_REVIEW_OUTPUT> --corrections <SOURCE_CHECKED_JSON>
+```
+
+`--corrections` là tùy chọn, dùng đúng schema và SHA ở trên. Mỗi phiên bản code,
+helper hoặc corrections mới cần thư mục output mới. Bản gốc không bị ghi đè.
+Script tìm lại đường chia ba cột mảnh cạnh khung cảnh báo, đối chiếu số với lớp
+chữ PDF tại cùng vị trí (từ chối ứng viên mâu thuẫn), rồi xuất từng trang và queue
+nghi vấn. Không chọn số từ PP-OCR chỉ vì hai engine khác nhau.
+
+`page.json` phân biệt `changes`, `resolved_issues` do correction nguồn và `issues`
+chưa xử lý. `manifest.json` đếm trang được quét, không chứng nhận độ chính xác.
+`visual_review=not_claimed_by_script`: không suy diễn đã xem ảnh từ việc script
+chạy qua trang. Bảng so sánh hai engine cũng có thể bỏ sót lỗi cả hai cùng đọc sai,
+lỗi tiếng Việt, ký hiệu trong hình, ô bảng và đơn vị. Trang không có issue vẫn cần
+review trước khi lấy dữ kiện. Ảnh PDF và text từng trang nằm trong `READY.md`.
+
+Đợt 2026-11-16: xem báo cáo `reports/week-03/team-4.1/ocr-review-20261116/`
+ở gốc repository; corrections lưu trong Git, bundle ảnh/text giữ tại local.
+
+Với đầu trang Fadil bị lẫn vào nội dung ba cột, thêm `--separate-running-head`.
+Tùy chọn mặc định tắt; chỉ tách khi lớp chữ PDF có đúng một số trang ở mép
+ngoài phía trên. Số trang và nhãn cùng hàng được giữ trong `running_head`
+của `page.json` và dòng `[Đầu trang nguồn: ...]` trong text. Không suy số trang
+từ thứ tự PDF; bỏ qua số giữa trang, cuối trang hoặc hai số trang mâu thuẫn.
+Đây là chỉnh thứ tự đọc tự động, vẫn cần đối chiếu ảnh nguồn từng trang.

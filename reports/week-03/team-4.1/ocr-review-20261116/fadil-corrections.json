@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "doc_id": "fadil-2019-caec6dfd",
+  "source_sha256": "e7ac8170742df7a1ec48d9d1c8721d0ec631da25502d747f46b64ae52d569b94",
+  "replacements": [
+    {
+      "pdf_page": 41,
+      "old": "CÁNH BÁO",
+      "new": "CẢNH BÁO",
+      "expected_count": 1,
+      "reason": "Đối chiếu ảnh PDF 41 (trang in 39), nhãn cảnh báo và nội dung ghế sau."
+    },
+    {
+      "pdf_page": 41,
+      "old": "CHÚ\n",
+      "new": "CHÚ Ý\n",
+      "expected_count": 1,
+      "reason": "Đối chiếu ảnh PDF 41 (trang in 39), nhãn cảnh báo và nội dung ghế sau."
+    },
+    {
+      "pdf_page": 41,
+      "old": "tấm điệm",
+      "new": "tấm đệm",
+      "expected_count": 1,
+      "reason": "Đối chiếu ảnh PDF 41 (trang in 39), nhãn cảnh báo và nội dung ghế sau."
+    },
+    {
+      "pdf_page": 41,
+      "old": "ket trong",
+      "new": "kẹt trong",
+      "expected_count": 1,
+      "reason": "Đối chiếu ảnh PDF 41 (trang in 39), nhãn cảnh báo và nội dung ghế sau."
+    },
+    {
+      "pdf_page": 41,
+      "old": "Luu y",
+      "new": "Lưu ý",
+      "expected_count": 1,
+      "reason": "Đối chiếu ảnh PDF 41 (trang in 39), nhãn cảnh báo và nội dung ghế sau."
+    },
+    {
+      "pdf_page": 41,
+      "old": "trước Khi lái",
+      "new": "trước khi lái",
+      "expected_count": 1,
+      "reason": "Đối chiếu ảnh PDF 41 (trang in 39), nhãn cảnh báo và nội dung ghế sau."
+    },
+    {
+      "pdf_page": 6,
+      "old": ". Sách Hướng dẫn sử dụng này",
+      "new": "• Sách Hướng dẫn sử dụng này",
+      "expected_count": 1,
+      "reason": "Ảnh crop nguồn ID 4, source-crop-decisions.json; PDF 6."
+    },
+    {
+      "pdf_page": 8,
+      "old": "20. Cần mở nắp capô*T.]56.",
+      "new": "20. Cần mở nắp capô → T.156.",
+      "expected_count": 1,
+      "reason": "Ảnh crop nguồn ID 5, source-crop-decisions.json; PDF 8."
+    },
+    {
+      "pdf_page": 8,
+      "old": "gió 3745.",
+      "new": "gió T.45.",
+      "expected_count": 1,
+      "reason": "Ảnh crop nguồn ID 6, source-crop-decisions.json; PDF 8."
+    },
+    {
+      "pdf_page": 8,
+      "old": "khách *T.769.",
+      "new": "khách T.169.",
+      "expected_count": 1,
+      "reason": "Ảnh crop nguồn ID 7, source-crop-decisions.json; PDF 8."
+    },
+    {
+      "pdf_page": 8,
+      "old": "25. Công tắc đèn 3 T.68.",
+      "new": "23. Công tắc đèn 3 T.68.",
+      "expected_count": 1,
+      "reason": "Ảnh crop nguồn ID 9, source-crop-decisions.json; PDF 8."
+    },
+    {
+      "pdf_page": 8,
+      "old": ">T.e8.",
+      "new": "T.68.",
+      "expected_count": 1,
+      "reason": "Ảnh crop nguồn ID 10, source-crop-decisions.json; PDF 8."
+    },
+    {
+      "pdf_page": 8,
+      "old": "Đèn đỗ xe >T.7O.",
+      "new": "Đèn đỗ xe T.70.",
+      "expected_count": 1,
+      "reason": "Ảnh crop nguồn ID 11, source-crop-decisions.json; PDF 8."
+    },
+    {
+      "pdf_page": 8,
+      "old": "Đèn bang tap lô 2770.",
+      "new": "Đèn bảng táp lô → T.70.",
+      "expected_count": 1,
+      "reason": "Ảnh crop nguồn ID 12, source-crop-decisions.json; PDF 8."
+    },
+    {
+      "pdf_page": 9,
+      "old": "Hệ thống khóa trung tâm.......1O",
+      "new": "Hệ thống khóa trung tâm.......10",
+      "expected_count": 1,
+      "reason": "Ảnh crop nguồn ID 13, source-crop-decisions.json; PDF 9."
+    },
+    {
+      "pdf_page": 10,
+      "old": ". Bấm V",
+      "new": "• Bấm V",
+      "expected_count": 1,
+      "reason": "Ảnh crop nguồn ID 17, source-crop-decisions.json; PDF 10."
+    },
+    {
+      "pdf_page": 10,
+      "old": "Hệ thống khóa trung têm>T11O.",
+      "new": "Hệ thống khóa trung tâm → T.10.",
+      "expected_count": 1,
+      "reason": "Ảnh crop nguồn ID 18, source-crop-decisions.json; PDF 10."
+    }
+  ]
+}

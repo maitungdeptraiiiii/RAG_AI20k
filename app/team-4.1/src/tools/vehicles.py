@@ -131,9 +131,19 @@ def pick_line(
 
 
 def spec_items(rows: list[dict], version_key: str | None) -> list[dict]:
-    """Gom thông số theo (thuộc tính, biến thể, chu trình). Dòng cấp phiên bản thay dòng cấp mẫu
-    chỉ ở đúng thuộc tính/biến thể/chu trình đó; giá trị khác nhau thì giữ cả hai làm conflict."""
-    rows = [r for r in rows if r["version_key"] in (None, version_key)]
+    """Gom thông số theo (thuộc tính, biến thể, chu trình, phiên bản).
+
+    Hỏi một phiên bản: dòng của phiên bản đó + dòng cấp mẫu không gắn biến thể; dòng cấp mẫu
+    có biến thể (vd. pin SDI chưa có trong bảng giá) thuộc cấu hình khác nên bỏ. Dòng cấp phiên
+    bản thay dòng cấp mẫu ở đúng thuộc tính/biến thể/chu trình. Hỏi cả mẫu: giữ mọi dòng, mỗi
+    nhóm ghi `version_key`. Giá trị khác nhau trong một nhóm giữ cả hai làm conflict."""
+    if version_key:
+        rows = [
+            r
+            for r in rows
+            if r["version_key"] == version_key
+            or (r["version_key"] is None and r["variant"] is None)
+        ]
     specific = {
         (r["attribute"], r["variant"], r["test_cycle"])
         for r in rows
@@ -147,9 +157,12 @@ def spec_items(rows: list[dict], version_key: str | None) -> list[dict]:
     ]
     grouped: dict[tuple, list[dict]] = {}
     for row in rows:
-        grouped.setdefault((row["attribute"], row["variant"], row["test_cycle"]), []).append(row)
+        key = (row["attribute"], row["variant"], row["test_cycle"], row["version_key"])
+        grouped.setdefault(key, []).append(row)
     out = []
-    for (attribute, variant, cycle), values in sorted(grouped.items(), key=lambda x: str(x[0])):
+    for (attribute, variant, cycle, key), values in sorted(
+        grouped.items(), key=lambda x: str(x[0])
+    ):
         distinct = {
             json.dumps([r["value_num"], r["value_text"], r["value_list"], r["unit"]], default=str)
             for r in values
@@ -159,7 +172,8 @@ def spec_items(rows: list[dict], version_key: str | None) -> list[dict]:
                 "attribute": attribute,
                 "variant": variant,
                 "test_cycle": cycle,
-                "level": "version" if values[0]["version_key"] else "model",
+                "level": "version" if key else "model",
+                "version_key": key,
                 "unit": values[0]["unit"],
                 "values": [
                     r["value_num"]

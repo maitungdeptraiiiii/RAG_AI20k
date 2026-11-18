@@ -73,7 +73,6 @@ class VehicleInfoInput(StrictModel):
     attributes: list[str] = Field(
         default_factory=list, max_length=30, description="Thuộc tính thông số khi include có specs"
     )
-    as_of: date | None = Field(default=None, description="Ngày tra giá/ưu đãi; mặc định hôm nay")
     date_context: DateContext = DateContext()
 
 
@@ -85,7 +84,6 @@ class FilterVehiclesInput(StrictModel):
     range_km_min: int | None = Field(
         default=None, ge=1, description="Quãng đường mỗi lần sạc tối thiểu (km)"
     )
-    as_of: date | None = Field(default=None, description="Ngày tra giá; mặc định hôm nay")
 
 
 class PurchaseVehicle(StrictModel):
@@ -103,7 +101,6 @@ class PurchaseVehicle(StrictModel):
         description="Nhóm màu: basic (cơ bản) hoặc advanced (nâng cao, có phụ phí). Không rõ "
         "thì bỏ trống; tool trả need_info kèm phụ phí để hỏi lại",
     )
-    as_of: date | None = Field(default=None, description="Ngày tính; mặc định hôm nay")
     date_context: DateContext = DateContext()
     policy_choice_ref: str | None = Field(
         default=None, description="ref của mức giá người dùng chọn khi tool trả nhiều lựa chọn"

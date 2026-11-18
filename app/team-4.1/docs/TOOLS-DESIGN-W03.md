@@ -106,7 +106,7 @@ Hàm thuần nhận dòng đã truy vấn, nên test được bằng fixture, kh
 | `include` | list của `prices` / `colors` / `promotions` / `features` / `specs`; mặc định `["prices"]` | Nhóm thông tin cần lấy; chỉ truy vấn nhóm được yêu cầu |
 | `sections` | list của `exterior` / `interior` / `safety` / `performance` / `overview` | Dùng khi có `features`. Mặc định 4 mục đầu; đời xe chỉ có `overview` thì trả `overview` kèm cảnh báo |
 | `attributes` | list[str], tùy chọn | Dùng khi có `specs` |
-| `as_of`, `date_context` | như hiện tại | Ngày tra giá và ưu đãi |
+| `date_context` | như hiện tại | Ngày khách nêu (đặt cọc, hoá đơn…). Ngày tra giá và ưu đãi luôn là hôm nay, do server đặt |
 
 **Xác định từng xe** (hàm thuần, theo quyết định 2):
 1. Không xác định được mẫu xe → `need_info`, `missing_fields: ["vehicles[i].model"]`, kèm danh sách mẫu.
@@ -153,7 +153,6 @@ Hàm thuần nhận dòng đã truy vấn, nên test được bằng fixture, kh
 | `group` | Nhóm xe (SUV, MPV…), tùy chọn |
 | `budget_min_vnd`, `budget_max_vnd` | Khoảng giá niêm yết, tùy chọn |
 | `seats_min`, `range_km_min` | Cần bảng `specs`; **hiện bảng rỗng** nên tool trả `unsupported_criteria` và cảnh báo, không lọc sai |
-| `as_of` | Ngày tra giá |
 
 - **SQL:** giá niêm yết thấp nhất đang hiệu lực theo từng mẫu + đời (`MIN(list_price_vnd) GROUP BY model, line_key`),
   lọc khoảng giá ngay trong SQL; nhóm xe lấy từ catalog của snapshot.
@@ -168,7 +167,7 @@ Hàm thuần nhận dòng đã truy vấn, nên test được bằng fixture, kh
 | `model`, `line?`, `version` | Thiếu `version` thì `need_info` kèm danh sách phiên bản và giá (quyết định 2 áp dụng cho đời xe) |
 | `province` | **Bắt buộc**; thiếu thì `need_info`. Chuẩn hóa phía server (mục 1.5) |
 | `color_group` | `basic` / `advanced`. Thiếu thì `need_info` kèm hai nhóm và phụ phí (quyết định 8). Đời xe không có màu nâng cao thì không cần hỏi |
-| `as_of`, `date_context` | Như hiện tại |
+| `date_context` | Như hiện tại; ngày tính luôn là hôm nay, do server đặt |
 
 - **Bỏ tham số `vehicle_class`** (khách không biết khái niệm này). Server suy ra từ nhóm xe trong catalog;
   nếu `fee_rules` có nhiều loại khớp thì `need_info` kèm lựa chọn có mô tả dễ hiểu.
@@ -274,3 +273,8 @@ dùng geocoding ngoài.
 | MCP dùng `mcp.server.lowlevel.Server` (cùng gói `mcp==1.12.4`) | Đưa nguyên JSON schema của input model lên MCP, giữ một nguồn schema |
 | `scripts/run_tool.py` bỏ nhánh đọc `vehicles.yaml`; `search_docs` dựng qua `build_real` | Không còn đọc YAML trên đường gọi tool |
 | `FakeToolRuntime` (USE_FAKES) đọc `vehicles.yaml` **một lần khi khởi tạo** | Chỉ ở chế độ fake |
+| `filter_vehicles` lọc `seats_min`/`range_km_min` theo phiên bản bằng `version_specs` (dòng cấp mẫu áp cho mọi phiên bản, dòng của phiên bản được ưu tiên), rồi `cheapest_prices(version_keys=…)` | Một mẫu đạt nếu có ít nhất một phiên bản đạt; tên thuộc tính giả định là `seats` và `range_km`. Thuộc tính chưa có dòng `specs` nào thì vẫn trả `unsupported_criteria`, không lọc |
+| Quãng đường được so theo một chu trình duy nhất: chu trình có nhiều mẫu nhất | Ngưỡng của người dùng không gắn chu trình. Mẫu chỉ có chu trình khác thì nằm trong `unknown_specs` |
+| Kiểm tra con số (FEATURES-PLAN T2) cấu hình ở `agent.number_check` thay vì mục `number_check` cấp gốc | `AgentConfig` đọc mục `agent`, nên không cần thêm loader riêng |
+| Số người dùng nêu (câu hỏi, lịch sử) và đối số tool được tính là nguồn hợp lệ khi kiểm tra con số | Ví dụ "trả trước 30%, 5 năm" do người dùng nêu ra, không phải LLM bịa |
+| Bỏ tham số `as_of` khỏi `get_vehicle_info`, `filter_vehicles`, `estimate_on_road_cost`, `estimate_installment` (2026-11-17); ngày tra lấy từ `ToolContext.as_of` (hôm nay) | LLM không biết ngày hiện tại nên tự điền ngày cũ (vd. `2025-02-14`), tool tra giá tại ngày đó và trả `no_data` (trace `a53d56f5`) |

@@ -20,7 +20,7 @@ import json
 import logging
 import time
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass
@@ -29,6 +29,8 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from src.agent.number_check import check as check_numbers
+from src.agent.number_check import evidence_numbers
 from src.agent.policy import policy
 from src.agent.vehicles import detect_models
 from src.core.config import AgentConfig
@@ -36,7 +38,7 @@ from src.core.errors import LLMError
 from src.domain.citations import Answer, Behavior, Usage
 from src.domain.documents import DocType, RetrievedChunk, SearchFilter
 from src.domain.figures import STEP_CAPTION, Figure
-from src.domain.ports import Retriever
+from src.domain.ports import Retriever, ToolCall
 from src.domain.tools import ToolContext, ToolError, ToolResult, ToolSource
 from src.generation.citation import parse_answer
 from src.generation.llm.openai_compat import OpenAICompatibleLLM
@@ -69,6 +71,19 @@ TABLE_TOOLS = (
 )
 MODEL_TOOLS = {"get_vehicle_info", "estimate_on_road_cost", "estimate_installment"}
 SAFETY_TOOLS = {"find_location"}  # Nhánh safety: chỉ tìm tài liệu và xưởng/cứu hộ
+# Nhãn tiến trình cho /agent/chat/stream
+_TOOL_LABELS = {
+    "search_docs": "Đang tìm trong tài liệu",
+    "get_vehicle_info": "Đang tra thông tin xe",
+    "filter_vehicles": "Đang lọc xe theo nhu cầu",
+    "estimate_on_road_cost": "Đang tính chi phí lăn bánh",
+    "estimate_installment": "Đang tính trả góp",
+    "find_location": "Đang tìm địa điểm",
+}
+_NUMBER_REPAIR_NOTE = (
+    "Các con số sau không có trong bằng chứng hay kết quả tool: {}. Sửa đúng những số này theo "
+    "bằng chứng (không tự tính) hoặc bỏ chúng, giữ nguyên phần còn lại, rồi gọi lại final_answer."
+)
 _FINAL_NOTE = (
     "Đã hết lượt tìm kiếm. Gọi final_answer ngay từ bằng chứng đã có, nêu rõ phần còn thiếu; "
     "không có bằng chứng thì behavior = abstain."
@@ -223,6 +238,7 @@ def run_agent(
     image_dir: Path | None = None,
     table_tools: ToolRegistry | None = None,
     tool_ctx: ToolContext | None = None,
+    on_event: Callable[[dict[str, Any]], None] | None = None,
 ) -> AgentResult:
     """Chạy loop cho một câu hỏi. `history`: các lượt trước `{role, content}` đã mask.
     `vehicle_names`: model → tên và alias (vehicles.yaml), để nhận diện xe trong lời người dùng.
@@ -236,9 +252,11 @@ def run_agent(
     cho LLM dạng thông báo để nó sửa.
     """
     start = time.perf_counter()
+    emit = on_event or (lambda event: None)
     deadline = start + config.total_timeout_s
     trace: list[dict[str, Any]] = []
     tool_outputs: list[dict[str, Any]] = []
+    tool_values: list[dict[str, Any]] = []  # Đối số + kết quả mọi tool bảng: nguồn số cho T2
     branch, policy_message = policy(question)
     trace.append({"type": "policy", "branch": branch, "i": 0})
     if branch == "outside":
@@ -295,6 +313,7 @@ def run_agent(
     tool_calls = input_tokens = output_tokens = llm_calls = 0
     text, served_model, stop_reason = None, llm.model, "final"
     final: FinalAnswer | None = None
+    final_call: ToolCall | None = None
     pool = ThreadPoolExecutor(max_workers=max(config.max_tool_calls, 1) + 1)
     # Tìm bằng nguyên câu hỏi song song với lượt LLM đầu (không cần chờ LLM): giữ được từ ngữ
     # và đơn vị mà query viết lại có thể bỏ mất. Kết quả gộp vào lần search_docs đầu tiên.
@@ -319,11 +338,13 @@ def run_agent(
                 messages.append({"role": "user", "content": _FINAL_NOTE})
                 stop_reason = "budget" if over_budget else "max_steps"
             llm_start = time.perf_counter()
+            emit({"type": "status", "status": "llm", "label": "Đang phân tích câu hỏi"})
             try:
                 turn = llm.chat(
                     messages,
                     tools=tools,
                     tool_choice=_FORCE_FINAL if forced else "auto",
+                    max_tokens=config.max_output_tokens,
                     timeout=remaining,
                 )
             except LLMError:
@@ -392,6 +413,15 @@ def run_agent(
                         _timed_search, retriever, plan.query, config.top_k, plan.filters
                     )
                 planned.append((call.id, plan, search))
+                if search is not None:  # Chỉ tên tool, không gửi đối số (có thể chứa PII)
+                    emit(
+                        {
+                            "type": "status",
+                            "status": "tool",
+                            "tool": plan.name,
+                            "label": _TOOL_LABELS.get(plan.name, "Đang tra cứu dữ liệu"),
+                        }
+                    )
             for call_id, plan, search in planned:
                 if search is None:
                     if plan.name != "final_answer":
@@ -416,6 +446,9 @@ def run_agent(
                     result, latency_ms = search.result(
                         timeout=max(deadline - time.perf_counter(), 0)
                     )
+                    emit({"type": "status", "status": "tool_done", "tool": plan.name})
+                    if isinstance(result, ToolResult):
+                        tool_values.append({"arguments": plan.arguments, "result": result.result})
                     if (
                         isinstance(result, ToolResult)
                         and result.status == "ok"
@@ -435,6 +468,19 @@ def run_agent(
                                 "arguments": plan.arguments,
                                 "result": result.result,
                                 "warnings": result.warnings,
+                                # Map nguồn rút gọn: dòng LLM không trích vẫn có link trên UI
+                                "sources": {
+                                    s.ref: s.model_dump(
+                                        mode="json",
+                                        include={
+                                            "title",
+                                            "source_uri",
+                                            "effective_date",
+                                            "valid_to",
+                                        },
+                                    )
+                                    for s in result.sources
+                                },
                             }
                         )
                     content = _record_table(
@@ -443,6 +489,7 @@ def run_agent(
                     messages.append({"role": "tool", "tool_call_id": call_id, "content": content})
                     continue
                 hits, latency_ms = search.result(timeout=max(deadline - time.perf_counter(), 0))
+                emit({"type": "status", "status": "tool_done", "tool": plan.name})
                 numbered = _number(hits, evidence, markers)
                 trace.append(
                     {
@@ -502,6 +549,81 @@ def run_agent(
         # Lần tìm câu hỏi gốc chưa dùng (vd. LLM hỏi lại ngay) không cần chờ
         pool.shutdown(wait=False, cancel_futures=True)
 
+    number_pool = None
+    if final and final.behavior != "clarify" and config.number_check.enabled:
+        emit({"type": "status", "status": "check", "label": "Đang đối chiếu số liệu với nguồn"})
+        # Số người dùng nêu (trả trước 30%, 5 năm…) cũng là nguồn hợp lệ
+        number_pool = evidence_numbers(evidence, [question, turns, tool_values])
+        unmatched = check_numbers(final.answer, number_pool)
+        first, repairs = [n.raw for n in unmatched], 0
+        while (
+            unmatched
+            and final_call is not None
+            and repairs < config.number_check.max_repairs
+            and time.perf_counter() < deadline
+            and input_tokens + output_tokens < config.max_total_tokens
+        ):
+            repairs += 1
+            messages += [
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [
+                        {
+                            "id": final_call.id,
+                            "type": "function",
+                            "function": {"name": "final_answer", "arguments": final_call.arguments},
+                        }
+                    ],
+                },
+                {
+                    "role": "tool",
+                    "tool_call_id": final_call.id,
+                    "content": _NUMBER_REPAIR_NOTE.format(", ".join(n.raw for n in unmatched)),
+                },
+            ]
+            llm_start = time.perf_counter()
+            try:
+                turn = llm.chat(
+                    messages,
+                    tools=tools,
+                    tool_choice=_FORCE_FINAL,
+                    max_tokens=config.max_output_tokens,
+                    timeout=deadline - time.perf_counter(),
+                )
+            except LLMError:
+                break  # Giữ câu trả lời đã có, chỉ gắn cảnh báo
+            llm_calls += 1
+            input_tokens += turn.input_tokens
+            output_tokens += turn.output_tokens
+            trace.append(
+                {
+                    "type": "llm",
+                    "forced": True,
+                    "repair": "number_check",
+                    "input_tokens": turn.input_tokens,
+                    "output_tokens": turn.output_tokens,
+                    "latency_ms": _ms(llm_start),
+                    "text": turn.text,
+                    "tool_calls": [{"name": c.name, "args": c.arguments} for c in turn.tool_calls],
+                }
+            )
+            final_call = next((c for c in turn.tool_calls if c.name == "final_answer"), None)
+            try:
+                repaired = FinalAnswer.model_validate_json(final_call.arguments)
+            except (AttributeError, ValidationError):
+                break
+            served_model, final = turn.model, repaired
+            unmatched = check_numbers(final.answer, number_pool)
+        trace.append(
+            {
+                "type": "number_check",
+                "unmatched": first,
+                "repairs": repairs,
+                "remaining": [n.raw for n in unmatched],
+                "repaired": bool(first) and not unmatched,
+            }
+        )
     # parse_answer tự chuyển answer không có citation hợp lệ thành abstain (post-check)
     if final:
         behavior, answer, citations = parse_answer(
@@ -515,6 +637,12 @@ def run_agent(
         logger.warning("agent dừng không có kết quả sau %d lượt LLM", llm_calls)
         behavior, answer, citations, stop_reason = "abstain", NO_FINAL_ANSWER, [], "no_final"
     cited_figures = catalog.resolve(final.figures) if final and behavior == "answer" else []
+    warnings: list[str] = []
+    if number_pool is not None and behavior != "clarify":
+        unmatched = check_numbers(answer, number_pool)
+        if unmatched:
+            shown = ", ".join(n.raw for n in unmatched[:8])
+            warnings.append(f"Một số con số chưa đối chiếu được với nguồn: {shown}")
     if cited_figures:
         refs = "; ".join(f"số {f.callout} trên hình {f.label}" for f in cited_figures)
         answer = f"{answer}\n\nXem {refs}."
@@ -550,6 +678,7 @@ def run_agent(
         figures_requested=[r.model_dump() for r in final.figures] if final else [],
         trace=trace,
         tool_outputs=tool_outputs,
+        warnings=warnings,
     )
 
 

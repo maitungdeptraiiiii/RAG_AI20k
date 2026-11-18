@@ -156,6 +156,12 @@ class AgentChatResponse(Answer):
     trace: list[dict] = Field(default_factory=list)  # Chỉ trả khi ?debug=true
 
 
+class FeedbackRequest(_Schema):
+    trace_id: str = Field(min_length=1, max_length=100)
+    rating: Literal[-1, 1]
+    comment: str | None = Field(default=None, max_length=1000)
+
+
 class ToolCallRequest(_Schema):
     arguments: dict = Field(default_factory=dict)
     question: str = Field(default="", max_length=2000)

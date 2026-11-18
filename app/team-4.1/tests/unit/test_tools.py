@@ -105,6 +105,64 @@ def test_filter_vehicles_by_group_and_budget_and_missing_snapshot_is_no_data():
     assert call("filter_vehicles", {"group": "unknown"}).missing_fields == ["group"]
 
 
+def _spec_fixture():
+    """VF 9 Eco (100tr) dùng quãng đường cấp mẫu 500 km; VF 9 Plus (120tr) có dòng riêng 450 km;
+    VF 3 có giá nhưng chưa có thông số."""
+    ctx = context()
+    facts = ctx.dataset.facts
+    facts["vehicle_versions"] += [
+        row("version", model="VF 9", version_key="vf9-plus", version_name="VF 9 Plus", aliases=[]),
+        row("version", model="VF 3", version_key="vf3-base", version_name="VF 3", aliases=[]),
+    ]
+    for version, price in (("vf9-plus", 120_000_000), ("vf3-base", 50_000_000)):
+        facts["prices"].append(
+            dict(
+                facts["prices"][0],
+                row_id=f"price-{version}",
+                version_key=version,
+                list_price_vnd=price,
+            )
+        )
+    facts["specs"].append(
+        dict(
+            facts["specs"][0],
+            row_id="spec-plus",
+            version_key="vf9-plus",
+            value_num=Decimal("450"),
+            raw_value="450",
+        )
+    )
+    return ctx
+
+
+def test_filter_vehicles_by_range_uses_version_rows_and_reports_cycle_and_unknown():
+    ctx = _spec_fixture()
+    result = call("filter_vehicles", {"range_km_min": 480}, ctx)
+    (vf9,) = result.result["vehicles"]
+    assert (vf9["version_name"], vf9["matching_versions"]) == ("VF 9 Eco", ["VF 9 Eco"])
+    assert vf9["specs"] == {"range_km": Decimal("500")}
+    assert "quãng đường so theo chu trình WLTP" in result.result["assumptions"]
+    assert result.result["unknown_specs"] == ["VF 3"]  # Không loại im lặng
+    assert any("VF 3" in w for w in result.warnings)
+    assert any(s.ref.startswith("table:specs/") for s in result.sources)
+    # Cả hai phiên bản đạt 400: lấy giá thấp nhất, ghi đủ phiên bản đạt
+    (vf9,) = call("filter_vehicles", {"range_km_min": 400}, ctx).result["vehicles"]
+    assert vf9["matching_versions"] == ["VF 9 Eco", "VF 9 Plus"]
+    assert vf9["from_price_vnd"] == 100_000_000
+
+
+def test_filter_vehicles_model_with_data_below_limit_is_excluded_not_unknown():
+    result = call("filter_vehicles", {"range_km_min": 600}, _spec_fixture())
+    assert result.status == "no_data"
+    assert result.result["unknown_specs"] == ["VF 3"]
+
+
+def test_filter_vehicles_without_spec_rows_does_not_filter():
+    result = call("filter_vehicles", {"seats_min": 7, "range_km_min": 400}, _spec_fixture())
+    assert result.result["unsupported_criteria"] == ["seats_min"]
+    assert [v["model"] for v in result.result["vehicles"]] == ["VF 9"]  # range vẫn lọc
+
+
 def test_vehicle_resolves_alias_falls_back_model_spec_and_keeps_cycle():
     result = call(
         "get_vehicle_info",

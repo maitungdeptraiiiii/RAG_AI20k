@@ -121,3 +121,49 @@ def test_answer_masks_pii_in_question_and_history(monkeypatch):
     # Request lỗi vẫn có trace
     assert [t["status"] for t in traces] == ["error"]
     assert traces[0]["error"] == "RuntimeError"
+
+
+def _result(behavior="answer"):
+    return AgentResult(
+        answer=Answer(
+            question="q",
+            answer="a [1]",
+            behavior=behavior,
+            llm_model="m",
+            prompt_version="agent.v9",
+            latency_ms=1,
+        ),
+        steps=[],
+        stop_reason="final",
+        llm_calls=1,
+        tool_outputs=[{"tool": "estimate_installment", "result": {"loan_vnd": 1}}],
+        warnings=["w"],
+    )
+
+
+def test_to_response_returns_trace_id_and_tool_outputs_only_for_answer():
+    req = AgentChatRequest(question="q")
+    out = to_response(req, _result(), debug=False, trace_id="t-1")
+    assert out.trace_id == "t-1"
+    assert out.tool_outputs[0]["tool"] == "estimate_installment"
+    assert out.warnings == ["w"]
+    assert to_response(req, _result("clarify"), debug=False, trace_id="t-1").tool_outputs == []
+
+
+def test_answer_saves_trace_under_returned_trace_id(monkeypatch):
+    from src.api import agent_service
+    from src.core.config import get_settings
+
+    monkeypatch.setattr(agent_service, "run_agent", lambda question, **kw: _result())
+    traces = {}
+    svc = AgentChatService(
+        get_settings(),
+        _Live(hybrid_rrf=None),
+        lambda r: r,
+        lambda ids: [],
+        lambda tid, payload: traces.update({tid: payload}),
+    )
+    svc._llm = object()
+    out = svc.answer(AgentChatRequest(question="q"))
+    assert list(traces) == [out.trace_id]
+    assert out.tool_outputs and traces[out.trace_id]["status"] != "error"

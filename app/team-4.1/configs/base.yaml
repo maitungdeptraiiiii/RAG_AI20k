@@ -30,6 +30,10 @@ agent: # Agent loop: search_docs + tool bảng (giá, màu, ưu đãi, mô tả)
   max_history_turns: 6
   total_timeout_s: 45
   max_total_tokens: 24000
+  max_output_tokens: 2048 # Mỗi lượt LLM; thấp quá thì final_answer dài bị cắt, JSON hỏng
+  number_check: # Số trong câu trả lời phải có trong bằng chứng; sai thì cho LLM sửa, còn sai thì cảnh báo
+    enabled: true
+    max_repairs: 1
 
 tools: # Giới hạn thời gian khi chạy tool (registry; dùng cho /agent/chat và /tools)
   tool_timeout_s: 10

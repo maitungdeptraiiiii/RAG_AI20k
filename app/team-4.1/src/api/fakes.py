@@ -42,13 +42,16 @@ class FakeAgentService:
     def __init__(self, retrievers, generator):
         self.retrievers, self.generator = retrievers, generator
 
-    def answer(self, req, *, debug=False):
+    def answer(self, req, *, debug=False, on_event=None):
         from src.api.schemas import AgentChatResponse
 
+        if on_event:
+            on_event({"type": "status", "status": "tool", "tool": "search_docs"})
         hits = self.retrievers["hybrid_rrf"].search(req.question, 5, None)
         answer = self.generator.generate(req.question, hits)
         return AgentChatResponse(
             **answer.model_dump(),
+            trace_id=str(uuid.uuid4()),
             session_id=req.session_id,
             request_id=req.request_id,
             stop_reason="fake",
@@ -151,11 +154,14 @@ class InMemoryVehicleQueries:
             key=lambda r: r["attribute"],
         )
 
-    def cheapest_prices(self, snapshot_id, at, models=None, budget_min=None, budget_max=None):
+    def cheapest_prices(
+        self, snapshot_id, at, models=None, budget_min=None, budget_max=None, version_keys=None
+    ):
         versions = {
             v["version_key"]: v
             for v in self.dataset.facts.get("vehicle_versions", [])
-            if models is None or v["model"] in models
+            if (models is None or v["model"] in models)
+            and (version_keys is None or v["version_key"] in version_keys)
         }
         best = {}
         for price in self._rows(
@@ -180,6 +186,20 @@ class InMemoryVehicleQueries:
             and (budget_max is None or r["list_price_vnd"] <= budget_max)
         ]
         return sorted(rows, key=lambda r: r["list_price_vnd"])
+
+    def version_specs(self, snapshot_id, models, attributes):
+        versions = self.dataset.facts.get("vehicle_versions", [])
+        return [
+            spec | {"for_version": v["version_key"], "version_name": v["version_name"]}
+            for spec in self._rows(
+                "specs",
+                lambda r: r["model"] in models
+                and r["attribute"] in attributes
+                and r["value_num"] is not None,
+            )
+            for v in versions
+            if v["model"] == spec["model"] and spec["version_key"] in (None, v["version_key"])
+        ]
 
     def images_for_refs(self, snapshot_id, refs):
         facts = self.dataset.facts
@@ -251,6 +271,7 @@ class FakeToolRuntime:
         self.store = self
         self.review = self
         self.traces = {}
+        self.feedback = {}
         self.registry = build_registry(_FakeLive(documents, retrievers), self, self)
         path = Path(__file__).resolve().parents[4] / "data/team-4.1/manifest/vehicles.yaml"
         self.catalog, self.catalog_hash = read_catalog(path)  # Đọc một lần khi khởi tạo
@@ -297,6 +318,9 @@ class FakeToolRuntime:
         from src.core.privacy import mask_payload
 
         self.traces[trace_id] = mask_payload(payload)
+
+    def record_feedback(self, trace_id, rating, comment):
+        self.feedback[trace_id] = {"rating": rating, "comment": comment}
 
     def trace(self, trace_id):
         return self.traces.get(trace_id)

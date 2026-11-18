@@ -53,7 +53,7 @@ def price_vehicle(args, ctx) -> Priced | ToolResult:
     if isinstance(resolved, ToolResult):
         return resolved
     (vehicle,) = resolved
-    at = args.as_of or ctx.as_of
+    at = ctx.as_of
     if len(vehicle.versions) != 1:
         rows = in_scope(ctx.queries.prices(ctx.snapshot_id, list(vehicle.versions)), ctx)
         return need(
@@ -160,7 +160,7 @@ def estimate_on_road_cost(args, ctx):
     province = province_key(args.province)
     if province is None:
         return need("province")
-    at = args.as_of or ctx.as_of
+    at = ctx.as_of
     fees = in_scope(ctx.queries.fee_rules(ctx.snapshot_id, [province, "*"], at), ctx)
     classes = sorted({r["vehicle_class"] for r in fees})
     vehicle_class = args.vehicle_class or (classes[0] if len(classes) == 1 else None)

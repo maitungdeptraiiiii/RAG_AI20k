@@ -189,7 +189,9 @@ class AgentChatService:
                 self._figures_key = key
             return self._figures
 
-    def answer(self, req: AgentChatRequest, *, debug: bool = False) -> AgentChatResponse:
+    def answer(
+        self, req: AgentChatRequest, *, debug: bool = False, on_event=None
+    ) -> AgentChatResponse:
         trace_id = str(uuid4())
         if self._llm is None:
             self._llm = make_llm(self._settings)
@@ -223,6 +225,7 @@ class AgentChatService:
                 image_dir=self._image_dir,
                 table_tools=self._tools.registry if tool_ctx is not None else None,
                 tool_ctx=tool_ctx,
+                on_event=on_event,
             )
             images = self._images_for(result, tool_ctx)
         except Exception as e:

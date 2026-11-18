@@ -12,6 +12,7 @@ from sqlalchemy import (
     Index,
     Integer,
     Numeric,
+    SmallInteger,
     Table,
     Text,
     UniqueConstraint,
@@ -336,4 +337,22 @@ traces = Table(
     Column("at", DateTime(timezone=True), nullable=False),
     Column("snapshot_id", Text),
     Column("payload", JSONB, nullable=False),
+)
+
+feedback = Table(
+    "feedback",
+    metadata,
+    Column("id", Text, primary_key=True),
+    Column(
+        "trace_id",
+        Text,
+        ForeignKey("traces.trace_id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+    ),
+    Column("rating", SmallInteger, nullable=False),
+    Column("comment", Text),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    CheckConstraint("rating IN (-1, 1)"),
+    CheckConstraint("comment IS NULL OR char_length(comment) <= 1000"),
 )

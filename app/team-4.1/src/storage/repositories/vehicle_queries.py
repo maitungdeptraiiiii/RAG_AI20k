@@ -150,8 +150,10 @@ class VehicleQueries:
         models: list[str] | None = None,
         budget_min: int | None = None,
         budget_max: int | None = None,
+        version_keys: list[str] | None = None,
     ) -> list[dict]:
         """Giá niêm yết thấp nhất đang hiệu lực của từng (mẫu, đời), lọc khoảng giá trong SQL.
+        `version_keys`: chỉ xét các phiên bản này (phiên bản đạt điều kiện thông số).
 
         Chỉ xét giá `date_basis = unspecified`: giá theo ngày cọc/hóa đơn cần ngày cụ thể.
         """
@@ -161,6 +163,7 @@ class VehicleQueries:
                 v.c.model,
                 v.c.line_key,
                 v.c.line_name,
+                v.c.version_key,
                 v.c.version_name,
                 p.c.list_price_vnd,
                 p.c.vat_included,
@@ -181,6 +184,7 @@ class VehicleQueries:
                 p.c.date_basis == "unspecified",
                 *_current(p, at),
                 *([v.c.model.in_(models)] if models is not None else []),
+                *([v.c.version_key.in_(version_keys)] if version_keys is not None else []),
             )
             .distinct(v.c.model, v.c.line_key)
             .order_by(v.c.model, v.c.line_key, p.c.list_price_vnd)
@@ -268,6 +272,32 @@ class VehicleQueries:
                 .order_by(i.c.seq)
             )
         return rows
+
+    def version_specs(
+        self, snapshot_id: str, models: list[str], attributes: list[str]
+    ) -> list[dict]:
+        """Thông số số (`value_num`) theo từng phiên bản để lọc; dòng cấp mẫu (version_key NULL)
+        áp cho mọi phiên bản của mẫu. `for_version` là phiên bản được áp."""
+        s, v = tm.specs, tm.vehicle_versions
+        query = (
+            select(s, v.c.version_key.label("for_version"), v.c.version_name, *_meta_columns())
+            .join(
+                v,
+                and_(
+                    v.c.model == s.c.model,
+                    or_(s.c.version_key.is_(None), s.c.version_key == v.c.version_key),
+                ),
+            )
+            .join(tm.fact_batches, tm.fact_batches.c.batch_id == s.c.batch_id)
+            .where(
+                _in_snapshot(s, snapshot_id),
+                _in_snapshot(v, snapshot_id),
+                s.c.model.in_(models),
+                s.c.attribute.in_(attributes),
+                s.c.value_num.is_not(None),
+            )
+        )
+        return self._all(query)
 
     def image(self, snapshot_id: str, checksum: str) -> dict | None:
         """Một ảnh theo checksum, chỉ khi thuộc snapshot; để route phục vụ file."""

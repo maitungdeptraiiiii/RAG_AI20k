@@ -445,6 +445,19 @@ class ToolDataStore:
                 select(tm.traces.c.payload).where(tm.traces.c.trace_id == trace_id)
             ).scalar_one_or_none()
 
+    def record_feedback(self, trace_id: str, rating: int, comment: str | None):
+        """Mỗi trace một phản hồi: gửi lại thì ghi đè rating, comment và thời điểm (upsert).
+        `comment` đã được mask ở route."""
+        from uuid import uuid4
+
+        values = {"rating": rating, "comment": comment, "created_at": datetime.now(UTC)}
+        with self.sessions.begin() as session:
+            session.execute(
+                insert(tm.feedback)
+                .values(id=str(uuid4()), trace_id=trace_id, **values)
+                .on_conflict_do_update(index_elements=[tm.feedback.c.trace_id], set_=values)
+            )
+
     def snapshot_rows(self, session, snapshot_id: str):
         row = (
             session.execute(

@@ -154,6 +154,15 @@ class GenerationConfig(BaseModel):
     max_context_chunks: int = Field(default=5, ge=1)
 
 
+class NumberCheckConfig(BaseModel):
+    """Kiểm tra con số trong final_answer (src/agent/number_check.py)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    enabled: bool = True
+    max_repairs: int = Field(default=1, ge=0)  # Số lượt LLM sửa số chưa có nguồn
+
+
 class AgentConfig(BaseModel):
     """Mục `agent` trong configs/*.yaml (docs/design/AGENT-TOOLS.md §2.3)."""
 
@@ -168,6 +177,9 @@ class AgentConfig(BaseModel):
     total_timeout_s: float = Field(default=45, gt=0, le=120)  # Wall-clock cho cả request
     # Trần token (input + output) cả request; tới 80% thì ép final_answer
     max_total_tokens: int = Field(default=24000, ge=100)
+    # Trần token đầu ra mỗi lượt LLM: final_answer dài (bảng, nhiều mục) bị cắt thì JSON hỏng
+    max_output_tokens: int = Field(default=2048, ge=100, le=8000)
+    number_check: NumberCheckConfig = NumberCheckConfig()
 
 
 def load_agent_config(path: Path) -> AgentConfig:

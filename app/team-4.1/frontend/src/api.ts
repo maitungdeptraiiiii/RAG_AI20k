@@ -18,7 +18,10 @@ export type ChatAnswer = {
   answer: string; behavior: 'answer' | 'clarify' | 'abstain'; citations: Citation[];
   figures: Figure[]; vehicle_images?: VehicleImage[]; locations?: LocationCard[]; needs_user_location?: boolean; user_location_accuracy_m?: number | null;
   request_id: string; prompt_version: string; latency_ms: number;
+  trace_id: string; tool_outputs?: ToolOutput[]; warnings?: string[];
 };
+export type ToolSourceRef = { title: string; source_uri: string; effective_date: string | null; valid_to: string | null };
+export type ToolOutput = { tool: string; call_id: string; arguments: Record<string, unknown>; result: Record<string, any>; warnings: string[]; sources?: Record<string, ToolSourceRef> };
 export type UserLocation = { lat: number; lng: number; accuracy_m?: number };
 export type LocationKind = 'showroom' | 'workshop' | 'charging' | 'battery_swap';
 export type LocationCard = {
@@ -58,15 +61,37 @@ export const getAdminVehicles = () => request<{ snapshot_id: string; activated_a
 export const getAdminVehicle = (model: string) => request<AdminVehicleDetail>(`/admin/vehicles/${encodeURIComponent(model)}`);
 // Agent v7 (POST /agent/chat): mẫu xe chỉ lấy từ lời người dùng, nên mẫu chọn ở UI được
 // gửi như một lượt hội thoại đầu "Xe của tôi là …" (giống eval), không qua filter.
+// Giới hạn của AgentChatRequest: history tối đa 12 lượt, mỗi lượt tối đa 4000 ký tự
+const trimHistory = (turns: History[]) => turns.map(t => ({ ...t, content: t.content.slice(0, 4000) }));
 export function ask(question: string, history: History[], model: string, sessionId: string, userLocation?: UserLocation) {
   const prior = history.slice(-10);
   const turns: History[] = model
     ? [{ role: 'user', content: `Xe của tôi là ${model}.` }, { role: 'assistant', content: `Vâng, tôi sẽ trả lời theo ${model}.` }, ...prior]
     : prior;
   return request<ChatAnswer>('/agent/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-    question, history: turns.map(t => ({ ...t, content: t.content.slice(0, 4000) })), session_id: sessionId,
+    question, history: trimHistory(turns), session_id: sessionId,
     ...(userLocation ? { user_location: userLocation } : {}),
   }) });
+}
+export function sendFeedback(traceId: string, rating: -1 | 1, comment?: string) {
+  return request<{ saved: boolean }>('/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trace_id: traceId, rating, ...(comment ? { comment } : {}) }) });
+}
+export async function askStream(question: string, history: History[], sessionId: string, onStatus?: (status: string) => void, userLocation?: UserLocation) {
+  const response = await fetch('/api/v1/agent/chat/stream', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, history: trimHistory(history.slice(-10)), session_id: sessionId, ...(userLocation ? { user_location: userLocation } : {}) }) });
+  if (!response.ok || !response.body) { const body = await response.json().catch(() => null); throw new Error(body?.error?.message || `Không thể mở luồng trả lời (${response.status}).`); }
+  const reader = response.body.getReader(); const decoder = new TextDecoder(); let buffer = ''; let final: ChatAnswer | null = null;
+  while (true) {
+    const { value, done } = await reader.read(); if (done) break;
+    buffer += decoder.decode(value, { stream: true }); const chunks = buffer.split('\n\n'); buffer = chunks.pop() || '';
+    for (const chunk of chunks) {
+      const event = chunk.match(/^event: (.+)\ndata: (.+)$/s); if (!event) continue;
+      const data = JSON.parse(event[2]);
+      if (event[1] === 'status' && data.label) onStatus?.(data.label);
+      if (event[1] === 'error') throw new Error(data.message || 'Không tạo được câu trả lời.');
+      if (event[1] === 'final') final = data;
+    }
+  }
+  if (!final) throw new Error('Luồng không trả kết quả cuối.'); return final;
 }
 export function safeUrl(value: string | null): string | undefined {
   if (!value) return undefined;

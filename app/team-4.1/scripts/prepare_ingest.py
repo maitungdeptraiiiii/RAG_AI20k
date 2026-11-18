@@ -25,6 +25,7 @@ from src.domain.sources import is_vinfast_url
 from src.ingestion.export import _atomic_write
 from src.ingestion.locations import locator_provenance_path, prepare_locations, write_jsonl
 from src.ingestion.normalize import normalize_text
+from src.ingestion.ocr.reviewed import ReviewedOCRCatalog
 from src.ingestion.parsers.markdown import MarkdownParser
 from src.ingestion.parsers.om_html import OmHtmlParser
 from src.ingestion.validate import checksum_file, validate_parsed, validate_source
@@ -137,7 +138,9 @@ def rebuild_profiles(root: Path, backup: Path) -> list[dict]:
     return outcomes
 
 
-def inspect_document(entry, root: Path, group: str, parser_config) -> tuple[dict, Document | None]:
+def inspect_document(
+    entry, root: Path, group: str, parser_config, reviewed_ocr=None
+) -> tuple[dict, Document | None]:
     path = source_path(root / "raw", entry)
     official = is_vinfast_url(entry.source_uri)
     exclusions = []
@@ -195,7 +198,17 @@ def inspect_document(entry, root: Path, group: str, parser_config) -> tuple[dict
         return row, document
     try:
         validate_source(path, document)
-        if document.format == "pdf":
+        if (
+            document.format == "pdf"
+            and reviewed_ocr is not None
+            and reviewed_ocr.entry_for(document) is not None
+        ):
+            parsed = reviewed_ocr.parse(path, document)
+            row["parse_check"] = "pinned_reviewed_ocr"
+            row["median_words_per_page"] = median(len(p.text.split()) for p in parsed.pages)
+            row["ocr_independent_approval"] = "pending"
+            row["warnings"].append("reviewed_OCR_not_approved_structured_facts")
+        elif document.format == "pdf":
             # Availability probe only: do not run table detection or image/VLM extraction here.
             pages = []
             with pymupdf.open(path) as pdf:
@@ -219,6 +232,8 @@ def inspect_document(entry, root: Path, group: str, parser_config) -> tuple[dict
             row["status"] = "unsupported_document_format"
             return row, document
         row["warnings"].extend(validate_parsed(parsed))
+        if row.get("parse_check") == "pinned_reviewed_ocr":
+            row["warnings"] = list(dict.fromkeys(row["warnings"]))
         row["text_characters"] = sum(len(page.text.strip()) for page in parsed.pages)
         row["source_units"] = len(parsed.pages)
         row["empty_units"] = sum(not page.text.strip() for page in parsed.pages)
@@ -245,7 +260,9 @@ def inspect_document(entry, root: Path, group: str, parser_config) -> tuple[dict
     return row, document
 
 
-def prepare(root: Path, output: Path, config_path: Path, *, rebuild: bool = True) -> dict:
+def prepare(
+    root: Path, output: Path, config_path: Path, *, rebuild: bool = True, reviewed_ocr: bool = False
+) -> dict:
     output.mkdir(parents=True, exist_ok=True)
     now = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
     run_id = now.strftime("%Y%m%dT%H%M%S%f%z")
@@ -253,6 +270,7 @@ def prepare(root: Path, output: Path, config_path: Path, *, rebuild: bool = True
         rebuild_profiles(root, root / "processed/legacy/preparation" / run_id) if rebuild else []
     )
     parser_config = load_ingestion_config(config_path)
+    ocr_catalog = ReviewedOCRCatalog() if reviewed_ocr else None
     rows, documents, review_candidates, catalog_errors = [], [], [], []
     catalog_path = root / "manifest/vehicles.yaml"
     vehicle_catalog = read_catalog(catalog_path)[0] if catalog_path.exists() else []
@@ -275,7 +293,7 @@ def prepare(root: Path, output: Path, config_path: Path, *, rebuild: bool = True
             catalog_errors.append({"group": group, "manifest": name, "error": str(exc)})
             continue
         for entry in entries:
-            row, document = inspect_document(entry, root, group, parser_config)
+            row, document = inspect_document(entry, root, group, parser_config, ocr_catalog)
             row["manifest"] = "manifest/" + name
             if document and document.model:
                 canonical = resolve_model(document.model, vehicle_catalog)
@@ -412,6 +430,7 @@ def prepare(root: Path, output: Path, config_path: Path, *, rebuild: bool = True
                     str(root),
                     "--config",
                     str(config_path),
+                    *(["--reviewed-ocr"] if reviewed_ocr else []),
                 ],
             }
         )
@@ -606,6 +625,11 @@ def prepare(root: Path, output: Path, config_path: Path, *, rebuild: bool = True
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--reviewed-ocr",
+        action="store_true",
+        help="Use pinned Git transcripts for registered OCR PDFs (also REVIEWED_OCR=1)",
+    )
     parser.add_argument("--data-dir", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--config", type=Path)
@@ -622,7 +646,13 @@ def main(argv=None) -> int:
     config = config if config.is_absolute() else APP_DIR / config
     output = args.out or root / "processed/ingest_ready"
     output = output if output.is_absolute() else APP_DIR / output
-    report = prepare(root, output, config, rebuild=not args.no_rebuild_profiles)
+    report = prepare(
+        root,
+        output,
+        config,
+        rebuild=not args.no_rebuild_profiles,
+        reviewed_ocr=args.reviewed_ocr or settings.reviewed_ocr,
+    )
     print(f"Customer document inputs: {report['customer_documents_ready']}")
     print(f"Report: {output / 'REPORT.md'}")
     return int(

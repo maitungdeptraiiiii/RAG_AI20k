@@ -1,0 +1,114 @@
+{
+  "bundle_snapshot_id": "corpus-trial-36e7f694708a",
+  "no_vlm": true,
+  "is_quality_eval": false,
+  "not_merged_into_retrieval_snapshot": true,
+  "native_pdf_documents": 18,
+  "figure_regions": 201,
+  "structural_caption_chunks": 52,
+  "documents": [
+    {
+      "doc_id": "vinfast-president-2020-manual-vi",
+      "figure_regions": 163,
+      "structural_caption_chunks": 52
+    },
+    {
+      "doc_id": "vinfast-vf3-warranty-vi",
+      "figure_regions": 2,
+      "structural_caption_chunks": 0
+    },
+    {
+      "doc_id": "vinfast-vf5-warranty-vi",
+      "figure_regions": 2,
+      "structural_caption_chunks": 0
+    },
+    {
+      "doc_id": "vinfast-vf6-warranty-vi",
+      "figure_regions": 2,
+      "structural_caption_chunks": 0
+    },
+    {
+      "doc_id": "vinfast-vf8-warranty-vi",
+      "figure_regions": 2,
+      "structural_caption_chunks": 0
+    },
+    {
+      "doc_id": "vinfast-vf7-warranty-vi",
+      "figure_regions": 2,
+      "structural_caption_chunks": 0
+    },
+    {
+      "doc_id": "vinfast-vf9-warranty-vi",
+      "figure_regions": 2,
+      "structural_caption_chunks": 0
+    },
+    {
+      "doc_id": "vinfast-lac-hong-900lx-warranty-vi",
+      "figure_regions": 2,
+      "structural_caption_chunks": 0
+    },
+    {
+      "doc_id": "vinfast-minio-green-warranty-vi",
+      "figure_regions": 2,
+      "structural_caption_chunks": 0
+    },
+    {
+      "doc_id": "vinfast-nerio-green-warranty-vi",
+      "figure_regions": 2,
+      "structural_caption_chunks": 0
+    },
+    {
+      "doc_id": "vinfast-herio-green-warranty-vi",
+      "figure_regions": 2,
+      "structural_caption_chunks": 0
+    },
+    {
+      "doc_id": "vinfast-limo-green-warranty-vi",
+      "figure_regions": 2,
+      "structural_caption_chunks": 0
+    },
+    {
+      "doc_id": "vinfast-ec-van-warranty-vi",
+      "figure_regions": 2,
+      "structural_caption_chunks": 0
+    },
+    {
+      "doc_id": "vinfast-fadil-warranty-vi",
+      "figure_regions": 3,
+      "structural_caption_chunks": 0
+    },
+    {
+      "doc_id": "vinfast-lux-a-warranty-vi",
+      "figure_regions": 3,
+      "structural_caption_chunks": 0
+    },
+    {
+      "doc_id": "vinfast-lux-sa-warranty-vi",
+      "figure_regions": 3,
+      "structural_caption_chunks": 0
+    },
+    {
+      "doc_id": "vinfast-president-warranty-vi",
+      "figure_regions": 3,
+      "structural_caption_chunks": 0
+    },
+    {
+      "doc_id": "vinfast-vf-mpv7-warranty-vi",
+      "figure_regions": 2,
+      "structural_caption_chunks": 0
+    }
+  ],
+  "excluded_flow": "Three OCR manuals require their own source geometry review",
+  "config_hash": "2e94c82e",
+  "code_sha256": "f66c4ac0c875b524f54fc4f2f54455a50a139ddac1a852b54356dc95e10c04c5",
+  "helpers_sha256": {
+    "figures.py": "1fe9b71e1f81d052ac56f7dcbc97a63d2c47d818710156695c3c316a6b259100",
+    "pdf_layout.py": "03df6ee5be3e407ae9a295c2a404e25f17baa50d026fc97f8b403891dd6d37e2",
+    "icons.py": "d3bc893c68890878f49acefec5d5e5f9dad60e78ce49114d08c8c4a7d30fae77"
+  },
+  "artifacts_sha256": {
+    "figures.jsonl": "64553d853399414f3c311b71e1fa3b757e865bb568b4eff675475bf2798567be",
+    "caption-chunks.jsonl": "f56d8009f9779f476fd188d46a1bbf108fb02007c55ceca0dc8e78ef60240ded",
+    "provenance.jsonl": "866ec460e6390417e93e701cfc64051b05233962088a804f175bdcf6dcd3895c"
+  }
+}

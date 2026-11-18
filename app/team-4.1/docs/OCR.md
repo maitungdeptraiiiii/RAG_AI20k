@@ -1,5 +1,75 @@
 # OCR PDF dùng chung và bộ đối chiếu theo trang
 
+**Dùng ba cuốn đã review trong ứng dụng bình thường:** bật `REVIEWED_OCR=1`
+trong `.env`, rồi theo [Data Quickstart](DATA-QUICKSTART.md). Parser đọc text
+và log từ Git, không cần thư mục OCR local hoặc engine OCR. Preparer/ingest/
+index/API dùng cùng config cho cả tài liệu native và OCR.
+
+Adapter chọn theo SHA PDF, nên upload đúng file dưới ID khác vẫn dùng bản chữ
+đã review; metadata phải khai đúng mẫu xe và `doc_type=manual`. Không tự đoán
+mẫu xe cho upload thiếu model. PDF thay bytes dưới ID đã đăng ký, sai mẫu xe,
+sai loại hoặc bản chữ/log lệch hash đều bị chặn. PDF native chưa đăng ký vẫn
+dùng parser thường; scan mới chưa có review không được tự coi là đã sẵn sàng.
+
+PDF mới dùng các lệnh trong tài liệu này, không dùng script cố định cho Lux A
+trong `experiments/`. Gói corpus hiện tại và lệnh bàn giao nằm ở
+[handoff 2026-11-18](../../../reports/week-03/team-4.1/corpus-handoff-20261118/README.md).
+
+## Thử chat trên đúng ba cuốn đã OCR
+
+Phần này là môi trường thử riêng để tái lập kiểm tra cũ. Đường dùng chung ở
+Data Quickstart bên trên là lựa chọn cho máy mới và corpus có cả native/OCR.
+
+Backend chính cổng 8000 dùng DB/corpus hiện có. Để kiểm bản đã review của Fadil,
+Lux A và Lux SA, chạy backend OCR riêng và frontend riêng bên dưới. Không cần
+merge Nhóm 1 hoặc OCR lại. Gói phải có sẵn ở `data/.../ocr-handoff/trial-v6`;
+artifact lớn không nằm trong Git.
+
+Terminal backend:
+
+```bash
+cd /home/tts/agentic-batch-4/app/team-4.1
+source .venv/bin/activate
+docker compose up -d db
+python -m scripts.ingest_ocr_trial \
+  --bundle ../../data/team-4.1/processed/ocr-handoff/trial-v6 \
+  --schema ocr_trial_chat_v6 --database-url-env DATABASE_URL \
+  --serve --chat --port 18092
+```
+
+Đọc `DATABASE_URL`, `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` từ `.env` của app.
+Không đưa key vào frontend. Đổi key cần dừng và chạy lại backend OCR.
+Schema `ocr_trial_chat_v6` tách khỏi `public`; không thay corpus chính.
+
+Terminal frontend:
+
+```bash
+cd /home/tts/agentic-batch-4/app/team-4.1/frontend
+OCR_API_TARGET=http://127.0.0.1:18092 npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
+```
+
+Mở **http://127.0.0.1:5174**. Catalog phải có Fadil, LUX A2.0 và LUX SA 2.0.
+`http://127.0.0.1:5174/api/v1/ocr-trial` phải trả
+`snapshot_id=ocr-trial-8f892cc9a343`, `num_chunks=1310`, `chat_enabled=true`.
+Port 5173 mặc định vẫn dùng backend chính. `OCR_API_TARGET` chỉ cấu hình proxy
+Vite dev; không tự thay target của bản build production.
+
+Chỉ bắt đầu chat khi đồng ý gửi câu hỏi và các đoạn tài liệu truy xuất đến nhà
+cung cấp LLM cấu hình trong `.env`. Tìm kiếm `/api/v1/search` và mở PDF local
+không gọi nhà cung cấp LLM. API key chỉ dùng ở backend.
+
+Câu thử và vị trí đối chiếu:
+
+- “Fadil có dung tích xy lanh bao nhiêu cm³?” — PDF204: `1399 cm³`.
+- “LUX A2.0 có chiều dài cơ sở bao nhiêu mm?” — PDF94: `2.968 mm`.
+- “LUX SA 2.0 có dung tích bình nhiên liệu bao nhiêu?” — PDF191: `85±2 L`.
+
+Chat dùng agent/guard/trích dẫn hiện có, nhưng **retrieval là BM25**, không gọi
+embedding, rerank hoặc VLM. Metadata kết quả và trace ghi đúng `bm25`, snapshot
+và config OCR. Caption hình còn lỗi và hai sơ đồ chưa xác minh không được thêm.
+Đây là thử nội dung OCR, chưa thay thế hybrid/ablation, tích hợp registry hoặc
+duyệt facts. Muốn chỉ tìm kiếm không gọi LLM: chạy lệnh backend không có `--chat`.
+
 CLI `scripts.ocr_pdf` nhận PDF và thư mục đầu ra tường minh; không đọc `.env`,
 không ghi DB/index và không gọi LLM/VLM/dịch vụ OCR ngoài. Output là **bản nháp
 để review**, không tự thành dữ kiện hay corpus đã phát hành. Hiện chạy Linux,
@@ -162,3 +232,24 @@ ngoài phía trên. Số trang và nhãn cùng hàng được giữ trong `runni
 của `page.json` và dòng `[Đầu trang nguồn: ...]` trong text. Không suy số trang
 từ thứ tự PDF; bỏ qua số giữa trang, cuối trang hoặc hai số trang mâu thuẫn.
 Đây là chỉnh thứ tự đọc tự động, vẫn cần đối chiếu ảnh nguồn từng trang.
+
+## Bàn giao OCR thành corpus thử nghiệm
+
+Sau review, dùng `python -m scripts.prepare_ocr_handoff --lock <input-lock.json>
+--output <NEW_OUTPUT>` từ môi trường app (hoặc đặt `PYTHONPATH=app/team-4.1` từ
+gốc repo). Lệnh kiểm SHA PDF, từng trang và log review trước khi xuất documents,
+pages, chunks, provenance và manifest. Giữ trang PDF vật lý; không suy đời xe
+hay ngày hiệu lực từ tên file/catalog. Output này chỉ cho trial, không tự ghi DB.
+
+Có thể kiểm BM25/trích dẫn bằng `python -m scripts.smoke_ocr_handoff --bundle
+<OUTPUT> --cases <CASES_JSON> --output <RESULT_JSON>`. Xem cách chạy và các giới
+hạn trong `reports/week-03/team-4.1/ocr-handoff-20261117/README.md` ở gốc repo.
+
+## Ingest vào PostgreSQL/API thử nghiệm
+
+`python -m scripts.ingest_ocr_trial --bundle <TRIAL> --schema ocr_trial_<NAME>
+--serve --port 18089` dùng `TEST_DATABASE_URL` từ môi trường và chỉ chấp nhận
+PostgreSQL local. Adapter kiểm gói trước khi ghi vào schema riêng, đọc lại
+chunk, lưu provenance rồi mới cho API khởi động. Không dùng PDF parser/OCR lại.
+Xem báo cáo và lệnh chạy đầy đủ tại
+`reports/week-03/team-4.1/ocr-staging-20261117/README.md` ở gốc repo.

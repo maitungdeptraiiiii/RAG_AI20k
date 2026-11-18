@@ -1,0 +1,8 @@
+{
+  "bundle_snapshot_id": "corpus-trial-36e7f694708a",
+  "retrieval_snapshot_id": "snap-20261110-48fa6e6d",
+  "documents": 39,
+  "chunks": 16128,
+  "readback_verified": true,
+  "production_ready": false
+}

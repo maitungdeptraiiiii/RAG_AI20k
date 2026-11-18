@@ -3,6 +3,7 @@
 import json
 import threading
 import time
+from http.client import HTTPException
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
@@ -77,7 +78,7 @@ def request_json(uri: str, limiter: RateLimiter) -> dict:
             if not isinstance(payload, dict) or payload.get("success") is not True:
                 raise ValueError("OM API returned an invalid or unsuccessful response")
             return payload
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, HTTPException) as exc:
             last_error = exc
             if attempt < 2:
                 time.sleep(1 + 2 * attempt)

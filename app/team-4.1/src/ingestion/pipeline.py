@@ -110,6 +110,9 @@ class IngestionPipeline:
         counts: Counter[str] = Counter()
         parsed = parsed.model_copy(update={"pages": [_mask_page(p, counts) for p in parsed.pages]})
         warnings = validate_parsed(parsed)
+        reviewed_ocr = any("reviewed_ocr_source" in p.warnings for p in parsed.pages)
+        if reviewed_ocr:
+            warnings = list(dict.fromkeys(warnings))
         if document.format == "markdown" and any(p.section_id == "~intro" for p in parsed.pages):
             warnings.append(
                 "Markdown text before an H1 uses the separate introductory evidence unit ~intro"
@@ -127,7 +130,8 @@ class IngestionPipeline:
                 describe=describe_figures,
                 parsed=parsed,
             )
-            if self.figures
+            # OCR figures are audited separately: never index unverified diagram captions.
+            if self.figures and not reviewed_ocr
             else ([], [], [])
         )
         # Mô tả VLM và chữ trong hình/bảng icon không đi qua parser nên mask riêng

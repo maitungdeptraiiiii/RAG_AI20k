@@ -6,6 +6,11 @@ Nguồn sự thật: [prepare_ingest.py](../scripts/prepare_ingest.py),
 [policy nguồn](../src/domain/sources.py). Runtime contract 2.3 thêm loại `vehicle_profile`;
 không tạo schema/bảng DB mới.
 
+Khi bật `REVIEWED_OCR=1`, preparer dùng bản chữ/log trong Git cho ba PDF khớp
+SHA đã đăng ký: Fadil, Lux A, Lux SA. Xem [Data Quickstart](DATA-QUICKSTART.md).
+Các nguồn khác vẫn theo catalog, bộ lọc và cách nạp hiện có; không tự thay
+chính sách nguồn để tích hợp OCR.
+
 ## 1. Nguồn canonical theo workflow
 
 | Workflow | Manifest đầu vào | File được bàn giao | Cách ingest tiếp theo |
@@ -41,6 +46,9 @@ Các mục FAQ, lịch bảo dưỡng, shop chỉ có catalog và chưa có coll
   chỉ đọc text; không chạy phát hiện bảng, OCR, VLM hoặc embedding. Không có text,
   hơn nửa số trang rỗng, hoặc trung vị dưới 30 từ/trang thì giữ để OCR/đối chiếu ảnh.
   Đây là ngưỡng sàng lọc; chưa phải kết luận chất lượng mọi bảng hay hình.
+- Ngoại lệ OCR đã đăng ký đọc bản review và ghi `pinned_reviewed_ocr`, giữ
+  trang vật lý, loại hai sơ đồ chưa đọc được. Không chạy engine lúc prepare;
+  thiếu/sai hash báo lỗi thay vì fallback. Trạng thái đủ kỹ thuật không duyệt facts.
 - Markdown/HTML sử dụng parser hiện có và validate Unicode/NUL/heading. Tên model
   được resolve theo `vehicles.yaml` trong manifest bàn giao; không đoán model/variant
   chưa có alias. Report giữ tên nguồn, tên canonical và cảnh báo chưa resolve.

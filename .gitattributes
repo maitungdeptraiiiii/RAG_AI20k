@@ -1,0 +1,6 @@
+# Reviewed OCR artifacts are pinned byte-for-byte; keep hashes stable on Windows too.
+/reports/week-03/team-4.1/ocr-review-*/**/*.txt text eol=lf
+/reports/week-03/team-4.1/ocr-review-*/**/*.json text eol=lf
+/reports/week-03/team-4.1/corpus-handoff-20261118/input-lock.json text eol=lf
+/app/team-4.1/src/ingestion/ocr/*.py text eol=lf
+/app/team-4.1/scripts/curate_ocr_transcripts.py text eol=lf

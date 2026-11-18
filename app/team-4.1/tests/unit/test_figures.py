@@ -368,7 +368,7 @@ def _config(tmp_path, enabled):
 
 
 def test_disabled_figures_keep_week_1_chunk_hash(tmp_path):
-    settings = Settings(_env_file=None, config_path=_config(tmp_path, False))
+    settings = Settings(_env_file=None, config_path=_config(tmp_path, False), reviewed_ocr=False)
     assert make_chunker(settings).config_hash() == WEEK_1_HASH
 
 

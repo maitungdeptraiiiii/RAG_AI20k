@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 from sqlalchemy import bindparam, column, func, literal_column, or_, select, table, text
 from sqlalchemy.dialects.postgresql import insert
 
-from src.domain.documents import Chunk
+from src.domain.documents import Chunk, DocType, Document
 from src.domain.sources import is_vinfast_url
 from src.domain.structured import FACT_MODELS, ReviewedBundle, ToolDataset
 from src.domain.tools import ToolFailure
@@ -61,7 +61,8 @@ def official_uri(uri: str, *, government: bool = False) -> bool:
     if parsed.scheme != "https" or parsed.username or parsed.password:
         return False
     if government:
-        return host.endswith(".gov.vn")
+        # Văn bản trung ương nằm trên cổng Chính phủ (*.chinhphu.vn), không phải .gov.vn.
+        return host.endswith(".gov.vn") or host == "chinhphu.vn" or host.endswith(".chinhphu.vn")
     # vinfastvn.vn (đại lý) được team chấp nhận như nguồn chính thức cho giá và thông số
     return is_vinfast_url(uri) or host == "vinfastvn.vn"
 
@@ -164,6 +165,29 @@ class ToolDataStore:
                     session.execute(insert(tm.FACT_TABLES[kind]), values)
         return batch_id
 
+    def register_tool_source(self, document: Document) -> bool:
+        """Đăng ký văn bản nhà nước chỉ làm nguồn cho fee_rules: có dòng documents, không chunk.
+
+        Trả True khi vừa thêm; đã có thì checksum phải khớp (không ghi đè nguồn đã đăng ký).
+        """
+        if document.doc_type != DocType.FEE_REGULATION:
+            raise ValueError("Chỉ đăng ký không chunk cho văn bản fee_regulation")
+        if not official_uri(document.source_uri, government=True):
+            raise ValueError("Văn bản thuế phí cần nguồn nhà nước")
+        with self.sessions.begin() as session:
+            created = session.execute(
+                insert(documents)
+                .values(**document.model_dump())
+                .on_conflict_do_nothing(index_elements=[documents.c.doc_id])
+                .returning(documents.c.doc_id)
+            ).scalar_one_or_none()
+            stored = session.execute(
+                select(documents.c.checksum_sha256).where(documents.c.doc_id == document.doc_id)
+            ).scalar_one()
+            if stored != document.checksum_sha256:
+                raise ValueError(f"{document.doc_id}: checksum khác bản đã đăng ký")
+            return created is not None
+
     def registered(self, doc_id: str) -> bool:
         with self.sessions() as session:
             return (
@@ -197,6 +221,15 @@ class ToolDataStore:
                 session.execute(
                     select(chunks.c.doc_id).where(
                         chunks.c.chunk_config_hash == chunk_config_hash, chunks.c.doc_id.in_(ids)
+                    )
+                ).scalars()
+            )
+            # Văn bản thuế phí chỉ cấp fee_rules cho tool, không vào corpus tìm kiếm.
+            available |= set(
+                session.execute(
+                    select(documents.c.doc_id).where(
+                        documents.c.doc_type == DocType.FEE_REGULATION.value,
+                        documents.c.doc_id.in_(ids),
                     )
                 ).scalars()
             )

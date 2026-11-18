@@ -30,6 +30,7 @@ class DocType(StrEnum):
     MAINTENANCE_SCHEDULE = "maintenance_schedule"
     FAQ = "faq"
     SERVICE_POLICY = "service_policy"
+    FEE_REGULATION = "fee_regulation"  # Văn bản nhà nước về thuế, phí, lệ phí xe
 
 
 class SourceFormat(StrEnum):

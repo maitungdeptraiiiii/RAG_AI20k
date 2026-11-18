@@ -2,6 +2,7 @@
 
 import json
 import shutil
+from pathlib import Path
 
 import pytest
 from sqlalchemy import select
@@ -13,7 +14,7 @@ from src.core.config import Settings
 from src.domain.documents import Document
 from src.indexing.vector import VectorIndexer
 from src.indexing.vector_store import PgVectorStore
-from src.ingestion.ocr.reviewed import REPO, REVIEW_LOCK
+from src.ingestion.ocr.reviewed import REVIEW_LOCK
 from src.ingestion.wiring import build_ingestion, make_chunker
 from src.storage import tool_models as tm
 from src.storage.repositories.tool_data import ToolDataStore
@@ -21,6 +22,7 @@ from tests.unit.fakes import FakeEmbedder
 from tests.unit.test_agent import ScriptedLLM, _final_json, _search
 
 pytestmark = pytest.mark.integration
+REPO = Path(__file__).resolve().parents[4]
 
 
 def test_common_pipeline_index_and_agent_share_one_ocr_profile(
@@ -74,6 +76,7 @@ def test_common_pipeline_index_and_agent_share_one_ocr_profile(
         native, make_document(native, doc_id="native-policy", model=None), describe_figures=False
     )
     chunks = store.list_chunks()
+    assert not any("[Đầu trang nguồn:" in chunk.text for chunk in chunks)
     config = make_chunker(settings).config_hash()
     assert len(store.list_documents()) == 4
     assert {c.chunk_config_hash for c in chunks} == {config}
@@ -85,7 +88,8 @@ def test_common_pipeline_index_and_agent_share_one_ocr_profile(
     indexer.index(chunks)
     assert len(embedder.calls) == calls
     monkeypatch.setattr("src.retrieval.factory.make_embedder", lambda _: embedder)
-    live = LiveRetrievers(settings, store, make_chunker(settings))
+    api_settings = settings.model_copy(update={"reviewed_ocr": False})
+    live = LiveRetrievers(api_settings, store, make_chunker(api_settings))
     service = AgentChatService(
         settings.model_copy(update={"chunk_config_hash": config}),
         live,

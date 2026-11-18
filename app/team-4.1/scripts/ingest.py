@@ -76,7 +76,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--data-dir", type=Path)
     parser.add_argument(
         "--reviewed-ocr",
-        action="store_true",
+        action=argparse.BooleanOptionalAction,
+        default=None,
         help="Use pinned reviewed OCR pages; also enabled by REVIEWED_OCR=1 in .env",
     )
     return parser
@@ -115,7 +116,11 @@ def run(args: argparse.Namespace) -> int:
             _env_file=_app_path(args.env_file),
             config_path=config_path,
             data_dir=data_dir,
-            **({"reviewed_ocr": True} if getattr(args, "reviewed_ocr", False) else {}),
+            **(
+                {"reviewed_ocr": args.reviewed_ocr}
+                if getattr(args, "reviewed_ocr", None) is not None
+                else {}
+            ),
         )
         chunker = make_chunker(settings)
         # Chỉ dựng pipeline khi có file: --export-only không cần LLM_API_KEY

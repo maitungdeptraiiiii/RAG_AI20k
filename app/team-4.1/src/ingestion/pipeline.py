@@ -10,6 +10,7 @@ from src.domain.figures import Figure, Icon
 from src.domain.ports import Chunker, DocumentStore, Parser
 from src.ingestion.errors import IngestionError, UnsupportedFormatError
 from src.ingestion.figures import FigureProcessor
+from src.ingestion.ocr.reviewed import ReviewedPDFParser
 from src.ingestion.parsers.markdown import MarkdownParser
 from src.ingestion.parsers.pdf import PDFParser
 from src.ingestion.validate import validate_parsed, validate_source
@@ -105,14 +106,15 @@ class IngestionPipeline:
         parser = next((p for p in self.parsers if document.format in p.formats), None)
         if parser is None:
             raise UnsupportedFormatError(f"No parser for {document.format}")
-        parsed = parser.parse(path, document)
+        parsed = (
+            parser.parse(path, document, source_validated=True)
+            if isinstance(parser, ReviewedPDFParser)
+            else parser.parse(path, document)
+        )
         # Mask trước khi chunk: số bị cắt ở ranh giới chunk sẽ lọt nếu mask từng chunk
         counts: Counter[str] = Counter()
         parsed = parsed.model_copy(update={"pages": [_mask_page(p, counts) for p in parsed.pages]})
         warnings = validate_parsed(parsed)
-        reviewed_ocr = any("reviewed_ocr_source" in p.warnings for p in parsed.pages)
-        if reviewed_ocr:
-            warnings = list(dict.fromkeys(warnings))
         if document.format == "markdown" and any(p.section_id == "~intro" for p in parsed.pages):
             warnings.append(
                 "Markdown text before an H1 uses the separate introductory evidence unit ~intro"
@@ -129,6 +131,7 @@ class IngestionPipeline:
                 start_seq=len(chunks),
                 describe=describe_figures,
                 parsed=parsed,
+                **({"source_validated": True} if parsed.processing_revision else {}),
             )
             if self.figures
             else ([], [], [])
@@ -148,6 +151,11 @@ class IngestionPipeline:
             figures=figures,
             icons=icons,
             update_metadata=update_metadata,
+            **(
+                {"processing_revision": parsed.processing_revision}
+                if parsed.processing_revision
+                else {}
+            ),
         )
         return IngestionResult(
             document=written.document,

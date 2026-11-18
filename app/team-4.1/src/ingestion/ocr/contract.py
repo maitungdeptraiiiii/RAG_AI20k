@@ -2,24 +2,25 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 from typing import Any
 
+from src.ingestion.export import _atomic_write
+from src.ingestion.validate import checksum_file as sha256
 
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+__all__ = [
+    "sha256",
+    "atomic_json",
+    "checkpoint_valid",
+    "load_corrections",
+    "apply_corrections",
+    "part_boxes",
+]
 
 
 def atomic_json(path: Path, value: Any) -> None:
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    _atomic_write(path, json.dumps(value, ensure_ascii=False, indent=2) + "\n")
 
 
 def checkpoint_valid(folder: Path, identity: str, page_number: int) -> bool:

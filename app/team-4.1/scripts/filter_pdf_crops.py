@@ -264,7 +264,7 @@ def gallery(output, name, rows, source):
             f'<article><a href="{url}"><img loading="lazy" src="{url}"></a>'
             f'<p>{html.escape(row["figure_id"])}</p></article>'
         )
-    (output / name).write_text("\n".join(body))
+    (output / name).write_text("\n".join(body), encoding="utf-8", newline="\n")
 
 
 def run(bundle, crops, geometry_roots, output):
@@ -275,7 +275,7 @@ def run(bundle, crops, geometry_roots, output):
     geometry, inputs = {}, []
     for root in geometry_roots:
         for path in sorted(root.glob("pages/pdf-*/page.json")):
-            page = json.loads(path.read_text())
+            page = json.loads(path.read_text(encoding="utf-8"))
             doc_id = checksums.get(page.get("source_sha256"))
             if doc_id is None:
                 raise ValueError(f"OCR geometry source checksum mismatch: {path}")
@@ -288,7 +288,9 @@ def run(bundle, crops, geometry_roots, output):
     # Figure.bbox is the unpadded region, whereas the PNG includes the cutter's
     # padding, clipped to page bounds. Use the rendered coordinate frame for masks.
     repo = Path(__file__).resolve().parents[3]
-    source_rows = [json.loads(x) for x in (bundle / "pages.jsonl").read_text().splitlines()]
+    source_rows = [
+        json.loads(x) for x in (bundle / "pages.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
     frames, bitmaps, source_paths = {}, {}, {}
     config = FigureConfig()
     for doc in loaded.documents:
@@ -302,7 +304,9 @@ def run(bundle, crops, geometry_roots, output):
                 key = (doc.doc_id, page.number + 1)
                 frames[key] = page.rect
                 bitmaps[key] = [pymupdf.Rect(im["bbox"]) for im in page.get_image_info()]
-    figures = [json.loads(x) for x in (crops / "figures.jsonl").read_text().splitlines()]
+    figures = [
+        json.loads(x) for x in (crops / "figures.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
     kept, rejected, decisions = [], [], []
     for figure in figures:
         path = crops / figure["image_path"]
@@ -392,7 +396,11 @@ def run(bundle, crops, geometry_roots, output):
         ("geometry-inputs.jsonl", inputs),
         ("recrops.jsonl", recrops),
     ]:
-        (output / name).write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows))
+        (output / name).write_text(
+            "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows),
+            encoding="utf-8",
+            newline="\n",
+        )
     report = {
         "input_regions": len(figures),
         "kept": len(kept),
@@ -416,14 +424,16 @@ def run(bundle, crops, geometry_roots, output):
             "kept": sum(f["doc_id"] == doc_id for f in kept),
             "text_panels": sum(f["doc_id"] == doc_id for f in rejected),
         }
-    (output / "summary.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    (output / "summary.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     registered = crop_plan(
         [(doc, sum(p["doc_id"] == doc.doc_id for p in source_rows)) for doc in loaded.documents],
         kept,
         {row["figure_id"]: row["render_bbox"] for row in recrops},
     )
     (output / "crop-plan.json").write_text(
-        json.dumps(registered, ensure_ascii=False, indent=2) + "\n"
+        json.dumps(registered, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     gallery(output, "REVIEW.html", kept, output)
     gallery(output, "REJECTED.html", rejected, crops)

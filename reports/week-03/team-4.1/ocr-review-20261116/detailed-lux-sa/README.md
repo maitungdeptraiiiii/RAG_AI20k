@@ -32,7 +32,7 @@ OCR raw giữ nguyên. Các file pdf-001.txt…pdf-218.txt được lưu trong G
 | 198/201 | Ví dụ giờ23:59 thay vì25:59; đèn chào30giây thay vì50giây. |
 | 196/211–217 | Khôi phục tên mục, cấu trúc mục con và số trang bị cắt/mất trong mục lục. |
 
-[review-log.json](review-log.json) có đủ218 bản ghi, phạm vi thực tế, baseline và
+[review-log.json](../../../../../app/team-4.1/resources/ocr/lux-sa2-0-2019-459e41a8/review-log.json) có đủ218 bản ghi, phạm vi thực tế, baseline và
 SHA text trước/sau cho từng trang. PDF1/2 không in số trang; PDF218 không có số
 trang in. Không tự suy ra trang in từ thứ tự PDF khi nguồn không có.
 

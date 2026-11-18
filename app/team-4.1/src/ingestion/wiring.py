@@ -18,13 +18,12 @@ from src.ingestion.parsers.pdf_structured import StructuredPDFParser
 from src.ingestion.pipeline import IngestionPipeline
 
 
-def _chunker(config: IngestionConfig, reviewed_ocr_profile=None) -> FixedSizeChunker:
+def _chunker(config: IngestionConfig) -> FixedSizeChunker:
     figures = config.figures
     chunker = StructuredChunker if config.chunker == "structured" else FixedSizeChunker
     return chunker(
         chunk_size=config.chunk_size,
         chunk_overlap=config.chunk_overlap,
-        reviewed_ocr_profile=reviewed_ocr_profile,
         figure_processing=(
             figure_processing_key(figures.prompt.stem, figures.vlm_model)
             if figures.enabled
@@ -35,8 +34,7 @@ def _chunker(config: IngestionConfig, reviewed_ocr_profile=None) -> FixedSizeChu
 
 def make_chunker(settings: Settings) -> FixedSizeChunker:
     """Chỉ đọc config, không cần API key: build_index và export-only cũng tính đúng hash."""
-    profile = ReviewedOCRCatalog().fingerprint() if settings.reviewed_ocr else None
-    return _chunker(load_ingestion_config(settings.config_path, settings.llm_model), profile)
+    return _chunker(load_ingestion_config(settings.config_path, settings.llm_model))
 
 
 def build_ingestion(
@@ -74,7 +72,7 @@ def build_ingestion(
         parsers = (ReviewedPDFParser(native, catalog), MarkdownParser(), OmHtmlParser())
     return IngestionPipeline(
         store,
-        _chunker(config, catalog.fingerprint() if catalog else None),
+        _chunker(config),
         parsers,
         figures=processor,
     )

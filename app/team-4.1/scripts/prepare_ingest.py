@@ -203,7 +203,7 @@ def inspect_document(
             and reviewed_ocr is not None
             and reviewed_ocr.entry_for(document) is not None
         ):
-            parsed = reviewed_ocr.parse(path, document)
+            parsed = reviewed_ocr.parse(path, document, source_validated=True)
             row["parse_check"] = "pinned_reviewed_ocr"
             row["median_words_per_page"] = median(len(p.text.split()) for p in parsed.pages)
             row["ocr_independent_approval"] = "pending"
@@ -232,8 +232,6 @@ def inspect_document(
             row["status"] = "unsupported_document_format"
             return row, document
         row["warnings"].extend(validate_parsed(parsed))
-        if row.get("parse_check") == "pinned_reviewed_ocr":
-            row["warnings"] = list(dict.fromkeys(row["warnings"]))
         row["text_characters"] = sum(len(page.text.strip()) for page in parsed.pages)
         row["source_units"] = len(parsed.pages)
         row["empty_units"] = sum(not page.text.strip() for page in parsed.pages)
@@ -430,7 +428,7 @@ def prepare(
                     str(root),
                     "--config",
                     str(config_path),
-                    *(["--reviewed-ocr"] if reviewed_ocr else []),
+                    "--reviewed-ocr" if reviewed_ocr else "--no-reviewed-ocr",
                 ],
             }
         )
@@ -627,7 +625,8 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--reviewed-ocr",
-        action="store_true",
+        action=argparse.BooleanOptionalAction,
+        default=None,
         help="Use pinned Git transcripts for registered OCR PDFs (also REVIEWED_OCR=1)",
     )
     parser.add_argument("--data-dir", type=Path)
@@ -651,7 +650,7 @@ def main(argv=None) -> int:
         output,
         config,
         rebuild=not args.no_rebuild_profiles,
-        reviewed_ocr=args.reviewed_ocr or settings.reviewed_ocr,
+        reviewed_ocr=settings.reviewed_ocr if args.reviewed_ocr is None else args.reviewed_ocr,
     )
     print(f"Customer document inputs: {report['customer_documents_ready']}")
     print(f"Report: {output / 'REPORT.md'}")

@@ -1,5 +1,6 @@
 """Render the selected v12 OCR crop coordinates through the common Figure contract."""
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -8,10 +9,11 @@ import pymupdf
 
 from src.domain.figures import Figure, FigureDescription
 from src.ingestion.errors import IngestionError
+from src.ingestion.export import _atomic_write
 from src.ingestion.ocr.contract import sha256
 
-REPO = Path(__file__).resolve().parents[5]
-CROP_PLAN = REPO / "reports/week-03/team-4.1/corpus-handoff-20261118/ocr-figure-crops.json"
+APP = Path(__file__).resolve().parents[3]
+CROP_PLAN = APP / "resources/ocr/crops.json"
 PLAN_SHA256 = "d0a1c445a6c1be6569a3a29bc70a893744983244dac53183cf834aea455d8524"
 
 
@@ -58,9 +60,10 @@ class OCRFigureProcessor:
         self.expected_sha256 = expected_sha256
 
     def process(self, path, document, **kwargs):
+        source_validated = kwargs.pop("source_validated", False)
         if self.catalog.entry_for(document) is None:
             return self.native.process(path, document, **kwargs)
-        if sha256(path) != document.checksum_sha256:
+        if not source_validated and sha256(path) != document.checksum_sha256:
             raise IngestionError("OCR crop PDF checksum mismatch")
         if sha256(self.plan_path) != self.expected_sha256:
             raise IngestionError("OCR crop plan checksum mismatch")
@@ -109,8 +112,13 @@ class OCRFigureProcessor:
                         )
                         .tobytes("png")
                     )
+
+                    if hashlib.sha256(png).hexdigest() != crop["reference_image_sha256"]:
+                        raise IngestionError(
+                            f"OCR render differs from selected crop: {crop['name']}"
+                        )
                     target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_bytes(png)
+                    _atomic_write(target, png)
                 figures.append(
                     Figure(
                         figure_id=f"{document.doc_id}#{crop['name']}",

@@ -76,7 +76,7 @@ def test_git_transcripts_override_wrong_native_text_and_keep_physical_pages(revi
     assert result.pages[0].text == "Dung tích xy lanh 1399 cm³."
     assert result.pages[0].page_label == "10"
     assert result.pages[1].text == ""
-    chunks = StructuredChunker(reviewed_ocr_profile=catalog.fingerprint()).chunk(result)
+    chunks = StructuredChunker().chunk(result)
     assert {c.page_start for c in chunks} == {1, 3}
     assert "UNVERIFIED" not in " ".join(c.text for c in chunks)
     assert "Source wording requires verification" in chunks[-1].text
@@ -145,7 +145,7 @@ def test_common_wiring_has_one_hash_and_uses_ocr_figure_processor(reviewed, monk
     no_llm.assert_not_called()
     assert make_chunker(settings).config_hash() == pipeline.chunker.config_hash()
     legacy = make_chunker(settings.model_copy(update={"reviewed_ocr": False}))
-    assert legacy.config_hash() != pipeline.chunker.config_hash()
+    assert legacy.config_hash() == pipeline.chunker.config_hash()
     assert all(c.chunk_config_hash == pipeline.chunker.config_hash() for c in result.chunks)
     assert result.warnings.count("reviewed_ocr_source") == 1
 
@@ -174,13 +174,14 @@ def test_preparer_marks_registered_scan_ready_using_reviewed_text(reviewed, tmp_
     assert row["ocr_independent_approval"] == "pending"
 
 
-def test_review_lock_revision_changes_common_profile(reviewed):
-    _, _, catalog, _ = reviewed
-    before = catalog.fingerprint()
+def test_review_lock_revision_changes_document_revision(reviewed):
+    _, doc, catalog, _ = reviewed
+    before = catalog.fingerprint(catalog.entry_for(doc), doc)
     lock = json.loads(catalog.lock_path.read_text())
     lock["documents"][0]["review_status"] = "new reviewed source revision"
     catalog.lock_path.write_text(json.dumps(lock))
-    assert ReviewedOCRCatalog(catalog.lock_path, catalog.root).fingerprint() != before
+    updated = ReviewedOCRCatalog(catalog.lock_path, catalog.root)
+    assert updated.fingerprint(updated.entry_for(doc), doc) != before
 
 
 @pytest.mark.parametrize("fmt", ["pdf", "markdown", "html"])
@@ -215,3 +216,100 @@ def test_ocr_toggle_preserves_native_parse_text_boundaries_and_metadata(
         ]
         results.append((parsed, chunks))
     assert results[0] == results[1]
+
+
+def test_editorial_header_and_unicode_are_cleaned_before_blocks_and_chunks(reviewed):
+    import unicodedata
+
+    from src.ingestion.ocr.text import clean_transcript
+
+    pdf, doc, catalog, folder = reviewed
+    raw = "[Đầu trang nguồn: Chăm sóc xe]\nBa\u0309o ha\u0300nh\x00 pin."
+    transcript = folder / "pdf-001.txt"
+    transcript.write_text(raw, encoding="utf-8")
+    entry = catalog.entry_for(doc)
+    entry["page_text_sha256"]["1"] = sha256(transcript)
+    parsed = catalog.parse(pdf, doc)
+    assert parsed.pages[0].text == clean_transcript(raw) == "Bảo hành pin."
+    assert unicodedata.is_normalized("NFC", parsed.pages[0].text)
+    assert "Đầu trang nguồn" not in " ".join(c.text for c in StructuredChunker().chunk(parsed))
+
+
+def test_text_helper_revision_is_covered_by_document_fingerprint(reviewed, monkeypatch):
+    import src.ingestion.ocr.reviewed as module
+
+    _, doc, catalog, _ = reviewed
+    entry = catalog.entry_for(doc)
+    before = catalog.fingerprint(entry, doc)
+    original = module.sha256
+    monkeypatch.setattr(
+        module, "sha256", lambda path: "changed" if path.name == "text.py" else original(path)
+    )
+    assert catalog.fingerprint(entry, doc) != before
+
+
+def test_other_document_metadata_does_not_change_this_document_revision(reviewed):
+    from copy import deepcopy
+
+    _, doc, catalog, _ = reviewed
+    entry = catalog.entry_for(doc)
+    before = catalog.fingerprint(entry, doc)
+    other = deepcopy(entry)
+    other["document"]["doc_id"] = "another-manual"
+    other["document"]["checksum_sha256"] = "a" * 64
+    catalog.entries["a" * 64] = other
+    assert catalog.fingerprint(entry, doc) == before
+
+
+def test_ocr_cli_has_explicit_on_off_and_no_global_hash_dependency():
+    from scripts.ingest import build_parser
+
+    parser = build_parser()
+    assert parser.parse_args(["--export-only"]).reviewed_ocr is None
+    assert parser.parse_args(["--export-only", "--reviewed-ocr"]).reviewed_ocr is True
+    assert parser.parse_args(["--export-only", "--no-reviewed-ocr"]).reviewed_ocr is False
+
+
+def test_runtime_resources_are_inside_the_application():
+    from src.ingestion.ocr.figure_assets import CROP_PLAN
+    from src.ingestion.ocr.reviewed import REVIEW_LOCK
+
+    assert REVIEW_LOCK.is_relative_to(APP) and CROP_PLAN.is_relative_to(APP)
+
+
+def test_atomic_json_concurrent_writers_do_not_share_a_temp_file(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from src.ingestion.ocr.contract import atomic_json
+
+    target = tmp_path / "shared.json"
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(lambda n: atomic_json(target, {"n": n, "text": "Tiếng Việt"}), range(40)))
+    assert json.loads(target.read_text(encoding="utf-8"))["n"] in range(40)
+    assert list(tmp_path.iterdir()) == [target]
+
+
+def test_pipeline_validates_source_once_and_direct_parser_still_validates(reviewed, monkeypatch):
+    import src.ingestion.ocr.reviewed as module
+
+    pdf, doc, catalog, _ = reviewed
+    calls = Mock(wraps=module.validate_source)
+    monkeypatch.setattr(module, "validate_source", calls)
+    store = Mock()
+    store.write.side_effect = lambda d, chunks, **kwargs: DocumentWriteResult(
+        document=d, chunks=chunks, status="stored"
+    )
+    pipeline = IngestionPipeline(store, StructuredChunker(), (ReviewedPDFParser(Mock(), catalog),))
+    pipeline.ingest(pdf, doc)
+    calls.assert_not_called()  # Pipeline already validated at its own boundary.
+    catalog.parse(pdf, doc)
+    calls.assert_called_once_with(pdf, doc)
+
+
+def test_metadata_used_in_chunk_headers_changes_document_revision(reviewed):
+    pdf, doc, catalog, _ = reviewed
+    before = catalog.parse(pdf, doc)
+    renamed = doc.model_copy(update={"title": "Tiêu đề mới đã cập nhật"})
+    after = catalog.parse(pdf, renamed)
+    assert before.processing_revision != after.processing_revision
+    assert "Tiêu đề mới đã cập nhật" in StructuredChunker().chunk(after)[0].text

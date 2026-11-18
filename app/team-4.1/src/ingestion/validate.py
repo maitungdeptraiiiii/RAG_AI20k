@@ -67,4 +67,4 @@ def validate_parsed(parsed: ParsedDocument) -> list[str]:
         if parsed.document.format == SourceFormat.PDF:
             raise IngestionError("No usable text; scanned PDF needs OCR (outside week-1 scope)")
         raise IngestionError("No usable text after Markdown normalization")
-    return warnings
+    return list(dict.fromkeys(warnings))

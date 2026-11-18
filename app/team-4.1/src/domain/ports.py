@@ -54,6 +54,7 @@ class DocumentStore(Protocol):
         figures: Sequence[Figure] = (),
         icons: Sequence[Icon] = (),
         update_metadata: bool = False,
+        processing_revision: str | None = None,
     ) -> DocumentWriteResult: ...
 
     def find_figure_description(

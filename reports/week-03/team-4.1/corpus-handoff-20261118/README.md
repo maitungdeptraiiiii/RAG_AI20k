@@ -185,7 +185,7 @@ nguồn; corpus/API/spike và bàn giao. Nhánh backup ở máy này:
 
 ## Ảnh OCR đã tích hợp vào ingest chung
 
-Theo quyết định của Huy, dùng bộ cắt PDF cũ + lọc v12. `ocr-figure-crops.json`
+Theo quyết định của Huy, dùng bộ cắt PDF cũ + lọc v12. `app/team-4.1/resources/ocr/crops.json`
 trong Git lưu 615 vùng đã chốt theo SHA PDF, bao gồm khung render gốc để tái tạo
 đúng pixel. `OCRFigureProcessor` tái tạo/tái sử dụng PNG tại
 `$DATA_DIR/processed/figures/<doc_id>/`, rồi pipeline ghi schema `Figure` hiện có.
@@ -217,3 +217,12 @@ phần OCR/ảnh. Dùng API chung và Data Quickstart cho mọi lần nạp thô
 Sau cleanup: 734 unit tests và build frontend qua; crop plan giữ nguyên nội
 dung JSON và 615 SHA PNG tham chiếu, định dạng gọn còn 643 dòng. Giữ ba commit
 OCR đã có trong upstream local; các commit ảnh mới được gộp thành một mốc.
+
+## Sau sửa review PR #58
+
+Runtime manifest, 540 transcript/log và crop plan chuyển vào
+`app/team-4.1/resources/ocr`; các đường dẫn review trong báo cáo đã cập nhật.
+Hash chung không còn chứa OCR profile; revision theo doc/config nằm trong
+`document_processing`. Xem `app/team-4.1/docs/PR58-REVIEW-FIXES.md` và Data
+Quickstart cho migration/nạp lại profile cũ. Các số liệu/snapshot/config trước
+mục này là lịch sử, không phải kết quả retrieval của chunk đã sửa cleanup.

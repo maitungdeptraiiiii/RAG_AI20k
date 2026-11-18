@@ -37,7 +37,7 @@ class TrialBundle:
 
 
 def load_bundle(bundle: Path) -> TrialBundle:
-    manifest = json.loads((bundle / "manifest.json").read_text())
+    manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
     if (
         manifest.get("purpose")
         not in {"isolated_ocr_retrieval_trial", "isolated_corpus_retrieval_trial"}
@@ -52,7 +52,9 @@ def load_bundle(bundle: Path) -> TrialBundle:
             raise ValueError("Trial artifact hash mismatch")
 
     def rows(name):
-        return [json.loads(line) for line in (bundle / name).read_text().splitlines()]
+        return [
+            json.loads(line) for line in (bundle / name).read_text(encoding="utf-8").splitlines()
+        ]
 
     docs = [Document.model_validate(v) for v in rows("documents.jsonl")]
     chunks = [Chunk.model_validate(v) for v in rows("chunks.jsonl")]

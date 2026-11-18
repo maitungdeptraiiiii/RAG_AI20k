@@ -71,7 +71,7 @@ def process_page(number: int) -> dict:
     folder = Path(cfg["output"]) / "pages" / f"pdf-{number:03}"
     folder.mkdir(parents=True, exist_ok=True)
     page.get_pixmap(dpi=110).save(folder / "source.png")
-    (folder / "native.txt").write_text(page.get_text(), encoding="utf-8")
+    (folder / "native.txt").write_text(page.get_text(), encoding="utf-8", newline="\n")
     parts = []
     warnings = []
     artifacts = ["source.png", "native.txt", "text.txt", "raw.txt", "READY.md"]
@@ -286,8 +286,8 @@ def process_page(number: int) -> dict:
         )
     raw_text = "\n\n".join(part["text"] for part in parts)
     text, corrections = apply_corrections(raw_text, cfg["corrections"], number)
-    (folder / "raw.txt").write_text(raw_text, encoding="utf-8")
-    (folder / "text.txt").write_text(text, encoding="utf-8")
+    (folder / "raw.txt").write_text(raw_text, encoding="utf-8", newline="\n")
+    (folder / "text.txt").write_text(text, encoding="utf-8", newline="\n")
     if len(text.split()) < 30:
         warnings.append("low_text")
     ready = folder / "READY.md"
@@ -306,6 +306,7 @@ def process_page(number: int) -> dict:
         + "\n```\n\n## Ghi nhận của bạn\n"
         + notes,
         encoding="utf-8",
+        newline="\n",
     )
     record = {
         "doc_id": cfg["doc_id"],
@@ -384,7 +385,7 @@ def run(settings: dict, pages: list[int], total: int, workers: int) -> dict:
             f'| [{number:03}](pages/pdf-{number:03}/READY.md) | {row["words"]} | '
             f'{", ".join(row["warnings"])} |'
         )
-    (output / "READY.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    (output / "READY.md").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
     return manifest
 
 

@@ -5,14 +5,15 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
-from src.domain.documents import Document, PageText, ParsedDocument, TextBlock
+from src.domain.documents import Document, PageText, ParsedDocument
 from src.ingestion.chunkers.structured import StructuredChunker
 from src.ingestion.export import _atomic_write
+from src.ingestion.ocr import text as ocr_text
 from src.ingestion.ocr.contract import sha256
+from src.ingestion.ocr.text import _blocks, clean_transcript
 
 
 def _path(root: Path, value: str) -> Path:
@@ -41,38 +42,9 @@ class ReviewChunker(StructuredChunker):
         return super().configuration() | {
             "processing_version": "ocr-handoff-nfc-page-table-context-v3",
             "handoff_code_sha256": sha256(Path(__file__)),
+            "text_code_sha256": sha256(Path(ocr_text.__file__)),
             "review_identity": self.review_identity,
         }
-
-
-def _blocks(text: str, context: str) -> list[TextBlock]:
-    """Keep row boundaries, repeating the actual table column header on each piece."""
-    result = []
-    for paragraph in re.split(r"\n\s*\n", text):
-        lines = paragraph.splitlines()
-        header = context
-        rows = []
-        for line in lines:
-            # Unit labels like [mm] are source text, not editorial brackets to remove.
-            columns = [part.strip().casefold() for part in re.split(r"[|\t]", line) if part.strip()]
-            is_header = any(
-                part in {"số", "mạch", "đơn vị", "kích thước lốp", "hạng mục bảo dưỡng"}
-                for part in columns
-            )
-            if ("|" in line or "\t" in line) and is_header:
-                prefix = []
-                if rows:
-                    if len(rows) <= 4 and all(len(row) < 120 and "|" not in row for row in rows):
-                        prefix = rows
-                    else:
-                        result.append(TextBlock(header=header, rows=rows))
-                    rows = []
-                header = "\n".join([context, *prefix, line])
-            else:
-                rows.append(line)
-        if rows:
-            result.append(TextBlock(header=header, rows=rows))
-    return result
 
 
 def prepare(root: Path, lock_path: Path, output: Path, *, chunk_size: int = 1200) -> dict:
@@ -137,8 +109,7 @@ def prepare(root: Path, lock_path: Path, output: Path, *, chunk_size: int = 1200
                 raise ValueError("Page/source mismatch")
             # Lux A physical pages are spreads; never synthesize a single printed folio.
             printed = entry.get("printed_pages", {}).get(str(n))
-            text = unicodedata.normalize("NFC", text_file.read_text()).replace("\x00", "")
-            text = re.sub(r"^\[Đầu trang nguồn: [^\n]+\]\s*\n", "", text).strip()
+            text = clean_transcript(text_file.read_text(encoding="utf-8"))
             warnings = entry.get("page_warnings", {}).get(str(n), [])
             exclusion = entry["excluded_pages"].get(str(n))
             page_info = {

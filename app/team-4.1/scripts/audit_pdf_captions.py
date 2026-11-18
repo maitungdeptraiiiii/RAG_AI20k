@@ -17,7 +17,10 @@ def run(root, bundle, output, *, ocr_only=False):
     if output.exists() and any(output.iterdir()):
         raise ValueError("Choose a new empty output directory")
     loaded = load_bundle(bundle)
-    pages = [json.loads(line) for line in (bundle / "pages.jsonl").read_text().splitlines()]
+    pages = [
+        json.loads(line)
+        for line in (bundle / "pages.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
     selected = []
     for doc in loaded.documents:
         rows = [p for p in pages if p["doc_id"] == doc.doc_id]
@@ -106,7 +109,9 @@ def run(root, bundle, output, *, ocr_only=False):
         ("provenance.jsonl", evidence),
     ]:
         (output / name).write_text(
-            "".join(json.dumps(v, ensure_ascii=False) + "\n" for v in values)
+            "".join(json.dumps(v, ensure_ascii=False) + "\n" for v in values),
+            encoding="utf-8",
+            newline="\n",
         )
     report = {
         "bundle_snapshot_id": loaded.manifest["snapshot_id"],
@@ -134,7 +139,9 @@ def run(root, bundle, output, *, ocr_only=False):
             for name in ("figures.jsonl", "caption-chunks.jsonl", "provenance.jsonl")
         },
     }
-    (output / "summary.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    (output / "summary.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     return report
 
 

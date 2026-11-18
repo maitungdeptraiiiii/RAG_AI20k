@@ -6,24 +6,26 @@ from pathlib import Path
 
 from src.domain.documents import PageText, ParsedDocument
 from src.ingestion.errors import IngestionError
+from src.ingestion.ocr import text as ocr_text
 from src.ingestion.ocr.contract import sha256
-from src.ingestion.ocr.handoff import _blocks
+from src.ingestion.ocr.text import _blocks, clean_transcript
 from src.ingestion.validate import validate_source
 from src.retrieval.filters import same_model
 
-REPO = Path(__file__).resolve().parents[5]
-REVIEW_LOCK = REPO / "reports/week-03/team-4.1/corpus-handoff-20261118/input-lock.json"
+APP = Path(__file__).resolve().parents[3]
+REVIEW_LOCK = APP / "resources/ocr/documents.json"
 OCR_PAGE_MARKER = "reviewed_ocr_source"
 
 
 class ReviewedOCRCatalog:
-    def __init__(self, lock_path=REVIEW_LOCK, root=REPO):
+    def __init__(self, lock_path=REVIEW_LOCK, root=APP):
         self.root = Path(root).resolve()
         self.lock_path = Path(lock_path)
         lock = json.loads(self.lock_path.read_text(encoding="utf-8"))
         if lock.get("schema_version") != 1 or not lock.get("documents"):
             raise IngestionError("Invalid reviewed OCR input lock")
         self.entries = {}
+        self._resolved = {}
         self.ids = {}
         for entry in lock["documents"]:
             doc = entry["document"]
@@ -39,13 +41,22 @@ class ReviewedOCRCatalog:
             raise IngestionError("Reviewed OCR path escapes repository")
         return path
 
-    def fingerprint(self):
-        # The common chunk config changes for every reviewed corpus/parser revision.
+    def fingerprint(self, entry, document):
+        payload = {
+            "source": entry,
+            "document": document.model_dump(mode="json", exclude={"retrieved_at"}),
+        }
         return hashlib.sha256(
-            (sha256(self.lock_path) + sha256(Path(__file__))).encode()
+            (
+                json.dumps(payload, sort_keys=True, ensure_ascii=False)
+                + sha256(Path(__file__))
+                + sha256(Path(ocr_text.__file__))
+            ).encode("utf-8")
         ).hexdigest()
 
     def entry_for(self, document):
+        if document in self._resolved:
+            return self._resolved[document]
         expected = self.ids.get(document.doc_id)
         if expected is not None and expected != document.checksum_sha256:
             raise IngestionError("Source changed: reviewed OCR requires a matching PDF checksum")
@@ -56,13 +67,17 @@ class ReviewedOCRCatalog:
                 raise IngestionError("Reviewed OCR source belongs to a different vehicle")
             if document.doc_type != entry["document"]["doc_type"]:
                 raise IngestionError("Reviewed OCR document type conflicts with registered source")
+        if len(self._resolved) >= 128:
+            self._resolved.clear()
+        self._resolved[document] = entry
         return entry
 
-    def parse(self, path, document):
+    def parse(self, path, document, *, source_validated=False):
         entry = self.entry_for(document)
         if entry is None:
             raise IngestionError("No reviewed OCR registered for this PDF")
-        validate_source(path, document)
+        if not source_validated:
+            validate_source(path, document)
         log_path = self._path(entry["review_log"])
         expected_log = entry["pinned_files"].get(entry["review_log"])
         if not expected_log or sha256(log_path) != expected_log:
@@ -88,7 +103,7 @@ class ReviewedOCRCatalog:
             if excluded:
                 pages.append(PageText(page=n, text="", warnings=[*warnings, str(excluded)]))
                 continue
-            text = transcript.read_text(encoding="utf-8")
+            text = clean_transcript(transcript.read_text(encoding="utf-8"))
             context = f"{document.title} | PDF {n}"
             if printed is not None:
                 context += f" | trang in {printed}"
@@ -102,7 +117,9 @@ class ReviewedOCRCatalog:
                     warnings=warnings,
                 )
             )
-        return ParsedDocument(document=document, pages=pages)
+        return ParsedDocument(
+            document=document, pages=pages, processing_revision=self.fingerprint(entry, document)
+        )
 
 
 class ReviewedPDFParser:
@@ -113,7 +130,7 @@ class ReviewedPDFParser:
     def __init__(self, native, catalog):
         self.native, self.catalog = native, catalog
 
-    def parse(self, path, document):
+    def parse(self, path, document, *, source_validated=False):
         if self.catalog.entry_for(document) is not None:
-            return self.catalog.parse(path, document)
+            return self.catalog.parse(path, document, source_validated=source_validated)
         return self.native.parse(path, document)

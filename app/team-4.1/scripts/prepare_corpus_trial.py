@@ -117,7 +117,10 @@ def build(root, ocr_bundle, output):
     chunker = ReviewChunker(chunk_size=1200, chunk_overlap=0, review_identity=digest(identity))
     config_hash = chunker.config_hash()
     documents, chunks, provenance = [], [], []
-    pages = [json.loads(line) for line in (ocr_bundle / "pages.jsonl").read_text().splitlines()]
+    pages = [
+        json.loads(line)
+        for line in (ocr_bundle / "pages.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
     for p in pages:
         p["text"] = mask_text(p["text"])
         p["source_unit"] = evidence_unit(p["doc_id"], page=p["pdf_page"])

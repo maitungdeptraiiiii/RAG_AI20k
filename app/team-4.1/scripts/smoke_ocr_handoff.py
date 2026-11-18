@@ -15,14 +15,16 @@ from src.retrieval.bm25 import BM25Retriever
 def run(bundle: Path, cases_path: Path, top_k: int = 5) -> dict:
     if top_k < 1:
         raise ValueError("top_k must be positive")
-    manifest = json.loads((bundle / "manifest.json").read_text())
+    manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
     for name, digest in manifest["artifacts_sha256"].items():
         path = (bundle / name).resolve()
         if not path.is_relative_to(bundle.resolve()) or sha256(path) != digest:
             raise ValueError("Trial artifact hash mismatch")
 
     def rows(name):
-        return [json.loads(line) for line in (bundle / name).read_text().splitlines()]
+        return [
+            json.loads(line) for line in (bundle / name).read_text(encoding="utf-8").splitlines()
+        ]
 
     documents = {d["doc_id"]: Document.model_validate(d) for d in rows("documents.jsonl")}
     chunks = [Chunk.model_validate(c) for c in rows("chunks.jsonl")]
@@ -50,7 +52,7 @@ def run(bundle: Path, cases_path: Path, top_k: int = 5) -> dict:
     index.rebuild(chunks)
     retriever = BM25Retriever(index)
     results = []
-    for case in json.loads(cases_path.read_text()):
+    for case in json.loads(cases_path.read_text(encoding="utf-8")):
         if case["doc_id"] not in documents:
             raise ValueError("Case references unknown source")
         matches = retriever.search(case["query"], top_k, SearchFilter(doc_ids=[case["doc_id"]]))

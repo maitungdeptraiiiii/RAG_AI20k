@@ -161,8 +161,8 @@ def review_book(
     corrections: Path | None = None,
     separate_running_head: bool = False,
 ) -> dict:
-    config = json.loads((bundle / "config.json").read_text())
-    manifest = json.loads((bundle / "manifest.json").read_text())
+    config = json.loads((bundle / "config.json").read_text(encoding="utf-8"))
+    manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
     if sha256(source) != config["source_sha256"] or manifest["status"] != "complete_draft":
         raise ValueError("Source or completed OCR bundle does not match")
     if output.resolve() == bundle.resolve() or bundle.resolve().is_relative_to(output.resolve()):
@@ -183,7 +183,7 @@ def review_book(
         },
     }
     if (output / "config.json").exists() and json.loads(
-        (output / "config.json").read_text()
+        (output / "config.json").read_text(encoding="utf-8")
     ) != identity:
         raise ValueError("Review version changed; choose a new output directory")
     atomic_json(output / "config.json", identity)
@@ -193,7 +193,7 @@ def review_book(
 
     for n, page in enumerate(document, 1):
         folder = bundle / "pages" / f"pdf-{n:03}"
-        raw = json.loads((folder / "page.json").read_text())
+        raw = json.loads((folder / "page.json").read_text(encoding="utf-8"))
         dest = output / "pages" / f"pdf-{n:03}"
         dest.mkdir(parents=True, exist_ok=True)
         native = page.get_text("words")
@@ -349,20 +349,24 @@ def review_book(
             {**row, "reason": "assistant_source_checked: " + row["reason"]}
             for row in manual_changes
         )
-        (dest / "text.txt").write_text(text)
+        (dest / "text.txt").write_text(text, encoding="utf-8", newline="\n")
         source_link = os.path.relpath(folder / "source.png", dest)
         original_link = os.path.relpath(folder / "READY.md", dest)
         notes = "- Trạng thái: chưa kiểm độc lập\n- Lỗi/vị trí:\n"
         if (dest / "READY.md").exists() and "## Ghi nhận của bạn\n" in (
             dest / "READY.md"
-        ).read_text():
-            notes = (dest / "READY.md").read_text().split("## Ghi nhận của bạn\n", 1)[1]
+        ).read_text(encoding="utf-8"):
+            notes = (
+                (dest / "READY.md").read_text(encoding="utf-8").split("## Ghi nhận của bạn\n", 1)[1]
+            )
         (dest / "READY.md").write_text(
             f'# {config["doc_id"]} — PDF {n}, sau quét\n\n'
             '**Đã kiểm tra tự động theo trang; chưa đồng nghĩa duyệt từng chữ.**\n\n'
             '[Mục lục](../../READY.md) · [Text](text.txt) · [Nhật ký](page.json) · '
             f'[OCR trước quét]({original_link})\n\n![PDF]({source_link})\n\n'
-            '## Text sau quét\n\n```text\n' + text + "\n```\n\n## Ghi nhận của bạn\n" + notes
+            '## Text sau quét\n\n```text\n' + text + "\n```\n\n## Ghi nhận của bạn\n" + notes,
+            encoding="utf-8",
+            newline="\n",
         )
         record = {
             "pdf_page": n,
@@ -408,5 +412,5 @@ def review_book(
         f'{r["changes"]} | {r["issues"]} |'
         for r in records
     ]
-    (output / "READY.md").write_text("\n".join(rows) + "\n")
+    (output / "READY.md").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
     return result

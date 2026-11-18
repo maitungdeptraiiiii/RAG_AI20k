@@ -14,16 +14,16 @@ def curate(source, baseline, transcripts, output, *, baseline_text="reviewed.txt
         raise ValueError("Select reviewed.txt or text.txt explicitly")
     if output.exists() and any(output.iterdir()):
         raise ValueError("Choose a new empty output directory")
-    original = json.loads((baseline / "manifest.json").read_text())
+    original = json.loads((baseline / "manifest.json").read_text(encoding="utf-8"))
     digest = sha256(source)
     if digest != original["source_sha256"]:
         raise ValueError("Source PDF hash mismatch")
     total = original["pages_expected"]
     corrections_path = transcripts / "corrections.json"
-    correction_meta = json.loads(corrections_path.read_text())
+    correction_meta = json.loads(corrections_path.read_text(encoding="utf-8"))
     edits = load_corrections(corrections_path, correction_meta["doc_id"], digest, total)
     log_path = transcripts / "review-log.json"
-    log = json.loads(log_path.read_text())
+    log = json.loads(log_path.read_text(encoding="utf-8"))
     if sorted(r["pdf_page"] for r in log) != list(range(1, total + 1)):
         raise ValueError("Incomplete page review log")
     if {p.name for p in transcripts.glob("pdf-*.txt")} != {
@@ -36,16 +36,16 @@ def curate(source, baseline, transcripts, output, *, baseline_text="reviewed.txt
         folder = baseline / f"pages/pdf-{n:03}"
         selected = folder / baseline_text
         transcript = transcripts / f"pdf-{n:03}.txt"
-        before = selected.read_text()
+        before = selected.read_text(encoding="utf-8")
         after, applied = apply_corrections(before, edits, n)
-        record = json.loads((folder / "page.json").read_text())
+        record = json.loads((folder / "page.json").read_text(encoding="utf-8"))
         if (
             record["source_sha256"] != digest
             or record["pdf_page"] != n
             or row["source_sha256"] != digest
             or row["before_text_sha256"] != sha256(selected)
             or row["after_text_sha256"] != sha256(transcript)
-            or after != transcript.read_text()
+            or after != transcript.read_text(encoding="utf-8")
         ):
             raise ValueError(f"Transcript/review/source mismatch on PDF {n}")
         records.append(
@@ -72,13 +72,17 @@ def curate(source, baseline, transcripts, output, *, baseline_text="reviewed.txt
         n = record["pdf_page"]
         folder = output / f"pages/pdf-{n:03}"
         folder.mkdir(parents=True)
-        (folder / "text.txt").write_text(text)
-        (folder / "page.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
+        (folder / "text.txt").write_text(text, encoding="utf-8", newline="\n")
+        (folder / "page.json").write_text(
+            json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
         source_link = os.path.relpath(source, folder)
         (folder / "READY.md").write_text(
             f"# PDF {n} — chờ người duyệt độc lập\n\n"
             f"[PDF gốc]({source_link}#page={n}) · [Bản chữ](text.txt) · [Provenance](page.json)\n\n"
-            f"```text\n{text}\n```\n"
+            f"```text\n{text}\n```\n",
+            encoding="utf-8",
+            newline="\n",
         )
         links.append(f'<a href="#p{n}">{n}</a>')
     source_link = os.path.relpath(source, output)
@@ -99,7 +103,9 @@ def curate(source, baseline, transcripts, output, *, baseline_text="reviewed.txt
         + " ".join(links)
         + "</nav>"
         + body
-        + "</html>"
+        + "</html>",
+        encoding="utf-8",
+        newline="\n",
     )
     manifest = {
         "doc_id": correction_meta["doc_id"],
@@ -117,7 +123,9 @@ def curate(source, baseline, transcripts, output, *, baseline_text="reviewed.txt
         "facts_eligible": False,
         "page_text_sha256": {str(r["pdf_page"]): r["transcript_sha256"] for r in records},
     }
-    (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+    (output / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     return manifest
 
 

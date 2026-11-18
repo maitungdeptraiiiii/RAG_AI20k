@@ -11,7 +11,7 @@ xác ký tự; đây là lượt review của trợ lý, không thay thế nghi�
 - [Bản đối chiếu local review-v18](../../../../../data/team-4.1/processed/ocr/fadil-2019-caec6dfd/review-v18/READY.md): chọn trang, xem ảnh và bản chữ. Có liên kết ảnh đầu vào độ phân giải cao tại từng trang.
 - [PDF gốc](../../../../../data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf).
 - `pdf-001.txt`…`pdf-214.txt`: 214 bản chữ được lưu Git, khớp byte với bản xuất local.
-- [review-log.json](review-log.json): phạm vi đã xem, trang in, baseline và SHA trước/sau từng trang.
+- [review-log.json](../../../../../app/team-4.1/resources/ocr/fadil-2019-caec6dfd/review-log.json): phạm vi đã xem, trang in, baseline và SHA trước/sau từng trang.
 - [corrections.json](corrections.json): chuỗi sửa ràng buộc doc_id, SHA PDF và số lần khớp; giữ các sửa nguồn trước đó.
 - [figure-evidence.json](figure-evidence.json): nguồn/crop và phạm vi kiểm lại các hình PDF 52/172/174.
 - [source-anomalies.json](source-anomalies.json): 10 bất thường từ bản gốc cần phân biệt với lỗi OCR.
@@ -63,7 +63,8 @@ Giữ nguyên các câu/giá trị in sai hoặc mâu thuẫn, không tự sửa
 ## Code và kiểm tra
 
 Lượt hoàn tất 104–214 **không đổi thuật toán OCR**; cập nhật bản chữ, corrections,
-nhật ký và thêm [verify.py](verify.py) để tái kiểm file/hash/link. Code tách đầu
+nhật ký để ghi lại việc kiểm file/hash/link. Script verifier riêng của lượt thử đã bỏ;
+runtime hiện kiểm manifest/transcript/crop plan trong app. Code tách đầu
 trang dùng tùy chọn `--separate-running-head`, mặc định tắt; bản này nhận diện
 đầu trang ở 208 trang. Raw OCR và PDF gốc giữ nguyên.
 
@@ -84,17 +85,9 @@ PYTHONPATH=app/team-4.1 app/team-4.1/.venv/bin/python -m scripts.review_ocr \
   --separate-running-head
 ```
 
-Kiểm lại bản local đã xuất:
-
-```bash
-PYTHONPATH=app/team-4.1 app/team-4.1/.venv/bin/python -m scripts.audit_ocr \
-  --source data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf \
-  --bundle data/team-4.1/processed/ocr/fadil-2019-caec6dfd/shared-v1 \
-  --require-complete > /tmp/fadil-raw-audit.json
-app/team-4.1/.venv/bin/python reports/week-03/team-4.1/ocr-review-20261116/detailed-fadil/verify.py \
-  --bundle data/team-4.1/processed/ocr/fadil-2019-caec6dfd/review-v18 \
-  --raw-audit /tmp/fadil-raw-audit.json
-```
+Để kiểm/nạp dữ liệu hiện tại, dùng [Data Quickstart](../../../../../app/team-4.1/docs/DATA-QUICKSTART.md).
+Các bundle và baseline bên dưới ghi lại lượt đối chiếu nguồn trước khi tích hợp,
+không phải hướng dẫn chạy production.
 
 Baseline theo trang: 1–48 dùng review-v6, 49–74 dùng review-v11, 75–103 dùng
 review-v13, 104–214 dùng review-v14. Các hình kiểm lại dùng cùng baseline đã ghi,

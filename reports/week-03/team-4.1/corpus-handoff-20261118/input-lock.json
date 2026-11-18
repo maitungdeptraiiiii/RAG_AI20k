@@ -26,7 +26,7 @@
       "bundle": "data/team-4.1/processed/ocr/fadil-2019-caec6dfd/review-v18",
       "page_count": 214,
       "review_status": "full_assistant_source_pass_pending_independent_review",
-      "review_log": "reports/week-03/team-4.1/ocr-review-20261116/detailed-fadil/review-log.json",
+      "review_log": "app/team-4.1/resources/ocr/fadil-2019-caec6dfd/review-log.json",
       "excluded_pages": {},
       "page_warnings": {
         "31": [
@@ -282,8 +282,8 @@
       "pinned_files": {
         "data/team-4.1/processed/ocr/fadil-2019-caec6dfd/review-v18/manifest.json": "370ebaf52ea4c61a4a79910233fdf557a6bee7c2b962bdb19e19e95ee78f8fa7",
         "data/team-4.1/processed/ocr/fadil-2019-caec6dfd/review-v18/config.json": "482989d7cb84bbc63d33b565635e4191b89f5877c750e3dc31e49a5960ba43dc",
-        "reports/week-03/team-4.1/ocr-review-20261116/detailed-fadil/review-log.json": "316320748bc0352c45ca55a14f8e865684ef36b94160caa2a97a7aa4f1e2eed6",
-        "reports/week-03/team-4.1/ocr-review-20261116/detailed-fadil/source-anomalies.json": "128e878bb40f5ea796621edeac998f7d41563a4d17eff21a1a93b61dde35e291"
+        "reports/week-03/team-4.1/ocr-review-20261116/detailed-fadil/source-anomalies.json": "128e878bb40f5ea796621edeac998f7d41563a4d17eff21a1a93b61dde35e291",
+        "app/team-4.1/resources/ocr/fadil-2019-caec6dfd/review-log.json": "316320748bc0352c45ca55a14f8e865684ef36b94160caa2a97a7aa4f1e2eed6"
       },
       "page_text_sha256": {
         "1": "e045ace51cdf10633cf7c7752183f205d8cb21e80ebfa245f4b695f8a018a3a4",
@@ -742,7 +742,7 @@
       "bundle": "data/team-4.1/processed/ocr/lux-sa2-0-2019-459e41a8/review-v15",
       "page_count": 218,
       "review_status": "source_text_tables_reviewed_except_fuse_diagram",
-      "review_log": "reports/week-03/team-4.1/ocr-review-20261116/detailed-lux-sa/review-log.json",
+      "review_log": "app/team-4.1/resources/ocr/lux-sa2-0-2019-459e41a8/review-log.json",
       "excluded_pages": {
         "218": "fuse diagram values unverified; original source resolution insufficient"
       },
@@ -970,7 +970,7 @@
       "pinned_files": {
         "data/team-4.1/processed/ocr/lux-sa2-0-2019-459e41a8/review-v15/manifest.json": "5d03adb92041cf75b57043785520f96c0b88bf85d0953586d7701b351114fb39",
         "data/team-4.1/processed/ocr/lux-sa2-0-2019-459e41a8/review-v15/config.json": "bdebab8f599d2014b94789f3b0cbc6ea16a34da86dff34a1d9e18e362be79db8",
-        "reports/week-03/team-4.1/ocr-review-20261116/detailed-lux-sa/review-log.json": "33b45ba5c21741dd11630b14c6c343c988dd9508902f2dfbea4c5470df52f03c"
+        "app/team-4.1/resources/ocr/lux-sa2-0-2019-459e41a8/review-log.json": "33b45ba5c21741dd11630b14c6c343c988dd9508902f2dfbea4c5470df52f03c"
       },
       "page_text_sha256": {
         "1": "84418e63d3d93ce2531938fa46a5bb74fc1cee74000568f6a132d2af942b52bd",
@@ -1437,7 +1437,7 @@
       "bundle": "data/team-4.1/processed/ocr/lux-a2-0-2019-f7c8429f/source-review-v2",
       "page_count": 108,
       "review_status": "full_assistant_source_page_pass_except_fuse_diagram_pending_independent_review",
-      "review_log": "reports/week-03/team-4.1/ocr-review-20261117/detailed-lux-a/review-log.json",
+      "review_log": "app/team-4.1/resources/ocr/lux-a2-0-2019-f7c8429f/review-log.json",
       "excluded_pages": {
         "107": "Source fuse diagram labels/ratings unverified: embedded raster resolution insufficient; retain excluded whole physical page."
       },
@@ -1507,10 +1507,10 @@
       "printed_pages": {},
       "pinned_files": {
         "data/team-4.1/processed/ocr/lux-a2-0-2019-f7c8429f/source-review-v2/manifest.json": "ac2d1225da3e3022174888341f84ab3875501acc21f402f239ce236f3456a799",
-        "reports/week-03/team-4.1/ocr-review-20261117/detailed-lux-a/review-log.json": "0405949b9ac14b3723ad058ac80fcd6d87cd14b85f75b2aee219cffb8535aad3",
         "reports/week-03/team-4.1/ocr-review-20261117/detailed-lux-a/corrections.json": "177daad78d8e6f4ca46fb1dc3e00a9caa0e133777671a1988af8d8923c959aef",
         "reports/week-03/team-4.1/ocr-review-20261117/detailed-lux-a/source-anomalies.json": "78d67b554416a9e5d2c8865bed6171090dc1a27c7a23b09dc4477ea9504319f8",
-        "app/team-4.1/scripts/curate_ocr_transcripts.py": "46d2c24377772b2487dfda36bf1def6e742c1c3257b86da2cb8850ad6f124233"
+        "app/team-4.1/scripts/curate_ocr_transcripts.py": "46d2c24377772b2487dfda36bf1def6e742c1c3257b86da2cb8850ad6f124233",
+        "app/team-4.1/resources/ocr/lux-a2-0-2019-f7c8429f/review-log.json": "0405949b9ac14b3723ad058ac80fcd6d87cd14b85f75b2aee219cffb8535aad3"
       },
       "page_text_sha256": {
         "1": "e9b5b414495a1c83cae483a8bfce47f2a9c6c94f0af2aa29f8d7e46e68fc5d24",

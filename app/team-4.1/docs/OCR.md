@@ -2,8 +2,9 @@
 
 **Dùng ba cuốn đã review trong ứng dụng bình thường:** bật `REVIEWED_OCR=1`
 trong `.env`, rồi theo [Data Quickstart](DATA-QUICKSTART.md). Parser đọc text
-và log từ Git, không cần thư mục OCR local hoặc engine OCR. Preparer/ingest/
-index/API dùng cùng config cho cả tài liệu native và OCR.
+và log từ `resources/ocr` trong app, không cần thư mục OCR local hoặc engine OCR.
+Preparer/ingest/index/API dùng cùng config chunker. Revision OCR theo từng tài
+liệu; bật/tắt OCR không thay hash chung hoặc buộc nạp lại tài liệu native.
 
 Adapter chọn theo SHA PDF, nên upload đúng file dưới ID khác vẫn dùng bản chữ
 đã review; metadata phải khai đúng mẫu xe và `doc_type=manual`. Không tự đoán
@@ -11,8 +12,8 @@ mẫu xe cho upload thiếu model. PDF thay bytes dưới ID đã đăng ký, sa
 sai loại hoặc bản chữ/log lệch hash đều bị chặn. PDF native chưa đăng ký vẫn
 dùng parser thường; scan mới chưa có review không được tự coi là đã sẵn sàng.
 
-PDF mới dùng các lệnh trong tài liệu này, không dùng script cố định cho Lux A
-trong `experiments/`. Gói corpus hiện tại và lệnh bàn giao nằm ở
+PDF mới dùng các lệnh trong tài liệu này; bộ script pilot cố định cho Lux A
+đã được bỏ sau khi có CLI dùng chung. Gói corpus hiện tại và lệnh bàn giao nằm ở
 [handoff 2026-11-18](../../../reports/week-03/team-4.1/corpus-handoff-20261118/README.md).
 
 ## Kiểm tra OCR trong ứng dụng

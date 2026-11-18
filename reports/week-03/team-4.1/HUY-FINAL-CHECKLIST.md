@@ -13,18 +13,18 @@ Mở PDF và bản chữ cạnh nhau, chỉ đối chiếu các dòng được n
 PDF**, không dùng số trang in trong sách. Nếu trình xem không tự nhảy theo link,
 nhập số trang PDF thủ công.
 
-- [ ] **Lux A — PDF 25, trang sách 48–49:** [PDF gốc](../../../data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf#page=25) · [Bản chữ](ocr-review-20261117/detailed-lux-a/pdf-025.txt).
+- [ ] **Lux A — PDF 25, trang sách 48–49:** [PDF gốc](../../../data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf#page=25) · [Bản chữ](../../../app/team-4.1/resources/ocr/lux-a2-0-2019-f7c8429f/pdf-025.txt).
   Ở bảng Isofix bên trái, hàng Nhóm I phải là **9 kg tới 18 kg**, ghế
   Britax Römer Duo Plus, mã **E1 04 301 133**. Hàng đầu bên phải là
   **9 kg tới 25 kg**, mã **E2 04 10 450**. Hai hàng phải giữ riêng.
   Tên `Bitrax` ở đoạn đầu là cách viết trong nguồn, đã ghi cảnh báo.
 
-- [ ] **Lux SA — PDF 149, trang sách 149:** [PDF gốc](../../../data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf#page=149) · [Bản chữ](ocr-review-20261116/detailed-lux-sa/pdf-149.txt).
+- [ ] **Lux SA — PDF 149, trang sách 149:** [PDF gốc](../../../data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf#page=149) · [Bản chữ](../../../app/team-4.1/resources/ocr/lux-sa2-0-2019-459e41a8/pdf-149.txt).
   So hàng đầu khối lốp bên phải của hai bảng: **AWD là 2,4 / 240**,
   **RWD là 2,5 / 250** (bar / kPa). Kiểm hai bảng còn tách riêng và các ô
   trống vẫn trống; không tự điền giá trị từ bảng còn lại.
 
-- [ ] **Fadil — PDF 196, trang sách 194:** [PDF gốc](../../../data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf#page=196) · [Bản chữ](ocr-review-20261116/detailed-fadil/pdf-196.txt).
+- [ ] **Fadil — PDF 196, trang sách 194:** [PDF gốc](../../../data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf#page=196) · [Bản chữ](../../../app/team-4.1/resources/ocr/fadil-2019-caec6dfd/pdf-196.txt).
   Hàng Bugi phải là **○ / ○ / ○ / ●**, hàng bộ lọc không khí (A/C) là
   **● / ● / ● / ●**. Nguồn có cả chữ **“thời gian theo tháng”** và nhãn
   **“Năm (1)”**; bản chữ giữ cả hai, đã cảnh báo, chưa suy ra lịch bảo dưỡng
@@ -40,9 +40,9 @@ Không cần kiểm thêm để hoàn tất lượt kiểm mẫu tối thiểu �
 
 | Trang | PDF / bản chữ | Điểm đối chiếu |
 |---|---|---|
-| Lux A PDF 94, sách 186–187 | [PDF](../../../data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf#page=94) · [Chữ](ocr-review-20261117/detailed-lux-a/pdf-094.txt) | `130/4.500` kW/vòng/phút; `300/1.500` Nm/vòng/phút; offset `30 / 33 / 44` mm. Giữ header Loại 1/Loại 2 đúng nguồn, chưa suy phiên bản. |
-| Lux SA PDF 163, sách 163 | [PDF](../../../data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf#page=163) · [Chữ](ocr-review-20261116/detailed-lux-sa/pdf-163.txt) | Bugi `○ / ○ / ●`; nước làm mát `100.000 km hoặc 36 tháng`; giữ ô gộp. |
-| Fadil PDF 204, sách 202 | [PDF](../../../data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf#page=204) · [Chữ](ocr-review-20261116/detailed-fadil/pdf-204.txt) | `1399 cm³`, `73 kW / 6200`; mô-men MT/CVT `120 / 128 N•m` cùng `4400` vòng/phút. |
+| Lux A PDF 94, sách 186–187 | [PDF](../../../data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf#page=94) · [Chữ](../../../app/team-4.1/resources/ocr/lux-a2-0-2019-f7c8429f/pdf-094.txt) | `130/4.500` kW/vòng/phút; `300/1.500` Nm/vòng/phút; offset `30 / 33 / 44` mm. Giữ header Loại 1/Loại 2 đúng nguồn, chưa suy phiên bản. |
+| Lux SA PDF 163, sách 163 | [PDF](../../../data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf#page=163) · [Chữ](../../../app/team-4.1/resources/ocr/lux-sa2-0-2019-459e41a8/pdf-163.txt) | Bugi `○ / ○ / ●`; nước làm mát `100.000 km hoặc 36 tháng`; giữ ô gộp. |
+| Fadil PDF 204, sách 202 | [PDF](../../../data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf#page=204) · [Chữ](../../../app/team-4.1/resources/ocr/fadil-2019-caec6dfd/pdf-204.txt) | `1399 cm³`, `73 kW / 6200`; mô-men MT/CVT `120 / 128 N•m` cùng `4400` vòng/phút. |
 
 ## 3. Phần đã tự kiểm — Huy không cần chạy lại
 

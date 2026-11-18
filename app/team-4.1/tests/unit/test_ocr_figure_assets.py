@@ -1,5 +1,6 @@
 """OCR uses selected crop coordinates; native PDF/HTML keep the existing processor."""
 
+import hashlib
 import json
 from unittest.mock import Mock
 
@@ -19,6 +20,12 @@ def assets(tmp_path, make_document):
             pymupdf.Rect(20, 20, 80, 80), fill=(0.5, 0.5, 0.5)
         )
         pdf.save(source)
+    with pymupdf.open(source) as pdf:
+        reference = hashlib.sha256(
+            pdf[0]
+            .get_pixmap(dpi=200, clip=pymupdf.Rect(18, 18, 82, 82), alpha=False)
+            .tobytes("png")
+        ).hexdigest()
     document = make_document(source, format="pdf")
     plan = tmp_path / "crops.json"
     data = {
@@ -33,7 +40,7 @@ def assets(tmp_path, make_document):
                         "name": "fig-001-01",
                         "pdf_page": 1,
                         "bbox": [18, 18, 82, 82],
-                        "reference_image_sha256": "0" * 64,
+                        "reference_image_sha256": reference,
                     }
                 ],
             }
@@ -97,3 +104,13 @@ def test_cached_correct_png_is_reused(assets):
     before = target.stat().st_mtime_ns
     OCRFigureProcessor(native, catalog, plan, sha256(plan)).process(source, doc)
     assert target.stat().st_mtime_ns == before
+
+
+def test_wrong_render_reference_fails_without_writing_an_unverified_asset(assets):
+    source, doc, plan, native, catalog = assets
+    data = json.loads(plan.read_text())
+    data["documents"][0]["crops"][0]["reference_image_sha256"] = "f" * 64
+    plan.write_text(json.dumps(data))
+    with pytest.raises(IngestionError, match="render differs"):
+        OCRFigureProcessor(native, catalog, plan, sha256(plan)).process(source, doc)
+    assert not native.output_dir.exists()

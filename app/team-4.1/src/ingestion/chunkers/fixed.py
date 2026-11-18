@@ -14,7 +14,6 @@ class FixedSizeChunker:
     chunk_overlap: int = 100
     # Bật xử lý hình: thêm vào config để ra hash mới, đổi prompt/model không gây conflict chunk
     figure_processing: str | None = None
-    reviewed_ocr_profile: str | None = None
     name = "fixed"
 
     def __post_init__(self) -> None:
@@ -34,8 +33,6 @@ class FixedSizeChunker:
         }
         if self.figure_processing is not None:
             configuration["figure_processing"] = self.figure_processing
-        if self.reviewed_ocr_profile is not None:
-            configuration["reviewed_ocr_profile"] = self.reviewed_ocr_profile
         return configuration
 
     def config_hash(self) -> str:

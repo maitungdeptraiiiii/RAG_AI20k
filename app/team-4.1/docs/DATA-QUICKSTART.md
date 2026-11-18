@@ -59,10 +59,19 @@ Sửa trong `.env`:
 | `CHUNK_CONFIG_HASH` | Để trống khi dựng bộ mới; không ghim index cũ khi nạp OCR mới |
 | `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` | Chỉ cần cho `ask --answer`/agent; ingest dùng `--skip-figures` nên không gọi VLM |
 
-Nếu đã có `.env`, chỉ thêm `REVIEWED_OCR=1`, không copy đè key. Bật OCR tạo
-config chunk mới cho corpus chung: ingest lại các tài liệu theo mục 5, chạy
-`build_index`, rồi restart backend. Nội dung/cách parse PDF native, HTML,
-Markdown không đổi; ID/config index được version lại để không trộn corpus cũ/mới.
+Nếu đã có `.env`, chỉ thêm `REVIEWED_OCR=1`, không copy đè key. Biến này chỉ
+chọn parser khi ingest, **không đổi hash chunker chung**; API và tool data đọc
+cùng config dù bật/tắt OCR. CLI hỗ trợ `--reviewed-ocr` / `--no-reviewed-ocr`
+để ghi đè `.env` cho lượt nạp. Revision OCR lưu theo từng tài liệu/config trong
+`document_processing`; đổi transcript/parser chỉ thay chunk và vector của tài
+liệu đó trong transaction. Cần `alembic upgrade head` trước khi nạp OCR.
+
+Nếu đã nạp bằng profile OCR toàn corpus cũ (`6d665ec8`), bỏ ghim
+`CHUNK_CONFIG_HASH` cũ, nạp lại theo mục 5 và chạy `build_index`, rồi restart
+backend. Đây là chuyển đổi một lần từ lỗi profile cũ; các snapshot cũ không
+được tự gắn nhãn thành config mới. Từ bản sửa này, bật OCR không làm đổi config
+native. Chỉnh sửa nội dung OCR đã chốt vẫn cần ingest lại tài liệu bị đổi và
+build_index để tạo lại vector đã bị invalidation.
 
 **2.3. Bật Postgres + pgvector**
 
@@ -179,9 +188,9 @@ Exit code 1 nghĩa là còn nguồn chưa qua kiểm; các mục `ready` vẫn �
 
 Sau khi tải PDF bằng collector ở mục 3, không cần chép `processed/ocr` hoặc ZIP
 của Huy, không cần chạy model OCR lại cho ba cuốn đã review. Adapter dùng
-[input lock](../../../reports/week-03/team-4.1/corpus-handoff-20261118/input-lock.json)
-và 540 bản chữ/log trong Git, kiểm SHA nguồn và từng trang trước khi nạp.
-Ảnh dùng [crop plan v12](../../../reports/week-03/team-4.1/corpus-handoff-20261118/ocr-figure-crops.json)
+[runtime manifest](../resources/ocr/documents.json)
+và 540 bản chữ/log trong `app/team-4.1/resources/ocr`, kiểm SHA nguồn và từng trang trước khi nạp.
+Ảnh dùng [crop plan v12](../resources/ocr/crops.json)
 đã chốt trong Git: bộ cắt PDF cũ + lọc chữ OCR, cắt sát hình; không lấy từng
 bitmap rời trong PDF. Plan chứa tọa độ theo đúng SHA PDF, không phụ thuộc
 `processed/ocr` hay các thư mục `image-spike` trên máy Huy.
@@ -225,7 +234,7 @@ vào câu trả lời qua bước lưu ảnh này. Không gọi LLM/VLM, không 
 Với PDF scan **mới hoặc đổi nội dung**, chạy OCR theo [OCR.md](OCR.md), tạo vùng
 cắt bằng bộ cắt cũ (`scripts.audit_pdf_captions --ocr-only`) rồi lọc bằng
 `scripts.filter_pdf_crops` với geometry OCR tương ứng. Bộ lọc xuất
-`crop-plan.json`; đăng ký vùng đã chốt theo SHA PDF vào crop plan chung và cập
+`crop-plan.json`; đăng ký vùng đã chốt theo SHA PDF vào `resources/ocr/crops.json` và cập
 nhật checksum trong `src/ingestion/ocr/figure_assets.py`. Không sao chép tọa độ
 của xe khác sang PDF mới. Đây là bước đăng ký nguồn mới, không phải review lại
 ba cuốn hiện tại. Thiếu/sai plan thì ingest dừng, không quay lại trích bitmap rời.
@@ -307,3 +316,8 @@ Mỗi câu phải trả về chunk đúng xe/loại tài liệu, có số trang 
 | `ingest` dừng khi checksum file khác manifest | `fetch_om` tải lại hoặc file Drive đổi nội dung thì không ingest được | Đăng ký phiên bản mới trong manifest, không sửa checksum tay. Riêng `scrape vinfastvn` tự ghi checksum mới vào `vinfastvn.yaml` |
 | `documents.checksum_sha256` là UNIQUE; `president-manual.yaml` và mục President trong `manuals.yaml` cùng một PDF | Chỉ ingest được một doc_id | `prepare_ingest` đọc `president-manual.yaml` trước `manuals.yaml`: giữ `vinfast-president-2020-manual-vi` (khớp eval), mục `president-2020-f51c35b5` báo `duplicate` |
 | `create_snapshot` gom mọi batch trong DB | Một batch có mẫu xe ngoài `vehicles.yaml` hoặc thiếu chunk làm cả snapshot dừng | Thêm mẫu xe vào `vehicles.yaml` hoặc ingest tài liệu trước khi chạy `ingest_tool_data` |
+
+Runtime OCR chỉ đọc `resources/ocr` bên trong app; khi deploy/copy app vào
+container phải giữ thư mục này cùng `src` và `configs`. Không cần copy `reports`
+hay `experiments`. Crop render lệch SHA tham chiếu sẽ dừng, không ghi đè ảnh
+bằng một kết quả chưa xác minh; kiểm tra phiên bản PyMuPDF/source trước khi chạy lại.

@@ -1,5 +1,7 @@
 # Gói corpus OCR thử nghiệm — 2026-11-17
 
+> Báo cáo lịch sử: API/chat OCR thử riêng đã bỏ. Chạy ứng dụng hiện tại theo `app/team-4.1/docs/DATA-QUICKSTART.md`; các lệnh server dưới đây chỉ ghi nhận cách kiểm tra trước khi tích hợp.
+
 Đã chuẩn bị **3 tài liệu, 540 trang nguồn, 1.302 chunk**, chạy BM25 độc lập và
 kiểm trích dẫn. **Không thay DB, API hay index phục vụ.** Đây là gói để chạy thử
 và review bàn giao, chưa phải snapshot đã được duyệt production.

@@ -1,5 +1,7 @@
 # OCR staging — ingest PostgreSQL → retrieval/API
 
+> Báo cáo lịch sử: API/chat OCR thử riêng đã bỏ. Chạy ứng dụng hiện tại theo `app/team-4.1/docs/DATA-QUICKSTART.md`; các lệnh server dưới đây chỉ ghi nhận cách kiểm tra trước khi tích hợp.
+
 Đã import gói `ocr-trial-414b9de1b321` vào PostgreSQL riêng: **3 documents,
 1.302 chunks, 1.302 bản ghi provenance**. Đọc lại nội dung từ DB khớp gói nguồn;
 import lại trả `duplicate` cho cả ba tài liệu. Không thay DB/index phục vụ.

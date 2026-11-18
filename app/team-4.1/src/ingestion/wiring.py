@@ -9,6 +9,7 @@ from src.domain.ports import DocumentStore, ImageDescriber
 from src.ingestion.chunkers.fixed import FixedSizeChunker
 from src.ingestion.chunkers.structured import StructuredChunker
 from src.ingestion.figures import FigureProcessor, figure_processing_key
+from src.ingestion.ocr.figure_assets import OCRFigureProcessor
 from src.ingestion.ocr.reviewed import ReviewedOCRCatalog, ReviewedPDFParser
 from src.ingestion.parsers.markdown import MarkdownParser
 from src.ingestion.parsers.om_html import OmHtmlParser
@@ -67,6 +68,8 @@ def build_ingestion(
         parsers = (pdf, MarkdownParser(), OmHtmlParser())
     catalog = ReviewedOCRCatalog() if settings.reviewed_ocr else None
     if catalog:
+        if processor is not None:
+            processor = OCRFigureProcessor(processor, catalog)
         native = parsers[0] if parsers else PDFParser()
         parsers = (ReviewedPDFParser(native, catalog), MarkdownParser(), OmHtmlParser())
     return IngestionPipeline(

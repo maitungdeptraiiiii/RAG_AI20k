@@ -130,8 +130,7 @@ class IngestionPipeline:
                 describe=describe_figures,
                 parsed=parsed,
             )
-            # OCR figures are audited separately: never index unverified diagram captions.
-            if self.figures and not reviewed_ocr
+            if self.figures
             else ([], [], [])
         )
         # Mô tả VLM và chữ trong hình/bảng icon không đi qua parser nên mask riêng

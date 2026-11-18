@@ -67,9 +67,9 @@ Ngày trong snapshot eval ID lấy theo contract export/mốc nguồn, không ph
   manifest, bỏ ghi cứng “Lux A mới review mẫu”. Các snapshot cũ giữ để đối chứng.
 - `scripts.package_corpus_trial`: chỉ đóng gói danh sách file cho phép; kiểm
   corpus/eval khớp nhau, ZIP tái tạo được, từ chối ghi đè archive đã có.
-- `scripts.audit_corpus_images`: inventory bitmap và hình HTML, đọc caption
-  cấu trúc bằng code; xuất ảnh inline PDF bằng render vùng nguồn200dpi, không
-  suy nội dung hình; có trang tìm theo tài liệu/mục/chữ chú giải.
+- Spike `audit_corpus_images` trích bitmap rời đã bỏ theo quyết định của Huy.
+  OCR nay dùng vùng cắt v12 đã chốt, cùng đường lưu `processed/figures` và schema
+  `Figure` của PDF/HTML cũ; xem Data Quickstart. Các số liệu spike trước là lịch sử.
 - `scripts.audit_pdf_captions`: chạy matcher hiện có trên18 PDF native với
   `describe=False`; ảnh/caption giữ trạng thái candidate và không merge vào RAG.
 - `scripts.scape.manuals.api`: retry có giới hạn cho lỗi HTTP `IncompleteRead`,
@@ -152,24 +152,16 @@ PYTHONPATH=app/team-4.1 app/team-4.1/.venv/bin/python -m scripts.package_corpus_
   --output /tmp/corpus-handoff-check.zip
 ```
 
-Để import artifact sau giải nén ZIP: đặt `TEST_DATABASE_URL` cho DB local thử
-riêng (xem [hướng dẫn PostgreSQL](../ocr-staging-20261117/README.md)), rồi:
+Các bundle/snapshot ở trên dùng để tái lập đánh giá offline. Backend/chat OCR
+thử riêng đã bỏ; vận hành theo [Data Quickstart](../../../../app/team-4.1/docs/DATA-QUICKSTART.md)
+và API chung. Nếu cần đối chiếu SQL trên DB local riêng, importer offline còn:
 
 ```bash
 PYTHONPATH=app/team-4.1 app/team-4.1/.venv/bin/python -m scripts.ingest_ocr_trial \
-  --bundle /path/to/unpacked/bundle --schema ocr_trial_huy_review --serve --port 18092
+  --bundle /path/to/unpacked/bundle --schema ocr_trial_huy_review
 ```
 
-Kiểm API đang chạy, hoặc đổi URL/bundle cho bản vừa dựng:
-
-```bash
-PYTHONPATH=app/team-4.1 app/team-4.1/.venv/bin/python -m scripts.smoke_ocr_trial_api \
-  --base-url http://127.0.0.1:18091 --bundle data/team-4.1/processed/corpus-trial/v3 \
-  --cases reports/week-03/team-4.1/corpus-handoff-20261118/smoke-cases.json \
-  --output /tmp/corpus-api-check.json
-```
-
-Chạy lại spike hình với `scripts.audit_corpus_images` hoặc `scripts.audit_pdf_captions`,
+Để dựng lại vùng cắt, dùng `scripts.audit_pdf_captions` và `scripts.filter_pdf_crops`,
 truyền `--bundle ... --output <thư mục mới>`. Không dùng `--describe` hay VLM.
 Đầu vào/code thay đổi phải tạo snapshot mới và đo lại; không dùng ID chốt cho
 một bộ dữ liệu đã đổi.
@@ -190,3 +182,38 @@ hoặc checksum của artifact đã chốt. [Biên bản dọn gọn](cleanup-ch
 Lịch sử công việc được gộp thành ba commit: pipeline OCR và baseline; review
 nguồn; corpus/API/spike và bàn giao. Nhánh backup ở máy này:
 `backup/team-4.1/w03-corpus-before-cleanup-20261118`. Chưa push hoặc force-push.
+
+## Ảnh OCR đã tích hợp vào ingest chung
+
+Theo quyết định của Huy, dùng bộ cắt PDF cũ + lọc v12. `ocr-figure-crops.json`
+trong Git lưu 615 vùng đã chốt theo SHA PDF, bao gồm khung render gốc để tái tạo
+đúng pixel. `OCRFigureProcessor` tái tạo/tái sử dụng PNG tại
+`$DATA_DIR/processed/figures/<doc_id>/`, rồi pipeline ghi schema `Figure` hiện có.
+Native PDF/HTML vẫn dùng nguyên processor cũ; không đổi config/chunk hash/text.
+
+`REVIEWED_OCR=1` và các lệnh trong [Data Quickstart](../../../../app/team-4.1/docs/DATA-QUICKSTART.md)
+đã đủ cho ba cuốn; không cần thư mục spike/OCR local hoặc review/cắt lại bằng Codex.
+Không tự sinh caption/VLM hoặc đưa sơ đồ chưa xác minh vào retrieval. Nguồn scan
+mới cần đăng ký text và crop plan đúng nguồn, dùng cùng công cụ lọc và định dạng.
+
+Đã bỏ tool inventory trích bitmap rời và 357 MiB dữ liệu spike trùng của tool đó.
+615 PNG đã được tạo vào thư mục chuẩn; 615/615 SHA khớp v12. Đối chiếu trước/sau:
+3.652 ảnh native cũ giữ nguyên SHA. Chi tiết kiểm tra tại
+`ocr-common-figure-checks.json`; luồng DB/chat được kiểm trong schema test riêng,
+không ghi vào DB đang phục vụ. Các snapshot/eval cũ ở trên là lịch sử.
+
+Kiểm tra cuối: 737 unit tests qua; 1 integration test PostgreSQL qua, xác nhận
+615 metadata ảnh trong DB, ingest lặp trả `duplicate`, index/chat dùng chung
+config và không gọi provider ngoài. Schema integration tự xóa sau khi kiểm.
+
+## Dọn trước khi push
+
+Bỏ API/chat OCR thử riêng, smoke script và tests chỉ phục vụ server đó; bỏ
+proxy frontend `OCR_API_TARGET`. Giữ importer bundle offline cho tái lập đánh
+giá, các công cụ OCR/cắt lọc cho PDF mới, 540 transcript/lock và crop plan đang
+được ingest sử dụng. Không xóa bằng chứng nguồn hoặc sửa các file local ngoài
+phần OCR/ảnh. Dùng API chung và Data Quickstart cho mọi lần nạp thông thường.
+
+Sau cleanup: 734 unit tests và build frontend qua; crop plan giữ nguyên nội
+dung JSON và 615 SHA PNG tham chiếu, định dạng gọn còn 643 dòng. Giữ ba commit
+OCR đã có trong upstream local; các commit ảnh mới được gộp thành một mốc.

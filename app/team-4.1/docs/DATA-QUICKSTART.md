@@ -181,6 +181,10 @@ Sau khi tải PDF bằng collector ở mục 3, không cần chép `processed/oc
 của Huy, không cần chạy model OCR lại cho ba cuốn đã review. Adapter dùng
 [input lock](../../../reports/week-03/team-4.1/corpus-handoff-20261118/input-lock.json)
 và 540 bản chữ/log trong Git, kiểm SHA nguồn và từng trang trước khi nạp.
+Ảnh dùng [crop plan v12](../../../reports/week-03/team-4.1/corpus-handoff-20261118/ocr-figure-crops.json)
+đã chốt trong Git: bộ cắt PDF cũ + lọc chữ OCR, cắt sát hình; không lấy từng
+bitmap rời trong PDF. Plan chứa tọa độ theo đúng SHA PDF, không phụ thuộc
+`processed/ocr` hay các thư mục `image-spike` trên máy Huy.
 Report ghi `parse_check=pinned_reviewed_ocr`; thiếu/sai hash thì báo lỗi, không
 âm thầm lấy lại lớp chữ PDF gốc.
 
@@ -195,6 +199,38 @@ hiệu lực vẫn theo metadata đã đăng ký, không được xác minh bằ
 là điều kiện kỹ thuật, không phải duyệt structured facts.
 
 `.gitattributes` giữ LF cho các file khóa SHA khi checkout trên Windows.
+### Ảnh OCR lưu chung với ảnh PDF/HTML
+
+Không cần lệnh cắt ảnh riêng cho ba cuốn đã chốt. Các lệnh `ingest --skip-figures`
+ở mục 5 tự tạo/tái sử dụng **615 PNG** (Fadil 237, Lux A 187, Lux SA 191), rồi
+upsert metadata vào bảng `figures`, kể cả khi tài liệu được báo `duplicate`.
+`--skip-figures` ở đây nghĩa là không gọi VLM; vẫn lưu ảnh.
+
+```text
+$DATA_DIR/processed/figures/<doc_id>/fig-<trang PDF>-<thứ tự>.png
+```
+
+Ví dụ: `data/team-4.1/processed/figures/fadil-2019-caec6dfd/fig-024-02.png`.
+Đây là cùng thư mục `processed/figures/<doc_id>/` và schema `Figure` đang dùng
+cho vài nghìn ảnh cũ: `image_path` tương đối với `processed`, kèm doc_id,
+trang/bbox và SHA256. PDF OCR lưu PNG; HTML vẫn giữ định dạng ảnh nguồn và tên
+mục như trước. Không đổi bộ cắt PDF native, HTML hoặc các ảnh cũ của chúng.
+Nếu xóa PNG OCR, ingest lại sẽ render lại từ PDF nguồn; không chạy OCR lại.
+
+Ảnh OCR giữ `draft`, không tự ghép chú giải/callout hoặc sinh chunk ảnh để tìm
+kiếm. Nội dung chữ vẫn dùng các chunk OCR đã chốt. Hình sơ đồ từng bị loại
+khỏi retrieval chỉ là asset tham khảo, không được tái đưa số liệu chưa xác minh
+vào câu trả lời qua bước lưu ảnh này. Không gọi LLM/VLM, không tốn token cho cắt ảnh.
+
+Với PDF scan **mới hoặc đổi nội dung**, chạy OCR theo [OCR.md](OCR.md), tạo vùng
+cắt bằng bộ cắt cũ (`scripts.audit_pdf_captions --ocr-only`) rồi lọc bằng
+`scripts.filter_pdf_crops` với geometry OCR tương ứng. Bộ lọc xuất
+`crop-plan.json`; đăng ký vùng đã chốt theo SHA PDF vào crop plan chung và cập
+nhật checksum trong `src/ingestion/ocr/figure_assets.py`. Không sao chép tọa độ
+của xe khác sang PDF mới. Đây là bước đăng ký nguồn mới, không phải review lại
+ba cuốn hiện tại. Thiếu/sai plan thì ingest dừng, không quay lại trích bitmap rời.
+Cách trích bitmap thử nghiệm `scripts.audit_corpus_images` đã bỏ.
+
 Tài liệu native/HTML/Markdown còn lại tiếp tục dùng các lệnh và quy tắc cũ
 bên dưới; tích hợp OCR không tự thêm/bỏ nguồn, đổi alias hoặc loại tài liệu.
 
@@ -202,7 +238,8 @@ bên dưới; tích hợp OCR không tự thêm/bỏ nguồn, đổi alias hoặ
 
 Mọi lệnh `ingest` chạy với `--skip-figures`: không gọi VLM, giữ nguyên `chunk_config_hash`
 (không sửa `ingestion.figures` trong `configs/base.yaml`). Hình được lưu kèm chú giải đọc bằng
-code; agent trích "số N trên hình pXXX-YY" và code kiểm số đó có trong chú giải.
+code cho PDF/HTML native; agent trích "số N trên hình pXXX-YY" và code kiểm số đó
+có trong chú giải. Riêng OCR dùng crop plan ở trên, lưu ảnh không tự ghép chú giải.
 
 ```bash
 D=../../data/team-4.1/processed/ingest_ready

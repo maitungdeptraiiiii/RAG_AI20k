@@ -15,60 +15,15 @@ PDF mới dùng các lệnh trong tài liệu này, không dùng script cố đ�
 trong `experiments/`. Gói corpus hiện tại và lệnh bàn giao nằm ở
 [handoff 2026-11-18](../../../reports/week-03/team-4.1/corpus-handoff-20261118/README.md).
 
-## Thử chat trên đúng ba cuốn đã OCR
+## Kiểm tra OCR trong ứng dụng
 
-Phần này là môi trường thử riêng để tái lập kiểm tra cũ. Đường dùng chung ở
-Data Quickstart bên trên là lựa chọn cho máy mới và corpus có cả native/OCR.
+Dùng backend/frontend chung theo [Quickstart](QUICKSTART.md), sau khi nạp data
+với `REVIEWED_OCR=1` theo [Data Quickstart](DATA-QUICKSTART.md). Backend/chat OCR
+thử riêng và proxy `OCR_API_TARGET` đã bỏ; không chạy thêm server cổng 18092.
+Các báo cáo trial cũ giữ làm bằng chứng, không phải hướng dẫn vận hành hiện tại.
 
-Backend chính cổng 8000 dùng DB/corpus hiện có. Để kiểm bản đã review của Fadil,
-Lux A và Lux SA, chạy backend OCR riêng và frontend riêng bên dưới. Không cần
-merge Nhóm 1 hoặc OCR lại. Gói phải có sẵn ở `data/.../ocr-handoff/trial-v6`;
-artifact lớn không nằm trong Git.
-
-Terminal backend:
-
-```bash
-cd /home/tts/agentic-batch-4/app/team-4.1
-source .venv/bin/activate
-docker compose up -d db
-python -m scripts.ingest_ocr_trial \
-  --bundle ../../data/team-4.1/processed/ocr-handoff/trial-v6 \
-  --schema ocr_trial_chat_v6 --database-url-env DATABASE_URL \
-  --serve --chat --port 18092
-```
-
-Đọc `DATABASE_URL`, `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` từ `.env` của app.
-Không đưa key vào frontend. Đổi key cần dừng và chạy lại backend OCR.
-Schema `ocr_trial_chat_v6` tách khỏi `public`; không thay corpus chính.
-
-Terminal frontend:
-
-```bash
-cd /home/tts/agentic-batch-4/app/team-4.1/frontend
-OCR_API_TARGET=http://127.0.0.1:18092 npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
-```
-
-Mở **http://127.0.0.1:5174**. Catalog phải có Fadil, LUX A2.0 và LUX SA 2.0.
-`http://127.0.0.1:5174/api/v1/ocr-trial` phải trả
-`snapshot_id=ocr-trial-8f892cc9a343`, `num_chunks=1310`, `chat_enabled=true`.
-Port 5173 mặc định vẫn dùng backend chính. `OCR_API_TARGET` chỉ cấu hình proxy
-Vite dev; không tự thay target của bản build production.
-
-Chỉ bắt đầu chat khi đồng ý gửi câu hỏi và các đoạn tài liệu truy xuất đến nhà
-cung cấp LLM cấu hình trong `.env`. Tìm kiếm `/api/v1/search` và mở PDF local
-không gọi nhà cung cấp LLM. API key chỉ dùng ở backend.
-
-Câu thử và vị trí đối chiếu:
-
-- “Fadil có dung tích xy lanh bao nhiêu cm³?” — PDF204: `1399 cm³`.
-- “LUX A2.0 có chiều dài cơ sở bao nhiêu mm?” — PDF94: `2.968 mm`.
-- “LUX SA 2.0 có dung tích bình nhiên liệu bao nhiêu?” — PDF191: `85±2 L`.
-
-Chat dùng agent/guard/trích dẫn hiện có, nhưng **retrieval là BM25**, không gọi
-embedding, rerank hoặc VLM. Metadata kết quả và trace ghi đúng `bm25`, snapshot
-và config OCR. Caption hình còn lỗi và hai sơ đồ chưa xác minh không được thêm.
-Đây là thử nội dung OCR, chưa thay thế hybrid/ablation, tích hợp registry hoặc
-duyệt facts. Muốn chỉ tìm kiếm không gọi LLM: chạy lệnh backend không có `--chat`.
+Câu thử: dung tích xy lanh Fadil (PDF 204), chiều dài cơ sở Lux A (PDF 94),
+dung tích bình nhiên liệu Lux SA (PDF 191). Đối chiếu xe và trang trích dẫn.
 
 CLI `scripts.ocr_pdf` nhận PDF và thư mục đầu ra tường minh; không đọc `.env`,
 không ghi DB/index và không gọi LLM/VLM/dịch vụ OCR ngoài. Output là **bản nháp
@@ -245,11 +200,24 @@ Có thể kiểm BM25/trích dẫn bằng `python -m scripts.smoke_ocr_handoff -
 <OUTPUT> --cases <CASES_JSON> --output <RESULT_JSON>`. Xem cách chạy và các giới
 hạn trong `reports/week-03/team-4.1/ocr-handoff-20261117/README.md` ở gốc repo.
 
-## Ingest vào PostgreSQL/API thử nghiệm
+## Tái lập bundle đánh giá trên PostgreSQL riêng
 
-`python -m scripts.ingest_ocr_trial --bundle <TRIAL> --schema ocr_trial_<NAME>
---serve --port 18089` dùng `TEST_DATABASE_URL` từ môi trường và chỉ chấp nhận
+`python -m scripts.ingest_ocr_trial --bundle <TRIAL> --schema ocr_trial_<NAME>` dùng `TEST_DATABASE_URL` từ môi trường và chỉ chấp nhận
 PostgreSQL local. Adapter kiểm gói trước khi ghi vào schema riêng, đọc lại
-chunk, lưu provenance rồi mới cho API khởi động. Không dùng PDF parser/OCR lại.
+chunk và lưu provenance. Lệnh chỉ import offline, không khởi động API/chat phụ.
+Không dùng PDF parser/OCR lại.
 Xem báo cáo và lệnh chạy đầy đủ tại
 `reports/week-03/team-4.1/ocr-staging-20261117/README.md` ở gốc repo.
+
+## Ảnh minh họa từ PDF OCR
+
+Cách mặc định đã chốt: bộ cắt vùng PDF cũ + bộ lọc chữ/cắt sát v12; không trích
+bitmap rời. Ba cuốn Fadil/Lux A/Lux SA đã có crop plan theo SHA trong Git,
+`ingest --skip-figures` tự lưu 615 PNG cùng thư mục/schema của ảnh PDF/HTML cũ.
+Không cần chạy OCR hoặc model lại để tạo ảnh ba cuốn này trên máy mới.
+Xem [Data Quickstart — Ảnh OCR lưu chung với ảnh PDF/HTML](DATA-QUICKSTART.md#ảnh-ocr-lưu-chung-với-ảnh-pdfhtml)
+về đường lưu, metadata, đăng ký crop plan cho nguồn mới và giới hạn caption.
+
+Bộ lọc `scripts.filter_pdf_crops` xuất `crop-plan.json` sau khi chọn vùng;
+plan giữ cả bbox và khung render để không lệch mép do làm tròn pixel. Script
+inventory `audit_corpus_images` trích từng bitmap thử nghiệm đã được bỏ.

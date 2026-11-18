@@ -1,4 +1,4 @@
-"""Create/migrate a private OCR schema, import pinned OCR and optionally serve staging."""
+"""Import archived OCR evaluation bundles into a dedicated local PostgreSQL schema."""
 
 import argparse
 import json
@@ -12,7 +12,6 @@ from alembic.config import Config
 from sqlalchemy.engine import make_url
 from sqlalchemy.schema import CreateSchema
 
-from src.api.ocr_trial import create_trial_app
 from src.ingestion.ocr.trial_store import import_bundle, load_bundle
 from src.storage.db import make_engine, make_session_factory
 from src.storage.repositories.documents import PostgresDocumentStore
@@ -23,14 +22,7 @@ def main():
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--schema", required=True)
     parser.add_argument("--database-url-env", default="TEST_DATABASE_URL")
-    parser.add_argument("--serve", action="store_true")
-    parser.add_argument(
-        "--chat", action="store_true", help="Enable real agent chat for the trial UI (BM25)"
-    )
-    parser.add_argument("--port", type=int, default=8089)
     args = parser.parse_args()
-    if args.chat and not args.serve:
-        parser.error("--chat requires --serve")
     if not re.fullmatch(r"ocr_trial_[a-z0-9_]+", args.schema):
         raise ValueError("Schema must be named ocr_trial_*")
     load_bundle(args.bundle)
@@ -70,19 +62,6 @@ def main():
             command.upgrade(Config(str(app_dir / "alembic.ini")), "head")
         store = PostgresDocumentStore(make_session_factory(engine))
         print(json.dumps(import_bundle(store, args.bundle), ensure_ascii=False, indent=2))
-        if args.serve:
-            import uvicorn
-
-            app = create_trial_app(store)
-            if args.chat:
-                from src.api.ocr_trial_chat import enable_trial_chat
-
-                paths = {
-                    name: (app_dir / getattr(settings, name)).resolve()
-                    for name in ("data_dir", "config_path")
-                }
-                enable_trial_chat(app, store, settings.model_copy(update=paths))
-            uvicorn.run(app, host="127.0.0.1", port=args.port)
     finally:
         engine.dispose()
 

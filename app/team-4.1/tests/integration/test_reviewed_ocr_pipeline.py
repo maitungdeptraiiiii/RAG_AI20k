@@ -56,6 +56,18 @@ def test_common_pipeline_index_and_agent_share_one_ocr_profile(
         assert result.status == "stored"
         excluded = {int(n) for n in entry.get("excluded_pages", {})}
         assert not {c.page_start for c in result.chunks} & excluded
+    figures = store.list_figures([entry["document"]["doc_id"] for entry in entries])
+    assert len(figures) == 615
+    assert all((tmp_path / "processed" / figure.image_path).is_file() for figure in figures)
+    assert all(figure.chunk_id is None and figure.vlm_model == "none" for figure in figures)
+    first = entries[0]
+    repeated = pipeline.ingest(
+        REPO / first["source_pdf"],
+        Document.model_validate(first["document"]),
+        describe_figures=False,
+    )
+    assert repeated.status == "duplicate"
+    assert len(store.list_figures([entry["document"]["doc_id"] for entry in entries])) == 615
     native = tmp_path / "native.md"
     native.write_text("# Native policy\nTài liệu chung để kiểm tra cùng một luồng ingest.")
     pipeline.ingest(

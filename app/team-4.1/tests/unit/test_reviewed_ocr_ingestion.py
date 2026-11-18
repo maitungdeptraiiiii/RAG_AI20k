@@ -127,7 +127,7 @@ def test_unregistered_pdf_keeps_native_parser(reviewed):
     native.parse.assert_called_once_with(pdf, unknown)
 
 
-def test_common_wiring_has_one_hash_and_never_extracts_ocr_figures(reviewed, monkeypatch):
+def test_common_wiring_has_one_hash_and_uses_ocr_figure_processor(reviewed, monkeypatch):
     pdf, doc, catalog, _ = reviewed
     monkeypatch.setattr("src.ingestion.wiring.ReviewedOCRCatalog", lambda: catalog)
     settings = Settings(_env_file=None, config_path=APP / "configs/base.yaml", reviewed_ocr=True)
@@ -138,8 +138,10 @@ def test_common_wiring_has_one_hash_and_never_extracts_ocr_figures(reviewed, mon
     no_llm = Mock(side_effect=AssertionError("No provider should be constructed"))
     pipeline = build_ingestion(settings, store, no_llm, describe_figures=False)
     pipeline.figures = Mock()
+    pipeline.figures.process.return_value = ([], [], [])
     result = pipeline.ingest(pdf, doc, describe_figures=False)
-    pipeline.figures.process.assert_not_called()
+    pipeline.figures.process.assert_called_once()
+    assert pipeline.figures.process.call_args.kwargs["describe"] is False
     no_llm.assert_not_called()
     assert make_chunker(settings).config_hash() == pipeline.chunker.config_hash()
     legacy = make_chunker(settings.model_copy(update={"reviewed_ocr": False}))

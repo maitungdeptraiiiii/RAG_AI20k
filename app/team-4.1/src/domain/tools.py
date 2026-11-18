@@ -7,11 +7,17 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any, Literal
+from zoneinfo import ZoneInfo
 
 from pydantic import Field, model_validator
 
 from src.domain.documents import RetrievalMethod, RetrievedChunk, SearchFilter
 from src.domain.structured import StrictModel, ToolDataset
+
+
+def today_vn() -> date:
+    """Ngày hiện tại theo giờ Việt Nam (server có thể chạy UTC: 0h–7h sáng vẫn là hôm qua)."""
+    return datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
 
 
 class ToolSource(StrictModel):
@@ -75,7 +81,7 @@ class ToolContext:
     dataset: ToolDataset | None = None
     load_dataset: Callable[[], ToolDataset] | None = None
     question: str = ""
-    as_of: date = field(default_factory=date.today)
+    as_of: date = field(default_factory=today_vn)
     method: RetrievalMethod = "hybrid_rrf"
     top_k: int = 5
     filters: SearchFilter | None = None

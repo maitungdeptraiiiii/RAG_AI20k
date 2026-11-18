@@ -221,6 +221,15 @@ def test_clarify_without_search():
     assert result.steps == []
 
 
+def test_final_answer_json_written_as_text_is_accepted():
+    # LLM viết JSON của final_answer vào text (trace W03): không được thành abstain chung chung
+    body = '{"behavior": "clarify", "answer": "Bạn chọn màu cơ bản hay nâng cao?"}'
+    for text in (body, f"```json\n{body}\n```"):
+        result = _run(ScriptedLLM(_final(text)))
+        assert result.answer.behavior == "clarify"
+        assert result.answer.answer == "Bạn chọn màu cơ bản hay nâng cao?"
+
+
 def test_answer_without_citation_becomes_abstain():
     llm = ScriptedLLM(_search({"query": "a"}), _final("Áp suất là 240 kPa."))
     result = _run(llm)
@@ -616,3 +625,24 @@ def test_every_llm_turn_uses_configured_max_output_tokens():
     assert [c["max_tokens"] for c in llm.calls] == [3000, 3000]
     base = load_agent_config(APP_DIR / "configs" / "base.yaml")
     assert base.max_output_tokens == 2048
+
+
+def test_system_prompt_gets_today_from_tool_context():
+    from datetime import date
+
+    from src.domain.tools import ToolContext
+
+    llm = ScriptedLLM(_final("ABSTAIN: không đủ."))
+    ctx = ToolContext(trace_id="t", session_id="s", request_id="r", as_of=date(2026, 11, 18))
+    run_agent(
+        QUESTION,
+        llm=llm,
+        retriever=FakeRetriever(load_retrieved()),
+        documents=load_documents(),
+        template="Hôm nay là {today}.",
+        prompt_version="t",
+        config=AgentConfig(top_k=2),
+        vehicle_names=NAMES,
+        tool_ctx=ctx,
+    )
+    assert llm.calls[0]["messages"][0]["content"].startswith("Hôm nay là 18/11/2026.")

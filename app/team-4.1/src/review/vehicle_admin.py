@@ -5,7 +5,12 @@ from __future__ import annotations
 from datetime import date
 
 MODEL_KINDS = (
-    "specs", "warranty_rules", "warranty_exclusions", "maintenance_items", "colors", "promotions",
+    "specs",
+    "warranty_rules",
+    "warranty_exclusions",
+    "maintenance_items",
+    "colors",
+    "promotions",
     "vehicle_sections",
 )
 DESCRIBED = {"exterior", "interior", "safety", "performance"}
@@ -66,8 +71,12 @@ def checks(model: str, facts: dict, today: date) -> list[dict]:
             result.append(_issue("version_without_price", "error", f"{key}: chưa có giá", key))
         elif not any(_current(r, today) for r in rows):
             result.append(
-                _issue("version_without_current_price", "warning",
-                       f"{key}: không có giá hiệu lực hôm nay", key)
+                _issue(
+                    "version_without_current_price",
+                    "warning",
+                    f"{key}: không có giá hiệu lực hôm nay",
+                    key,
+                )
             )
 
     current = {}
@@ -80,8 +89,12 @@ def checks(model: str, facts: dict, today: date) -> list[dict]:
     for (key, _, _), rows in current.items():
         if len(rows) > 1:
             result.append(
-                _issue("price_overlap", "error",
-                       f"{key}: {len(rows)} giá cùng hiệu lực cho cùng điều kiện", key)
+                _issue(
+                    "price_overlap",
+                    "error",
+                    f"{key}: {len(rows)} giá cùng hiệu lực cho cùng điều kiện",
+                    key,
+                )
             )
 
     specs = {}
@@ -91,8 +104,12 @@ def checks(model: str, facts: dict, today: date) -> list[dict]:
     for (key, attribute, _, _), values in specs.items():
         if len(values) > 1:
             result.append(
-                _issue("spec_conflict", "error",
-                       f"Mâu thuẫn thông số {attribute}: {' / '.join(sorted(values))}", key)
+                _issue(
+                    "spec_conflict",
+                    "error",
+                    f"Mâu thuẫn thông số {attribute}: {' / '.join(sorted(values))}",
+                    key,
+                )
             )
 
     sections = {r["section"] for r in _rows(facts, "vehicle_sections", model)}
@@ -100,36 +117,49 @@ def checks(model: str, facts: dict, today: date) -> list[dict]:
         result.append(_issue("missing_sections", "warning", "Xe chưa có mô tả nội/ngoại thất"))
     elif not sections & DESCRIBED:
         result.append(
-            _issue("overview_only", "info",
-                   "Chỉ có mục tổng quan, chưa tách riêng nội/ngoại thất")
+            _issue("overview_only", "info", "Chỉ có mục tổng quan, chưa tách riêng nội/ngoại thất")
         )
     unnamed = [r for r in _rows(facts, "colors", model) if not r["color_name"]]
     if unnamed:
         result.append(
-            _issue("color_unnamed", "info",
-                   f"{len(unnamed)} màu chưa có tên (nguồn chỉ có mã hex/ảnh mẫu)")
+            _issue(
+                "color_unnamed",
+                "info",
+                f"{len(unnamed)} màu chưa có tên (nguồn chỉ có mã hex/ảnh mẫu)",
+            )
         )
     promotions = _rows(facts, "promotions", model)
     open_ended = [r for r in promotions if r["valid_to"] is None]
     if open_ended:
         result.append(
-            _issue("promotion_no_end_date", "warning",
-                   f"{len(open_ended)} ưu đãi không ghi hạn kết thúc: có thể là ưu đãi dài hạn, "
-                   "xác nhận với đại lý trước khi báo khách")
+            _issue(
+                "promotion_no_end_date",
+                "warning",
+                f"{len(open_ended)} ưu đãi không ghi hạn kết thúc: có thể là ưu đãi dài hạn, "
+                "xác nhận với đại lý trước khi báo khách",
+            )
         )
     for row in promotions:
         if row["benefit_type"] == "other":
             result.append(
-                _issue("promotion_unclassified", "warning",
-                       f"Ưu đãi chưa phân loại: {row['title']}", row["version_key"])
+                _issue(
+                    "promotion_unclassified",
+                    "warning",
+                    f"Ưu đãi chưa phân loại: {row['title']}",
+                    row["version_key"],
+                )
             )
 
     groups = (list(versions.values()), prices, *(_rows(facts, k, model) for k in MODEL_KINDS))
     image_rows = [r for rows in groups for r in rows if r["from_image"]]
     for row in image_rows:
         result.append(
-            _issue("from_image", "info", "Dòng đọc từ ảnh, cần soát lại bằng mắt",
-                   row.get("version_key"))
+            _issue(
+                "from_image",
+                "info",
+                "Dòng đọc từ ảnh, cần soát lại bằng mắt",
+                row.get("version_key"),
+            )
         )
     return result
 

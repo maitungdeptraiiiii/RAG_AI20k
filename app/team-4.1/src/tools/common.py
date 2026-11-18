@@ -125,5 +125,3 @@ def resolve_line(value: str, lines: dict[str, str]) -> str | None:
         return exact[0] if len(exact) == 1 else None
     tail = [k for k, n in lines.items() if name_key(n).endswith(key)]
     return tail[0] if len(tail) == 1 else None
-
-

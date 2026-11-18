@@ -255,3 +255,27 @@ def test_features_are_capped_and_overview_is_not_offered_to_llm():
     assert any("rút gọn" in w for w in result.warnings)
     bad = info(ctx, {"model": "VF 9", "line": "VF 9"}, include=["features"], sections=["overview"])
     assert bad.code == "invalid_input"
+
+
+def test_match_version_accepts_short_names_but_not_ambiguous_ones():
+    from src.tools.vehicles import match_version
+
+    def v(key, name, model="VF 7"):
+        return {"version_key": key, "version_name": name, "model": model, "aliases": []}
+
+    vf9 = [
+        v("vf9-eco", "Vinfast VF 9 Eco (Pin CATL)", "VF 9"),
+        v("vf9-plus", "Vinfast VF 9 Plus (Pin CATL)", "VF 9"),
+    ]
+    assert match_version("Plus", vf9)["version_key"] == "vf9-plus"
+    assert match_version("VF 9 Plus", vf9)["version_key"] == "vf9-plus"
+    assert match_version("bản Eco", vf9)["version_key"] == "vf9-eco"
+    assert match_version("Vinfast VF 9 Eco (Pin CATL)", vf9)["version_key"] == "vf9-eco"
+    vf7 = [
+        v("eco", "VinFast VF 7 Eco"),
+        v("p1", "VinFast VF 7 Plus 1 cầu"),
+        v("p2", "VinFast VF 7 Plus 2 cầu"),
+    ]
+    assert match_version("Plus", vf7) is None  # Hai bản Plus: hỏi lại
+    assert match_version("Plus 2 cầu", vf7)["version_key"] == "p2"
+    assert match_version("Max", vf7) is None

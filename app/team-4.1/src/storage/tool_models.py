@@ -222,9 +222,7 @@ vehicle_sections = _fact(
     Column("seq", Integer, nullable=False),
     Column("text", Text, nullable=False),
     constraints=(
-        CheckConstraint(
-            "section IN ('overview','exterior','interior','safety','performance')"
-        ),
+        CheckConstraint("section IN ('overview','exterior','interior','safety','performance')"),
         CheckConstraint("seq >= 0"),
         Index("ix_vehicle_sections_model", "model", "section"),
     ),

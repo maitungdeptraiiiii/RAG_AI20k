@@ -1,22 +1,16 @@
 """Trang quản lý thông tin xe: chỉ đọc bảng nghiệp vụ của snapshot, không đọc tài liệu."""
 
-from datetime import date, datetime
-from zoneinfo import ZoneInfo
-
 from fastapi import APIRouter, HTTPException
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.api.deps import Svc
+from src.domain.tools import today_vn
 from src.review.vehicle_admin import detail, overview
 
 # Development-only admin page. Re-add admin_actor before exposing this route publicly.
 router = APIRouter(prefix="/admin/vehicles")
 
 HIDDEN = {"doc_id", "batch_id", "row_id"}
-
-
-def _today() -> date:
-    return datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
 
 
 def _clean(value):
@@ -40,7 +34,7 @@ def _facts(svc, snapshot_id: str | None) -> dict:
 
 @router.get("")
 def list_vehicles(svc: Svc, snapshot_id: str | None = None):
-    payload, today = _facts(svc, snapshot_id), _today()
+    payload, today = _facts(svc, snapshot_id), today_vn()
     snapshot = payload["snapshot"]
     return {
         "snapshot_id": snapshot["snapshot_id"],
@@ -52,7 +46,7 @@ def list_vehicles(svc: Svc, snapshot_id: str | None = None):
 
 @router.get("/{model}")
 def vehicle(model: str, svc: Svc, snapshot_id: str | None = None):
-    payload, today = _facts(svc, snapshot_id), _today()
+    payload, today = _facts(svc, snapshot_id), today_vn()
     result = detail(model, payload["snapshot"]["catalog"], payload["facts"], today)
     if result is None:
         raise HTTPException(404, "Không tìm thấy mẫu xe trong snapshot")

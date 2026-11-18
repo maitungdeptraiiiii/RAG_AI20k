@@ -58,6 +58,30 @@ def test_check_unit_must_match_and_unmatched_listed_once():
     assert [n.raw for n in check("a 5 km, b 5 km", [])] == ["5 km"]
 
 
+def test_spoken_scales_and_counts_from_w03_false_positives():
+    # Báo nhầm trong run W03: "80 nghìn km" người dùng nêu, "7 màu" = 3 + 4, "1 năm" của phí
+    assert check("80.000 km", evidence_numbers([], ["chạy được 80 nghìn km"])) == []
+    assert check("chênh 150 triệu", evidence_numbers([], ["chênh 150 củ"])) == []
+    assert check("VF 3 có 7 màu, 2 phiên bản; phí bảo trì 1 năm", []) == []
+    # Thời hạn bảo hành và số chỗ vẫn phải đối chiếu
+    assert [n.raw for n in check("bảo hành 10 năm, xe 7 chỗ", pool("8", "5"))] == ["10", "7"]
+
+
+def test_tool_source_title_counts_as_evidence():
+    from src.domain.tools import ToolSource
+
+    source = ToolSource(
+        kind="table",
+        ref="table:prices/1",
+        doc_id="d",
+        title="VinFast VF 9: Giá 1,499–1,699 tỷ, pin 123 kWh",
+        source_uri="",
+        locator="prices",
+        quote="Plus 1.529.000.000",
+    )
+    assert check("tiêu đề ghi 1,699 tỷ, pin 123 kWh", evidence_numbers([source])) == []
+
+
 def test_evidence_numbers_walks_tool_results():
     values = {v.value for v in evidence_numbers([], [{"result": {"rows": [{"x": 60}, "9%"]}}])}
     assert {Decimal(60), Decimal(9)} <= values

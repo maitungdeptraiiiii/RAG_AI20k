@@ -128,9 +128,7 @@ class InMemoryVehicleQueries:
         )
 
     def colors(self, snapshot_id, model, line_key):
-        return self._rows(
-            "colors", lambda r: r["model"] == model and self._line(r, line_key)
-        )
+        return self._rows("colors", lambda r: r["model"] == model and self._line(r, line_key))
 
     def promotions(self, snapshot_id, model, line_key, at):
         return self._rows(
@@ -244,9 +242,7 @@ class InMemoryVehicleQueries:
         )
 
     def fee_rules(self, snapshot_id, regions, at):
-        return self._rows(
-            "fee_rules", lambda r: r["region"] in regions and self._current(r, at)
-        )
+        return self._rows("fee_rules", lambda r: r["region"] in regions and self._current(r, at))
 
 
 class _FakeLive:

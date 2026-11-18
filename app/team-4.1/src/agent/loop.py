@@ -1,8 +1,8 @@
 """Agent loop: `search_docs` + tool bảng giá/màu/ưu đãi/mô tả (docs/design/AGENT-TOOLS.md §2, §4.2).
 
 Tool bảng (`TABLE_TOOLS`) chạy qua registry trên snapshot bảng nghiệp vụ; nguồn của chúng
-dùng chung dãy marker [n] với chunk tài liệu. Tool tra theo xe (`MODEL_TOOLS`) chỉ nhận mẫu xe
-người dùng đã nêu.
+dùng chung dãy marker [n] với chunk tài liệu. Tool bảng tra được mọi mẫu (vd. xe bot gợi ý khi
+tư vấn); chỉ `search_docs` bị giới hạn theo mẫu người dùng nêu.
 
 LLM tự viết lại query, tách câu cần nhiều dữ kiện thành nhiều lần tìm, rồi kết thúc bằng tool
 `final_answer` (JSON `{behavior, answer, figures}`): trả lời có citation [n], hỏi lại hoặc từ chối.
@@ -39,12 +39,11 @@ from src.domain.citations import Answer, Behavior, Usage
 from src.domain.documents import DocType, RetrievedChunk, SearchFilter
 from src.domain.figures import STEP_CAPTION, Figure
 from src.domain.ports import Retriever, ToolCall
-from src.domain.tools import ToolContext, ToolError, ToolResult, ToolSource
+from src.domain.tools import ToolContext, ToolError, ToolResult, ToolSource, today_vn
 from src.generation.citation import parse_answer
 from src.generation.llm.openai_compat import OpenAICompatibleLLM
 from src.generation.prompts import format_pages
 from src.retrieval.filters import same_model
-from src.tools.catalog import name_key
 
 if TYPE_CHECKING:
     from src.tools.registry import ToolRegistry
@@ -299,6 +298,8 @@ def run_agent(
             "role": "system",
             # replace thay vì format: prompt có ví dụ JSON chứa dấu ngoặc nhọn
             "content": template.replace("{user_vehicles}", ", ".join(user_models) or "chưa nêu")
+            # Cùng ngày tool dùng để tra giá; LLM không tự đoán ngày
+            .replace("{today}", (tool_ctx.as_of if tool_ctx else today_vn()).strftime("%d/%m/%Y"))
             + (f"\n{policy_message}" if policy_message else ""),
         },
         *turns,
@@ -368,7 +369,12 @@ def run_agent(
                 }
             )
             if not turn.tool_calls:
-                text = turn.text  # LLM trả văn bản thay vì gọi final_answer: parse kiểu tiền tố cũ
+                # LLM viết JSON của final_answer vào text thay vì gọi tool: nhận như final_answer
+                # (không thì clarify bị đọc thành answer không citation và thành abstain)
+                try:
+                    final = FinalAnswer.model_validate_json(_strip_fence(turn.text or ""))
+                except ValidationError:
+                    text = turn.text  # Văn bản thường: parse kiểu tiền tố cũ
                 break
             final_call = next((c for c in turn.tool_calls if c.name == "final_answer"), None)
             final_error = None
@@ -775,54 +781,33 @@ def _question_filters(scope: _Scope) -> SearchFilter | None:
 def _plan_table(
     name: str, arguments: dict[str, Any], seen: Counter[str], config: AgentConfig, scope: _Scope
 ) -> _Plan:
-    """Tool tra theo xe (`MODEL_TOOLS`) chỉ nhận mẫu xe người dùng đã nêu (giống search_docs).
+    """Tool bảng không giới hạn theo mẫu người dùng nêu (khác search_docs): dữ liệu bảng truy vấn
+    đúng theo `model` nên không lẫn giữa các xe, và tư vấn chọn xe cần tra mẫu bot gợi ý.
 
-    `model` có thể là tên đời xe ("VF 8 All New"): chấp nhận khi tên bắt đầu bằng một mẫu đã nêu.
-    Người dùng nêu đúng một mẫu mà LLM bỏ trống `model` thì điền mẫu đó. Input còn lại do registry
-    validate. `filter_vehicles`, `find_location` không gắn với một xe nên không kiểm tra.
+    Người dùng nêu đúng một mẫu mà LLM bỏ trống `model` (tool trong `MODEL_TOOLS`) thì điền mẫu
+    đó. Input còn lại do registry validate.
     """
-    if name in MODEL_TOOLS:
-        user_models = scope.user_models
-        if not user_models:
-            return _Plan(
-                name,
-                arguments,
-                error="người dùng chưa nêu mẫu xe; hỏi lại mẫu xe trước khi tra hoặc tính",
-            )
+    if name in MODEL_TOOLS and len(scope.user_models) == 1:
+        model = scope.user_models[0]
         if name == "get_vehicle_info":
             refs = arguments.get("vehicles")
-            if not isinstance(refs, list) or not all(isinstance(r, dict) for r in refs):
-                return _Plan(name, arguments, error="`vehicles` phải là danh sách {model, line?}")
-            checked = []
-            for ref in refs:
-                ref, error = _scope_model(ref, user_models)
-                if error:
-                    return _Plan(name, arguments, error=error)
-                checked.append(ref)
-            arguments = {**arguments, "vehicles": checked}
-        else:
-            arguments, error = _scope_model(arguments, user_models)
-            if error:
-                return _Plan(name, arguments, error=error)
+            if isinstance(refs, list):
+                arguments = {
+                    **arguments,
+                    "vehicles": [
+                        {**r, "model": model}
+                        if isinstance(r, dict) and r.get("model") is None
+                        else r
+                        for r in refs
+                    ],
+                }
+        elif arguments.get("model") is None:
+            arguments = {**arguments, "model": model}
     key = json.dumps([name, arguments], sort_keys=True, ensure_ascii=False)
     seen[key] += 1
     if seen[key] > config.max_same_call:
         return _Plan(name, arguments, error="đã tra đúng input này; dùng kết quả đã có")
     return _Plan(name, arguments)
-
-
-def _scope_model(ref: dict[str, Any], user_models: list[str]) -> tuple[dict[str, Any], str | None]:
-    """Điền hoặc kiểm `model` của một xe theo các mẫu người dùng đã nêu."""
-    value = ref.get("model")
-    if value is None:
-        if len(user_models) > 1:
-            return ref, f"truyền `model` là một trong: {user_models}"
-        return {**ref, "model": user_models[0]}, None
-    if not isinstance(value, str) or not any(
-        same_model(m, value) or name_key(value).startswith(name_key(m)) for m in user_models
-    ):
-        return ref, f"`model` phải là một trong các mẫu người dùng nêu: {user_models}"
-    return ref, None
 
 
 def _timed_table(
@@ -915,6 +900,15 @@ def _timed_search(
 ) -> tuple[list[RetrievedChunk], int]:
     start = time.perf_counter()
     return retriever.search(query, top_k=top_k, filters=filters), _ms(start)
+
+
+def _strip_fence(text: str) -> str:
+    """Bỏ khối ```json … ``` bao quanh JSON nếu có."""
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[1] if "\n" in text else ""
+        text = text.removesuffix("```").strip()
+    return text
 
 
 def _ms(start: float) -> int:

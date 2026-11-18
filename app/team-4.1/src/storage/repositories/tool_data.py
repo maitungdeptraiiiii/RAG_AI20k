@@ -37,8 +37,15 @@ ORDER BY length(p.name_key) DESC NULLS LAST, p.points DESC
 )
 
 VEHICLE_FACTS = (
-    "vehicle_versions", "prices", "specs", "warranty_rules",
-    "warranty_exclusions", "maintenance_items", "colors", "promotions", "vehicle_sections",
+    "vehicle_versions",
+    "prices",
+    "specs",
+    "warranty_rules",
+    "warranty_exclusions",
+    "maintenance_items",
+    "colors",
+    "promotions",
+    "vehicle_sections",
 )
 
 
@@ -80,9 +87,14 @@ class ToolDataStore:
                 tm.snapshot_documents.c.snapshot_id == snapshot["snapshot_id"]
             )
             facts = {
-                kind: [dict(row) for row in session.execute(
-                    select(tm.FACT_TABLES[kind]).where(tm.FACT_TABLES[kind].c.batch_id.in_(batches))
-                ).mappings()]
+                kind: [
+                    dict(row)
+                    for row in session.execute(
+                        select(tm.FACT_TABLES[kind]).where(
+                            tm.FACT_TABLES[kind].c.batch_id.in_(batches)
+                        )
+                    ).mappings()
+                ]
                 for kind in VEHICLE_FACTS
             }
             return {"snapshot": dict(snapshot), "facts": facts}

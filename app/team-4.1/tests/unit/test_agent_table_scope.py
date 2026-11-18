@@ -1,4 +1,4 @@
-"""Agent loop: tool tra theo xe chỉ nhận mẫu người dùng đã nêu; tool không gắn xe thì không chặn."""
+"""Agent loop: tool bảng tra được mọi mẫu; người dùng nêu một mẫu thì điền `model` còn trống."""
 
 from collections import Counter
 
@@ -11,21 +11,22 @@ def plan(name, arguments, models):
     return _plan_table(name, arguments, Counter(), AgentConfig(), scope)
 
 
-def test_single_user_model_fills_missing_model_in_vehicles():
+def test_single_user_model_fills_missing_model():
     result = plan("get_vehicle_info", {"vehicles": [{"line": "All New"}]}, ["VF 8"])
     assert result.error is None
     assert result.arguments["vehicles"] == [{"line": "All New", "model": "VF 8"}]
+    assert plan("estimate_on_road_cost", {}, ["VF 5"]).arguments == {"model": "VF 5"}
 
 
-def test_model_not_mentioned_by_user_is_rejected_but_line_name_is_accepted():
-    assert plan("get_vehicle_info", {"vehicles": [{"model": "VF 9"}]}, ["VF 8"]).error
-    assert (
-        plan("get_vehicle_info", {"vehicles": [{"model": "VF 8 All New"}]}, ["VF 8"]).error is None
-    )
-    assert plan("estimate_installment", {"model": "VF 9"}, ["VF 8"]).error
+def test_model_not_mentioned_by_user_is_allowed():
+    # Tư vấn chọn xe: bot tra mẫu filter_vehicles gợi ý, người dùng chưa nêu
+    result = plan("get_vehicle_info", {"vehicles": [{"model": "VF 6"}, {"model": "VF 7"}]}, [])
+    assert result.error is None
+    assert plan("estimate_installment", {"model": "VF 9"}, ["VF 8"]).arguments == {"model": "VF 9"}
 
 
-def test_vehicle_tools_need_a_user_model_but_filter_and_location_do_not():
-    assert plan("estimate_on_road_cost", {}, []).error
+def test_missing_model_not_filled_when_user_named_zero_or_several():
+    assert plan("estimate_on_road_cost", {}, []).arguments == {}
+    assert plan("estimate_on_road_cost", {}, ["VF 5", "VF 6"]).arguments == {}
     assert plan("filter_vehicles", {"group": "SUV"}, []).error is None
     assert plan("find_location", {"kinds": ["workshop"]}, []).error is None

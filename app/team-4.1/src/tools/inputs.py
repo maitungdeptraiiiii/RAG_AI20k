@@ -17,7 +17,6 @@ class SearchDocsInput(StrictModel):
     doc_types: list[DocType] | None = Field(default=None, max_length=10)
     language: Language | None = None
     vehicle_group: VehicleGroup | None = None
-    as_of: date | None = None
     top_k: int = Field(default=5, ge=1, le=8)
 
 

@@ -6,6 +6,7 @@ Nhận các dòng đã truy vấn (`VehicleQueries`), không đọc DB; test b�
 from __future__ import annotations
 
 import json
+import re
 from decimal import Decimal
 
 from src.tools.catalog import name_key
@@ -62,23 +63,37 @@ def lines_of(versions: list[dict]) -> dict[str, str]:
     return {v["line_key"]: v["line_name"] for v in versions if v.get("line_key")}
 
 
+_VERSION_STOPWORDS = {"vinfast", "ban", "phien"}  # "bản Eco", "phiên bản Plus"
+
+
+def _words(value: str) -> set[str]:
+    return {name_key(w) for w in re.split(r"[\s()/,_-]+", value) if name_key(w)}
+
+
 def match_version(value: str, versions: list[dict]) -> dict | None:
-    """Phiên bản khớp duy nhất trong các phiên bản của MỘT mẫu (không tìm sang mẫu khác)."""
+    """Phiên bản khớp duy nhất trong các phiên bản của MỘT mẫu (không tìm sang mẫu khác).
+
+    Khớp nguyên tên trước; không có thì khớp theo từ, để tên ngắn như "Eco", "Plus" hay
+    "1 cầu" nhận được tên đầy đủ "VinFast VF 6 Eco". Nhiều phiên bản cùng khớp thì None.
+    """
     key = name_key(value)
-    hits = {
-        row["version_key"]: row
-        for row in versions
-        if key
-        in {
-            name_key(x)
-            for x in (
-                row["version_key"],
-                row["version_name"],
-                f"{row['model']} {row['version_name']}",
-                *row["aliases"],
-            )
+
+    def names(row):
+        return (
+            row["version_key"],
+            row["version_name"],
+            f"{row['model']} {row['version_name']}",
+            *row["aliases"],
+        )
+
+    hits = {row["version_key"]: row for row in versions if key in {name_key(x) for x in names(row)}}
+    wanted = _words(value) - _VERSION_STOPWORDS
+    if not hits and wanted:
+        hits = {
+            row["version_key"]: row
+            for row in versions
+            if wanted <= set().union(*(_words(x) for x in names(row)))
         }
-    }
     return next(iter(hits.values())) if len(hits) == 1 else None
 
 

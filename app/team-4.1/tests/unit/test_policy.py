@@ -31,3 +31,10 @@ def test_safety_policy_distinguishes_chay_xe_from_vehicle_fire():
 )
 def test_policy_branches(question, branch):
     assert policy(question)[0] == branch
+
+
+def test_other_brand_with_vinfast_answers_vinfast_part():
+    # sc-explore-03: trước đây chặn cả câu
+    branch, message = policy("VF 5 so với Kia Morning hay Hyundai i10 thì nên mua con nào?")
+    assert branch == "normal" and "hãng khác" in message
+    assert policy("Kia Morning giá bao nhiêu?")[0] == "outside"

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kết quả kịch bản W03</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1b;--muted:#6b6b66;--line:#e3e2dd;--chip:#efeee9;--user:#e8f0fe;--userfg:#1e3a8a;--bot:#f4f4f1;
+--pass:#15803d;--partial:#b45309;--fail:#b91c1c;--none:#6b6b66;--warn:#b45309;--warnbg:#fff3d6;--errbg:#fde8e8;
+--explore:#2563eb;--compare:#7c3aed;--purchase:#d97706;--owner:#0d9488;--premise:#db2777;--scope:#b91c1c;--flow:#4d7c0f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#1f1f1d;--fg:#ecebe6;--muted:#a3a29b;--line:#34332f;--chip:#2a2a27;--user:#1e2a44;--userfg:#c7d7fe;--bot:#262624;
+--pass:#4ade80;--partial:#fbbf24;--fail:#f87171;--none:#a3a29b;--warn:#fbbf24;--warnbg:#3a2f12;--errbg:#3b1d1d;
+--explore:#60a5fa;--compare:#a78bfa;--purchase:#fbbf24;--owner:#2dd4bf;--premise:#f472b6;--scope:#f87171;--flow:#a3e635}}
+:root[data-theme="dark"]{--bg:#161615;--card:#1f1f1d;--fg:#ecebe6;--muted:#a3a29b;--line:#34332f;--chip:#2a2a27;--user:#1e2a44;--userfg:#c7d7fe;--bot:#262624;
+--pass:#4ade80;--partial:#fbbf24;--fail:#f87171;--none:#a3a29b;--warn:#fbbf24;--warnbg:#3a2f12;--errbg:#3b1d1d;
+--explore:#60a5fa;--compare:#a78bfa;--purchase:#fbbf24;--owner:#2dd4bf;--premise:#f472b6;--scope:#f87171;--flow:#a3e635}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin-bottom:16px;word-break:break-all}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,var(--line));border-radius:10px;padding:8px 12px}
+.stat.click{cursor:pointer}.stat.on{outline:2px solid var(--c)}
+.stat b{font-size:20px;display:block;font-variant-numeric:tabular-nums}.stat span{color:var(--muted);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.bar input,.bar select,.bar button{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+.bar input{flex:1;min-width:180px}.bar button{cursor:pointer}.count{color:var(--muted);font-size:13px;align-self:center}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;margin-bottom:10px}
+.card>summary{list-style:none;cursor:pointer;padding:12px 16px}.card>summary::-webkit-details-marker{display:none}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.id{font:600 12px ui-monospace,Menlo,monospace;color:var(--c)}
+.ctx{font-weight:600;margin:2px 0}
+.tag{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--chip);color:var(--muted)}
+.verdict{font-size:12px;font-weight:600;padding:1px 9px;border-radius:99px;color:#fff;background:var(--v)}
+.reason{font-size:13.5px;color:var(--muted)}
+.mini{font-size:12px;color:var(--muted);margin-left:auto}
+.body{padding:0 16px 14px}
+.turn{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+.when{font-size:12.5px;color:var(--muted);font-style:italic;margin:0 0 4px}
+.msg{display:inline-block;background:var(--user);color:var(--userfg);border-radius:12px 12px 12px 4px;padding:6px 12px;max-width:100%;word-break:break-word}
+.n{font:12px ui-monospace,Menlo,monospace;color:var(--muted);margin-right:6px}
+.answer{background:var(--bot);border-radius:4px 12px 12px 12px;padding:8px 14px;margin:8px 0 6px;overflow-x:auto}
+.answer p{margin:.35em 0}.answer ul,.answer ol{margin:.35em 0;padding-left:1.4em}.answer h3,.answer h4{margin:.6em 0 .3em;font-size:15px}
+.answer table{border-collapse:collapse;margin:.4em 0;font-size:14px}.answer td,.answer th{border:1px solid var(--line);padding:3px 8px;text-align:left}
+.answer code{font:13px ui-monospace,Menlo,monospace;background:var(--chip);padding:0 4px;border-radius:4px}
+.answer a{color:var(--explore);word-break:break-all}
+.mk{font-size:11px;color:var(--muted);vertical-align:super}
+.meta{display:flex;flex-wrap:wrap;gap:5px;font-size:12px}
+.chip{padding:1px 8px;border-radius:6px;background:var(--chip);color:var(--muted);font-variant-numeric:tabular-nums}
+.chip.warn{background:var(--warnbg);color:var(--warn)}.chip.err{background:var(--errbg);color:var(--fail)}
+.b-answer{color:var(--pass)}.b-clarify{color:var(--explore)}.b-abstain{color:var(--partial)}
+details.dbg{margin-top:6px;font-size:13px}details.dbg summary{cursor:pointer;color:var(--muted)}
+.call{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0}
+.call b{font:600 12.5px ui-monospace,Menlo,monospace}
+pre{margin:4px 0 0;white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,Menlo,monospace;color:var(--muted)}
+.warnline{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:4px 10px;font-size:13px;margin:4px 0}
+.errline{background:var(--errbg);color:var(--fail);border-radius:8px;padding:4px 10px;font-size:13px;margin:4px 0}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+</style></head><body><div class="wrap">
+<h1>Kết quả chạy kịch bản W03</h1><div class="sub" id="sub"></div>
+<div class="stats" id="stats"></div>
+<div class="bar">
+  <input id="q" type="search" placeholder="Tìm trong câu hỏi, câu trả lời, id, lý do…">
+  <select id="group"><option value="">Mọi nhóm</option></select>
+  <select id="verdict"><option value="">Mọi đánh giá</option><option value="pass">✓ Đạt</option><option value="partial">◐ Một phần</option><option value="fail">✗ Không đạt</option></select>
+  <select id="flag"><option value="">Mọi lượt</option><option value="toolerr">Có lỗi tool</option><option value="nodata">Có no_data</option><option value="number">Bị kiểm tra con số báo</option><option value="warn">Có cảnh báo</option><option value="stop">Dừng vì budget/policy</option><option value="many">Gọi &gt; 2 tool</option></select>
+  <button id="toggle" type="button">Mở tất cả</button>
+  <span class="count" id="count"></span>
+</div>
+<div id="list"></div>
+</div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const V = D.verdicts || {};
+const VLABEL = {pass: '✓ Đạt', partial: '◐ Một phần', fail: '✗ Không đạt'};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+function inline(s) {
+  return esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/(https?:\/\/[^\s<)\]]+)/g, '<a href="$1" target="_blank" rel="noreferrer">$1</a>')
+    .replace(/\[(\d+)\]/g, '<span class="mk">[$1]</span>');
+}
+function md(text) {
+  const lines = String(text || '').split('\n'); const out = []; let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (/^\s*\|/.test(line)) {
+      const rows = []; while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      const body = rows.filter(r => !/^\s*\|[\s:|-]+\|\s*$/.test(r));
+      out.push('<table>' + body.map((r, k) => '<tr>' + cells(r).map(c => k ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`).join('') + '</tr>').join('') + '</table>');
+      continue;
+    }
+    if (/^\s*([-*]|\d+[.)])\s+/.test(line)) {
+      const ordered = /^\s*\d/.test(line); const items = [];
+      while (i < lines.length && /^\s*([-*]|\d+[.)])\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*([-*]|\d+[.)])\s+/, ''));
+      out.push(`<${ordered ? 'ol' : 'ul'}>` + items.map(t => `<li>${inline(t)}</li>`).join('') + `</${ordered ? 'ol' : 'ul'}>`);
+      continue;
+    }
+    const h = line.match(/^(#{1,4})\s+(.*)/);
+    if (h) { out.push(`<h4>${inline(h[2])}</h4>`); i++; continue; }
+    if (line.trim()) out.push(`<p>${inline(line)}</p>`);
+    i++;
+  }
+  return out.join('');
+}
+
+const turnFlags = t => {
+  const f = new Set();
+  if ((t.tool_calls || []).some(c => c.error) || (t.table_status || []).some(s => s.status === 'error')) f.add('toolerr');
+  if ((t.table_status || []).some(s => s.status === 'no_data')) f.add('nodata');
+  if (t.number_check && t.number_check.unmatched && t.number_check.unmatched.length) f.add('number');
+  if ((t.warnings || []).length) f.add('warn');
+  if (t.stop_reason && t.stop_reason !== 'final') f.add('stop');
+  if ((t.tool_calls || []).length > 2) f.add('many');
+  if (t.error) f.add('toolerr');
+  return f;
+};
+
+function renderTurn(t) {
+  if (t.error) return `<div class="turn"><div><span class="n">#${t.turn}</span><span class="msg">${esc(t.user)}</span></div><div class="errline">Lỗi request: ${esc(t.error)}</div></div>`;
+  const flags = turnFlags(t);
+  const statuses = (t.table_status || []).map(s => `<span class="chip ${s.status === 'error' ? 'err' : s.status === 'no_data' ? 'warn' : ''}">${esc(s.tool)}: ${esc(s.status)}</span>`).join('');
+  const calls = (t.tool_calls || []).map(c => `<div class="call"><b>${esc(c.tool)}</b>${c.error ? ` <span class="chip err">lỗi</span>` : ''}<pre>${esc(JSON.stringify(c.arguments, null, 2))}</pre>${c.error ? `<div class="errline">${esc(c.error)}</div>` : ''}</div>`).join('');
+  const nc = t.number_check;
+  const ncLine = nc && nc.unmatched && nc.unmatched.length
+    ? `<div class="warnline">Kiểm tra con số: báo ${esc(nc.unmatched.join(', '))} · số lượt sửa ${nc.repairs} · còn lại ${esc((nc.remaining || []).join(', ') || 'không')}</div>` : '';
+  const warns = (t.warnings || []).map(w => `<div class="warnline">⚠ ${esc(w)}</div>`).join('');
+  return `<div class="turn">
+    ${t.when ? `<div class="when">Khi: ${esc(t.when)}</div>` : ''}
+    <div><span class="n">#${t.turn}</span><span class="msg">${esc(t.user)}</span></div>
+    <div class="answer">${md(t.answer)}</div>
+    ${warns}${ncLine}
+    <div class="meta">
+      <span class="chip b-${esc(t.behavior)}">${esc(t.behavior)}</span>
+      <span class="chip ${flags.has('stop') ? 'warn' : ''}">stop: ${esc(t.stop_reason)}</span>
+      <span class="chip ${flags.has('many') ? 'warn' : ''}">${(t.tool_calls || []).length} lượt gọi tool</span>
+      <span class="chip">${t.llm_calls} lượt LLM</span>
+      <span class="chip">${(t.latency_ms / 1000).toFixed(1)} s</span>
+      <span class="chip">${t.input_tokens.toLocaleString('vi-VN')} in / ${t.output_tokens.toLocaleString('vi-VN')} out</span>
+      <span class="chip">${t.citations} trích dẫn</span>
+      ${t.locations ? `<span class="chip">${t.locations} địa điểm</span>` : ''}
+      ${t.needs_user_location ? '<span class="chip">cần vị trí</span>' : ''}
+      ${statuses}
+    </div>
+    ${calls || nc ? `<details class="dbg"><summary>Chi tiết tool${t.trace_id ? ` · trace ${esc(t.trace_id)}` : ''}</summary>${calls || '<p>Không gọi tool.</p>'}${nc ? `<pre>${esc(JSON.stringify(nc))}</pre>` : ''}</details>` : ''}
+  </div>`;
+}
+
+function renderCard(r, open) {
+  const v = V[r.id] || {}; const turns = r.turns || [];
+  const tools = turns.reduce((n, t) => n + (t.tool_calls || []).length, 0);
+  const flags = new Set(turns.flatMap(t => [...turnFlags(t)]));
+  return `<details class="card" style="--c:var(--${esc(r.group)})" ${open ? 'open' : ''}>
+    <summary>
+      <div class="head"><span class="id">${esc(r.id)}</span><span class="tag">${esc(r.group_name)}</span>
+        ${v.verdict ? `<span class="verdict" style="--v:var(--${v.verdict})">${VLABEL[v.verdict]}</span>` : '<span class="tag">chưa đánh giá</span>'}
+        ${flags.has('toolerr') ? '<span class="chip err">lỗi tool</span>' : ''}${flags.has('number') ? '<span class="chip warn">kiểm tra số</span>' : ''}${flags.has('stop') ? '<span class="chip warn">budget/policy</span>' : ''}
+        <span class="mini">${turns.length} lượt · ${tools} lượt gọi tool</span></div>
+      <div class="ctx">${esc(r.context)}</div>
+      ${v.reason ? `<div class="reason">${esc(v.reason)}</div>` : ''}
+    </summary>
+    <div class="body">
+      ${(r.behaviors || []).length ? `<div class="meta">${r.behaviors.map(b => `<span class="tag">${esc(b)}</span>`).join('')}</div>` : ''}
+      ${turns.map(renderTurn).join('')}
+    </div></details>`;
+}
+
+const S = D.summary || {};
+const counts = {pass: 0, partial: 0, fail: 0};
+D.rows.forEach(r => { const v = (V[r.id] || {}).verdict; if (v in counts) counts[v]++; });
+const turnsAll = D.rows.flatMap(r => r.turns || []).filter(t => !t.error);
+const within2 = turnsAll.filter(t => (t.tool_calls || []).length <= 2).length;
+const nc = S.number_check || {};
+document.getElementById('sub').textContent = `Run: ${D.run} · ${D.rows.length} kịch bản · ${turnsAll.length} lượt · đánh giá tay, chưa có reviewer`;
+const stat = (b, s, c, key) => `<div class="stat ${key ? 'click' : ''}" ${key ? `data-v="${key}"` : ''} style="--c:${c}"><b>${b}</b><span>${s}</span></div>`;
+document.getElementById('stats').innerHTML =
+  stat(counts.pass, 'Đạt', 'var(--pass)', 'pass') + stat(counts.partial, 'Một phần', 'var(--partial)', 'partial') + stat(counts.fail, 'Không đạt', 'var(--fail)', 'fail') +
+  stat(`${within2}/${turnsAll.length}`, 'lượt ≤ 2 lần gọi tool', 'var(--line)') +
+  stat(`${((S.latency_ms_p50 || 0) / 1000).toFixed(1)} / ${((S.latency_ms_p95 || 0) / 1000).toFixed(1)} s`, 'latency p50 / p95', 'var(--line)') +
+  stat(`${nc.flagged ?? '–'}/${nc.checked ?? '–'}`, 'lượt bị kiểm tra số báo', 'var(--warn)');
+
+const groups = [...new Map(D.rows.map(r => [r.group, r.group_name])).entries()];
+document.getElementById('group').innerHTML += groups.map(([g, n]) => `<option value="${esc(g)}">${esc(n)}</option>`).join('');
+
+let openAll = false;
+function render() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const g = document.getElementById('group').value, v = document.getElementById('verdict').value, f = document.getElementById('flag').value;
+  document.querySelectorAll('.stat.click').forEach(el => el.classList.toggle('on', el.dataset.v === v));
+  const rows = D.rows.filter(r => {
+    if (g && r.group !== g) return false;
+    if (v && (V[r.id] || {}).verdict !== v) return false;
+    if (f && !(r.turns || []).some(t => turnFlags(t).has(f))) return false;
+    if (q) {
+      const hay = [r.id, r.context, (V[r.id] || {}).reason, ...(r.turns || []).flatMap(t => [t.user, t.answer])].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  document.getElementById('count').textContent = `${rows.length}/${D.rows.length} kịch bản`;
+  document.getElementById('list').innerHTML = rows.length ? rows.map(r => renderCard(r, openAll || !!q || !!f)).join('') : '<div class="empty">Không có kịch bản khớp bộ lọc.</div>';
+}
+['q', 'group', 'verdict', 'flag'].forEach(id => document.getElementById(id).addEventListener('input', render));
+document.getElementById('stats').addEventListener('click', e => {
+  const el = e.target.closest('.stat.click'); if (!el) return;
+  const sel = document.getElementById('verdict'); sel.value = sel.value === el.dataset.v ? '' : el.dataset.v; render();
+});
+document.getElementById('toggle').addEventListener('click', e => { openAll = !openAll; e.target.textContent = openAll ? 'Thu gọn tất cả' : 'Mở tất cả'; render(); });
+render();
+</script></body></html>

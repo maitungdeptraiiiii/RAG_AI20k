@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-15",
+  "policy": "vi-pii-bigmed-v4",
+  "checkpoint": "OpenMed/OpenMed-PII-Vietnamese-BigMed-Large-278M-v1",
+  "revision": "f253fd932f0508be1eac3d1323e41bc3efe2ef70",
+  "interpreter": ".test-tmp/pii-venv/Scripts/python.exe",
+  "full_regression": {
+    "passed": 1419,
+    "skipped": 7,
+    "failed": 0,
+    "duration_seconds": 672.96,
+    "warnings": 1,
+    "warning_note": "Existing fitz FutureWarning",
+    "command": "python -m pytest app/team-4.2/tests --import-mode=importlib --basetemp=.test-tmp/bigmed-full-v4 -o cache_dir=.test-tmp/bigmed-pytest-cache -q",
+    "environment": {"PYTHONPATH": "F:/RAG_AI20k/app/team-4.2/src", "PII_BACKEND": "regex"},
+    "skip_notes": "Existing opt-in ELECTRA real-model tests, live Neo4j and Tesseract infrastructure; BigMed opt-in tests were added after collection and run separately."
+  },
+  "targeted_pii": {"passed": 189, "failed": 0, "duration_seconds": 10.41},
+  "bigmed_unit_and_real": {"passed": 84, "failed": 0, "duration_seconds": 21.82},
+  "bigmed_real_after_rag_assertions": {
+    "passed": 2,
+    "failed": 0,
+    "duration_seconds": 9.09,
+    "external_network_blocked": true,
+    "checks": ["54 actual checkpoint labels supported", "CUDA FP16 inference", "mask/unmask", "query/history before condense", "document ingestion before indexing"]
+  },
+  "ui_smoke": {"http_status": 200, "source_unchanged": true, "external_network_blocked": true},
+  "benchmark_checksums_match_final_detector_sources": true,
+  "scope_note": "Passing software tests does not imply perfect model accuracy. See BIGMED.md and separate model/hybrid/all54 benchmark JSON.",
+  "production_approved": false
+}

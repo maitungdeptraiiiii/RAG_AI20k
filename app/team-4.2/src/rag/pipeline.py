@@ -240,7 +240,10 @@ PII_NOTE = ("\n(Ghi chú: các ký hiệu dạng [USER_...] là thông tin cá n
 
 def index_signature(settings: Settings, index_enhancers: Sequence[str]) -> dict[str, Any]:
     """Những gì quyết định nội dung index. Khác nhau -> phải index lại."""
+    from rag.quality.pii_detection import cache_namespace
+    pii_id = cache_namespace()
     return {
+        **({"pii_fingerprint": pii_id} if pii_id else {}),
         "embed_model": settings.embed_model,
         "embed_dim": settings.embed_dim,
         "max_syllables": settings.max_syllables,
@@ -372,6 +375,9 @@ class RAGPipeline:
         Tài liệu đã có trong kho -> ``report.skipped = report.indexed = True`` (không làm gì thêm, chỉ tạo
         bù bản trích xuất nếu thiếu)."""
         kwargs: dict[str, Any] = {}
+        from rag.quality.pii_detection import cache_namespace, transport_text
+        if cache_namespace():
+            source = transport_text(source or str(path_or_url).replace("\\", "/").rsplit("/", 1)[-1])
         if source:
             kwargs["source"] = source
         if self.ocr is not None:
@@ -400,6 +406,7 @@ class RAGPipeline:
         if self.mask_pii:
             pages, pii_findings = mask_pages(pages)
             report.pii_counts = count_by_type(pii_findings)
+            report.source = pages[0].source
         text_pages = [p for p in pages if not isinstance(p, TablePage)]
         report.n_tables = sum(isinstance(p, TablePage) and p.table is not None for p in pages)
         report.n_pages = len(text_pages) or len(pages)
@@ -503,7 +510,11 @@ class RAGPipeline:
                        state: MaskState) -> tuple[str, dict[str, int]]:
         """Che PII câu hỏi + lịch sử bằng CÙNG state (cùng người -> cùng placeholder), rồi condense.
         Trả (câu hỏi đã che và đã gộp lịch sử, số PII mới che trong câu hỏi theo loại)."""
-        if not self.mask_queries:
+        from rag.quality.pii_detection import PIIConfig
+        if self.mask_queries and PIIConfig.from_env().enhancement != 'none':
+            from rag.quality.pii_runtime import mask_query_history
+            query, masked_history, query_pii = mask_query_history(query, history, state)
+        elif not self.mask_queries:
             masked_history = history
             query_pii: dict[str, int] = {}
         else:

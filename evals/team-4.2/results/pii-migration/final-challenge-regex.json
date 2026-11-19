@@ -1,0 +1,370 @@
+{
+  "config": {
+    "backend": "regex",
+    "model_kind": "token-classification",
+    "model_dir": "",
+    "device": "cpu",
+    "dtype": "float32",
+    "threshold": 0.5,
+    "max_tokens": 256,
+    "overlap": 64,
+    "queue_timeout": 1.0,
+    "max_chars": 200000,
+    "cpu_threads": 4,
+    "inference_timeout": 30.0
+  },
+  "fingerprint": "regex-v1",
+  "split": "test",
+  "policy_version": "vi-pii-hybrid-v2",
+  "ablation_disable_neural": false,
+  "code_checksums": {
+    "pii.py": "f4f0c61773759e5ead501b80b169b01d34c2a10aa2e9d2dacb1bb660a944ed6d",
+    "pii_detection.py": "f01e2f14466cebc0226cacdb05aa6c80b3e3f45385964924ebbe7307d8265e6b",
+    "pii_eval.py": "bc2b9df2e46febba75478cf10b2c9e6aac12474e82b7bf9c5f86f6eab84f121d"
+  },
+  "dataset_sha256": "d1f783a4ec9ef4cbfbe3fd1f7696999722c64139afbc2959d0d920fb7057ab4e",
+  "samples": 28,
+  "independent_review": false,
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel"
+  },
+  "accuracy": {
+    "micro": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 15,
+      "covered": 5,
+      "gold": 20,
+      "protected": 8,
+      "protected_masked": 0,
+      "precision": 1.0,
+      "recall": 0.25,
+      "f1": 0.4,
+      "coverage": 0.25
+    },
+    "per_type": {
+      "address": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "covered": 0,
+        "gold": 2,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "coverage": 0.0
+      },
+      "bank": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "coverage": 0.0
+      },
+      "cccd": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "covered": 1,
+        "gold": 2,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666,
+        "coverage": 0.5
+      },
+      "cmnd": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "covered": 1,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "dob": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "covered": 0,
+        "gold": 2,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "coverage": 0.0
+      },
+      "email": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "covered": 1,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "insurance": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "coverage": 0.0
+      },
+      "mst": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "coverage": 0.0
+      },
+      "name": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 6,
+        "covered": 0,
+        "gold": 6,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "coverage": 0.0
+      },
+      "national_id": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "covered": 0,
+        "gold": 0,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "coverage": null
+      },
+      "passport": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "coverage": 0.0
+      },
+      "phone": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "covered": 2,
+        "gold": 2,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      }
+    },
+    "macro_f1": 0.3333333333333333,
+    "documents_with_errors": 15,
+    "failures": [
+      {
+        "id": "challenge-01",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-02",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-03",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-04",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-05",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-06",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-07",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-08",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-12",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-15",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-16",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-17",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-18",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-19",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-20",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      }
+    ]
+  },
+  "cold_load_and_first_mask_s": 9.019998833537102e-05,
+  "latency_ms": {
+    "kind": "short input + output PII",
+    "warmup": 20,
+    "n": 200,
+    "p50": 0.08349999552592635,
+    "p95": 0.1142999972216785,
+    "max": 0.24230004055425525
+  },
+  "production_approved": false,
+  "release_note": "Only benchmark evidence; independent labels and ALL PRD gates are required."
+}

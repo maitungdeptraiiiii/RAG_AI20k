@@ -1,0 +1,2619 @@
+{
+  "config": {
+    "backend": "regex",
+    "model_kind": "token-classification",
+    "model_dir": "",
+    "device": "cpu",
+    "dtype": "float32",
+    "threshold": 0.5,
+    "max_tokens": 256,
+    "overlap": 64,
+    "queue_timeout": 1.0,
+    "max_chars": 200000,
+    "cpu_threads": 4
+  },
+  "fingerprint": "regex-v1",
+  "split": "test",
+  "policy_version": "vi-pii-hybrid-v2",
+  "ablation_disable_neural": false,
+  "code_checksums": {
+    "pii.py": "3c368e92f60c5b33c3657136e6bf33d754f11dbad6a6f057fc025914a26a5c55",
+    "pii_detection.py": "9a5ef59f287e2f73f9d63af3cf762cbe506c630c86e4ac7634dcda77250cd33d",
+    "pii_eval.py": "bc2b9df2e46febba75478cf10b2c9e6aac12474e82b7bf9c5f86f6eab84f121d"
+  },
+  "dataset_sha256": "ac405e6bc61e06f87a8a0fb2f0e67346d6e81b8c48492f8a2d63dfcdf01583af",
+  "samples": 300,
+  "independent_review": false,
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel"
+  },
+  "accuracy": {
+    "micro": {
+      "tp": 1500,
+      "fp": 0,
+      "fn": 1140,
+      "covered": 1500,
+      "gold": 2640,
+      "protected": 60,
+      "protected_masked": 0,
+      "precision": 1.0,
+      "recall": 0.5681818181818182,
+      "f1": 0.7246376811594203,
+      "coverage": 0.5681818181818182
+    },
+    "per_type": {
+      "address": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 240,
+        "covered": 0,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "coverage": 0.0
+      },
+      "bank": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "cccd": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "cmnd": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "dob": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 240,
+        "covered": 0,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "coverage": 0.0
+      },
+      "email": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "insurance": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 240,
+        "covered": 0,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "coverage": 0.0
+      },
+      "mst": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "name": {
+        "tp": 60,
+        "fp": 0,
+        "fn": 180,
+        "covered": 60,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4,
+        "coverage": 0.25
+      },
+      "national_id": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "covered": 0,
+        "gold": 0,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "coverage": null
+      },
+      "passport": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 240,
+        "covered": 0,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "coverage": 0.0
+      },
+      "phone": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      }
+    },
+    "macro_f1": 0.5818181818181819,
+    "documents_with_errors": 240,
+    "failures": [
+      {
+        "id": "pii-test-000-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-000-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-000-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-000-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-001-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-001-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-001-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-001-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-002-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-002-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-002-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-002-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-003-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-003-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-003-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-003-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-004-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-004-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-004-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-004-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-005-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-005-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-005-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-005-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-006-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-006-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-006-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-006-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-007-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-007-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-007-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-007-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-008-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-008-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-008-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-008-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-009-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-009-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-009-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-009-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-010-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-010-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-010-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-010-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-011-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-011-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-011-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-011-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-012-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-012-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-012-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-012-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-013-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-013-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-013-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-013-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-014-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-014-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-014-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-014-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-015-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-015-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-015-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-015-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-016-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-016-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-016-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-016-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-017-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-017-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-017-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-017-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-018-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-018-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-018-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-018-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-019-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-019-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-019-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-019-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-020-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-020-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-020-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-020-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-021-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-021-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-021-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-021-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-022-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-022-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-022-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-022-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-023-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-023-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-023-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-023-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-024-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-024-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-024-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-024-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-025-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-025-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-025-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-025-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-026-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-026-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-026-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-026-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-027-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-027-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-027-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-027-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-028-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-028-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-028-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-028-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-029-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-029-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-029-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-029-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-030-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-030-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-030-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-030-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-031-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-031-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-031-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-031-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-032-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-032-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-032-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-032-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-033-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-033-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-033-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-033-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-034-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-034-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-034-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-034-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-035-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-035-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-035-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-035-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-036-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-036-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-036-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-036-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-037-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-037-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-037-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-037-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-038-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-038-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-038-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-038-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-039-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-039-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-039-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-039-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-040-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-040-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-040-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-040-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-041-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-041-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-041-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-041-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-042-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-042-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-042-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-042-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-043-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-043-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-043-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-043-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-044-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-044-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-044-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-044-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-045-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-045-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-045-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-045-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-046-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-046-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-046-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-046-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-047-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-047-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-047-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-047-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-048-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-048-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-048-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-048-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-049-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-049-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-049-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-049-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-050-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-050-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-050-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-050-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-051-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-051-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-051-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-051-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-052-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-052-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-052-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-052-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-053-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-053-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-053-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-053-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-054-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-054-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-054-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-054-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-055-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-055-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-055-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-055-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-056-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-056-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-056-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-056-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-057-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-057-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-057-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-057-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-058-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-058-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-058-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-058-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-059-0",
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "covered": 7,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-059-1",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-059-2",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "pii-test-059-3",
+        "tp": 6,
+        "fp": 0,
+        "fn": 5,
+        "covered": 6,
+        "gold": 11,
+        "protected": 0,
+        "protected_masked": 0
+      }
+    ]
+  },
+  "cold_load_and_first_mask_s": 0.0007235999801196158,
+  "latency_ms": {
+    "kind": "short input + output PII",
+    "warmup": 20,
+    "n": 200,
+    "p50": 0.07435001316480339,
+    "p95": 0.18859998090192676,
+    "max": 0.45489997137337923
+  },
+  "production_approved": false,
+  "release_note": "Only benchmark evidence; independent labels and ALL PRD gates are required."
+}

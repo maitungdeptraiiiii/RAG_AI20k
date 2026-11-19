@@ -1,0 +1,123 @@
+{
+  "phase": "P3",
+  "status": "implemented_pending_independent_review",
+  "scope": [
+    "app/team-4.2/src/rag/quality/pii_recognizers.py",
+    "app/team-4.2/src/rag/quality/pii_candidates.py",
+    "app/team-4.2/tests/test_pii_recognizers.py"
+  ],
+  "tdd": {
+    "initial_red": "Recognizer test collection failed because pii_recognizers did not exist",
+    "subsequent_red": [
+      "plain contextual Vietnamese name not detected",
+      "long URL silently truncated",
+      "invalid URL hostname accepted",
+      "quoted password and username content spaces were trimmed (2 RED cases)",
+      "unquoted legacy DOB and passport forms were missing (7 RED cases)",
+      "Markdown table separator row became contextual values (1 RED case)",
+      "international grouped phone allowed 8 or 10 national digits (2 RED cases)",
+      "TSV and Markdown alias-valued data cells overwrite established headers (2 RED cases)",
+      "repeated nonvalue cues pass unbounded tail into format checking (bounded-work invariant RED)"
+    ],
+    "green": "269 passed",
+    "recognizer_tests": 64,
+    "command": "PYTHONPATH=F:/RAG_AI20k/app/team-4.2/src PII_BACKEND=regex .test-tmp/pii-venv/Scripts/python.exe -m pytest --import-mode=importlib --basetemp=.test-tmp/pii-a-p3 -o cache_dir=.test-tmp/pii-a-cache -q app/team-4.2/tests/test_pii_recognizers.py app/team-4.2/tests/test_pii.py app/team-4.2/tests/test_pii_views.py app/team-4.2/tests/test_pii_candidates.py"
+  },
+  "handoff": {
+    "entry_point": "recognize(MappedView) -> RecognitionResult(candidates, fields, compact_views_used)",
+    "field_finder": "find_fields(MappedView) -> tuple[PrivateField, ...]",
+    "coordinates": "Candidate.start/end and PrivateField.start/end are original source coordinates; PrivateField.view_start/view_end are input NFC view coordinates",
+    "field_boundary": "PrivateField.boundary_evidence is quoted_scalar, whole_value_format or table_cell; trustworthy_boundary=True means independently bounded value, never placeholder trust or verified correctness",
+    "field_metadata": "PrivateField contains raw_label and canonical kind, no value; all recognized raw labels reach P4 without legal/all filtering",
+    "scores": "Rule ranks only, never model probabilities",
+    "invalid_contextual_values": "Quoted or table-bounded values retain contextual candidates, with controlled invalid format/checksum/calendar evidence where applicable; P4 owns resolution/fallback",
+    "controlled_evidence_additions": [
+      "bounded_value",
+      "format_invalid",
+      "checksum_invalid",
+      "calendar_valid",
+      "calendar_invalid"
+    ]
+  },
+  "formats": {
+    "bare": [
+      "ASCII email with plus local parts",
+      "Vietnamese mobile and landline phone forms",
+      "12-digit VN CCCD province shape",
+      "13-19 digit Luhn card",
+      "supported-country IBAN with mod97",
+      "IPv4 and IPv6",
+      "colon MAC",
+      "HTTP(S) URL with hostname validation",
+      "Ethereum 40-digit hex"
+    ],
+    "contextual": [
+      "9/12-digit CMND",
+      "10/13-digit MST including branch dash",
+      "6-19 digit bank account",
+      "VN letter plus 7 digit passport",
+      "10 digit BHXH or 2 letter plus 13 digit insurance ID",
+      "BIC 8/11 characters",
+      "15 digit IMEI with Luhn evidence",
+      "17 character VIN shape",
+      "Vietnamese vehicle registration shape",
+      "Bitcoin/Litecoin legacy Base58 with Base58Check evidence",
+      "capitalized 2-6 word personal name",
+      "VN passport letter plus 7 or 8 digits with passport number and ho chieu so aliases",
+      "whole-value contextual DOB slash, day-month-year or ISO date shape with calendar validity evidence"
+    ],
+    "other_raw_labels": "Only explicit quoted or TSV/pipe cell values with exact label or supported common Vietnamese/English alias; this is contextual recognition, not complete lexical coverage of the ontology",
+    "litecoin_validation": "Synthetic 20-byte payload with Litecoin version byte independently Base58Check-encoded in test; final-character checksum mutation retains bounded context and checksum_invalid evidence"
+  },
+  "safety": {
+    "field_limit": 128,
+    "compact_view_limit": 4,
+    "field_source_char_limit": 1024,
+    "on_limit": "PIIUnavailable, never partial truncation",
+    "compaction": "Ordinary spaces only, bounded numeric/email fields; never across tab, newline, semicolon, quote or cell",
+    "unknown_placeholders": "Bracket syntax grants no trust; relevant internal numeric values scanned",
+    "raw_values_in_result_repr": false,
+    "benchmark_imports_or_fixture_coupling": false,
+    "legacy_default_path_modified_by_p3": false,
+    "quoted_content": "Exact quoted content bounds preserved, including leading/trailing whitespace and case; no username/password compaction",
+    "markdown_separator": "Pipe-table delimiter rows excluded without resetting header context",
+    "international_phone": "All international mobile PHONE formats require exactly 9 national digits; bounded invalid values carry format_invalid only",
+    "table_headers": "Established header retained across same-shape data rows even when a cell equals a label alias; blank, non-table or changed column structure permits transition",
+    "bounded_cue_work": "Delimiter boundaries indexed once; position-based separator match avoids full-tail slices; unquoted format checks use at most 1024 characters; partial valid oversized values raise rather than truncate"
+  },
+  "limitations": [
+    "IBAN country-length table is explicit and finite",
+    "VIN has alphabet/length format evidence, not jurisdiction-specific check-digit validation",
+    "Ethereum shape does not claim EIP-55 validation; Bitcoin/Litecoin support legacy Base58 only, not Bech32",
+    "JSON quoted content boundaries honor escaped quotes; encoded Unicode content is retained and emitted contextually rather than decoded into a new normalization view; escaped JSON keys are not recognized",
+    "General unquoted prose does not establish private field boundaries; contextual formats must match the whole bounded value",
+    "Public semantic context and overlap decisions belong to P4; bare shape detection can remain ambiguous"
+  ],
+  "hashes_sha256": {
+    "app/team-4.2/src/rag/quality/pii_recognizers.py": "4a80a9fdd96b730fb6cd90743dd580c3cf4a4b0e323389f4dd1203fd97655621",
+    "app/team-4.2/src/rag/quality/pii_candidates.py": "d5700d66eda638f5bc8bb0076a35aeacb9b01bf81d7135bd50ad047c01e95d2b",
+    "app/team-4.2/tests/test_pii_recognizers.py": "5bba4c5e17e08577021d776ada559891443c954babbfd56116a7724dffafa43c"
+  },
+  "adversarial_field_finder_scaling": [
+    {
+      "cues": 1000,
+      "seconds": 0.011066,
+      "fields": 0
+    },
+    {
+      "cues": 2000,
+      "seconds": 0.020391,
+      "fields": 0
+    },
+    {
+      "cues": 4000,
+      "seconds": 0.040494,
+      "fields": 0
+    },
+    {
+      "cues": 8000,
+      "seconds": 0.085597,
+      "fields": 0
+    }
+  ]
+}

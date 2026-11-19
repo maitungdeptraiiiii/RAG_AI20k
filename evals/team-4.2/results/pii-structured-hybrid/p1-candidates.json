@@ -1,0 +1,55 @@
+{
+  "task": "P1",
+  "status": "pass",
+  "timestamp_utc": "2026-11-16T09:32:49.198350+00:00",
+  "scope": "Raw-label candidates and additive local worker inference only",
+  "tdd": {
+    "initial_red": "ModuleNotFoundError for rag.quality.pii_candidates at collection",
+    "provenance_red": "2 exact-duplicate rule tests failed because controlled evidence was lost",
+    "green": "See test_results; all final runs pass"
+  },
+  "test_results": {
+    "regression": {
+      "passed": 300,
+      "failed": 0
+    },
+    "offline_bigmed_cuda": {
+      "passed": 3,
+      "failed": 0
+    },
+    "raw_reference_parity": "exact spans, labels and scores after threshold 0.5 on synthetic overflow input"
+  },
+  "legacy_ast_matches_p0_after_removing_two_additive_methods": true,
+  "fingerprint_config_policy_loader_legacy_decoder_unchanged": true,
+  "inference": {
+    "checkpoint_dir": ".test-tmp/pii-models/bigmed-278m",
+    "device": "cuda",
+    "dtype": "float16",
+    "network_sockets_blocked": [
+      "connect",
+      "connect_ex"
+    ],
+    "raw_window_limit": 1024,
+    "single_forward_per_window": true,
+    "threshold_policy_filtering": false
+  },
+  "source_sha256": {
+    "app/team-4.2/src/rag/quality/pii_detection.py": "c50c4ad0f22bcfab6138063e58c0666df3505349bb3ce69cdebea1ef0d4c2c53",
+    "app/team-4.2/src/rag/quality/pii_candidates.py": "d05785b8af2d02c29f421c2a8e85d38075cb3c516663dcf6a48cd182552989e7",
+    "app/team-4.2/tests/test_pii_candidates.py": "08a08ab548896517e3959da735cf6db2485637040693a5cc5ee3498151379e93",
+    "app/team-4.2/tests/test_pii_bigmed_real.py": "18aa940340155ea98ead8ae8a1349003b41b31c65c89245ecbaeb6af4af85c92"
+  },
+  "self_review": [
+    "Original source coordinate offsets retained; no normalization or compact views",
+    "Exact same-label/source duplicates use maximum score and union controlled provenance",
+    "Overlapping same-label/source windows union bounds with minimum score",
+    "GLiNER2 raw candidate path rejects before model load; legacy path unchanged",
+    "Candidate has no raw value field and rejects arbitrary evidence/reason strings"
+  ],
+  "limitations": [
+    "No P2-P9 implementation, calibration, accuracy/SLO claim, or production activation",
+    "Raw reference comparison uses synthetic overflow text; not an accuracy benchmark",
+    "Controlled evidence/reason vocabulary must be extended deliberately for later rule/resolver tasks"
+  ],
+  "environment_data_dataset_files_modified": false
+}

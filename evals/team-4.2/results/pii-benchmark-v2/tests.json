@@ -1,0 +1,9 @@
+{
+  "date": "2026-11-16",
+  "command": ".test-tmp/pii-venv/Scripts/python.exe -m pytest app/team-4.2/tests/test_pii_benchmark_v2.py app/team-4.2/tests/test_pii_eval.py --import-mode=importlib --basetemp=.test-tmp/benchmark-v2-tests -o cache_dir=.test-tmp/benchmark-v2-cache -q",
+  "passed": 19,
+  "failed": 0,
+  "duration_seconds": 0.24,
+  "note": "Only benchmark tooling/data changed; production detector, model weights and .env unchanged. Real CUDA model evaluations are separate evidence in the four result directories.",
+  "production_approved": false
+}

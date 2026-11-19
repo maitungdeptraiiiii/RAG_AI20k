@@ -4,7 +4,7 @@ from threading import Barrier
 
 import pytest
 from alembic import command
-from sqlalchemy import inspect, select, text, update
+from sqlalchemy import insert, inspect, select, text, update
 from sqlalchemy.exc import IntegrityError
 
 from scripts.ingest import main
@@ -18,7 +18,7 @@ from src.ingestion.export import export_snapshot
 from src.ingestion.parsers.markdown import MarkdownParser
 from src.ingestion.parsers.pdf import PDFParser
 from src.ingestion.pipeline import IngestionPipeline
-from src.storage.models import figures, icons
+from src.storage.models import documents, figures, icons
 
 pytestmark = pytest.mark.integration
 
@@ -272,6 +272,29 @@ def test_export_reports_document_without_requested_config(
     with pytest.raises(IngestionError, match=document.doc_id):
         export_snapshot(docs, chunks, new, tmp_path)
     assert not (tmp_path / "snapshot.json").exists()
+
+
+def test_export_skips_tool_only_fee_regulation(
+    postgres_store, tmp_path, markdown_file, make_document
+):
+    store, _, _ = postgres_store
+    document = make_document(markdown_file)
+    IngestionPipeline(store, FixedSizeChunker()).ingest(markdown_file, document)
+    fee = make_document(
+        markdown_file,
+        doc_id="vn-fixture-fee",
+        doc_type=DocType.FEE_REGULATION,
+        model=None,
+        source_uri="https://example.gov.vn/fee.pdf",
+        checksum_sha256="b" * 64,
+    )
+    # Tool-only source: a documents row without chunks, as register_tool_source stores it
+    with store.sessions.begin() as session:
+        session.execute(insert(documents).values(**fee.model_dump()))
+    chunker = FixedSizeChunker()
+    docs, chunks = store.read_snapshot(chunk_config_hash=chunker.config_hash())
+    assert [d.doc_id for d in docs] == [document.doc_id]
+    assert export_snapshot(docs, chunks, chunker, tmp_path)["num_documents"] == 1
 
 
 def test_cli_config_change_and_metadata_update(

@@ -7,7 +7,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
-from src.domain.documents import Chunk, Document, DocumentWriteResult
+from src.domain.documents import Chunk, DocType, Document, DocumentWriteResult
 from src.domain.errors import DocumentConflictError, MetadataConflictError
 from src.domain.figures import Figure, FigureDescription, Icon
 from src.storage.models import chunks as chunks_table
@@ -274,9 +274,17 @@ class PostgresDocumentStore:
             session.execute(delete(documents).where(documents.c.doc_id == doc_id))
 
     def read_snapshot(self, *, chunk_config_hash: str) -> tuple[list[Document], list[Chunk]]:
-        """Read all documents and only the requested config in one DB snapshot."""
+        """Read the RAG corpus and only the requested config in one DB snapshot.
+
+        `fee_regulation` documents are tool-only sources registered without chunks
+        (`ToolDataStore.register_tool_source`), so they are not part of the RAG corpus.
+        """
         with self.sessions() as session:
             session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
-            rows = session.execute(select(documents).order_by(documents.c.doc_id)).mappings()
+            rows = session.execute(
+                select(documents)
+                .where(documents.c.doc_type != DocType.FEE_REGULATION.value)
+                .order_by(documents.c.doc_id)
+            ).mappings()
             source_documents = [Document.model_validate(dict(row)) for row in rows]
             return source_documents, self._read_chunks(session, chunk_config_hash=chunk_config_hash)

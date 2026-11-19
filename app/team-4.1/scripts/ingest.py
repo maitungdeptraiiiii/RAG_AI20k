@@ -74,6 +74,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--env-file", type=Path, default=APP_DIR / ".env")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--data-dir", type=Path)
+    parser.add_argument(
+        "--reviewed-ocr",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Use pinned reviewed OCR pages; also enabled by REVIEWED_OCR=1 in .env",
+    )
     return parser
 
 
@@ -107,11 +113,22 @@ def run(args: argparse.Namespace) -> int:
     try:
         store = PostgresDocumentStore(make_session_factory(engine))
         settings = Settings(
-            _env_file=_app_path(args.env_file), config_path=config_path, data_dir=data_dir
+            _env_file=_app_path(args.env_file),
+            config_path=config_path,
+            data_dir=data_dir,
+            **(
+                {"reviewed_ocr": args.reviewed_ocr}
+                if getattr(args, "reviewed_ocr", None) is not None
+                else {}
+            ),
         )
         chunker = make_chunker(settings)
         # Chỉ dựng pipeline khi có file: --export-only không cần LLM_API_KEY
-        pipeline = build_ingestion(settings, store, make_llm) if inputs else None
+        pipeline = (
+            build_ingestion(settings, store, make_llm, describe_figures=not args.skip_figures)
+            if inputs
+            else None
+        )
         for path, document in inputs:
             result = pipeline.ingest(
                 path,

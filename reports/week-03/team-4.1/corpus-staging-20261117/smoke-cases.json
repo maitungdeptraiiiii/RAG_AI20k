@@ -1,0 +1,108 @@
+[
+  {
+    "id": "fadil-key-battery",
+    "doc_id": "fadil-2019-caec6dfd",
+    "query": "Thay pin chìa khóa CR 2032",
+    "expected_pdf_pages": [
+      12
+    ]
+  },
+  {
+    "id": "fadil-engine",
+    "doc_id": "fadil-2019-caec6dfd",
+    "query": "Dung tích xy lanh 1399 công suất động cơ 73 kW",
+    "expected_pdf_pages": [
+      204
+    ]
+  },
+  {
+    "id": "fadil-pressure",
+    "doc_id": "fadil-2019-caec6dfd",
+    "query": "Áp suất khuyến nghị lốp 165/65 R14 SL 79T",
+    "expected_pdf_pages": [
+      207
+    ]
+  },
+  {
+    "id": "sa-engine",
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "query": "VF20SUV Mô men xoắn lớn nhất tốc độ quay",
+    "expected_pdf_pages": [
+      190
+    ]
+  },
+  {
+    "id": "sa-capacity",
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "query": "Dung tích bình nhiên liệu 85",
+    "expected_pdf_pages": [
+      191
+    ]
+  },
+  {
+    "id": "sa-maintenance",
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "query": "Lịch bảo dưỡng 36 tháng",
+    "expected_pdf_pages": [
+      163,
+      164,
+      165
+    ]
+  },
+  {
+    "id": "a-child-seat",
+    "doc_id": "lux-a2-0-2019-f7c8429f",
+    "query": "Hệ thống ghế trẻ em khuyên dùng cho hàng ghế thứ hai",
+    "expected_pdf_pages": [
+      25
+    ]
+  },
+  {
+    "id": "a-engine",
+    "doc_id": "lux-a2-0-2019-f7c8429f",
+    "query": "VF20SED Công suất lớn nhất tốc độ quay",
+    "expected_pdf_pages": [
+      94
+    ]
+  },
+  {
+    "id": "a-dimensions",
+    "doc_id": "lux-a2-0-2019-f7c8429f",
+    "query": "Kích thước xe dài rộng cao chiều dài cơ sở",
+    "expected_pdf_pages": [
+      94
+    ]
+  },
+  {
+    "id": "native-vf3-seatbelt",
+    "doc_id": "vinfast-vf3-2026-manual-vi",
+    "query": "Thắt dây đai an toàn đúng cách va chạm giảm thiểu thương tích",
+    "expected_evidence_units": [
+      "vinfast-vf3-2026-manual-vi@som-1272225"
+    ]
+  },
+  {
+    "id": "native-vf3-wheels",
+    "doc_id": "vinfast-vf3-2026-manual-vi",
+    "query": "Vành bánh xe loại lốp kích thước áp suất lốp tốc độ định mức",
+    "expected_evidence_units": [
+      "vinfast-vf3-2026-manual-vi@som-1272250"
+    ]
+  },
+  {
+    "id": "native-warranty-scope",
+    "doc_id": "vinfast-warranty-policy-vi",
+    "query": "Phạm vi bảo hành lỗi phần mềm chất lượng linh kiện lỗi lắp ráp",
+    "expected_evidence_units": [
+      "vinfast-warranty-policy-vi@schính-sách-bảo-hành"
+    ]
+  },
+  {
+    "id": "native-vf3-warranty",
+    "doc_id": "vinfast-vf3-warranty-vi",
+    "query": "Chính sách bảo hành điều khoản trong Sổ bảo hành áp dụng",
+    "expected_pdf_pages": [
+      6
+    ]
+  }
+]

@@ -100,6 +100,7 @@ class ParsedDocument(_Frozen):
     """Đầu ra của Parser. Text đã chuẩn hóa Unicode NFC."""
 
     document: Document
+    processing_revision: str | None = None
     pages: list[PageText] = Field(min_length=1)
 
 

@@ -1,0 +1,3 @@
+/resources/ocr/** text eol=lf
+/src/ingestion/ocr/*.py text eol=lf
+/scripts/curate_ocr_transcripts.py text eol=lf

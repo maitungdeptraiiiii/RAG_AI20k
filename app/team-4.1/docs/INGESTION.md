@@ -189,7 +189,9 @@ Catalog vẫn được validate đầy đủ trước khi lọc.
 
 Report ở `processed/warranty/<run_id>/report.json`. Dùng CLI warranty để thu thập;
 `download_sources` không xử lý catalog discovery. Ingestion lấy toàn bộ sổ PDF và
-trích dẫn theo trang. PDF scan cần OCR riêng. ID PDF khác ID Markdown trích đoạn
+trích dẫn theo trang. Ba PDF đã review dùng `REVIEWED_OCR=1` theo
+[Data Quickstart](DATA-QUICKSTART.md); scan mới cần OCR/review riêng.
+ID PDF khác ID Markdown trích đoạn
 trước đây; không tái sử dụng ID cũ cho checksum mới hoặc tự xóa dữ liệu DB cũ.
 
 `catalog.yaml` theo dõi trang đầu mối và trạng thái khảo sát. Các collector dùng
@@ -286,7 +288,8 @@ Raw/processed/index không commit; manifest và metadata nguồn không có bí 
 ## 6. Quy tắc parsing và chunking
 
 - PDF: một `PageText` mỗi trang vật lý từ 1, giữ cả trang rỗng và nhãn trang.
-  Trang rỗng không tạo chunk. PDF scan cần OCR, không thuộc tuần 1; file được mã hóa
+  Trang rỗng không tạo chunk. PDF scan đã đăng ký có thể dùng bản review với
+  `REVIEWED_OCR=1`; scan mới cần OCR/review riêng. File được mã hóa
   bằng mật khẩu khác rỗng bị từ chối.
 - Markdown: UTF-8, H1 kiểu `#` hoặc Setext `===`; bỏ qua heading trong fenced code.
   Heading con được giữ nguyên trong text. Preamble hoặc file không có H1 dùng

@@ -1,0 +1,50 @@
+{
+  "reviewed_on": "2026-11-17",
+  "source_sha256": "e7ac8170742df7a1ec48d9d1c8721d0ec631da25502d747f46b64ae52d569b94",
+  "review_bundle": "data/team-4.1/processed/ocr/fadil-2019-caec6dfd/review-v18",
+  "baseline_bundles": {
+    "1-48": "review-v6",
+    "49-74": "review-v11",
+    "75-103": "review-v13",
+    "104-214": "review-v14"
+  },
+  "pages_automatically_screened": 214,
+  "pages_source_images_visited": 214,
+  "unreviewed_pdf_pages": [],
+  "figure_detail_exceptions": [],
+  "figures_revisited_at_high_resolution": [
+    52,
+    172,
+    174
+  ],
+  "reviewed_text_files_match_output": true,
+  "before_after_hashes_verified": true,
+  "correction_chain_matches_output": true,
+  "source_code_and_helper_sha_verified": true,
+  "pages_with_separated_running_head": 208,
+  "all_page_ready_links_verified": true,
+  "numbered_fuse_table_rows_verified": true,
+  "source_anomalies_requiring_verification": 10,
+  "raw_artifact_audit": {
+    "doc_id": "fadil-2019-caec6dfd",
+    "source_sha256": "e7ac8170742df7a1ec48d9d1c8721d0ec631da25502d747f46b64ae52d569b94",
+    "run_identity": "4387074728ec3e39a1b9d94b13c772022f4d7a51898e33021e6a607801490dbb",
+    "pages_expected": 214,
+    "pages_verified": 214,
+    "complete": true,
+    "artifact_hashes_verified": true,
+    "links_and_coordinates_verified": true,
+    "warning_page_counts": {
+      "low_text": 6,
+      "detector_coverage_needs_review": 51,
+      "numeric_readings_disagree": 185,
+      "table_layout_provisional": 8
+    },
+    "text_accuracy": "not evaluated by this audit",
+    "human_review": "pending"
+  },
+  "validation": "Strict export plus 214 text/hash/link checks passed. OCR implementation unchanged; prior code tests: 27 passed.",
+  "approval": "pending_independent_review",
+  "text_accuracy": "not quantified; source pass is an assistant review, not independent acceptance",
+  "structured_facts_ingest": "not approved; source inconsistencies and model-year/variant provenance require review"
+}

@@ -8,9 +8,9 @@ Soạn ngày 2026-11-12 từ kết quả rà soát code và dữ liệu trên nh
 
 Một đường chat duy nhất (`POST /agent/chat`) trả lời năm use case (hỏi đáp, so sánh, tư vấn chọn xe, giá lăn bánh, trả góp) trên dữ liệu đọc từ database; mọi tài liệu kể cả ba cuốn scan và các hình không có chú giải đều tìm được; mọi request có trace và guard; luồng cập nhật có người duyệt chạy được một vòng; một lệnh eval in bảng theo tầng.
 
-Phương pháp chuyên sâu nộp cho tuần 3: **bảng dữ kiện có cấu trúc + router theo loại câu hỏi**. Chọn từ lỗi tuần 2: `compare` strict@5 0,38, `multi_hop` 0,00, giá lấy từ trang đại lý, câu tiền đề sai về giá đúng 1/3 lượt.
+Phương pháp chuyên sâu nộp cho tuần 3: **bảng dữ kiện có cấu trúc + agent tự chọn tool theo loại câu hỏi** (function calling; không dùng LLM phân loại riêng). Chọn từ lỗi tuần 2: `compare` strict@5 0,38, `multi_hop` 0,00, giá lấy từ trang đại lý, câu tiền đề sai về giá đúng 1/3 lượt.
 
-**Giả thuyết (chốt trước khi code, sáng ngày 1):** với câu thông số, giá, so sánh và tính toán, đọc bảng dữ kiện cho đúng giá trị và đúng đơn vị cao hơn Hybrid + rerank, rò số liệu sang xe khác bằng 0, latency p50 không quá 1,5 lần baseline; với câu thao tác và bảo hành, router giữ đường RAG nên không tụt so với baseline.
+**Giả thuyết (chốt trước khi code, sáng ngày 1):** với câu thông số, giá, so sánh và tính toán, đọc bảng dữ kiện cho đúng giá trị và đúng đơn vị cao hơn Hybrid + rerank, rò số liệu sang xe khác bằng 0, latency p50 không quá 1,5 lần baseline; với câu thao tác và bảo hành, agent vẫn chọn tool tìm tài liệu (RAG) nên không tụt so với baseline.
 
 ## 2. Hiện trạng làm căn cứ
 
@@ -29,7 +29,7 @@ Từ rà soát ngày 2026-11-12 (chi tiết trong biên bản họp, không lặ
 |---|---|---|---|
 | 1 | Minh, Cường | Tài liệu, snapshot, giám sát, vận hành | Config tái lập (W03-04), README chạy lại (W03-05) |
 | 2 | Dương, Huy | Nội dung: từ tài liệu thành dữ liệu; OCR; hình; bộ câu hỏi | Bộ ≥ 40 câu có nhãn và reviewer (W03-03), bảng độ phủ dữ liệu |
-| 3 | Dũng | Agent, router, tool, guard, eval, UI chat | Bảng loại câu hỏi → phương pháp (W03-01), phương pháp end-to-end (W03-02), ablation và failure case (W03-04), báo cáo và slides (W03-05) |
+| 3 | Dũng | Agent, tool, MCP server, guard, eval, UI chat | Bảng loại câu hỏi → phương pháp (W03-01), phương pháp end-to-end (W03-02), ablation và failure case (W03-04), báo cáo và slides (W03-05) |
 
 Reviewer chéo: Nhóm 1 review Nhóm 2 (schema dữ kiện khớp cột đăng ký), Nhóm 2 review Nhóm 3 (tool trả đúng dòng nguồn), Nhóm 3 review Nhóm 1 (migration và API không phá đường agent).
 
@@ -87,17 +87,17 @@ Giá niêm yết và khuyến mãi đang hiệu lực, thông số, quy tắc b�
 
 ### Phạm vi
 
-Đường `/agent/chat`: router, tool, guard, trace, eval, ablation, failure case; UI chat; báo cáo và slides.
+Đường `/agent/chat`: tool, MCP server, guard, trace, eval, ablation, failure case; UI chat; báo cáo và slides.
 
 ### Việc theo ngày
 
 | Ngày | Việc | Xong khi |
 |---|---|---|
-| 1 | Chốt một index và một prompt, chạy lại baseline trên đúng cái đang phục vụ. Thêm vào `/agent/chat`: guard phạm vi (viết lại `policy()`: không chặn "bình chữa cháy", "cầu chì bị cháy", "trả góp"), timeout tổng, trần token, lưu trace mọi request. Viết bảng W03-01: sáu loại câu hỏi (trực tiếp, metadata, tính toán, thời điểm, nhiều bước, không đủ dữ liệu) → phương pháp (RAG, bảng, router, hỏi lại) → bằng chứng; gán loại cho 147 câu cũ. Viết giả thuyết vào báo cáo. | Baseline có số trên index đang chạy; mọi request có trace trong DB; W03-01 và giả thuyết có trong `report.md`. |
-| 2 | Viết lại lớp tool thành 7 tool: tìm tài liệu (giữ bản có rerank), tra thông tin xe, so sánh, lọc xe theo nhu cầu, lăn bánh, trả góp, tìm địa điểm. Quy tắc: thiếu thông tin thì dùng mặc định và ghi rõ giả định (mọi phiên bản, giá hôm nay, đời mới nhất); mọi tham số có mô tả; chuẩn hóa tỉnh, phiên bản, thuộc tính phía server; truy vấn SQL trực tiếp, không tải toàn bộ dataset và không dựng lại BM25 mỗi request. Router theo loại câu đứng trước agent. Nối vào `/agent/chat`. | 40 câu thật của năm use case trả lời được trong tối đa hai lượt gọi tool trên dữ liệu thật. |
+| 1 | Chốt một index và một prompt, chạy lại baseline trên đúng cái đang phục vụ. Thêm vào `/agent/chat`: guard phạm vi (viết lại `policy()`: không chặn "bình chữa cháy", "cầu chì bị cháy", "trả góp"), timeout tổng, trần token, lưu trace mọi request. Viết bảng W03-01: sáu loại câu hỏi (trực tiếp, metadata, tính toán, thời điểm, nhiều bước, không đủ dữ liệu) → phương pháp (RAG, bảng, nhiều tool, hỏi lại) → bằng chứng; gán loại cho 147 câu cũ. Viết giả thuyết vào báo cáo. | Baseline có số trên index đang chạy; mọi request có trace trong DB; W03-01 và giả thuyết có trong `report.md`. |
+| 2 | Viết lại lớp tool thành 6 tool (định hướng MCP: mỗi tool một việc, không chồng chéo): tìm tài liệu (giữ bản có rerank), tra thông tin xe (nhận danh sách xe; đồng bộ thuộc tính, đơn vị, năm xe, phiên bản phía server; từ hai xe trở lên thì trả thêm chênh lệch do code tính, thay cho tool so sánh), lọc xe theo nhu cầu, lăn bánh, trả góp, tìm địa điểm. Phép tính lăn bánh và trả góp do code làm, LLM chỉ lấy tham số và viết câu trả lời. Quy tắc: thiếu thông tin thì dùng mặc định và ghi rõ giả định (mọi phiên bản, giá hôm nay, đời mới nhất); mọi tham số có mô tả; chuẩn hóa tỉnh, phiên bản, thuộc tính phía server; truy vấn SQL trực tiếp, không tải toàn bộ dataset và không dựng lại BM25 mỗi request. Không dùng router LLM: guard regex `policy()` chạy trước, agent tự chọn tool bằng function calling; ghi tool đã chọn vào trace để đối chiếu với nhãn W03-01. Nối vào `/agent/chat`. Expose sáu tool qua MCP server (FastMCP, `mcp==1.12.4`): hàm lõi dùng chung cho agent và MCP; MCP chỉ có tool đọc, có timeout và trace riêng. | 40 câu thật của năm use case trả lời được trong tối đa hai lượt gọi tool trên dữ liệu thật; MCP server liệt kê và gọi được sáu tool. |
 | 3 | Tool lọc xe theo nhu cầu, trả góp (lãi suất người dùng nhập), lăn bánh (liệt kê khoản chưa có nguồn). Kiểm tra con số trong câu trả lời có nguồn, chỉ gắn cảnh báo và yêu cầu LLM sửa, không xóa cả câu như `evidence.py` hiện nay. Lệnh eval một dòng in bảng bốn tầng: dữ liệu, retrieval, tool, agent, có ngưỡng chặn. UI chat: streaming, bảng so sánh, bảng phí từng khoản, lịch trả góp, bước xác nhận trước khi tạo yêu cầu lái thử, nút phản hồi gắn trace. | Năm use case dùng được trên giao diện; lệnh eval chạy từ đầu tới cuối. |
-| 4 | Chạy đủ cấu hình trên corpus mới: BM25, Dense, Hybrid RRF, Hybrid + rerank, Hybrid + rerank + bảng, + router. Ablation thay từng yếu tố: filter xe, rerank, bảng, router, đời xe. Ghi config, commit, model, thời điểm, latency và chi phí theo nhóm câu. Ít nhất 5 failure case theo mẫu tám bước của EVALUATION.md. Sửa lỗi ưu tiên cao. | Bảng kết quả và failure case trong `report.md`. |
-| 5 | Báo cáo theo template, 5–10 slide, demo trực tiếp, kết luận giữ hay bỏ router dựa trên số. Cả team tập Q&A. | |
+| 4 | Chạy đủ cấu hình trên corpus mới: BM25, Dense, Hybrid RRF, Hybrid + rerank, Hybrid + rerank + bảng (agent đủ sáu tool). Ablation thay từng yếu tố: filter xe, rerank, bảng (tắt tool dữ kiện, chỉ còn tìm tài liệu), đời xe. Ghi config, commit, model, thời điểm, latency và chi phí theo nhóm câu. Ít nhất 5 failure case theo mẫu tám bước của EVALUATION.md. Sửa lỗi ưu tiên cao. | Bảng kết quả và failure case trong `report.md`. |
+| 5 | Báo cáo theo template, 5–10 slide, demo trực tiếp, kết luận giữ hay bỏ tool dữ kiện dựa trên số. Cả team tập Q&A. | |
 
 ### Phụ thuộc
 
@@ -111,8 +111,8 @@ Giá niêm yết và khuyến mãi đang hiệu lực, thông số, quy tắc b�
 |---|---|
 | Trưa ngày 1 | Schema sổ đăng ký và bảng dữ kiện chốt giữa Nhóm 1 và 2. Giả thuyết và bảng W03-01 chốt. |
 | Hết ngày 1 | Baseline đã chạy trên đúng index đang phục vụ. |
-| Hết ngày 2 | Giá niêm yết và thông số có trong DB cho ít nhất 10 xe; router trả lời được câu giá và so sánh trên UI. |
-| Hết ngày 3 | Corpus mới (có OCR, có hình) ingest xong, retrieval không tụt; đủ 7 tool; không còn đọc YAML lúc chạy. |
+| Hết ngày 2 | Giá niêm yết và thông số có trong DB cho ít nhất 10 xe; agent trả lời được câu giá và so sánh trên UI. |
+| Hết ngày 3 | Corpus mới (có OCR, có hình) ingest xong, retrieval không tụt; đủ 6 tool; không còn đọc YAML lúc chạy. |
 | Hết ngày 4 | Bảng kết quả đủ cấu hình, failure case, độ phủ dữ liệu; luồng duyệt chạy được một vòng. |
 | Ngày 5 | Nộp bài theo [mẫu báo cáo](../../templates/WEEKLY-REPORT.md); commit trước demo. |
 

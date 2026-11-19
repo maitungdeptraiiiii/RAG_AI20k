@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from src.domain.agent import AgentAnswer, HistoryMessage
+from src.domain.agent import HistoryMessage
 from src.domain.citations import Answer
 from src.domain.documents import DocType, Language, RetrievalMethod, RetrievedChunk, SearchFilter
 
@@ -59,18 +59,12 @@ class SearchResponse(_Schema):
     latency_ms: dict[RetrievalMethod, int]
 
 
-class ChatRequest(_Schema):
-    question: str = Field(min_length=1, max_length=2000)
-    method: RetrievalMethod = "hybrid_rrf"
-    top_k: int = Field(default=5, ge=1, le=20)
-    filters: SearchFilter | None = None
-    session_id: str = Field(default_factory=lambda: str(uuid4()), min_length=1, max_length=100)
-    request_id: str = Field(default_factory=lambda: str(uuid4()), min_length=1, max_length=100)
-    history: list[HistoryMessage] = Field(default_factory=list, max_length=6)
+class UserLocation(_Schema):
+    """Vị trí trình duyệt người dùng chủ động chia sẻ; chỉ tool tìm địa điểm dùng, không lưu."""
 
-
-class ChatResponse(AgentAnswer):
-    pass
+    lat: float = Field(ge=-90, le=90, allow_inf_nan=False)
+    lng: float = Field(ge=-180, le=180, allow_inf_nan=False)
+    accuracy_m: float | None = Field(default=None, ge=0, allow_inf_nan=False)
 
 
 class AgentChatRequest(_Schema):
@@ -83,6 +77,7 @@ class AgentChatRequest(_Schema):
     history: list[HistoryMessage] = Field(default_factory=list, max_length=12)
     session_id: str = Field(default_factory=lambda: str(uuid4()), min_length=1, max_length=100)
     request_id: str = Field(default_factory=lambda: str(uuid4()), min_length=1, max_length=100)
+    user_location: UserLocation | None = None
 
 
 class FigureOut(_Schema):
@@ -107,7 +102,43 @@ class OfferedFigure(_Schema):
     image_url: str
 
 
+class VehicleImageOut(_Schema):
+    """Ảnh xe gắn theo nguồn được trích (màu, ngoại thất, nội thất); ảnh lấy qua `image_url`.
+
+    Ảnh màu: đủ các màu của đời xe được trích, kèm nhóm/hex/phụ phí để giao diện vẽ bộ chọn màu.
+    """
+
+    image_url: str
+    context: Literal["color", "exterior", "interior"]
+    vehicle: str  # Tên đời xe (hoặc mẫu), để gom bộ chọn màu theo xe
+    caption: str
+    color_group: Literal["basic", "advanced"] | None = None
+    hex: str | None = None
+    surcharge_vnd: int | None = None
+    source_uri: str  # Trang gốc của ảnh (trang đại lý)
+    cited_ref: str  # Nguồn bảng được trích mà ảnh đi kèm
+
+
+class LocationCardOut(_Schema):
+    """Một địa điểm find_location trả trong lượt này, để giao diện vẽ thẻ có nút chỉ đường."""
+
+    kind: Literal["showroom", "workshop", "charging", "battery_swap"]
+    name: str
+    address: str | None
+    distance_km: float
+    distance_basis: Literal["user_location", "area", "province"]
+    hours: dict | None = None
+    hotline: str | None = None
+    service_hotline: str | None = None
+    charging_status: str | None = None
+    maps_url: str | None = None
+    source_url: str
+    data_as_of: datetime
+    ref: str
+
+
 class AgentChatResponse(Answer):
+    trace_id: str
     session_id: str
     request_id: str
     stop_reason: str
@@ -115,8 +146,20 @@ class AgentChatResponse(Answer):
     figures: list[FigureOut] = Field(default_factory=list)  # Hình đã chọn và qua kiểm tra
     figures_offered: list[OfferedFigure] = Field(default_factory=list)
     figures_requested: list[dict] = Field(default_factory=list)  # {figure, callout} thô của LLM
+    vehicle_images: list[VehicleImageOut] = Field(default_factory=list)  # Tối đa MAX_VEHICLE_IMAGES
+    locations: list[LocationCardOut] = Field(default_factory=list)  # Tối đa MAX_LOCATION_CARDS
+    needs_user_location: bool = False  # Tool cần vị trí: giao diện hiện nút chia sẻ vị trí
+    user_location_accuracy_m: float | None = None  # Sai số vị trí đã dùng cho thẻ (nếu có)
     steps: list[dict] = Field(default_factory=list)
+    tool_outputs: list[dict] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
     trace: list[dict] = Field(default_factory=list)  # Chỉ trả khi ?debug=true
+
+
+class FeedbackRequest(_Schema):
+    trace_id: str = Field(min_length=1, max_length=100)
+    rating: Literal[-1, 1]
+    comment: str | None = Field(default=None, max_length=1000)
 
 
 class ToolCallRequest(_Schema):

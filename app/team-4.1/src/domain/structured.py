@@ -16,7 +16,8 @@ FEE_TYPES = (
     "plate_fee",
     "road_maintenance_fee_1y",
     "compulsory_insurance_1y",
-    "inspection_fee",
+    "inspection_fee",  # giá dịch vụ kiểm định / cấp giấy khi miễn kiểm định lần đầu (có VAT)
+    "inspection_certificate_fee",  # lệ phí cấp giấy chứng nhận kiểm định (không VAT)
 )
 
 
@@ -30,11 +31,23 @@ class SourceRow(StrictModel):
     from_image: bool = False
 
 
+LINE_KEY = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
+
+
 class VehicleVersion(SourceRow):
     model: str = Field(min_length=1)
     version_key: str = Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
     version_name: str = Field(min_length=1)
     aliases: list[str] = Field(default_factory=list, max_length=30)
+    # Đời xe (vd. VF 8 vs VF 8 All New): màu, ưu đãi, mô tả gắn theo đời. None = mẫu chỉ có một đời.
+    line_key: str | None = Field(default=None, pattern=LINE_KEY)
+    line_name: str | None = None
+
+    @model_validator(mode="after")
+    def line(self):
+        if (self.line_key is None) != (self.line_name is None):
+            raise ValueError("line_key và line_name phải cùng có hoặc cùng None")
+        return self
 
 
 class Price(SourceRow):
@@ -119,6 +132,7 @@ class FeeRule(SourceRow):
         "road_maintenance_fee_1y",
         "compulsory_insurance_1y",
         "inspection_fee",
+        "inspection_certificate_fee",
     ]
     region: str = "*"
     vehicle_class: str
@@ -140,6 +154,88 @@ class FeeRule(SourceRow):
         return self
 
 
+class VehicleColor(SourceRow):
+    """Màu theo trang nguồn. Không tự đặt tên màu khi nguồn chỉ có mã hex hoặc ảnh mẫu."""
+
+    model: str = Field(min_length=1)
+    line_key: str | None = Field(default=None, pattern=LINE_KEY)
+    version_key: str | None = None
+    color_group: Literal["basic", "advanced"]
+    color_name: str | None = None
+    hex: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{3,8}$")
+    swatch_uri: str | None = None
+    image_uri: str | None = None
+    surcharge_vnd: int | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def identity(self):
+        if not (self.color_name or self.hex or self.swatch_uri):
+            raise ValueError("Màu cần color_name, hex hoặc swatch_uri")
+        return self
+
+
+class Promotion(SourceRow):
+    """Ưu đãi theo mẫu/phiên bản. valid_to None = nguồn không ghi hạn kết thúc."""
+
+    model: str = Field(min_length=1)
+    line_key: str | None = Field(default=None, pattern=LINE_KEY)
+    version_key: str | None = None
+    title: str = Field(min_length=1, max_length=500)
+    benefit_type: Literal[
+        "discount_percent", "discount_vnd", "fee_waiver", "free_service", "gift", "other"
+    ]
+    percent: Decimal | None = Field(default=None, gt=0, le=100)
+    amount_vnd: int | None = Field(default=None, gt=0)
+    up_to: bool = False  # "giảm tới": mức tối đa, không phải mức chắc chắn
+    eligibility: str = ""
+    valid_from: date
+    valid_to: date | None = None
+
+    @model_validator(mode="after")
+    def benefit(self):
+        if self.percent is not None and self.amount_vnd is not None:
+            raise ValueError("Ưu đãi chỉ nhận percent hoặc amount_vnd")
+        if self.benefit_type == "discount_percent" and self.percent is None:
+            raise ValueError("discount_percent cần percent")
+        if self.benefit_type == "discount_vnd" and self.amount_vnd is None:
+            raise ValueError("discount_vnd cần amount_vnd")
+        if self.valid_to is not None and self.valid_to < self.valid_from:
+            raise ValueError("valid_to trước valid_from")
+        return self
+
+
+class VehicleSection(SourceRow):
+    """Đoạn mô tả nguyên văn theo mục của trang xe; tool trả nguyên mục, không tìm gần đúng."""
+
+    model: str = Field(min_length=1)
+    line_key: str | None = Field(default=None, pattern=LINE_KEY)
+    section: Literal["overview", "exterior", "interior", "safety", "performance"]
+    seq: int = Field(ge=0)
+    text: str = Field(min_length=1, max_length=4000)
+
+
+class VehicleImage(SourceRow):
+    """Ảnh xe đã tải về máy (chỉ màu, ngoại thất, nội thất); không chú thích nội dung ảnh.
+
+    Ảnh màu có cùng `source_locator` với dòng `colors` của màu đó; ảnh ngoại/nội thất gắn theo
+    (mẫu, đời, mục) như `vehicle_sections`. `local_path` tương đối với DATA_DIR.
+    """
+
+    model: str = Field(min_length=1)
+    line_key: str | None = Field(default=None, pattern=LINE_KEY)
+    context: Literal["color", "exterior", "interior"]
+    seq: int = Field(ge=0)
+    local_path: str = Field(min_length=1, max_length=500)
+    checksum_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    content_type: Literal["image/png", "image/jpeg", "image/webp", "image/gif"]
+
+    @model_validator(mode="after")
+    def relative_path(self):
+        if self.local_path.startswith("/") or ".." in self.local_path.split("/"):
+            raise ValueError("local_path phải là đường dẫn tương đối trong DATA_DIR")
+        return self
+
+
 FACT_MODELS = {
     "vehicle_versions": VehicleVersion,
     "prices": Price,
@@ -148,6 +244,10 @@ FACT_MODELS = {
     "warranty_exclusions": WarrantyExclusion,
     "maintenance_items": MaintenanceItem,
     "fee_rules": FeeRule,
+    "colors": VehicleColor,
+    "promotions": Promotion,
+    "vehicle_sections": VehicleSection,
+    "vehicle_images": VehicleImage,
 }
 
 
@@ -169,6 +269,10 @@ class ReviewedBundle(StrictModel):
     warranty_exclusions: list[WarrantyExclusion] = Field(default_factory=list)
     maintenance_items: list[MaintenanceItem] = Field(default_factory=list)
     fee_rules: list[FeeRule] = Field(default_factory=list)
+    colors: list[VehicleColor] = Field(default_factory=list)
+    promotions: list[Promotion] = Field(default_factory=list)
+    vehicle_sections: list[VehicleSection] = Field(default_factory=list)
+    vehicle_images: list[VehicleImage] = Field(default_factory=list)
 
 
 class ToolDataset(StrictModel):

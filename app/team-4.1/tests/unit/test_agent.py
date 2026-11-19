@@ -24,7 +24,12 @@ class ScriptedLLM:
 
     def chat(self, messages, *, tools, tool_choice="auto", max_tokens=1024, timeout=None):
         self.calls.append(
-            {"messages": [dict(m) for m in messages], "tool_choice": tool_choice, "tools": tools}
+            {
+                "messages": [dict(m) for m in messages],
+                "tool_choice": tool_choice,
+                "tools": tools,
+                "max_tokens": max_tokens,
+            }
         )
         return self.turns.pop(0)
 
@@ -216,6 +221,15 @@ def test_clarify_without_search():
     assert result.steps == []
 
 
+def test_final_answer_json_written_as_text_is_accepted():
+    # LLM viết JSON của final_answer vào text (trace W03): không được thành abstain chung chung
+    body = '{"behavior": "clarify", "answer": "Bạn chọn màu cơ bản hay nâng cao?"}'
+    for text in (body, f"```json\n{body}\n```"):
+        result = _run(ScriptedLLM(_final(text)))
+        assert result.answer.behavior == "clarify"
+        assert result.answer.answer == "Bạn chọn màu cơ bản hay nâng cao?"
+
+
 def test_answer_without_citation_becomes_abstain():
     llm = ScriptedLLM(_search({"query": "a"}), _final("Áp suất là 240 kPa."))
     result = _run(llm)
@@ -240,7 +254,7 @@ def test_tool_schema_and_base_config():
     assert final["required"] == ["behavior", "answer"]
     assert final["properties"]["behavior"]["enum"] == ["answer", "clarify", "abstain"]
     config = load_agent_config(APP_DIR / "configs" / "base.yaml")
-    assert config.prompt == APP_DIR / "configs" / "prompts" / "agent.v8.md"
+    assert config.prompt == APP_DIR / "configs" / "prompts" / "agent.v9.md"
     assert config.prompt.is_file()
 
 
@@ -470,13 +484,14 @@ def test_question_search_is_merged_into_first_search_and_traced():
         "llm",
         "tool",
         "llm",
+        "number_check",
         "post_check",
     ]
     question = result.trace[3]
     assert (question["source"], question["query"], question["added"]) == ("question", QUESTION, [2])
     assert [r["marker"] for r in question["results"]] == [1, 2]
     assert result.trace[-1]["citations"] == [1, 2]
-    assert [e["i"] for e in result.trace] == list(range(8))
+    assert [e["i"] for e in result.trace] == list(range(9))
 
 
 def test_several_searches_in_one_turn_keep_order():
@@ -581,3 +596,53 @@ def test_llm_timeout_past_deadline_becomes_timeout(monkeypatch):
 
     result = _run(SlowLLM(), config=AgentConfig(top_k=2, total_timeout_s=10))
     assert result.stop_reason == "timeout"
+
+
+def test_on_event_reports_progress_without_arguments():
+    events = []
+    llm = ScriptedLLM(_search({"query": "đèn lốp 0901234567"}), _final_json("answer", "Lốp [1]."))
+    version, template = load_prompt(APP_DIR / "configs" / "prompts" / "agent.v7.md")
+    run_agent(
+        QUESTION,
+        llm=llm,
+        retriever=FakeRetriever(load_retrieved()),
+        documents=load_documents(),
+        template=template,
+        prompt_version=version,
+        config=AgentConfig(top_k=2),
+        vehicle_names=NAMES,
+        on_event=events.append,
+    )
+    assert [e["status"] for e in events] == ["llm", "tool", "tool_done", "llm", "check"]
+    assert events[1]["label"] == "Đang tìm trong tài liệu"
+    assert "0901234567" not in json.dumps(events, ensure_ascii=False)
+
+
+def test_every_llm_turn_uses_configured_max_output_tokens():
+    # Mặc định 1024 của client làm final_answer dài bị cắt (JSON hỏng → no_final)
+    llm = ScriptedLLM(_search({"query": "lốp"}), _final_json("answer", "Lốp [1]."))
+    _run(llm, config=AgentConfig(top_k=2, max_output_tokens=3000))
+    assert [c["max_tokens"] for c in llm.calls] == [3000, 3000]
+    base = load_agent_config(APP_DIR / "configs" / "base.yaml")
+    assert base.max_output_tokens == 2048
+
+
+def test_system_prompt_gets_today_from_tool_context():
+    from datetime import date
+
+    from src.domain.tools import ToolContext
+
+    llm = ScriptedLLM(_final("ABSTAIN: không đủ."))
+    ctx = ToolContext(trace_id="t", session_id="s", request_id="r", as_of=date(2026, 11, 18))
+    run_agent(
+        QUESTION,
+        llm=llm,
+        retriever=FakeRetriever(load_retrieved()),
+        documents=load_documents(),
+        template="Hôm nay là {today}.",
+        prompt_version="t",
+        config=AgentConfig(top_k=2),
+        vehicle_names=NAMES,
+        tool_ctx=ctx,
+    )
+    assert llm.calls[0]["messages"][0]["content"].startswith("Hôm nay là 18/11/2026.")

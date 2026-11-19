@@ -156,6 +156,15 @@ class GenerationConfig(BaseModel):
     max_context_chunks: int = Field(default=5, ge=1)
 
 
+class NumberCheckConfig(BaseModel):
+    """Kiểm tra con số trong final_answer (src/agent/number_check.py)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    enabled: bool = True
+    max_repairs: int = Field(default=1, ge=0)  # Số lượt LLM sửa số chưa có nguồn
+
+
 class AgentConfig(BaseModel):
     """Mục `agent` trong configs/*.yaml (docs/design/AGENT-TOOLS.md §2.3)."""
 
@@ -170,6 +179,9 @@ class AgentConfig(BaseModel):
     total_timeout_s: float = Field(default=45, gt=0, le=120)  # Wall-clock cho cả request
     # Trần token (input + output) cả request; tới 80% thì ép final_answer
     max_total_tokens: int = Field(default=24000, ge=100)
+    # Trần token đầu ra mỗi lượt LLM: final_answer dài (bảng, nhiều mục) bị cắt thì JSON hỏng
+    max_output_tokens: int = Field(default=2048, ge=100, le=8000)
+    number_check: NumberCheckConfig = NumberCheckConfig()
 
 
 def load_agent_config(path: Path) -> AgentConfig:
@@ -186,33 +198,15 @@ def load_generation_config(path: Path) -> GenerationConfig:
     return config.model_copy(update={"prompt": path.parent / config.prompt})
 
 
-class ToolAgentConfig(BaseModel):
-    """Mục `tool_agent` trong configs/*.yaml: agent chín tool (src/agent/tool_loop.py)."""
+class ToolsConfig(BaseModel):
+    """Mục `tools` trong configs/*.yaml: giới hạn thời gian khi chạy tool (registry, /tools)."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    prompt: Path = Path("prompts/tool_agent.v1.md")
-    max_steps: int = Field(default=6, ge=1, le=20)
-    max_tool_calls: int = Field(default=8, ge=1, le=30)
-    max_same_call: int = Field(default=2, ge=1, le=5)
     tool_timeout_s: float = Field(default=10, gt=0, le=60)
     total_timeout_s: float = Field(default=45, gt=0, le=120)
-    max_total_tokens: int = Field(default=24000, ge=100)
-    max_output_tokens: int = Field(default=1500, ge=100, le=8000)
-    max_cost_usd: float | None = Field(default=None, gt=0)
-    input_usd_per_million: float | None = Field(default=None, ge=0)
-    output_usd_per_million: float | None = Field(default=None, ge=0)
-
-    @model_validator(mode="after")
-    def cost(self):
-        if self.max_cost_usd is not None and (
-            self.input_usd_per_million is None or self.output_usd_per_million is None
-        ):
-            raise ValueError("USD budget cần cấu hình giá input/output của model")
-        return self
 
 
-def load_tool_agent_config(path: Path) -> ToolAgentConfig:
+def load_tools_config(path: Path) -> ToolsConfig:
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    config = ToolAgentConfig.model_validate(data.get("tool_agent") or {})
-    return config.model_copy(update={"prompt": path.parent / config.prompt})
+    return ToolsConfig.model_validate(data.get("tools") or {})

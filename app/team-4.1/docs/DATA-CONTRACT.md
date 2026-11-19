@@ -215,7 +215,7 @@ Prefix `/api/v1`. Mọi lỗi trả HTTP 4xx/5xx với body `ErrorResponse`: `{"
 | `POST` | `/ingest` | multipart: `file` (.pdf/.md) + form `IngestMetadata` | `IngestResponse` (`indexed` / `duplicate` theo checksum / `failed`) |
 | `GET` | `/documents` | — | `list[DocumentSummary]` |
 | `POST` | `/search` | `SearchRequest` (mặc định cả 3 method) | `SearchResponse`: kết quả **riêng** từng method → UI hiển thị raw chunks, rank, score, method |
-| `POST` | `/chat` | `ChatRequest` | `ChatResponse` = `Answer` + `trace_id` |
+| `POST` | `/agent/chat` | `AgentChatRequest` (tối đa 12 history message) | `AgentChatResponse` = `Answer` + session/request ID, `figures`, `steps` |
 | `GET` | `/health` | — | `{"status": "ok"}` |
 
 Mã lỗi: `validation_error` (422), `unsupported_format` (415), `not_found` (404), `llm_error` / `retrieval_error` (502), `internal` (500).

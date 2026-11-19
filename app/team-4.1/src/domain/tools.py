@@ -3,14 +3,21 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any, Literal
+from zoneinfo import ZoneInfo
 
 from pydantic import Field, model_validator
 
 from src.domain.documents import RetrievalMethod, RetrievedChunk, SearchFilter
 from src.domain.structured import StrictModel, ToolDataset
+
+
+def today_vn() -> date:
+    """Ngày hiện tại theo giờ Việt Nam (server có thể chạy UTC: 0h–7h sáng vẫn là hôm qua)."""
+    return datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
 
 
 class ToolSource(StrictModel):
@@ -59,12 +66,22 @@ class ToolFailure(Exception):
 
 @dataclass
 class ToolContext:
-    dataset: ToolDataset
+    """Ngữ cảnh một request. Tool bảng đọc DB qua `queries` trong phạm vi `snapshot_id`.
+
+    `dataset` (toàn bộ dữ kiện của snapshot) chỉ dành cho tool cũ có `needs_dataset`; registry nạp
+    qua `load_dataset` khi tool đó được gọi lần đầu, không nạp sẵn mỗi request.
+    """
+
     trace_id: str
     session_id: str
     request_id: str
+    snapshot_id: str | None = None
+    catalog: list[dict] = field(default_factory=list)
+    queries: Any = None  # VehicleQueries
+    dataset: ToolDataset | None = None
+    load_dataset: Callable[[], ToolDataset] | None = None
     question: str = ""
-    as_of: date = field(default_factory=date.today)
+    as_of: date = field(default_factory=today_vn)
     method: RetrievalMethod = "hybrid_rrf"
     top_k: int = 5
     filters: SearchFilter | None = None
@@ -74,6 +91,12 @@ class ToolContext:
     chunks: dict[str, RetrievedChunk] = field(default_factory=dict)
     draft_id: str | None = None
     actions: list[dict] = field(default_factory=list)
+    # Vị trí trình duyệt người dùng chia sẻ (lat, lng); không đưa cho LLM, không ghi trace
+    user_location: tuple[float, float] | None = None
+    user_location_accuracy_m: float | None = None  # Sai số trình duyệt báo; theo mạng: vài km
+    # find_location ghi lại: địa điểm đã trả theo `loại|ref` (để dựng thẻ), và cờ cần vị trí
+    locations: dict[str, dict] = field(default_factory=dict)
+    location_requested: bool = False
 
     def remaining(self) -> float:
         left = self.deadline - time.monotonic()

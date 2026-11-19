@@ -38,7 +38,6 @@ class Services:
     retrievers: Mapping[RetrievalMethod, Retriever]
     generator: Generator
     ingest: IngestService
-    chat: object
     tools: object
     agent: object = None  # POST /agent/chat (src/api/agent_service.py)
     # Bọc retriever theo retrieval.rerank; /search giữ method gốc
@@ -48,7 +47,6 @@ class Services:
 def _build_fake_services() -> Services:
     from src.api.fakes import (
         FakeAgentService,
-        FakeChatService,
         FakeDocumentStore,
         FakeGenerator,
         FakeIngestService,
@@ -64,7 +62,6 @@ def _build_fake_services() -> Services:
         retrievers=retrievers,
         generator=generator,
         ingest=FakeIngestService(store),
-        chat=FakeChatService(retrievers, generator),
         tools=FakeToolRuntime(store, retrievers),
         agent=FakeAgentService(retrievers, generator),
     )
@@ -80,7 +77,6 @@ def _build_real_services(settings: Settings) -> Services:
         generator=generator,
         ingest=ingest,
         rerank=rerank,
-        chat=runtime,
         tools=runtime,
         agent=agent,
     )

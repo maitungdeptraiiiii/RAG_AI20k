@@ -9,10 +9,12 @@ from src.api.deps import Svc
 from src.api.schemas import (
     ActivateSnapshot,
     ContactRequest,
+    FeedbackRequest,
     ReviewAction,
     ToolCallRequest,
 )
 from src.core.config import get_settings
+from src.core.privacy import mask_text
 from src.domain.tools import ToolFailure
 from src.review.service import ReviewConflict
 
@@ -48,7 +50,7 @@ def call_tool(name: str, req: ToolCallRequest, svc: Svc):
     payload = {
         "tool": name,
         "result": result.model_dump(mode="json"),
-        "snapshot_id": ctx.dataset.snapshot_id,
+        "snapshot_id": ctx.snapshot_id,
     }
     svc.tools.store.record_trace(ctx.trace_id, payload)
     return payload | {"trace_id": ctx.trace_id, "actions": ctx.actions}
@@ -86,6 +88,16 @@ def get_trace(trace_id: str, svc: Svc, actor: str = Depends(admin_actor)):
     if value is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy trace")
     return value
+
+
+@router.post("/feedback")
+def feedback(req: FeedbackRequest, svc: Svc):
+    """👍/👎 gắn trace của một lượt chat; gửi lại thì ghi đè. Comment mask PII trước khi lưu."""
+    if svc.tools.store.trace(req.trace_id) is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy trace")
+    comment = mask_text(req.comment.strip()) if req.comment and req.comment.strip() else None
+    svc.tools.store.record_feedback(req.trace_id, req.rating, comment)
+    return {"trace_id": req.trace_id, "rating": req.rating, "saved": True}
 
 
 def install_handlers(app):

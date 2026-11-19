@@ -26,10 +26,22 @@ def _fold(question: str) -> str:
     return re.sub(r"\s+", " ", text)
 
 
+_OTHER_BRAND = re.compile(
+    r"\b(toyota|hyundai|honda|tesla|mazda|mercedes|kia|byd|ford|mitsubishi|suzuki|wuling)\b"
+)
+# Câu vẫn nhắc xe VinFast ("VF 5 so với Kia Morning"): trả lời phần VinFast, không chặn cả câu
+_VINFAST = re.compile(r"\bvinfast\b|\bvf ?\d|\b(minio|herio|nerio|limo) green\b")
+
+
 def policy(question: str) -> tuple[str, str | None]:
     text = _fold(question)
-    if re.search(r"\b(toyota|hyundai|honda|tesla|mazda|mercedes)\b", text):
-        return "outside", "Hiện chỉ hỗ trợ xe VinFast trong corpus được duyệt."
+    if _OTHER_BRAND.search(text):
+        if not _VINFAST.search(text):
+            return "outside", "Hiện chỉ hỗ trợ xe VinFast trong corpus được duyệt."
+        return "normal", (
+            "Câu hỏi có nhắc xe hãng khác: chỉ trả lời phần về xe VinFast có nguồn, nói rõ "
+            "không có dữ liệu để so sánh với xe hãng khác và không nhận xét về xe hãng khác."
+        )
     # Trả góp, lãi suất là câu tính toán có nguồn (tool trả góp); chỉ chặn tư vấn pháp lý.
     if re.search(r"\btu van phap ly\b", text):
         return "outside", "Không tư vấn pháp lý; có thể tra giá/phí có nguồn."

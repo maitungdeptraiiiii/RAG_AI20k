@@ -3,8 +3,10 @@
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
+from src.api.fakes import InMemoryVehicleQueries
 from src.domain.structured import ToolDataset
 from src.domain.tools import ToolContext
+from src.tools.provinces import name_key_spaced
 from src.tools.registry import build_registry
 
 TODAY = date(2026, 11, 9)
@@ -118,23 +120,57 @@ def dataset():
 
 
 def context(**values):
+    """Ngữ cảnh như ToolRuntime.context(): snapshot + catalog + queries. `ctx.dataset` là cùng
+    ToolDataset mà `queries` đọc, nên test sửa `ctx.dataset.facts` thì tool thấy ngay."""
+    data = dataset()
     return ToolContext(
-        dataset=dataset(),
         trace_id="fx-trace",
         session_id="fx-session",
         request_id="fx-request",
+        snapshot_id=data.snapshot_id,
+        catalog=data.catalog,
+        queries=InMemoryVehicleQueries(data),
+        dataset=data,
         as_of=TODAY,
         **values,
     )
 
 
-class FakeStore:
-    def __init__(self):
-        self.created = []
-        self.locations_args = None
+class FixtureLive:
+    """Giống LiveRetrievers cho search_docs: một retriever cho mọi method + metadata tài liệu."""
 
-    def search_locations(self, codes, **kwargs):
-        self.locations_args = codes, kwargs
+    def __init__(self, retriever, documents):
+        self.retriever, self.documents = retriever, documents
+
+    def __getitem__(self, method):
+        return self.retriever
+
+
+HANOI = {"province_id": "2483", "points": 3, "lat": 21.03, "lng": 105.79}
+
+
+class FakeStore:
+    """Store địa điểm giả: một tỉnh "Hà Nội" (mã 2483); `anchors` là kết quả gom điểm theo tỉnh."""
+
+    def __init__(self, anchors=None):
+        self.created = []
+        self.locations_args = []
+        self.anchor_args = []
+        self.anchors = [HANOI] if anchors is None else anchors
+
+    def match_provinces(self, area, **kwargs):
+        key = name_key_spaced(area)
+        return key, [{"province_id": "2483", "name_key": "ha noi"}] if "ha noi" in key else []
+
+    def area_anchors(self, term, province_id, **kwargs):
+        self.anchor_args.append((term, province_id))
+        return [a for a in self.anchors if province_id in (None, a["province_id"])]
+
+    def province_names(self, province_ids, **kwargs):
+        return {"2483": "Hà Nội", "5072": "Hồ Chí Minh"}
+
+    def nearby_locations(self, codes, center, **kwargs):
+        self.locations_args.append((codes, center, kwargs))
         return [
             {
                 "source": "fixture",
@@ -144,9 +180,11 @@ class FakeStore:
                 "address": "Hà Nội",
                 "latitude": 21.02,
                 "longitude": 105.84,
+                "distance_km": 1.234,
                 "hotline": None,
                 "service_hotline": None,
                 "hours": {},
+                "attributes": {"get_direction": "https://www.google.com/maps/search/?q=1"},
                 "is_active": None,
                 "needs_review": True,
                 "retrieved_at": datetime(2026, 11, 1, tzinfo=UTC),
@@ -159,6 +197,7 @@ class FakeStore:
         return "rv-fixture", "secret-contact-token"
 
 
-def registry(retriever=None, store=None):
+def registry(retriever=None, store=None, documents=None):
     store = store or FakeStore()
-    return build_registry(lambda data, method, timeout: retriever, store, store)
+    live = FixtureLive(retriever, dataset().documents if documents is None else documents)
+    return build_registry(live, store, store)

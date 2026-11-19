@@ -1,246 +1,421 @@
-"""Danh mục, resolve phiên bản, thông số và giá theo đúng loại ngày."""
+"""Tra thông tin xe và lọc xe theo nhu cầu; đọc DB qua `ctx.queries` (SQL có WHERE theo snapshot).
 
-import json
+`get_vehicle_info` gộp giá, màu, ưu đãi, mô tả, thông số theo `include`. Mẫu nhiều đời mà người dùng
+chưa nêu đời thì hỏi lại (need_info), không tự chọn đời.
+"""
 
-from src.domain.tools import ToolResult, ToolSource
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from src.domain.tools import ToolResult
+from src.tools.catalog import name_key
 from src.tools.common import (
+    catalog_of,
     day,
-    facts,
+    in_scope,
     model_for,
     need,
     no_data,
-    price_rows,
-    resolve_version,
-    source,
-    sources,
+    row_source,
+    row_sources,
+)
+from src.tools.vehicles import (
+    compare,
+    line_from_name,
+    lines_of,
+    match_version,
+    pick_line,
+    select_prices,
+    spec_items,
+    unique_versions,
 )
 
-
-def select_prices(rows, at, dates):
-    dates = dates.model_dump()
-    missing, selected = set(), []
-    for row in rows:
-        basis = row["date_basis"]
-        when = at if basis == "unspecified" else dates.get(basis)
-        if when is None:
-            missing.add(basis)
-            continue
-        if day(row["valid_from"]) <= when and (
-            row["valid_to"] is None or when <= day(row["valid_to"])
-        ):
-            selected.append(row)
-    # Chỉ thay thông báo mở trong cùng điều kiện, loại ngày và nhóm lựa chọn.
-    newest = {}
-    for row in selected:
-        if row["valid_to"] is None:
-            key = (row["date_basis"], row["condition"], row["choice_group"])
-            newest[key] = max(newest.get(key, day(row["valid_from"])), day(row["valid_from"]))
-    selected = [
-        r
-        for r in selected
-        if r["valid_to"] is not None
-        or day(r["valid_from"]) == newest[(r["date_basis"], r["condition"], r["choice_group"])]
-    ]
-    different = len({r["list_price_vnd"] for r in selected}) > 1
-    choice = (
-        bool(selected)
-        and all(r["choice_group"] for r in selected)
-        and len({r["choice_group"] for r in selected}) == 1
-    )
-    status = "need_info" if missing else "conflict" if different and not choice else "ok"
-    return selected, status, sorted(missing)
+DESCRIBED = ["exterior", "interior", "safety", "performance"]
+DEALER_NOTE = "Mô tả theo trang đại lý; trang bị có thể khác theo phiên bản"
+# Trần độ dài mô tả mỗi lần gọi (mọi xe, mọi mục): giữ kết quả tool đủ nhỏ cho lượt LLM sau.
+FEATURES_MAX_CHARS = 4000
+SECTION_MIN_CHARS = 800
 
 
-def list_vehicles(args, ctx):
-    catalog = ctx.dataset.catalog
-    groups = sorted({v["group"] for v in catalog})
-    if args.group and args.group.upper() not in groups:
-        return need("group", result={"groups": groups})
-    versions = facts(ctx, "vehicle_versions", args.as_of)
-    rows = []
-    for vehicle in catalog:
-        if args.group and vehicle["group"] != args.group.upper():
+def clip_paragraphs(paragraphs: list[str], limit: int) -> tuple[list[str], int]:
+    """Giữ nguyên đoạn đến khi chạm `limit` ký tự; đoạn đầu dài quá thì cắt. Trả (đoạn, số bỏ)."""
+    kept, used = [], 0
+    for text in paragraphs:
+        if used + len(text) > limit:
+            if not kept:
+                kept.append(text[: max(limit - 1, 1)] + "…")
+            break
+        kept.append(text)
+        used += len(text)
+    return kept, len(paragraphs) - len(kept)
+
+
+@dataclass
+class Vehicle:
+    model: str
+    line_key: str | None
+    line_name: str | None
+    versions: dict[str, dict]  # version_key → dòng, đã lọc theo đời (và phiên bản nếu có)
+
+
+def resolve_vehicles(refs, ctx) -> list[Vehicle] | ToolResult:
+    """Xác định (mẫu, đời, phiên bản) cho từng xe; gom mọi chỗ thiếu vào một need_info."""
+    queries, snapshot = ctx.queries, ctx.snapshot_id
+    missing, choices, out = [], {}, []
+    all_lines = None
+    for i, ref in enumerate(refs):
+        field = f"vehicles[{i}]" if len(refs) > 1 else "vehicle"
+        model, line_hint = model_for(ref.model, ctx), ref.line
+        if model is None:
+            all_lines = queries.lines(snapshot) if all_lines is None else all_lines
+            hit = line_from_name(ref.model, all_lines)
+            if hit and model_for(hit[0], ctx):
+                model = model_for(hit[0], ctx)
+                line_hint = line_hint or ref.model
+        if model is None:
+            missing.append(f"{field}.model")
+            choices[f"{field}.model"] = [v["model"] for v in catalog_of(ctx)]
             continue
-        if ctx.filters and ctx.filters.model and model_for(vehicle["model"], ctx) is None:
+        versions = in_scope(queries.versions(snapshot, model), ctx)
+        lines = lines_of(versions)
+        version = None
+        if ref.version:
+            version = match_version(ref.version, versions)
+            if version is None:
+                missing.append(f"{field}.version")
+                choices[f"{field}.version"] = sorted({v["version_name"] for v in versions})
+                continue
+        line, gap = pick_line(ref.model, model, line_hint, version, lines)
+        if gap:
+            missing.append(f"{field}.{gap}")
+            choices[f"{field}.{gap}"] = sorted(lines.values())
             continue
-        own = [v for v in versions if v["model"] == vehicle["model"]]
-        keys = {v["version_key"] for v in own}
-        available = []
-        for kind, label in (
-            ("specs", "specs"),
-            ("prices", "prices"),
-            ("warranty_rules", "warranty"),
-            ("maintenance_items", "maintenance"),
-        ):
-            if any(
-                r.get("model") == vehicle["model"] or r.get("version_key") in keys
-                for r in facts(ctx, kind, args.as_of)
-            ):
-                available.append(label)
-        at = args.as_of or ctx.as_of
-        current = any(
-            p["version_key"] in keys
-            and day(p["valid_from"]) <= at
-            and (p["valid_to"] is None or day(p["valid_to"]) >= at)
-            for p in price_rows(ctx)
+        selected = [
+            v
+            for v in versions
+            if (line is None or v.get("line_key") == line)
+            and (version is None or v["version_key"] == version["version_key"])
+        ]
+        out.append(Vehicle(model, line, lines.get(line), unique_versions(selected)))
+    if missing:
+        return need(*missing, result={"choices": choices})
+    return out
+
+
+def _prices(vehicle, ctx, at, date_context):
+    """(versions output, price rows dùng, missing date fields, conflict)."""
+    rows = in_scope(ctx.queries.prices(ctx.snapshot_id, list(vehicle.versions)), ctx)
+    output, used, missing, conflict = [], [], set(), False
+    for key, version in vehicle.versions.items():
+        selected, status, needed = select_prices(
+            [r for r in rows if r["version_key"] == key], at, date_context
         )
-        rows.append(
-            vehicle
-            | {
-                "versions": list(
+        missing.update(needed)
+        conflict |= status == "conflict"
+        used.extend(selected)
+        output.append(
+            {
+                "version_key": key,
+                "version_name": version["version_name"],
+                "prices": [
                     {
-                        v["version_key"]: {
-                            "version_key": v["version_key"],
-                            "version_name": v["version_name"],
-                        }
-                        for v in own
-                    }.values()
-                ),
-                "has_current_price": current if ctx.dataset.snapshot_id else None,
-                "data": available if ctx.dataset.snapshot_id else None,
+                        "list_price_vnd": r["list_price_vnd"],
+                        "vat_included": r["vat_included"],
+                        "valid_from": r["valid_from"],
+                        "valid_to": r["valid_to"],
+                        "date_basis": r["date_basis"],
+                        "condition": r["condition"],
+                        "choice_group": r["choice_group"],
+                        "ref": row_source(r, "prices").ref,
+                    }
+                    for r in selected
+                ],
             }
         )
-    catalog_source = ToolSource(
-        kind="catalog",
-        ref="catalog:vehicles/" + ctx.dataset.catalog_hash,
-        title="Danh mục xe do team quản lý",
-        source_uri="catalog://vehicles.yaml",
-        locator="vehicles",
-        quote=", ".join(r["model"] for r in rows)[:300],
-    )
-    return ToolResult(
-        status="ok",
-        result={"vehicles": rows},
-        sources=[catalog_source],
-        warnings=[
-            "Danh mục không xác nhận xe đang bán; có giá không đồng nghĩa còn hàng",
-            *(
-                []
-                if ctx.dataset.snapshot_id
-                else ["Chưa phát hành snapshot; coverage chưa được kiểm tra"]
-            ),
-        ],
-    )
+    return output, used, missing, conflict
 
 
 def get_vehicle_info(args, ctx):
-    at = args.as_of or ctx.as_of
-    if not args.model and not args.version:
-        return need("model", result={"models": [v["model"] for v in ctx.dataset.catalog]})
-    resolved = resolve_version(args.version, ctx, at) if args.version else None
-    if args.version and resolved is None:
-        return need(
-            "version",
-            result={
-                "versions": sorted({v["version_key"] for v in facts(ctx, "vehicle_versions", at)})
-            },
-        )
-    model = model_for(args.model, ctx) if args.model else model_for(resolved[0], ctx)
-    if model is None or (resolved and resolved[0] != model):
-        return need("model", result={"models": [v["model"] for v in ctx.dataset.catalog]})
-    key = resolved[1] if resolved else None
-    versions = [v for v in facts(ctx, "vehicle_versions", at) if v["model"] == model]
-    keys = {v["version_key"] for v in versions}
-    selected_specs = [
-        r
-        for r in facts(ctx, "specs", at)
-        if r["model"] == model
-        and r["version_key"] in (None, key)
-        and (not args.attributes or r["attribute"] in args.attributes)
-    ]
-    # Override cấp mẫu chỉ với đúng thuộc tính/variant/chu trình có cấp phiên bản.
-    specific = {
-        (r["attribute"], r["variant"], r["test_cycle"])
-        for r in selected_specs
-        if key and r["version_key"] == key
-    }
-    selected_specs = [
-        r
-        for r in selected_specs
-        if r["version_key"] is not None
-        or (r["attribute"], r["variant"], r["test_cycle"]) not in specific
-    ]
-    grouped = {}
-    for row in selected_specs:
-        grouped.setdefault((row["attribute"], row["variant"], row["test_cycle"]), []).append(row)
-    output_specs = []
-    for (attribute, variant, cycle), values in sorted(grouped.items(), key=lambda x: str(x[0])):
-        distinct = {
-            json.dumps([r["value_num"], r["value_text"], r["value_list"], r["unit"]], default=str)
-            for r in values
+    if ctx.snapshot_id is None:
+        return no_data("Chưa phát hành snapshot dữ liệu bảng")
+    at = ctx.as_of
+    resolved = resolve_vehicles(args.vehicles, ctx)
+    if isinstance(resolved, ToolResult):
+        return resolved
+    queries, snapshot, include = ctx.queries, ctx.snapshot_id, set(args.include)
+    wanted_sections = list(args.sections) or DESCRIBED
+    per_section = max(
+        SECTION_MIN_CHARS, FEATURES_MAX_CHARS // (len(resolved) * len(wanted_sections))
+    )
+    vehicles, sources, warnings, missing, conflict = [], [], set(), set(), False
+    for vehicle in resolved:
+        item = {
+            "model": vehicle.model,
+            "line_key": vehicle.line_key,
+            "line_name": vehicle.line_name,
+            "versions": [],
+            "colors": [],
+            "promotions": [],
+            "features": {},
+            "specs": [],
         }
-        items = [
-            {
-                "value": r["value_num"]
-                if r["value_num"] is not None
-                else (r["value_text"] if r["value_text"] is not None else r["value_list"]),
-                "unit": r["unit"],
-                "ref": source(ctx, r, "specs").ref,
-            }
-            for r in values
-        ]
-        output_specs.append(
-            {
-                "attribute": attribute,
-                "variant": variant,
-                "test_cycle": cycle,
-                "level": "version" if values[0]["version_key"] else "model",
-                "from_image": any(r["from_image"] for r in values),
-                "conflict": items if len(distinct) > 1 else None,
-                "values": items if len(distinct) == 1 else [],
-            }
-        )
-    output_prices, price_sources, missing, conflicts = {}, [], set(), False
-    raw_prices = price_rows(ctx)
-    for version_key in sorted({key} if key else keys):
-        rows, status, needed = select_prices(
-            [r for r in raw_prices if r["version_key"] == version_key], at, args.date_context
-        )
-        missing.update(needed)
-        conflicts |= status == "conflict"
-        price_sources.extend(sources(ctx, rows, "prices"))
-        output_prices[version_key] = [
-            {
-                k: r[k]
-                for k in (
-                    "list_price_vnd",
-                    "vat_included",
-                    "valid_from",
-                    "valid_to",
-                    "date_basis",
-                    "condition",
-                    "choice_group",
-                )
-            }
-            | {"ref": source(ctx, r, "prices").ref}
-            for r in rows
-        ]
-    if not selected_specs and not any(output_prices.values()) and not missing:
-        return no_data("Không có thông số/giá được duyệt cho mẫu hoặc phiên bản này")
-    return ToolResult(
-        status="need_info" if missing else "conflict" if conflicts and not selected_specs else "ok",
-        result={
-            "model": model,
-            "version_key": key,
-            "versions": list(
+        if "prices" in include:
+            output, used, needed, has_conflict = _prices(vehicle, ctx, at, args.date_context)
+            item["versions"] = output
+            sources += row_sources(used, "prices")
+            missing |= needed
+            conflict |= has_conflict
+        if "colors" in include:
+            rows = in_scope(queries.colors(snapshot, vehicle.model, vehicle.line_key), ctx)
+            item["colors"] = [
                 {
-                    v["version_key"]: {
-                        "version_key": v["version_key"],
-                        "version_name": v["version_name"],
-                    }
-                    for v in versions
-                }.values()
-            ),
-            "specs": output_specs,
-            "prices": output_prices,
-            "price_conflict": conflicts,
-            "missing_attributes": sorted(
-                set(args.attributes) - {r["attribute"] for r in selected_specs}
-            ),
+                    "color_group": r["color_group"],
+                    "color_name": r["color_name"],
+                    "hex": r["hex"],
+                    "surcharge_vnd": r["surcharge_vnd"],
+                    "ref": row_source(r, "colors").ref,
+                }
+                for r in rows
+            ]
+            sources += row_sources(rows, "colors")
+            if any(r["color_name"] is None for r in rows):
+                warnings.add("Nguồn chỉ có mã màu/ảnh mẫu, không có tên màu; không tự đặt tên màu")
+        if "promotions" in include:
+            rows = in_scope(queries.promotions(snapshot, vehicle.model, vehicle.line_key, at), ctx)
+            item["promotions"] = [
+                {
+                    "title": r["title"],
+                    "benefit_type": r["benefit_type"],
+                    "percent": r["percent"],
+                    "amount_vnd": r["amount_vnd"],
+                    "up_to": r["up_to"],
+                    "eligibility": r["eligibility"] or None,
+                    "valid_from": r["valid_from"],
+                    "valid_to": r["valid_to"],
+                    "ref": row_source(r, "promotions").ref,
+                }
+                for r in rows
+            ]
+            sources += row_sources(rows, "promotions")
+            if rows:
+                warnings.add(
+                    "Không tự trừ ưu đãi vào giá: 'giảm tới' là mức tối đa, ưu đãi có điều kiện"
+                )
+            if any(r["valid_to"] is None for r in rows):
+                warnings.add(
+                    "Ưu đãi không ghi hạn kết thúc: có thể là ưu đãi dài hạn, "
+                    "cần xác nhận với đại lý"
+                )
+        if "features" in include:
+            rows = in_scope(
+                queries.sections(snapshot, vehicle.model, vehicle.line_key, wanted_sections), ctx
+            )
+            if not rows:
+                rows = in_scope(
+                    queries.sections(snapshot, vehicle.model, vehicle.line_key, ["overview"]), ctx
+                )
+                if rows:
+                    warnings.add(
+                        f"{vehicle.line_name or vehicle.model}: chỉ có mục tổng quan, "
+                        "chưa tách nội/ngoại thất"
+                    )
+            for section in dict.fromkeys(r["section"] for r in rows):
+                part = [r for r in rows if r["section"] == section]
+                paragraphs, omitted = clip_paragraphs([r["text"] for r in part], per_section)
+                item["features"][section] = {
+                    "ref": row_source(part[0], "vehicle_sections").ref,
+                    "paragraphs": paragraphs,
+                }
+                if omitted:
+                    item["features"][section]["omitted_paragraphs"] = omitted
+                    warnings.add(
+                        "Mô tả đã rút gọn (omitted_paragraphs); hỏi riêng một mục để xem đủ hơn"
+                    )
+                sources.append(row_source(part[0], "vehicle_sections"))
+            if rows:
+                warnings.add(DEALER_NOTE)
+        if "specs" in include:
+            rows = in_scope(
+                queries.specs(snapshot, vehicle.model, list(vehicle.versions), args.attributes), ctx
+            )
+            only = next(iter(vehicle.versions)) if len(vehicle.versions) == 1 else None
+            if only and any(r["version_key"] is None and r["variant"] for r in rows):
+                warnings.add(
+                    "Có thông số theo biến thể chưa gắn phiên bản đang bán (vd. pin khác); "
+                    "bỏ trống version để xem cả mẫu"
+                )
+            for spec in spec_items(rows, only):
+                spec_rows = spec.pop("rows")
+                spec["refs"] = [row_source(r, "specs").ref for r in spec_rows]
+                item["specs"].append(spec)
+                sources += row_sources(spec_rows, "specs")
+            if args.attributes:
+                found = {s["attribute"] for s in item["specs"]}
+                item["missing_attributes"] = sorted(set(args.attributes) - found)
+            if any(s["test_cycle"] for s in item["specs"]):
+                warnings.add("Chỉ so sánh quãng đường khi cùng test_cycle")
+        vehicles.append(item)
+    if missing:
+        return need(*sorted(missing))
+    has_data = any(
+        any(v["prices"] for v in item["versions"])
+        or item["colors"]
+        or item["promotions"]
+        or item["features"]
+        or item["specs"]
+        for item in vehicles
+    )
+    if not has_data:
+        return no_data("Chưa có dữ liệu bảng cho xe và nhóm thông tin được hỏi")
+    result = {"vehicles": vehicles, "assumptions": [f"dữ liệu tại ngày {at.isoformat()}"]}
+    if len(vehicles) > 1:
+        result["comparison"] = compare(vehicles, list(include))
+    return ToolResult(
+        status="conflict" if conflict else "ok",
+        result=result,
+        sources=list({s.ref: s for s in sources}.values()),
+        warnings=sorted(warnings),
+    )
+
+
+SPEC_FILTERS = {"seats": "seats_min", "range_km": "range_km_min"}  # thuộc tính specs ↔ đối số
+
+
+@dataclass
+class SpecFilter:
+    limits: dict  # thuộc tính có dữ liệu → ngưỡng tối thiểu
+    unsupported: list[str]  # tiêu chí chưa có dòng specs nào: không lọc, chỉ cảnh báo
+    passing: dict[str, dict]  # phiên bản đạt → {thuộc tính: giá trị}
+    names: dict[str, tuple[str, str]]  # phiên bản đạt → (mẫu, tên phiên bản)
+    unknown: list[str]  # mẫu chưa có phiên bản nào đủ dữ liệu: liệt kê riêng, không loại im lặng
+    used: list[dict]  # dòng specs đã dùng để so (nguồn)
+    test_cycle: str | None
+
+
+def _versions_meeting(args, ctx, models) -> SpecFilter:
+    """Lọc phiên bản theo `seats_min`/`range_km_min` trên bảng specs (FEATURES-PLAN-W03 T3).
+
+    Dòng của phiên bản thay dòng cấp mẫu. Quãng đường chỉ so trong một chu trình: chu trình có
+    nhiều mẫu nhất; mẫu chỉ có chu trình khác thành `unknown`.
+    """
+    wanted = {a: getattr(args, f) for a, f in SPEC_FILTERS.items() if getattr(args, f) is not None}
+    rows = in_scope(ctx.queries.version_specs(ctx.snapshot_id, models, list(wanted)), ctx)
+    have = {r["attribute"] for r in rows}
+    limits = {a: m for a, m in wanted.items() if a in have}
+    cycle = None
+    if "range_km" in limits:
+        cover: dict = {}
+        for r in rows:
+            if r["attribute"] == "range_km":
+                cover.setdefault(r["test_cycle"], set()).add(r["model"])
+        cycle = max(sorted(cover, key=str), key=lambda c: len(cover[c]))
+        rows = [r for r in rows if r["attribute"] != "range_km" or r["test_cycle"] == cycle]
+    # (phiên bản, thuộc tính) → dòng: ưu tiên dòng của phiên bản, rồi giá trị lớn nhất
+    best: dict[tuple, dict] = {}
+    for r in rows:
+        key = (r["for_version"], r["attribute"])
+        old = best.get(key)
+        if old is None or (r["version_key"] is not None, r["value_num"]) > (
+            old["version_key"] is not None,
+            old["value_num"],
+        ):
+            best[key] = r
+    by_version: dict[str, dict] = {}
+    for (version, attribute), r in best.items():
+        by_version.setdefault(version, {})[attribute] = r
+    passing, names, used, known = {}, {}, [], set()
+    for version, attrs in by_version.items():
+        if not limits.keys() <= attrs.keys():
+            continue
+        first = next(iter(attrs.values()))
+        known.add(first["model"])
+        if all(attrs[a]["value_num"] >= m for a, m in limits.items()):
+            passing[version] = {a: attrs[a]["value_num"] for a in limits}
+            names[version] = (first["model"], first["version_name"])
+            used += [attrs[a] for a in limits]
+    return SpecFilter(
+        limits=limits,
+        unsupported=[SPEC_FILTERS[a] for a in wanted if a not in have],
+        passing=passing,
+        names=names,
+        unknown=sorted(set(models) - known) if limits else [],
+        used=used,
+        test_cycle=cycle,
+    )
+
+
+def filter_vehicles(args, ctx):
+    if ctx.snapshot_id is None:
+        return no_data("Chưa phát hành snapshot dữ liệu bảng")
+    at = ctx.as_of
+    catalog = catalog_of(ctx)
+    groups = sorted({v["group"] for v in catalog})
+    if args.group and name_key(args.group) not in {name_key(g) for g in groups}:
+        return need("group", result={"groups": groups})
+    models = [
+        v["model"]
+        for v in catalog
+        if not args.group or name_key(v["group"]) == name_key(args.group)
+    ]
+    spec = (
+        _versions_meeting(args, ctx, models)
+        if any(getattr(args, field) is not None for field in SPEC_FILTERS.values())
+        else None
+    )
+    rows = in_scope(
+        ctx.queries.cheapest_prices(
+            ctx.snapshot_id,
+            at,
+            models,
+            args.budget_min_vnd,
+            args.budget_max_vnd,
+            list(spec.passing) if spec and spec.limits else None,
+        ),
+        ctx,
+    )
+    group_of = {v["model"]: v["group"] for v in catalog}
+    priced = {
+        r["model"] for r in in_scope(ctx.queries.cheapest_prices(ctx.snapshot_id, at, models), ctx)
+    }
+    assumptions = [f"giá niêm yết thấp nhất đang hiệu lực tại {day(at).isoformat()}"]
+    warnings = ["Danh mục không xác nhận xe đang bán; có giá không đồng nghĩa còn hàng"]
+    if spec and spec.unsupported:
+        warnings.append("Chưa có bảng thông số để lọc theo: " + ", ".join(spec.unsupported))
+    if spec and spec.unknown:
+        warnings.append(
+            "Chưa có dữ liệu thông số, chưa xác định đạt hay không: " + ", ".join(spec.unknown)
+        )
+    if spec and spec.limits:
+        assumptions.append("lọc theo phiên bản: mẫu đạt nếu có ít nhất một phiên bản đạt")
+    if spec and spec.test_cycle:
+        assumptions.append(f"quãng đường so theo chu trình {spec.test_cycle}")
+    vehicles = []
+    for r in rows:
+        item = {
+            "model": r["model"],
+            "group": group_of.get(r["model"]),
+            "line_name": r["line_name"],
+            "from_price_vnd": r["list_price_vnd"],
+            "version_name": r["version_name"],
+            "vat_included": r["vat_included"],
+            "ref": row_source(r, "prices").ref,
+        }
+        if spec and spec.limits:
+            item["specs"] = spec.passing[r["version_key"]]
+            item["matching_versions"] = sorted(
+                name for model, name in spec.names.values() if model == r["model"]
+            )
+        vehicles.append(item)
+    return ToolResult(
+        status="ok" if rows else "no_data",
+        result={
+            "vehicles": vehicles,
+            "without_price": sorted(set(models) - priced),
+            "unsupported_criteria": spec.unsupported if spec else [],
+            "unknown_specs": spec.unknown if spec else [],
+            "assumptions": assumptions,
         },
-        missing_fields=sorted(missing),
-        sources=sources(ctx, selected_specs, "specs") + price_sources,
-        warnings=[
-            "Chỉ so sánh quãng đường khi cùng test_cycle; chưa rõ chu trình thì không xếp hạng"
-        ],
+        sources=row_sources(rows, "prices") + (row_sources(spec.used, "specs") if spec else []),
+        warnings=warnings,
     )

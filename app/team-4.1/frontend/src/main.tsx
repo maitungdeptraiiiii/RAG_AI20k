@@ -3,23 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { ArrowDown, ArrowRight, CarFront, Check, ChevronLeft, Compass, Headphones, Menu, MessageCircle, Minus, RotateCcw, Send, ShieldCheck, Sparkles, CircleGauge, Wallet, X, ChartNoAxesCombined, GitCompareArrows } from 'lucide-react';
 import './styles.css';
 import { Website } from './website';
-import { ask, safeUrl, type ChatAnswer, type Figure } from './api';
+import { ask, safeUrl, type UserLocation } from './api';
+import { answerText, groupFigures, LOCATION_MARK, questionBefore, type Message } from './chat-utils';
 import { Markdown } from './markdown';
+import { VehicleImages } from './vehicle-images';
+import { LocationCards, ShareLocation } from './locations';
 
-// Backend nối "Xem số X trên hình …" vào cuối answer; UI đã hiện hình nên bỏ câu đó.
-const FIGURE_REF = /\n*Xem số [^\n]*trên hình [^\n]*\.\s*$/;
-function answerText(message: { text: string; response?: ChatAnswer }) {
-  return message.response?.figures?.length ? message.text.replace(FIGURE_REF, '') : message.text;
-}
-// Một hình có thể được trích nhiều số: gom theo figure_id, mỗi hình một ảnh.
-function groupFigures(figures: Figure[] = []) {
-  const groups = new Map<string, { figure: Figure; callouts: Figure[] }>();
-  for (const figure of figures) {
-    const group = groups.get(figure.figure_id) ?? { figure, callouts: [] };
-    group.callouts.push(figure); groups.set(figure.figure_id, group);
-  }
-  return [...groups.values()];
-}
 
 const actions = [
   { title: 'Tư vấn chọn xe', description: 'Tìm chiếc xe dành cho bạn', icon: Compass, prompt: 'Tôi muốn được tư vấn chọn xe.' },
@@ -29,7 +18,6 @@ const actions = [
   { title: 'Đăng ký lái thử', description: 'Trải nghiệm trước khi chọn', icon: CircleGauge, prompt: 'Tôi muốn đăng ký lái thử.' },
   { title: 'Đăng ký tư vấn', description: 'Kết nối cùng tư vấn viên', icon: Headphones, prompt: 'Tôi muốn đăng ký tư vấn.' },
 ];
-type Message = { role: 'user' | 'assistant'; text: string; response?: ChatAnswer };
 
 export function Chat({ mode = 'widget', onClose, initialModel = '' }: { initialModel?: string; mode?: 'widget' | 'page' | 'embed'; onClose: () => void }) {
   // Mẫu xe do backend nhận từ chữ người dùng gõ; initialModel chỉ để trang "Hỏi về xe" đặt sẵn xe
@@ -46,16 +34,16 @@ export function Chat({ mode = 'widget', onClose, initialModel = '' }: { initialM
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages]);
 
-  async function send(text: string) {
+  async function send(text: string, location?: UserLocation) {
     const question = text.trim();
     if (!question || busy.current) return;
     busy.current = true;
     setLoading(true); setError('');
     const history = messages.map(message => ({ role: message.role, content: message.text }));
-    setMessages(previous => [...previous, { role: 'user', text: question }]);
+    setMessages(previous => [...previous, { role: 'user', text: location ? LOCATION_MARK + question : question }]);
     setInput(''); setMenu(false);
     try {
-      const response = await ask(question, history, model, session.current);
+      const response = await ask(question, history, model, session.current, location);
       setMessages(previous => [...previous, { role: 'assistant', text: response.answer, response }]);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Không kết nối được backend.');
@@ -110,6 +98,9 @@ export function Chat({ mode = 'widget', onClose, initialModel = '' }: { initialM
                   <a href={safeUrl(figure.image_url)} target="_blank" rel="noreferrer" title="Mở ảnh lớn"><img src={safeUrl(figure.image_url)} alt={`Hình ${figure.label}`} loading="lazy" /></a>
                   <figcaption><ul>{callouts.map(c => <li key={c.callout}><span className="callout-badge">{c.callout}</span>{c.callout_text}</li>)}</ul><small>Hình {figure.label} · theo hướng dẫn sử dụng</small></figcaption>
                 </figure>)}
+                <VehicleImages images={message.response.vehicle_images} />
+                <LocationCards locations={message.response.locations} accuracyM={message.response.user_location_accuracy_m ?? undefined} />
+                {message.response.needs_user_location && index === messages.length - 1 && <ShareLocation disabled={loading} onLocation={location => send(questionBefore(messages, index), location)} />}
               </>}{message.role === 'user' && <span className="message-status">Đã nhập <Check size={11} /></span>}</div>
             </div>)}</div>
         </>}

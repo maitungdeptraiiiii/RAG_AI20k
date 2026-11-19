@@ -12,11 +12,11 @@ và phát hành snapshot. Xem [báo cáo triển khai, cấu trúc và workflow]
 Gọi retrieval từ code: [docs/RETRIEVAL.md](docs/RETRIEVAL.md). Chi tiết ingestion:
 [docs/INGESTION.md](docs/INGESTION.md).
 Generation (OpenAI / OpenRouter / Gemini, prompt `answer.v2`, citation `[n]`) đã có:
-[docs/GENERATION.md](docs/GENERATION.md). API (FastAPI) và UI (Streamlit) đã nối service thật; cách chạy ở phần dưới.
+[docs/GENERATION.md](docs/GENERATION.md). API (FastAPI) và giao diện React (`frontend/`) đã nối service thật; cách chạy ở phần dưới.
 
 ## Stack
 
-Python 3.11 · FastAPI · Streamlit (UI) · Supabase (PostgreSQL + pgvector; local qua Docker là tùy chọn, chỉ đổi `DATABASE_URL`) · BM25 tính trong Python · cài dependency bằng `pip install -r requirements.txt`.
+Python 3.11 · FastAPI · React + Vite (`frontend/`) · Supabase (PostgreSQL + pgvector; local qua Docker là tùy chọn, chỉ đổi `DATABASE_URL`) · BM25 tính trong Python · cài dependency bằng `pip install -r requirements.txt`.
 
 ## Cấu trúc thư mục
 
@@ -56,7 +56,7 @@ app/team-4.1/
 │   └── api/                    # FastAPI
 │       ├── main.py
 │       ├── deps.py
-│       ├── routes/             # chat.py, ingest.py
+│       ├── routes/             # agent.py, ingest.py, search.py, tools.py, vehicles.py
 │       └── schemas/            # Request/response Pydantic (tách khỏi domain)
 ├── scripts/
 │   ├── scrape.py               # CLI thu thập 6 nhóm
@@ -77,12 +77,12 @@ app/team-4.1/
 │   ├── base.yaml               # Chunking, top_k, RRF, generation
 │   └── prompts/answer.v1.md    # Prompt có version
 ├── migrations/versions/        # Alembic migration (thêm khi dựng schema)
-├── ui/                         # Giao diện chat + raw chunks
+├── frontend/                   # Giao diện React + Vite (xem frontend/README.md)
 ├── tests/
 │   ├── unit/                   # Cấu trúc giống src/
 │   ├── integration/            # Cần DB (Supabase hoặc docker compose)
 │   └── fixtures/               # Tài liệu nhỏ, giả lập
-└── docs/adr/                   # Quyết định kỹ thuật, ví dụ ADR-0002: UI Streamlit
+└── docs/adr/                   # Quyết định kỹ thuật
 ```
 
 Quy tắc import (chỉ đi theo chiều mũi tên; `core` dùng được ở mọi nơi; `domain` không import module nào khác):
@@ -133,7 +133,7 @@ Mọi lệnh chạy từ `app/team-4.1/`; code import theo dạng `from src.<mod
 python -m alembic upgrade head       # Schema documents, chunks, chunk_embeddings, locations
 python -m scripts.ingest --help      # CLI ingestion
 uvicorn src.api.main:app --reload   # API
-streamlit run ui/app.py             # UI (terminal khác), mở http://localhost:8501
+cd frontend && npm install && npm run dev  # UI (terminal khác), mở http://localhost:5173
 python -m pytest tests/unit -q       # Không cần DB
 ```
 
@@ -240,10 +240,11 @@ Chạy demo UI không cần DB hay API key (service giả đọc `tests/fixtures
 
 ```bash
 USE_FAKES=1 uvicorn src.api.main:app --reload     # Windows PowerShell: $env:USE_FAKES=1
-streamlit run ui/app.py
+cd frontend && npm run dev                         # terminal khác, mở http://localhost:5173
 ```
 
-UI có 3 tab: **Hỏi đáp** (chat + trạng thái trả lời + nguồn dẫn và bằng chứng), **So sánh truy xuất** (BM25 | Dense | RRF cạnh nhau), **Tài liệu** (upload + danh sách). Quyết định stack UI: [ADR-0002](docs/adr/0002-ui-streamlit.md).
+Giao diện React gọi `POST /api/v1/agent/chat` qua proxy `/api` của Vite; cách kiểm tra thủ công ở
+[frontend/README.md](frontend/README.md). Streamlit đã bỏ ([ADR-0002](docs/adr/0002-ui-streamlit.md)).
 
 ### OCR PDF cục bộ
 

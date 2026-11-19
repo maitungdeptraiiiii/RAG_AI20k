@@ -1,4 +1,8 @@
-"""Agent loop chỉ có tool `search_docs` (docs/design/AGENT-TOOLS.md §2, §4.2).
+"""Agent loop: `search_docs` + tool bảng giá/màu/ưu đãi/mô tả (docs/design/AGENT-TOOLS.md §2, §4.2).
+
+Tool bảng (`TABLE_TOOLS`) chạy qua registry trên snapshot bảng nghiệp vụ; nguồn của chúng
+dùng chung dãy marker [n] với chunk tài liệu. Tool bảng tra được mọi mẫu (vd. xe bot gợi ý khi
+tư vấn); chỉ `search_docs` bị giới hạn theo mẫu người dùng nêu.
 
 LLM tự viết lại query, tách câu cần nhiều dữ kiện thành nhiều lần tìm, rồi kết thúc bằng tool
 `final_answer` (JSON `{behavior, answer, figures}`): trả lời có citation [n], hỏi lại hoặc từ chối.
@@ -16,15 +20,17 @@ import json
 import logging
 import time
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from src.agent.number_check import check as check_numbers
+from src.agent.number_check import evidence_numbers
 from src.agent.policy import policy
 from src.agent.vehicles import detect_models
 from src.core.config import AgentConfig
@@ -32,11 +38,15 @@ from src.core.errors import LLMError
 from src.domain.citations import Answer, Behavior, Usage
 from src.domain.documents import DocType, RetrievedChunk, SearchFilter
 from src.domain.figures import STEP_CAPTION, Figure
-from src.domain.ports import Retriever
+from src.domain.ports import Retriever, ToolCall
+from src.domain.tools import ToolContext, ToolError, ToolResult, ToolSource, today_vn
 from src.generation.citation import parse_answer
 from src.generation.llm.openai_compat import OpenAICompatibleLLM
 from src.generation.prompts import format_pages
 from src.retrieval.filters import same_model
+
+if TYPE_CHECKING:
+    from src.tools.registry import ToolRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +60,29 @@ NO_FINAL_ANSWER = (
 TIMEOUT_ANSWER = "Đã hết thời gian xử lý câu hỏi; vui lòng hỏi lại hoặc diễn đạt cụ thể hơn."
 _BUDGET_RATIO = 0.8  # Phần max_total_tokens được dùng trước khi ép trả lời
 OutputFormat = Literal["json", "text"]  # json: qua final_answer; text: LLM trả văn bản thường
+# Tool bảng agent được dùng (registry còn tool khác cho /tools); thứ tự = thứ tự đưa cho LLM
+TABLE_TOOLS = (
+    "get_vehicle_info",
+    "filter_vehicles",
+    "estimate_on_road_cost",
+    "estimate_installment",
+    "find_location",
+)
+MODEL_TOOLS = {"get_vehicle_info", "estimate_on_road_cost", "estimate_installment"}
+SAFETY_TOOLS = {"find_location"}  # Nhánh safety: chỉ tìm tài liệu và xưởng/cứu hộ
+# Nhãn tiến trình cho /agent/chat/stream
+_TOOL_LABELS = {
+    "search_docs": "Đang tìm trong tài liệu",
+    "get_vehicle_info": "Đang tra thông tin xe",
+    "filter_vehicles": "Đang lọc xe theo nhu cầu",
+    "estimate_on_road_cost": "Đang tính chi phí lăn bánh",
+    "estimate_installment": "Đang tính trả góp",
+    "find_location": "Đang tìm địa điểm",
+}
+_NUMBER_REPAIR_NOTE = (
+    "Các con số sau không có trong bằng chứng hay kết quả tool: {}. Sửa đúng những số này theo "
+    "bằng chứng (không tự tính) hoặc bỏ chúng, giữ nguyên phần còn lại, rồi gọi lại final_answer."
+)
 _FINAL_NOTE = (
     "Đã hết lượt tìm kiếm. Gọi final_answer ngay từ bằng chứng đã có, nêu rõ phần còn thiếu; "
     "không có bằng chứng thì behavior = abstain."
@@ -105,8 +138,8 @@ class FinalAnswer(BaseModel):
     answer: str = Field(
         min_length=1,
         description="Nội dung cho người dùng (Markdown, tiếng Việt). answer: mỗi phát biểu kèm "
-        "marker [n] của đoạn trong kết quả search_docs. clarify: câu hỏi lại. abstain: nói rõ "
-        "thiếu gì; phần đã tìm thấy vẫn kèm [n].",
+        "marker [n] trong kết quả tool (đoạn của search_docs hoặc nguồn của tool bảng). clarify: "
+        "câu hỏi lại. abstain: nói rõ thiếu gì; phần đã tìm thấy vẫn kèm [n].",
     )
     figures: list[FigureRef] = Field(
         default_factory=list,
@@ -150,7 +183,7 @@ class AgentStep(BaseModel):
 
     tool: str
     arguments: dict[str, Any]
-    markers: list[int] = Field(default_factory=list)  # Marker [n] của các chunk trả về
+    markers: list[int] = Field(default_factory=list)  # Marker [n] của chunk/nguồn bảng trả về
     error: str | None = None
     question_markers: list[int] = Field(default_factory=list)  # Gộp từ lần tìm bằng câu hỏi gốc
 
@@ -185,6 +218,8 @@ class AgentResult(BaseModel):
     figures_requested: list[dict[str, str]] = Field(default_factory=list)
     # Từng bước theo AGENT-TOOLS §5: llm, tool, search câu hỏi gốc, ảnh gửi kèm, post_check
     trace: list[dict[str, Any]] = Field(default_factory=list)
+    tool_outputs: list[dict[str, Any]] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
 
 
 def run_agent(
@@ -200,19 +235,27 @@ def run_agent(
     history: list[dict[str, str]] | None = None,
     figures: Sequence[Figure] = (),
     image_dir: Path | None = None,
+    table_tools: ToolRegistry | None = None,
+    tool_ctx: ToolContext | None = None,
+    on_event: Callable[[dict[str, Any]], None] | None = None,
 ) -> AgentResult:
     """Chạy loop cho một câu hỏi. `history`: các lượt trước `{role, content}` đã mask.
     `vehicle_names`: model → tên và alias (vehicles.yaml), để nhận diện xe trong lời người dùng.
     `figures`: hình của các tài liệu (bảng figures); hình có chú giải được đưa kèm kết quả tìm.
     `image_dir`: thư mục gốc của `Figure.image_path`; có thì gửi kèm ảnh PNG của các hình
     vừa liệt kê.
+    `table_tools` + `tool_ctx`: registry và ngữ cảnh snapshot bảng; có cả hai thì LLM được gọi
+    `TABLE_TOOLS` (nhánh safety chỉ `SAFETY_TOOLS`). Thiếu thì loop chỉ có `search_docs`.
 
     Lỗi LLM (`LLMError`) và lỗi retrieval nổi lên cho caller; lỗi input tool được trả lại
     cho LLM dạng thông báo để nó sửa.
     """
     start = time.perf_counter()
+    emit = on_event or (lambda event: None)
     deadline = start + config.total_timeout_s
     trace: list[dict[str, Any]] = []
+    tool_outputs: list[dict[str, Any]] = []
+    tool_values: list[dict[str, Any]] = []  # Đối số + kết quả mọi tool bảng: nguồn số cho T2
     branch, policy_message = policy(question)
     trace.append({"type": "policy", "branch": branch, "i": 0})
     if branch == "outside":
@@ -242,25 +285,36 @@ def run_agent(
         shared_ids=sorted(doc_id for doc_id, d in documents.items() if not d.get("model")),
         doc_types=sorted({d["doc_type"] for d in documents.values() if d.get("doc_type")}),
     )
-    tools = [search_docs_tool(scope.doc_types), FINAL_ANSWER_TOOL]
+    table_names: set[str] = set()
+    tools = [search_docs_tool(scope.doc_types)]
+    if table_tools is not None and tool_ctx is not None:
+        allowed = SAFETY_TOOLS if branch == "safety" else set(TABLE_TOOLS)
+        offered = [s for s in table_tools.schemas() if s["function"]["name"] in allowed]
+        tools += sorted(offered, key=lambda s: TABLE_TOOLS.index(s["function"]["name"]))
+        table_names = {s["function"]["name"] for s in offered}
+    tools.append(FINAL_ANSWER_TOOL)
     messages: list[dict[str, Any]] = [
         {
             "role": "system",
             # replace thay vì format: prompt có ví dụ JSON chứa dấu ngoặc nhọn
             "content": template.replace("{user_vehicles}", ", ".join(user_models) or "chưa nêu")
+            # Cùng ngày tool dùng để tra giá; LLM không tự đoán ngày
+            .replace("{today}", (tool_ctx.as_of if tool_ctx else today_vn()).strftime("%d/%m/%Y"))
             + (f"\n{policy_message}" if policy_message else ""),
         },
         *turns,
         {"role": "user", "content": question},
     ]
-    context: list[RetrievedChunk] = []  # Thứ tự = marker [n], dùng chung qua mọi bước
-    markers: dict[str, int] = {}
+    # Thứ tự = marker [n], dùng chung qua mọi bước: chunk tài liệu và nguồn bảng của tool
+    evidence: list[RetrievedChunk | ToolSource] = []
+    markers: dict[str, int] = {}  # chunk_id hoặc ref nguồn bảng → marker
     steps: list[AgentStep] = []
     seen: Counter[str] = Counter()
     catalog = _FigureCatalog(figures)
     tool_calls = input_tokens = output_tokens = llm_calls = 0
     text, served_model, stop_reason = None, llm.model, "final"
     final: FinalAnswer | None = None
+    final_call: ToolCall | None = None
     pool = ThreadPoolExecutor(max_workers=max(config.max_tool_calls, 1) + 1)
     # Tìm bằng nguyên câu hỏi song song với lượt LLM đầu (không cần chờ LLM): giữ được từ ngữ
     # và đơn vị mà query viết lại có thể bỏ mất. Kết quả gộp vào lần search_docs đầu tiên.
@@ -285,11 +339,13 @@ def run_agent(
                 messages.append({"role": "user", "content": _FINAL_NOTE})
                 stop_reason = "budget" if over_budget else "max_steps"
             llm_start = time.perf_counter()
+            emit({"type": "status", "status": "llm", "label": "Đang phân tích câu hỏi"})
             try:
                 turn = llm.chat(
                     messages,
                     tools=tools,
                     tool_choice=_FORCE_FINAL if forced else "auto",
+                    max_tokens=config.max_output_tokens,
                     timeout=remaining,
                 )
             except LLMError:
@@ -313,7 +369,12 @@ def run_agent(
                 }
             )
             if not turn.tool_calls:
-                text = turn.text  # LLM trả văn bản thay vì gọi final_answer: parse kiểu tiền tố cũ
+                # LLM viết JSON của final_answer vào text thay vì gọi tool: nhận như final_answer
+                # (không thì clarify bị đọc thành answer không citation và thành abstain)
+                try:
+                    final = FinalAnswer.model_validate_json(_strip_fence(turn.text or ""))
+                except ValidationError:
+                    text = turn.text  # Văn bản thường: parse kiểu tiền tố cũ
                 break
             final_call = next((c for c in turn.tool_calls if c.name == "final_answer"), None)
             final_error = None
@@ -346,13 +407,27 @@ def run_agent(
                     planned.append((call.id, _Plan(call.name, {}, error=final_error), None))
                     continue
                 tool_calls += 1
-                plan = _plan_call(call.name, call.arguments, tool_calls, seen, config, scope)
-                search = (
-                    pool.submit(_timed_search, retriever, plan.query, config.top_k, plan.filters)
-                    if plan.error is None
-                    else None
+                plan = _plan_call(
+                    call.name, call.arguments, tool_calls, seen, config, scope, table_names
                 )
+                if plan.error is not None:
+                    search = None
+                elif plan.name in table_names:
+                    search = pool.submit(_timed_table, table_tools, plan, tool_ctx)
+                else:
+                    search = pool.submit(
+                        _timed_search, retriever, plan.query, config.top_k, plan.filters
+                    )
                 planned.append((call.id, plan, search))
+                if search is not None:  # Chỉ tên tool, không gửi đối số (có thể chứa PII)
+                    emit(
+                        {
+                            "type": "status",
+                            "status": "tool",
+                            "tool": plan.name,
+                            "label": _TOOL_LABELS.get(plan.name, "Đang tra cứu dữ liệu"),
+                        }
+                    )
             for call_id, plan, search in planned:
                 if search is None:
                     if plan.name != "final_answer":
@@ -373,8 +448,55 @@ def run_agent(
                         content = plan.error
                     messages.append({"role": "tool", "tool_call_id": call_id, "content": content})
                     continue
+                if plan.name in table_names:
+                    result, latency_ms = search.result(
+                        timeout=max(deadline - time.perf_counter(), 0)
+                    )
+                    emit({"type": "status", "status": "tool_done", "tool": plan.name})
+                    if isinstance(result, ToolResult):
+                        tool_values.append({"arguments": plan.arguments, "result": result.result})
+                    if (
+                        isinstance(result, ToolResult)
+                        and result.status == "ok"
+                        and plan.name
+                        in {
+                            "get_vehicle_info",
+                            "estimate_on_road_cost",
+                            "estimate_installment",
+                            "filter_vehicles",
+                        }
+                        and len(tool_outputs) < 4
+                    ):
+                        tool_outputs.append(
+                            {
+                                "tool": plan.name,
+                                "call_id": call_id,
+                                "arguments": plan.arguments,
+                                "result": result.result,
+                                "warnings": result.warnings,
+                                # Map nguồn rút gọn: dòng LLM không trích vẫn có link trên UI
+                                "sources": {
+                                    s.ref: s.model_dump(
+                                        mode="json",
+                                        include={
+                                            "title",
+                                            "source_uri",
+                                            "effective_date",
+                                            "valid_to",
+                                        },
+                                    )
+                                    for s in result.sources
+                                },
+                            }
+                        )
+                    content = _record_table(
+                        plan, result, latency_ms, evidence, markers, steps, trace
+                    )
+                    messages.append({"role": "tool", "tool_call_id": call_id, "content": content})
+                    continue
                 hits, latency_ms = search.result(timeout=max(deadline - time.perf_counter(), 0))
-                numbered = _number(hits, context, markers)
+                emit({"type": "status", "status": "tool_done", "tool": plan.name})
+                numbered = _number(hits, evidence, markers)
                 trace.append(
                     {
                         "type": "tool",
@@ -393,7 +515,7 @@ def run_agent(
                     question_search = None
                     shown = {hit.chunk.chunk_id for _, hit in numbered}
                     extra = _number(
-                        [h for h in q_hits if h.chunk.chunk_id not in shown], context, markers
+                        [h for h in q_hits if h.chunk.chunk_id not in shown], evidence, markers
                     )
                     trace.append(
                         {
@@ -401,7 +523,7 @@ def run_agent(
                             "source": "question",
                             "query": question,
                             "latency_ms": q_latency_ms,
-                            "results": _trace_hits(_number(q_hits, context, markers)),
+                            "results": _trace_hits(_number(q_hits, evidence, markers)),
                             "added": [n for n, _ in extra],
                         }
                     )
@@ -433,19 +555,100 @@ def run_agent(
         # Lần tìm câu hỏi gốc chưa dùng (vd. LLM hỏi lại ngay) không cần chờ
         pool.shutdown(wait=False, cancel_futures=True)
 
+    number_pool = None
+    if final and final.behavior != "clarify" and config.number_check.enabled:
+        emit({"type": "status", "status": "check", "label": "Đang đối chiếu số liệu với nguồn"})
+        # Số người dùng nêu (trả trước 30%, 5 năm…) cũng là nguồn hợp lệ
+        number_pool = evidence_numbers(evidence, [question, turns, tool_values])
+        unmatched = check_numbers(final.answer, number_pool)
+        first, repairs = [n.raw for n in unmatched], 0
+        while (
+            unmatched
+            and final_call is not None
+            and repairs < config.number_check.max_repairs
+            and time.perf_counter() < deadline
+            and input_tokens + output_tokens < config.max_total_tokens
+        ):
+            repairs += 1
+            messages += [
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [
+                        {
+                            "id": final_call.id,
+                            "type": "function",
+                            "function": {"name": "final_answer", "arguments": final_call.arguments},
+                        }
+                    ],
+                },
+                {
+                    "role": "tool",
+                    "tool_call_id": final_call.id,
+                    "content": _NUMBER_REPAIR_NOTE.format(", ".join(n.raw for n in unmatched)),
+                },
+            ]
+            llm_start = time.perf_counter()
+            try:
+                turn = llm.chat(
+                    messages,
+                    tools=tools,
+                    tool_choice=_FORCE_FINAL,
+                    max_tokens=config.max_output_tokens,
+                    timeout=deadline - time.perf_counter(),
+                )
+            except LLMError:
+                break  # Giữ câu trả lời đã có, chỉ gắn cảnh báo
+            llm_calls += 1
+            input_tokens += turn.input_tokens
+            output_tokens += turn.output_tokens
+            trace.append(
+                {
+                    "type": "llm",
+                    "forced": True,
+                    "repair": "number_check",
+                    "input_tokens": turn.input_tokens,
+                    "output_tokens": turn.output_tokens,
+                    "latency_ms": _ms(llm_start),
+                    "text": turn.text,
+                    "tool_calls": [{"name": c.name, "args": c.arguments} for c in turn.tool_calls],
+                }
+            )
+            final_call = next((c for c in turn.tool_calls if c.name == "final_answer"), None)
+            try:
+                repaired = FinalAnswer.model_validate_json(final_call.arguments)
+            except (AttributeError, ValidationError):
+                break
+            served_model, final = turn.model, repaired
+            unmatched = check_numbers(final.answer, number_pool)
+        trace.append(
+            {
+                "type": "number_check",
+                "unmatched": first,
+                "repairs": repairs,
+                "remaining": [n.raw for n in unmatched],
+                "repaired": bool(first) and not unmatched,
+            }
+        )
     # parse_answer tự chuyển answer không có citation hợp lệ thành abstain (post-check)
     if final:
         behavior, answer, citations = parse_answer(
-            final.answer, context, documents, behavior=final.behavior
+            final.answer, evidence, documents, behavior=final.behavior
         )
     elif text:
-        behavior, answer, citations = parse_answer(text, context, documents)
+        behavior, answer, citations = parse_answer(text, evidence, documents)
     elif stop_reason == "timeout":
         behavior, answer, citations = "abstain", TIMEOUT_ANSWER, []
     else:
         logger.warning("agent dừng không có kết quả sau %d lượt LLM", llm_calls)
         behavior, answer, citations, stop_reason = "abstain", NO_FINAL_ANSWER, [], "no_final"
     cited_figures = catalog.resolve(final.figures) if final and behavior == "answer" else []
+    warnings: list[str] = []
+    if number_pool is not None and behavior != "clarify":
+        unmatched = check_numbers(answer, number_pool)
+        if unmatched:
+            shown = ", ".join(n.raw for n in unmatched[:8])
+            warnings.append(f"Một số con số chưa đối chiếu được với nguồn: {shown}")
     if cited_figures:
         refs = "; ".join(f"số {f.callout} trên hình {f.label}" for f in cited_figures)
         answer = f"{answer}\n\nXem {refs}."
@@ -466,7 +669,7 @@ def run_agent(
             answer=answer,
             behavior=behavior,
             citations=citations,
-            context=context,
+            context=[e for e in evidence if isinstance(e, RetrievedChunk)],
             llm_model=served_model,
             prompt_version=prompt_version,
             usage=Usage(input_tokens=input_tokens, output_tokens=output_tokens),
@@ -480,6 +683,8 @@ def run_agent(
         figures_offered=catalog.offered(),
         figures_requested=[r.model_dump() for r in final.figures] if final else [],
         trace=trace,
+        tool_outputs=tool_outputs,
+        warnings=warnings,
     )
 
 
@@ -510,6 +715,7 @@ def _plan_call(
     seen: Counter[str],
     config: AgentConfig,
     scope: _Scope,
+    table_names: set[str] | frozenset[str] = frozenset(),
 ) -> _Plan:
     """Kiểm tra một tool call và chọn filter; không raise với input sai."""
     try:
@@ -522,10 +728,12 @@ def _plan_call(
     def fail(message: str) -> _Plan:
         return _Plan(name, arguments, error=message)
 
-    if name != "search_docs":
+    if name != "search_docs" and name not in table_names:
         return fail(f"không có tool {name}")
     if call_number > config.max_tool_calls:
         return fail("đã hết lượt gọi tool; hãy trả lời từ kết quả đã có")
+    if name in table_names:
+        return _plan_table(name, arguments, seen, config, scope)
     try:
         args = SearchDocsArgs.model_validate(arguments)
     except ValidationError as e:
@@ -570,6 +778,123 @@ def _question_filters(scope: _Scope) -> SearchFilter | None:
     return None  # Nhiều xe: để LLM tìm theo từng xe
 
 
+def _plan_table(
+    name: str, arguments: dict[str, Any], seen: Counter[str], config: AgentConfig, scope: _Scope
+) -> _Plan:
+    """Tool bảng không giới hạn theo mẫu người dùng nêu (khác search_docs): dữ liệu bảng truy vấn
+    đúng theo `model` nên không lẫn giữa các xe, và tư vấn chọn xe cần tra mẫu bot gợi ý.
+
+    Người dùng nêu đúng một mẫu mà LLM bỏ trống `model` (tool trong `MODEL_TOOLS`) thì điền mẫu
+    đó. Input còn lại do registry validate.
+    """
+    if name in MODEL_TOOLS and len(scope.user_models) == 1:
+        model = scope.user_models[0]
+        if name == "get_vehicle_info":
+            refs = arguments.get("vehicles")
+            if isinstance(refs, list):
+                arguments = {
+                    **arguments,
+                    "vehicles": [
+                        {**r, "model": model}
+                        if isinstance(r, dict) and r.get("model") is None
+                        else r
+                        for r in refs
+                    ],
+                }
+        elif arguments.get("model") is None:
+            arguments = {**arguments, "model": model}
+    key = json.dumps([name, arguments], sort_keys=True, ensure_ascii=False)
+    seen[key] += 1
+    if seen[key] > config.max_same_call:
+        return _Plan(name, arguments, error="đã tra đúng input này; dùng kết quả đã có")
+    return _Plan(name, arguments)
+
+
+def _timed_table(
+    registry: ToolRegistry, plan: _Plan, ctx: ToolContext
+) -> tuple[ToolResult | ToolError, int]:
+    start = time.perf_counter()
+    return registry.call(plan.name, plan.arguments, ctx), _ms(start)
+
+
+def _record_table(
+    plan: _Plan,
+    result: ToolResult | ToolError,
+    latency_ms: int,
+    evidence: list[RetrievedChunk | ToolSource],
+    markers: dict[str, int],
+    steps: list[AgentStep],
+    trace: list[dict[str, Any]],
+) -> str:
+    """Đánh số nguồn bảng nối tiếp dãy [n], ghi step/trace, trả nội dung message tool."""
+    if isinstance(result, ToolError):
+        steps.append(AgentStep(tool=plan.name, arguments=plan.arguments, error=result.message))
+        trace.append(
+            {
+                "type": "tool",
+                "name": plan.name,
+                "status": "error",
+                "args": plan.arguments,
+                "latency_ms": latency_ms,
+                "error": result.message,
+            }
+        )
+        return f"Lỗi: {result.message}"
+    source_markers: dict[str, int] = {}
+    for source in result.sources:
+        if source.ref not in markers:
+            evidence.append(source)
+            markers[source.ref] = len(evidence)
+        source_markers[source.ref] = markers[source.ref]
+    steps.append(
+        AgentStep(tool=plan.name, arguments=plan.arguments, markers=list(source_markers.values()))
+    )
+    trace.append(
+        {
+            "type": "tool",
+            "name": plan.name,
+            "status": result.status,
+            "args": plan.arguments,
+            "latency_ms": latency_ms,
+            "sources": [{"marker": n, "ref": ref} for ref, n in source_markers.items()],
+        }
+    )
+    return _format_table(plan.name, result, source_markers)
+
+
+def _compact(value: Any) -> Any:
+    """Bỏ trường None và chuỗi rỗng (đệ quy) cho gọn payload LLM; giữ list, số 0, False."""
+    if isinstance(value, dict):
+        return {k: _compact(v) for k, v in value.items() if v is not None and v != ""}
+    if isinstance(value, list):
+        return [_compact(v) for v in value]
+    return value
+
+
+def _format_table(name: str, result: ToolResult, source_markers: dict[str, int]) -> str:
+    """Kết quả tool bảng bọc `<tool_result>`: dòng [n] cho từng nguồn, rồi JSON kết quả.
+
+    Mỗi mục trong JSON có `ref`; `source_markers` ánh xạ ref → [n] để trích dẫn. Trường rỗng bị
+    bỏ (`_compact`) để giảm token.
+    """
+    by_ref = {s.ref: s for s in result.sources}
+    lines = [
+        f"[{n}] ({by_ref[ref].title}; {by_ref[ref].locator})" for ref, n in source_markers.items()
+    ]
+    body = json.dumps(
+        {
+            "status": result.status,
+            "result": _compact(result.model_dump(mode="json")["result"]),
+            "missing_fields": result.missing_fields,
+            "warnings": result.warnings,
+            "source_markers": source_markers,
+        },
+        ensure_ascii=False,
+    )
+    text = "\n".join([*lines, body]).replace("</tool_result>", "&lt;/tool_result&gt;")
+    return f'<tool_result name="{name}" trust="data">\n{text}\n</tool_result>'
+
+
 def _timed_search(
     retriever: Retriever, query: str, top_k: int, filters: SearchFilter | None
 ) -> tuple[list[RetrievedChunk], int]:
@@ -577,19 +902,30 @@ def _timed_search(
     return retriever.search(query, top_k=top_k, filters=filters), _ms(start)
 
 
+def _strip_fence(text: str) -> str:
+    """Bỏ khối ```json … ``` bao quanh JSON nếu có."""
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[1] if "\n" in text else ""
+        text = text.removesuffix("```").strip()
+    return text
+
+
 def _ms(start: float) -> int:
     return int((time.perf_counter() - start) * 1000)
 
 
 def _number(
-    hits: list[RetrievedChunk], context: list[RetrievedChunk], markers: dict[str, int]
+    hits: list[RetrievedChunk],
+    evidence: list[RetrievedChunk | ToolSource],
+    markers: dict[str, int],
 ) -> list[tuple[int, RetrievedChunk]]:
-    """Gán marker [n] (chunk mới nối vào context; chunk đã có giữ số cũ)."""
+    """Gán marker [n] (chunk mới nối vào evidence; chunk đã có giữ số cũ)."""
     numbered = []
     for hit in hits:
         if hit.chunk.chunk_id not in markers:
-            context.append(hit)
-            markers[hit.chunk.chunk_id] = len(context)
+            evidence.append(hit)
+            markers[hit.chunk.chunk_id] = len(evidence)
         numbered.append((markers[hit.chunk.chunk_id], hit))
     return numbered
 

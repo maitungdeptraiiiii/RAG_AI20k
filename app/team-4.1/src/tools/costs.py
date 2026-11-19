@@ -12,6 +12,15 @@ from src.domain.structured import FEE_TYPES
 
 InstallmentMethod = Literal["declining_balance", "annuity"]
 DEFAULT_METHOD: InstallmentMethod = "declining_balance"
+# Mức TNDS (NĐ 67/2023) và giá dịch vụ đăng kiểm (QĐ 1838/QĐ-BXD) ghi chưa gồm VAT; các khoản
+# còn lại là thuế, phí, lệ phí nhà nước, không chịu VAT.
+VAT_RATE = Decimal("0.10")
+VAT_FEE_TYPES = frozenset({"compulsory_insurance_1y", "inspection_fee"})
+# Loại xe tính phí (khóa vehicle_class của fee_rules) suy từ nhóm xe trong catalog; mẫu nào khác
+# nhóm của nó thì ghi ở VEHICLE_CLASS_BY_MODEL. Nguồn và cách chia: reviewed/fees/SOURCES.md.
+VEHICLE_CLASS_BY_GROUP = {"MPV": "passenger_6_9", "PICKUP": "pickup", "VAN": "cargo_van"}
+VEHICLE_CLASS_BY_MODEL = {"VF 9": "passenger_6_9"}  # SUV 6–7 chỗ
+DEFAULT_VEHICLE_CLASS = "passenger_lt6"
 METHOD_LABELS = {
     "declining_balance": "gốc chia đều, lãi tính trên dư nợ giảm dần",
     "annuity": "trả đều mỗi kỳ (gốc + lãi bằng nhau)",
@@ -20,6 +29,12 @@ METHOD_LABELS = {
 
 def vnd(value: Decimal) -> int:
     return int(value.quantize(Decimal(1), rounding=ROUND_HALF_UP))
+
+
+def vehicle_class_for(model: str, group: str | None) -> str:
+    return VEHICLE_CLASS_BY_MODEL.get(model) or VEHICLE_CLASS_BY_GROUP.get(
+        group or "", DEFAULT_VEHICLE_CLASS
+    )
 
 
 def on_road_items(base_price: int, fees: list[dict], province: str) -> dict:
@@ -45,6 +60,8 @@ def on_road_items(base_price: int, fees: list[dict], province: str) -> dict:
             if row["calc"] == "fixed_vnd"
             else vnd(Decimal(base_price) * Decimal(row["rate"]))
         )
+        if fee_type in VAT_FEE_TYPES:  # văn bản ghi chưa VAT → số phải trả gồm VAT
+            amount = vnd(Decimal(amount) * (1 + VAT_RATE))
         used.append(row)
         items.append({"fee_type": fee_type, "amount_vnd": amount, "row": row})
     return {"items": items, "used": used, "not_included": not_included}

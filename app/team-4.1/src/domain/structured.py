@@ -16,7 +16,8 @@ FEE_TYPES = (
     "plate_fee",
     "road_maintenance_fee_1y",
     "compulsory_insurance_1y",
-    "inspection_fee",
+    "inspection_fee",  # giá dịch vụ kiểm định / cấp giấy khi miễn kiểm định lần đầu (có VAT)
+    "inspection_certificate_fee",  # lệ phí cấp giấy chứng nhận kiểm định (không VAT)
 )
 
 
@@ -131,6 +132,7 @@ class FeeRule(SourceRow):
         "road_maintenance_fee_1y",
         "compulsory_insurance_1y",
         "inspection_fee",
+        "inspection_certificate_fee",
     ]
     region: str = "*"
     vehicle_class: str

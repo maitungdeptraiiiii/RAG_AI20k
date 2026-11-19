@@ -474,3 +474,66 @@ def test_api_draft_contact_and_review_workflow(tool_db, monkeypatch):
         assert submitted.json()["state"] == "in_review"
         trace = client.get("/api/v1/traces/" + response.json()["trace_id"], headers=admin).json()
         assert action["token"] not in json.dumps(trace) and "0912345678" not in json.dumps(trace)
+
+
+def test_fee_regulation_registers_without_chunks_and_joins_snapshot(tool_db):
+    from datetime import UTC, datetime
+
+    from src.domain.documents import Document
+    from src.domain.structured import FeeRule
+
+    source = Document(
+        doc_id="fx-fee-regulation",
+        title="Thông tư lệ phí (fixture)",
+        source_uri="https://congbaocdn.chinhphu.vn/fixture-test-only.pdf",
+        format="pdf",
+        doc_type="fee_regulation",
+        checksum_sha256="b" * 64,
+        retrieved_at=datetime(2026, 11, 18, tzinfo=UTC),
+    )
+    assert tool_db.store.register_tool_source(source) is True
+    assert tool_db.store.register_tool_source(source) is False  # idempotent
+    with pytest.raises(ValueError, match="checksum"):
+        tool_db.store.register_tool_source(source.model_copy(update={"checksum_sha256": "c" * 64}))
+    with pytest.raises(ValueError, match="fee_regulation"):
+        tool_db.store.register_tool_source(
+            source.model_copy(update={"doc_id": "fx-other", "doc_type": "manual"})
+        )
+    rule = FeeRule(
+        source_locator=f"{source.source_uri}#page=1",
+        source_quote="fixture",
+        fee_type="plate_fee",
+        vehicle_class="passenger_lt6",
+        calc="fixed_vnd",
+        amount_vnd=140_000,
+        valid_from=date(2026, 1, 1),
+    )
+    tool_db.store.import_bundle(
+        ReviewedBundle(
+            doc_id=source.doc_id,
+            checksum_sha256=source.checksum_sha256,
+            doc_family=source.doc_id,
+            reviewed_by="fixture-reviewer",
+            extractor_version="fixture-fee-v1",
+            fee_rules=[rule],
+        )
+    )
+    with tool_db.engine.connect() as connection:
+        assert (
+            connection.execute(
+                select(func.count()).select_from(chunks).where(chunks.c.doc_id == source.doc_id)
+            ).scalar_one()
+            == 0
+        )
+
+    # Không có chunk nhưng vẫn vào snapshot, vì chỉ cấp dữ liệu cho tool.
+    snapshot_id = tool_db.store.create_snapshot(
+        tool_db.catalog, digest(tool_db.catalog), tool_db.chunker.config_hash(), None
+    )
+    with tool_db.engine.connect() as connection:
+        pinned = connection.execute(
+            select(tm.snapshot_documents.c.doc_id).where(
+                tm.snapshot_documents.c.snapshot_id == snapshot_id
+            )
+        ).scalars()
+        assert source.doc_id in set(pinned)

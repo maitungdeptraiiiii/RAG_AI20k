@@ -9,8 +9,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from src.domain.tools import ToolResult
-from src.tools.common import in_scope, need, no_data, row_source, row_sources
-from src.tools.costs import DEFAULT_METHOD, METHOD_LABELS, installment_schedule, on_road_items
+from src.tools.common import catalog_of, in_scope, need, no_data, row_source, row_sources
+from src.tools.costs import (
+    DEFAULT_METHOD,
+    METHOD_LABELS,
+    VAT_RATE,
+    installment_schedule,
+    on_road_items,
+    vehicle_class_for,
+)
 from src.tools.provinces import province_key
 from src.tools.vehicle_info import resolve_vehicles
 from src.tools.vehicles import select_prices
@@ -164,6 +171,10 @@ def estimate_on_road_cost(args, ctx):
     fees = in_scope(ctx.queries.fee_rules(ctx.snapshot_id, [province, "*"], at), ctx)
     classes = sorted({r["vehicle_class"] for r in fees})
     vehicle_class = args.vehicle_class or (classes[0] if len(classes) == 1 else None)
+    derived = vehicle_class is None and len(classes) > 1
+    if derived:
+        group = next((v["group"] for v in catalog_of(ctx) if v["model"] == priced.model), None)
+        vehicle_class = vehicle_class_for(priced.model, group)
     if len(classes) > 1 and vehicle_class not in classes:
         return need("vehicle_class", result={"choices": {"vehicle_class": classes}})
     fees = [r for r in fees if r["vehicle_class"] == vehicle_class]
@@ -185,6 +196,14 @@ def estimate_on_road_cost(args, ctx):
         }
         for i in computed["items"]
     ]
+    assumptions = [
+        f"tính tại ngày {at.isoformat()}",
+        "phí tính trên giá xe gồm phụ phí màu",
+        f"mọi số tiền đã bao gồm VAT (TNDS và giá dịch vụ đăng kiểm cộng {VAT_RATE:.0%} VAT so "
+        "với mức văn bản ghi chưa VAT)",
+    ]
+    if derived:
+        assumptions.append(f"loại xe tính phí {vehicle_class}, suy từ mẫu/nhóm xe")
     warnings = [NO_PROMOTION]
     if not_included:
         warnings.append(
@@ -195,14 +214,12 @@ def estimate_on_road_cost(args, ctx):
         result={
             "vehicle": _vehicle_result(priced),
             "province": province,
+            "vehicle_class": vehicle_class,
             "items": items,
             "not_included": not_included,
             "total_known_vnd": priced.base_vnd + sum(i["amount_vnd"] for i in items),
             "complete": not not_included,
-            "assumptions": [
-                f"tính tại ngày {at.isoformat()}",
-                "phí tính trên giá xe gồm phụ phí màu",
-            ],
+            "assumptions": assumptions,
         },
         sources=_vehicle_sources(priced) + row_sources(computed["used"], "fee_rules"),
         warnings=warnings,

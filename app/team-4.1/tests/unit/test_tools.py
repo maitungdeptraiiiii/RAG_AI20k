@@ -352,7 +352,12 @@ def test_cost_partial_and_integer_rounding_region_priority():
     result = call("estimate_on_road_cost", args, ctx)
     assert result.result["complete"] is True
     assert result.result["items"][0]["amount_vnd"] == 2
-    assert result.result["total_known_vnd"] == 100_000_016
+    # Khoản đầu theo tỉnh = 2 (làm tròn), các khoản còn lại 2..len(FEE_TYPES). Số trả về đã gồm
+    # VAT: TNDS 4 đ × 1,1 = 4,4 → 4; giá dịch vụ đăng kiểm 5 đ × 1,1 = 5,5 → 6.
+    amounts = {i["fee_type"]: i["amount_vnd"] for i in result.result["items"]}
+    assert amounts["compulsory_insurance_1y"] == 4 and amounts["inspection_fee"] == 6
+    fees = 2 + sum(range(2, len(FEE_TYPES) + 1))
+    assert result.result["total_known_vnd"] == 100_000_000 + fees + 1
     for vat in (None, False):
         ctx.dataset.facts["prices"][0]["vat_included"] = vat
         partial = call("estimate_on_road_cost", args, ctx)

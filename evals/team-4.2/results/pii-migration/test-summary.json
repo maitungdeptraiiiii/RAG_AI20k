@@ -1,0 +1,31 @@
+{
+  "full_suite": {
+    "passed": 1335,
+    "failed": 0,
+    "skipped": 8,
+    "warnings": 1,
+    "seconds": 386.26,
+    "command": "python -m pytest app/team-4.2/tests -q -ra --import-mode=importlib --basetemp=.test-tmp/pii-v3-full",
+    "environment": "isolated PII venv, regex baseline; model wiring tests use fake spans"
+  },
+  "real_model_gpu": {
+    "passed": 2,
+    "failed": 0,
+    "network_blocked_test": true
+  },
+  "real_model_cpu": {
+    "passed": 2,
+    "failed": 0,
+    "network_blocked_test": true
+  },
+  "optional_sdk_followup": {
+    "passed": 15,
+    "failed": 0,
+    "includes_previously_skipped_jev_adapter": true
+  },
+  "remaining_unexecuted_integrations": [
+    "Neo4j live server (3 tests require NEO4J_TEST_URI)",
+    "Tesseract executable/language data (2 tests)"
+  ],
+  "production_approved": false
+}

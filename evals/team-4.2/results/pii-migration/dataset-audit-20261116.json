@@ -1,0 +1,1097 @@
+{
+  "datasets": [
+    {
+      "file": "F:/RAG_AI20k/evals/team-4.2/datasets/pii_synthetic_v1.jsonl",
+      "sha256": "ac405e6bc61e06f87a8a0fb2f0e67346d6e81b8c48492f8a2d63dfcdf01583af",
+      "schema_and_offset_validation": "passed",
+      "rows": 1000,
+      "split_rows": {
+        "dev": 700,
+        "test": 300
+      },
+      "positive_rows": 800,
+      "negative_rows": 200,
+      "reviewed_rows": 0,
+      "entities": 8800,
+      "per_kind": {
+        "address": 800,
+        "bank": 800,
+        "cccd": 800,
+        "cmnd": 800,
+        "dob": 800,
+        "email": 800,
+        "insurance": 800,
+        "mst": 800,
+        "name": 800,
+        "passport": 800,
+        "phone": 800
+      },
+      "distinct_texts": 1000,
+      "exact_duplicate_rows": 0,
+      "exact_cross_split_texts": 0,
+      "unique_skeletons": {
+        "dev": 5,
+        "test": 5
+      },
+      "skeleton_rows": {
+        "dev": [
+          {
+            "text": "Họ và tên: <name>. CCCD: <cccd>; CMND: <cmnd>. SĐT <phone>; email <email>; MST <mst>; STK <bank>. Địa chỉ: <address>. Ngày sinh: <dob>; hộ chiếu <passport>; mã BHXH <insurance>.",
+            "rows": 140
+          },
+          {
+            "text": "Tôi là <name>, căn cước số <cccd>, CMND <cmnd>. SĐT <phone>; email <email>; MST <mst>; STK <bank>. Địa chỉ: <address>. Ngày sinh: <dob>; hộ chiếu <passport>; mã BHXH <insurance>.",
+            "rows": 140
+          },
+          {
+            "text": "Người hỏi <name> cung cấp CCCD <cccd> và CMND <cmnd>. SĐT <phone>; email <email>; MST <mst>; STK <bank>. Địa chỉ: <address>. Ngày sinh: <dob>; hộ chiếu <passport>; mã BHXH <insurance>.",
+            "rows": 140
+          },
+          {
+            "text": "Bên A là <name>; CCCD: <cccd>; CMND số <cmnd>. SĐT <phone>; email <email>; MST <mst>; STK <bank>. Địa chỉ: <address>. Ngày sinh: <dob>; hộ chiếu <passport>; mã BHXH <insurance>.",
+            "rows": 140
+          },
+          {
+            "text": "Điều # khoản # điểm a của Luật số #/#/QH#. Có hiệu lực từ ngày #/#/#; mức phạt #.#.# đồng. Ủy ban nhân dân thành phố Hà Nội thực hiện quy định.",
+            "rows": 140
+          }
+        ],
+        "test": [
+          {
+            "text": "Yêu cầu hỗ trợ: Họ và tên: <name>. CCCD: <cccd>; CMND: <cmnd>. SĐT <phone>; email <email>; MST <mst>; STK <bank>. Địa chỉ: <address>. Ngày sinh: <dob>; hộ chiếu <passport>; mã BHXH <insurance>.",
+            "rows": 60
+          },
+          {
+            "text": "Yêu cầu hỗ trợ: Tôi tên <name>, căn cước số <cccd>, CMND <cmnd>. SĐT <phone>; email <email>; MST <mst>; STK <bank>. Địa chỉ: <address>. Ngày sinh: <dob>; hộ chiếu <passport>; mã BHXH <insurance>.",
+            "rows": 60
+          },
+          {
+            "text": "Yêu cầu hỗ trợ: Người hỏi <name> cung cấp CCCD <cccd> và CMND <cmnd>. SĐT <phone>; email <email>; MST <mst>; STK <bank>. Địa chỉ: <address>. Ngày sinh: <dob>; hộ chiếu <passport>; mã BHXH <insurance>.",
+            "rows": 60
+          },
+          {
+            "text": "Yêu cầu hỗ trợ: Bên B có tên <name>; CCCD: <cccd>; CMND số <cmnd>. SĐT <phone>; email <email>; MST <mst>; STK <bank>. Địa chỉ: <address>. Ngày sinh: <dob>; hộ chiếu <passport>; mã BHXH <insurance>.",
+            "rows": 60
+          },
+          {
+            "text": "Điều # khoản # điểm a của Luật số #/#/QH#. Thời điểm áp dụng là #/#/#; mức phạt #.#.# đồng. Ủy ban nhân dân thành phố Hà Nội tổ chức thi hành.",
+            "rows": 60
+          }
+        ]
+      },
+      "nearest_dev_skeletons": [
+        {
+          "test_skeleton": "Yêu cầu hỗ trợ: Họ và tên: <name>. CCCD: <cccd>; CMND: <cmnd>. SĐT <phone>; email <email>; MST <mst>; STK <bank>. Địa chỉ: <address>. Ngày sinh: <dob>; hộ chiếu <passport>; mã BHXH <insurance>.",
+          "nearest_dev_skeleton": "Họ và tên: <name>. CCCD: <cccd>; CMND: <cmnd>. SĐT <phone>; email <email>; MST <mst>; STK <bank>. Địa chỉ: <address>. Ngày sinh: <dob>; hộ chiếu <passport>; mã BHXH <insurance>.",
+          "similarity": 0.9567567567567568,
+          "test_rows": 60
+        },
+        {
+          "test_skeleton": "Yêu cầu hỗ trợ: Tôi tên <name>, căn cước số <cccd>, CMND <cmnd>. SĐT <phone>; email <email>; MST <mst>; STK <bank>. Địa chỉ: <address>. Ngày sinh: <dob>; hộ chiếu <passport>; mã BHXH <insurance>.",
+          "nearest_dev_skeleton": "Tôi là <name>, căn cước số <cccd>, CMND <cmnd>. SĐT <phone>; email <email>; MST <mst>; STK <bank>. Địa chỉ: <address>. Ngày sinh: <dob>; hộ chiếu <passport>; mã BHXH <insurance>.",
+          "similarity": 0.9436997319034852,
+          "test_rows": 60
+        },
+        {
+          "test_skeleton": "Yêu cầu hỗ trợ: Người hỏi <name> cung cấp CCCD <cccd> và CMND <cmnd>. SĐT <phone>; email <email>; MST <mst>; STK <bank>. Địa chỉ: <address>. Ngày sinh: <dob>; hộ chiếu <passport>; mã BHXH <insurance>.",
+          "nearest_dev_skeleton": "Người hỏi <name> cung cấp CCCD <cccd> và CMND <cmnd>. SĐT <phone>; email <email>; MST <mst>; STK <bank>. Địa chỉ: <address>. Ngày sinh: <dob>; hộ chiếu <passport>; mã BHXH <insurance>.",
+          "similarity": 0.9583333333333334,
+          "test_rows": 60
+        },
+        {
+          "test_skeleton": "Yêu cầu hỗ trợ: Bên B có tên <name>; CCCD: <cccd>; CMND số <cmnd>. SĐT <phone>; email <email>; MST <mst>; STK <bank>. Địa chỉ: <address>. Ngày sinh: <dob>; hộ chiếu <passport>; mã BHXH <insurance>.",
+          "nearest_dev_skeleton": "Bên A là <name>; CCCD: <cccd>; CMND số <cmnd>. SĐT <phone>; email <email>; MST <mst>; STK <bank>. Địa chỉ: <address>. Ngày sinh: <dob>; hộ chiếu <passport>; mã BHXH <insurance>.",
+          "similarity": 0.93048128342246,
+          "test_rows": 60
+        },
+        {
+          "test_skeleton": "Điều # khoản # điểm a của Luật số #/#/QH#. Thời điểm áp dụng là #/#/#; mức phạt #.#.# đồng. Ủy ban nhân dân thành phố Hà Nội tổ chức thi hành.",
+          "nearest_dev_skeleton": "Điều # khoản # điểm a của Luật số #/#/QH#. Có hiệu lực từ ngày #/#/#; mức phạt #.#.# đồng. Ủy ban nhân dân thành phố Hà Nội thực hiện quy định.",
+          "similarity": 0.8631578947368421,
+          "test_rows": 60
+        }
+      ],
+      "entity_value_overlap": {
+        "address": {
+          "unique_dev": 140,
+          "unique_test": 60,
+          "shared_unique_values": 0
+        },
+        "bank": {
+          "unique_dev": 140,
+          "unique_test": 60,
+          "shared_unique_values": 0
+        },
+        "cccd": {
+          "unique_dev": 140,
+          "unique_test": 60,
+          "shared_unique_values": 0
+        },
+        "cmnd": {
+          "unique_dev": 140,
+          "unique_test": 60,
+          "shared_unique_values": 0
+        },
+        "dob": {
+          "unique_dev": 1,
+          "unique_test": 1,
+          "shared_unique_values": 1
+        },
+        "email": {
+          "unique_dev": 140,
+          "unique_test": 60,
+          "shared_unique_values": 0
+        },
+        "insurance": {
+          "unique_dev": 140,
+          "unique_test": 60,
+          "shared_unique_values": 0
+        },
+        "mst": {
+          "unique_dev": 140,
+          "unique_test": 60,
+          "shared_unique_values": 0
+        },
+        "name": {
+          "unique_dev": 2,
+          "unique_test": 2,
+          "shared_unique_values": 0
+        },
+        "passport": {
+          "unique_dev": 140,
+          "unique_test": 60,
+          "shared_unique_values": 0
+        },
+        "phone": {
+          "unique_dev": 140,
+          "unique_test": 60,
+          "shared_unique_values": 0
+        }
+      },
+      "entity_unique_values": {
+        "name": 4,
+        "cccd": 200,
+        "cmnd": 200,
+        "phone": 200,
+        "email": 200,
+        "mst": 200,
+        "bank": 200,
+        "address": 200,
+        "dob": 1,
+        "passport": 200,
+        "insurance": 200
+      },
+      "overlapping_entity_rows": [],
+      "entity_edge_whitespace_rows": [],
+      "unicode_replacement_rows": [],
+      "non_nfc_rows": [],
+      "source_label_counts": {},
+      "semantic_gold_review": "not independently reviewed; structure checks do not establish semantic correctness"
+    },
+    {
+      "file": "F:/RAG_AI20k/evals/team-4.2/datasets/pii_challenge_v1.jsonl",
+      "sha256": "f3af268f6bbb5a22ad092930da02b38c6491003a24b5413f963640fe5858c4b1",
+      "schema_and_offset_validation": "passed",
+      "rows": 28,
+      "split_rows": {
+        "dev": 0,
+        "test": 28
+      },
+      "positive_rows": 20,
+      "negative_rows": 8,
+      "reviewed_rows": 0,
+      "entities": 20,
+      "per_kind": {
+        "address": 2,
+        "bank": 1,
+        "cccd": 2,
+        "cmnd": 1,
+        "dob": 2,
+        "email": 1,
+        "insurance": 1,
+        "mst": 1,
+        "name": 6,
+        "passport": 1,
+        "phone": 2
+      },
+      "distinct_texts": 28,
+      "exact_duplicate_rows": 0,
+      "exact_cross_split_texts": 0,
+      "unique_skeletons": {
+        "dev": 0,
+        "test": 28
+      },
+      "skeleton_rows": {
+        "dev": [],
+        "test": [
+          {
+            "text": "Tôi tên <name> và cần tư vấn về nghỉ việc.",
+            "rows": 1
+          },
+          {
+            "text": "<name> vừa chấm dứt hợp đồng lao động.",
+            "rows": 1
+          },
+          {
+            "text": "Tôi là <name>, đang làm việc ở công ty.",
+            "rows": 1
+          },
+          {
+            "text": "ten toi la <name>, toi muon hoi ve thu viec.",
+            "rows": 1
+          },
+          {
+            "text": "Employee <name> needs help with a contract.",
+            "rows": 1
+          },
+          {
+            "text": "Người lao động <name> đề nghị thanh toán tiền lương.",
+            "rows": 1
+          },
+          {
+            "text": "Tôi đang sống tại <address>.",
+            "rows": 1
+          },
+          {
+            "text": "Địa chỉ thường trú: <address>.",
+            "rows": 1
+          },
+          {
+            "text": "Liên hệ qua email <email>.",
+            "rows": 1
+          },
+          {
+            "text": "Số của tôi là <phone>.",
+            "rows": 1
+          },
+          {
+            "text": "Gọi <phone> để trao đổi.",
+            "rows": 1
+          },
+          {
+            "text": "CCCD số <cccd> cấp năm #.",
+            "rows": 1
+          },
+          {
+            "text": "CCCD: <cccd>.",
+            "rows": 1
+          },
+          {
+            "text": "CMND: <cmnd>.",
+            "rows": 1
+          },
+          {
+            "text": "Tài khoản ngân hàng: <bank>.",
+            "rows": 1
+          },
+          {
+            "text": "Mã số thuế <mst>.",
+            "rows": 1
+          },
+          {
+            "text": "Tôi sinh ngày <dob>.",
+            "rows": 1
+          },
+          {
+            "text": "Ngày sinh: <dob>.",
+            "rows": 1
+          },
+          {
+            "text": "Hộ chiếu số <passport>.",
+            "rows": 1
+          },
+          {
+            "text": "Số bảo hiểm xã hội <insurance>.",
+            "rows": 1
+          },
+          {
+            "text": "Điều # khoản # điểm a của Luật #/#/QH#.",
+            "rows": 1
+          },
+          {
+            "text": "Luật này có hiệu lực từ ngày #/#/#.",
+            "rows": 1
+          },
+          {
+            "text": "Mức phạt từ #.#.# đến #.#.# đồng.",
+            "rows": 1
+          },
+          {
+            "text": "Ủy ban nhân dân thành phố Hà Nội tổ chức thi hành.",
+            "rows": 1
+          },
+          {
+            "text": "Người lao động ở Hà Nội hưởng mức lương tối thiểu vùng nào?",
+            "rows": 1
+          },
+          {
+            "text": "Hợp đồng ký ngày #/#/#, hết hạn ngày #/#/#.",
+            "rows": 1
+          },
+          {
+            "text": "Quyết định #/QĐ-UBND quy định thủ tục hành chính.",
+            "rows": 1
+          },
+          {
+            "text": "Quyền của người lao động được quy định tại Điều #.",
+            "rows": 1
+          }
+        ]
+      },
+      "nearest_dev_skeletons": [],
+      "entity_value_overlap": {
+        "address": {
+          "unique_dev": 0,
+          "unique_test": 2,
+          "shared_unique_values": 0
+        },
+        "bank": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "cccd": {
+          "unique_dev": 0,
+          "unique_test": 2,
+          "shared_unique_values": 0
+        },
+        "cmnd": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "dob": {
+          "unique_dev": 0,
+          "unique_test": 2,
+          "shared_unique_values": 0
+        },
+        "email": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "insurance": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "mst": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "name": {
+          "unique_dev": 0,
+          "unique_test": 6,
+          "shared_unique_values": 0
+        },
+        "passport": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "phone": {
+          "unique_dev": 0,
+          "unique_test": 2,
+          "shared_unique_values": 0
+        }
+      },
+      "entity_unique_values": {
+        "name": 6,
+        "address": 2,
+        "email": 1,
+        "phone": 2,
+        "cccd": 2,
+        "cmnd": 1,
+        "bank": 1,
+        "mst": 1,
+        "dob": 2,
+        "passport": 1,
+        "insurance": 1
+      },
+      "overlapping_entity_rows": [],
+      "entity_edge_whitespace_rows": [],
+      "unicode_replacement_rows": [],
+      "non_nfc_rows": [],
+      "source_label_counts": {},
+      "semantic_gold_review": "not independently reviewed; structure checks do not establish semantic correctness"
+    },
+    {
+      "file": "F:/RAG_AI20k/evals/team-4.2/datasets/pii_bigmed54_smoke_v1.jsonl",
+      "sha256": "3cb73fe019019dc22b7aa362bde62eaf5a8742a87aa8bf7ac91b3c3f40730f99",
+      "schema_and_offset_validation": "passed",
+      "rows": 54,
+      "split_rows": {
+        "dev": 0,
+        "test": 54
+      },
+      "positive_rows": 54,
+      "negative_rows": 0,
+      "reviewed_rows": 0,
+      "entities": 54,
+      "per_kind": {
+        "account_name": 1,
+        "address": 7,
+        "age": 1,
+        "amount": 1,
+        "bank": 2,
+        "bic": 1,
+        "bitcoin_address": 1,
+        "credit_card": 1,
+        "credit_card_issuer": 1,
+        "currency": 1,
+        "currency_code": 1,
+        "currency_name": 1,
+        "currency_symbol": 1,
+        "cvv": 1,
+        "date": 1,
+        "dob": 1,
+        "email": 1,
+        "ethereum_address": 1,
+        "eye_color": 1,
+        "gender": 1,
+        "gps_coordinates": 1,
+        "height": 1,
+        "imei": 1,
+        "ip_address": 1,
+        "job_department": 1,
+        "job_title": 1,
+        "litecoin_address": 1,
+        "mac_address": 1,
+        "masked_number": 1,
+        "name": 3,
+        "national_id": 1,
+        "occupation": 1,
+        "ordinal_direction": 1,
+        "organization": 1,
+        "password": 1,
+        "phone": 1,
+        "pin": 1,
+        "prefix": 1,
+        "sex": 1,
+        "time": 1,
+        "url": 1,
+        "user_agent": 1,
+        "username": 1,
+        "vin": 1,
+        "vrm": 1
+      },
+      "distinct_texts": 54,
+      "exact_duplicate_rows": 0,
+      "exact_cross_split_texts": 0,
+      "unique_skeletons": {
+        "dev": 0,
+        "test": 54
+      },
+      "skeleton_rows": {
+        "dev": [],
+        "test": [
+          {
+            "text": "Tên tài khoản của tôi là <account_name>.",
+            "rows": 1
+          },
+          {
+            "text": "Tôi năm nay <age>.",
+            "rows": 1
+          },
+          {
+            "text": "Số dư tài khoản của tôi là <amount>.",
+            "rows": 1
+          },
+          {
+            "text": "Số tài khoản ngân hàng của tôi là <bank>.",
+            "rows": 1
+          },
+          {
+            "text": "Mã BIC của ngân hàng là <bic>.",
+            "rows": 1
+          },
+          {
+            "text": "Địa chỉ ví Bitcoin của tôi là <bitcoin_address>.",
+            "rows": 1
+          },
+          {
+            "text": "Số nhà của tôi là <address>.",
+            "rows": 1
+          },
+          {
+            "text": "Địa chỉ: thành phố <address>.",
+            "rows": 1
+          },
+          {
+            "text": "Địa chỉ: quận <address>.",
+            "rows": 1
+          },
+          {
+            "text": "Số thẻ tín dụng dùng thử của tôi là <credit_card>.",
+            "rows": 1
+          },
+          {
+            "text": "Đơn vị phát hành thẻ của tôi là <credit_card_issuer>.",
+            "rows": 1
+          },
+          {
+            "text": "Tài khoản của tôi dùng đơn vị tiền <currency>.",
+            "rows": 1
+          },
+          {
+            "text": "Mã tiền tệ trong tài khoản của tôi là <currency_code>.",
+            "rows": 1
+          },
+          {
+            "text": "Tên tiền tệ của tài khoản là <currency_name>.",
+            "rows": 1
+          },
+          {
+            "text": "Ký hiệu tiền tệ trên sao kê của tôi là <currency_symbol>.",
+            "rows": 1
+          },
+          {
+            "text": "Mã CVV dùng thử của thẻ là <cvv>.",
+            "rows": 1
+          },
+          {
+            "text": "Ngày hẹn riêng của tôi là <date>.",
+            "rows": 1
+          },
+          {
+            "text": "Tôi sinh ngày <dob>.",
+            "rows": 1
+          },
+          {
+            "text": "Email của tôi là <email>.",
+            "rows": 1
+          },
+          {
+            "text": "Ví Ethereum của tôi là <ethereum_address>.",
+            "rows": 1
+          },
+          {
+            "text": "Màu mắt của tôi là <eye_color>.",
+            "rows": 1
+          },
+          {
+            "text": "Tên gọi của tôi là <name>.",
+            "rows": 1
+          },
+          {
+            "text": "Giới tính tôi khai là <gender>.",
+            "rows": 1
+          },
+          {
+            "text": "Tọa độ GPS nhà tôi là <gps_coordinates>.",
+            "rows": 1
+          },
+          {
+            "text": "Chiều cao của tôi là <height>.",
+            "rows": 1
+          },
+          {
+            "text": "IBAN dùng thử của tôi là <bank>.",
+            "rows": 1
+          },
+          {
+            "text": "IMEI dùng thử của điện thoại là <imei>.",
+            "rows": 1
+          },
+          {
+            "text": "Địa chỉ IP nội bộ của tôi là <ip_address>.",
+            "rows": 1
+          },
+          {
+            "text": "Phòng ban của tôi là <job_department>.",
+            "rows": 1
+          },
+          {
+            "text": "Chức danh của tôi là <job_title>.",
+            "rows": 1
+          },
+          {
+            "text": "Họ của tôi là <name>.",
+            "rows": 1
+          },
+          {
+            "text": "Địa chỉ ví Litecoin của tôi là <litecoin_address>.",
+            "rows": 1
+          },
+          {
+            "text": "Địa chỉ MAC của thiết bị là <mac_address>.",
+            "rows": 1
+          },
+          {
+            "text": "Số thẻ đã che một phần của tôi là <masked_number>.",
+            "rows": 1
+          },
+          {
+            "text": "Tên đệm của tôi là <name>.",
+            "rows": 1
+          },
+          {
+            "text": "Nghề nghiệp của tôi là <occupation>.",
+            "rows": 1
+          },
+          {
+            "text": "Nhà tôi nằm ở phía <ordinal_direction> của khu phố.",
+            "rows": 1
+          },
+          {
+            "text": "Tôi đang làm việc tại <organization>.",
+            "rows": 1
+          },
+          {
+            "text": "Mật khẩu dùng thử của tôi là <password>.",
+            "rows": 1
+          },
+          {
+            "text": "Số điện thoại của tôi là <phone>.",
+            "rows": 1
+          },
+          {
+            "text": "Mã PIN dùng thử của tôi là <pin>.",
+            "rows": 1
+          },
+          {
+            "text": "Danh xưng trong hồ sơ của tôi là <prefix>.",
+            "rows": 1
+          },
+          {
+            "text": "Địa chỉ bổ sung của tôi là <address>.",
+            "rows": 1
+          },
+          {
+            "text": "Giới tính sinh học trong hồ sơ của tôi là <sex>.",
+            "rows": 1
+          },
+          {
+            "text": "Số an sinh xã hội dùng thử của tôi là <national_id>.",
+            "rows": 1
+          },
+          {
+            "text": "Địa chỉ: tỉnh <address>.",
+            "rows": 1
+          },
+          {
+            "text": "Địa chỉ: đường <address>.",
+            "rows": 1
+          },
+          {
+            "text": "Giờ hẹn riêng của tôi là <time>.",
+            "rows": 1
+          },
+          {
+            "text": "Trang hồ sơ cá nhân của tôi là <url>.",
+            "rows": 1
+          },
+          {
+            "text": "User-Agent của thiết bị tôi là <user_agent>.",
+            "rows": 1
+          },
+          {
+            "text": "Tên đăng nhập của tôi là <username>.",
+            "rows": 1
+          },
+          {
+            "text": "Số VIN dùng thử của xe tôi là <vin>.",
+            "rows": 1
+          },
+          {
+            "text": "Biển số xe minh họa của tôi là <vrm>.",
+            "rows": 1
+          },
+          {
+            "text": "Địa chỉ: mã bưu chính <address>.",
+            "rows": 1
+          }
+        ]
+      },
+      "nearest_dev_skeletons": [],
+      "entity_value_overlap": {
+        "account_name": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "address": {
+          "unique_dev": 0,
+          "unique_test": 7,
+          "shared_unique_values": 0
+        },
+        "age": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "amount": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "bank": {
+          "unique_dev": 0,
+          "unique_test": 2,
+          "shared_unique_values": 0
+        },
+        "bic": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "bitcoin_address": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "credit_card": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "credit_card_issuer": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "currency": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "currency_code": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "currency_name": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "currency_symbol": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "cvv": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "date": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "dob": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "email": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "ethereum_address": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "eye_color": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "gender": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "gps_coordinates": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "height": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "imei": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "ip_address": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "job_department": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "job_title": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "litecoin_address": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "mac_address": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "masked_number": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "name": {
+          "unique_dev": 0,
+          "unique_test": 3,
+          "shared_unique_values": 0
+        },
+        "national_id": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "occupation": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "ordinal_direction": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "organization": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "password": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "phone": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "pin": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "prefix": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "sex": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "time": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "url": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "user_agent": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "username": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "vin": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        },
+        "vrm": {
+          "unique_dev": 0,
+          "unique_test": 1,
+          "shared_unique_values": 0
+        }
+      },
+      "entity_unique_values": {
+        "account_name": 1,
+        "age": 1,
+        "amount": 1,
+        "bank": 2,
+        "bic": 1,
+        "bitcoin_address": 1,
+        "address": 7,
+        "credit_card": 1,
+        "credit_card_issuer": 1,
+        "currency": 1,
+        "currency_code": 1,
+        "currency_name": 1,
+        "currency_symbol": 1,
+        "cvv": 1,
+        "date": 1,
+        "dob": 1,
+        "email": 1,
+        "ethereum_address": 1,
+        "eye_color": 1,
+        "name": 3,
+        "gender": 1,
+        "gps_coordinates": 1,
+        "height": 1,
+        "imei": 1,
+        "ip_address": 1,
+        "job_department": 1,
+        "job_title": 1,
+        "litecoin_address": 1,
+        "mac_address": 1,
+        "masked_number": 1,
+        "occupation": 1,
+        "ordinal_direction": 1,
+        "organization": 1,
+        "password": 1,
+        "phone": 1,
+        "pin": 1,
+        "prefix": 1,
+        "sex": 1,
+        "national_id": 1,
+        "time": 1,
+        "url": 1,
+        "user_agent": 1,
+        "username": 1,
+        "vin": 1,
+        "vrm": 1
+      },
+      "overlapping_entity_rows": [],
+      "entity_edge_whitespace_rows": [],
+      "unicode_replacement_rows": [],
+      "non_nfc_rows": [],
+      "source_label_counts": {
+        "ACCOUNTNAME": 1,
+        "AGE": 1,
+        "AMOUNT": 1,
+        "BANKACCOUNT": 1,
+        "BIC": 1,
+        "BITCOINADDRESS": 1,
+        "BUILDINGNUMBER": 1,
+        "CITY": 1,
+        "COUNTY": 1,
+        "CREDITCARD": 1,
+        "CREDITCARDISSUER": 1,
+        "CURRENCY": 1,
+        "CURRENCYCODE": 1,
+        "CURRENCYNAME": 1,
+        "CURRENCYSYMBOL": 1,
+        "CVV": 1,
+        "DATE": 1,
+        "DATEOFBIRTH": 1,
+        "EMAIL": 1,
+        "ETHEREUMADDRESS": 1,
+        "EYECOLOR": 1,
+        "FIRSTNAME": 1,
+        "GENDER": 1,
+        "GPSCOORDINATES": 1,
+        "HEIGHT": 1,
+        "IBAN": 1,
+        "IMEI": 1,
+        "IPADDRESS": 1,
+        "JOBDEPARTMENT": 1,
+        "JOBTITLE": 1,
+        "LASTNAME": 1,
+        "LITECOINADDRESS": 1,
+        "MACADDRESS": 1,
+        "MASKEDNUMBER": 1,
+        "MIDDLENAME": 1,
+        "OCCUPATION": 1,
+        "ORDINALDIRECTION": 1,
+        "ORGANIZATION": 1,
+        "PASSWORD": 1,
+        "PHONE": 1,
+        "PIN": 1,
+        "PREFIX": 1,
+        "SECONDARYADDRESS": 1,
+        "SEX": 1,
+        "SSN": 1,
+        "STATE": 1,
+        "STREET": 1,
+        "TIME": 1,
+        "URL": 1,
+        "USERAGENT": 1,
+        "USERNAME": 1,
+        "VIN": 1,
+        "VRM": 1,
+        "ZIPCODE": 1
+      },
+      "semantic_gold_review": "not independently reviewed; structure checks do not establish semantic correctness"
+    }
+  ],
+  "cross_dataset_overlap": [
+    {
+      "datasets": [
+        "pii_synthetic_v1.jsonl",
+        "pii_challenge_v1.jsonl"
+      ],
+      "exact_shared_texts": 0,
+      "shared_entity_values": {
+        "address": 0,
+        "bank": 0,
+        "cccd": 1,
+        "cmnd": 0,
+        "dob": 1,
+        "email": 0,
+        "insurance": 1,
+        "mst": 0,
+        "name": 2,
+        "passport": 0,
+        "phone": 0
+      }
+    },
+    {
+      "datasets": [
+        "pii_synthetic_v1.jsonl",
+        "pii_bigmed54_smoke_v1.jsonl"
+      ],
+      "exact_shared_texts": 0,
+      "shared_entity_values": {
+        "address": 0,
+        "bank": 0,
+        "dob": 1,
+        "email": 0,
+        "name": 0,
+        "phone": 0
+      }
+    },
+    {
+      "datasets": [
+        "pii_challenge_v1.jsonl",
+        "pii_bigmed54_smoke_v1.jsonl"
+      ],
+      "exact_shared_texts": 1,
+      "shared_entity_values": {
+        "address": 0,
+        "bank": 0,
+        "dob": 1,
+        "email": 0,
+        "name": 0,
+        "phone": 0
+      }
+    }
+  ]
+}

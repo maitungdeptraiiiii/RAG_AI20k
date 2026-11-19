@@ -1,0 +1,141 @@
+{
+  "task": "P5",
+  "status": "implemented_pending_independent_spec_and_quality_reviews",
+  "files": [
+    "app/team-4.2/src/rag/quality/pii_thresholds.py",
+    "app/team-4.2/tests/test_pii_thresholds.py",
+    "evals/team-4.2/runners/calibrate_pii_thresholds.py"
+  ],
+  "tdd": {
+    "red": "ModuleNotFoundError for pii_thresholds before implementation",
+    "green": {
+      "passed": 103,
+      "failed": 0,
+      "skipped": 0,
+      "threshold_tests": 28,
+      "eval_tests": 7,
+      "resolver_tests": 68,
+      "seconds": 0.3
+    },
+    "test_command": "PII_BACKEND=regex; python -m pytest app/team-4.2/tests/test_pii_thresholds.py app/team-4.2/tests/test_pii_eval.py app/team-4.2/tests/test_pii_resolver.py --import-mode=importlib --basetemp=.test-tmp/pii-a-p5-green3 -o cache_dir=.test-tmp/pii-a-cache -q"
+  },
+  "artifact": "evals\\team-4.2\\results\\pii-structured-hybrid\\calibration-dev-v1\\thresholds.json",
+  "artifact_sha256": "a4aaccde954c9842f72b11feebffe9550c6993934c11b807fc49f070678ecd1f",
+  "report": "evals\\team-4.2\\results\\pii-structured-hybrid\\calibration-dev-v1\\report.json",
+  "dev": {
+    "scheduled_rows": 978,
+    "safe_errors": 167,
+    "availability": 0.8292433537832311,
+    "baseline": {
+      "coverage": 0.2844950213371266,
+      "covered": 200,
+      "f1": 0.37302423603793466,
+      "fn": 526,
+      "fp": 69,
+      "gold": 703,
+      "precision": 0.7195121951219512,
+      "protected": 395,
+      "protected_masked": 2,
+      "recall": 0.25177809388335703,
+      "tp": 177
+    },
+    "selected": {
+      "coverage": 0.3783783783783784,
+      "covered": 266,
+      "f1": 0.47046843177189407,
+      "fn": 472,
+      "fp": 48,
+      "gold": 703,
+      "precision": 0.8279569892473119,
+      "protected": 395,
+      "protected_masked": 2,
+      "recall": 0.3285917496443812,
+      "tp": 231
+    },
+    "elapsed_seconds": 83.13590539997676,
+    "min_support": 10,
+    "selection": "one ordered raw-label coordinate pass; strict F1 gain; precision/coverage/protected nonregression vs enhanced .5 baseline; ties keep current",
+    "grid": [
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ]
+  },
+  "changed_thresholds": {
+    "BIC": 0.4,
+    "BUILDINGNUMBER": 0.9,
+    "CITY": 0.3,
+    "COUNTY": 0.3,
+    "CVV": 0.4,
+    "DATEOFBIRTH": 0.8,
+    "FIRSTNAME": 0.3,
+    "GPSCOORDINATES": 0.7,
+    "IBAN": 0.8,
+    "IPADDRESS": 0.6,
+    "LASTNAME": 0.4,
+    "PASSWORD": 0.3,
+    "PIN": 0.4,
+    "STATE": 0.3,
+    "VIN": 0.3,
+    "VRM": 0.3
+  },
+  "insufficient_support": [
+    "ACCOUNTNAME",
+    "CURRENCYSYMBOL",
+    "ETHEREUMADDRESS",
+    "LITECOINADDRESS",
+    "MASKEDNUMBER",
+    "MIDDLENAME",
+    "PHONE",
+    "PREFIX",
+    "SEX",
+    "SSN",
+    "STREET",
+    "USERAGENT"
+  ],
+  "loader_smoke": {
+    "real_verified_model": true,
+    "exact_digest_check": true,
+    "policy_check": "legal",
+    "raw_labels": 54
+  },
+  "constraints": [
+    "Operator-only config, no request threshold paths",
+    "Raw reference threshold stays .5; no weights modified",
+    "No objective reads test rows; full file checksum/schema integrity validation only",
+    "PreparedText cached in RAM one preparation attempt per dev row, not persisted",
+    "All978devrows counted, safe failures have empty predictions and FN; no raw release",
+    "Strict F1 gain with baseline precision/covered/protected nonregression; no label disabled",
+    "Frozen artifact before test regression; no test tuning or gold changes",
+    "No .env/default/live data changes"
+  ],
+  "limitations": [
+    "Synthetic/exposed v2 dev is not independent acceptance data",
+    "167/978 safe errors require availability evaluation, not treated as mask success",
+    "Production targets not reached or approved",
+    "Model argmax omissions cannot be recovered by thresholds alone"
+  ],
+  "sha256": {
+    "app/team-4.2/src/rag/quality/pii_thresholds.py": "0faba9d54fdf2ea77cd4c53e38f89897dbeac147b30736bd20bf0699d0ddf104",
+    "app/team-4.2/tests/test_pii_thresholds.py": "b790329938253b70ae52fad80c5e54cd8bcf3e7d132ea672304a89170993492a",
+    "evals/team-4.2/runners/calibrate_pii_thresholds.py": "3894a29e6d4939ce2ff043dedaa12d6b3be3f9824a2646e0f3c0ad47330497c5"
+  },
+  "safe_errors_by_scenario": {
+    "explicit": 15,
+    "no_accents": 14,
+    "multiline": 14,
+    "punctuation": 14,
+    "repeated": 14,
+    "spaced_ocr": 14,
+    "unicode_nfd": 14,
+    "long_tail": 14,
+    "near_window_boundary": 14,
+    "mixed_entities": 16,
+    "full_name_address": 24
+  },
+  "safe_error_reason": "PIIUnavailable fixed safe_error status only; P4 does not expose a finer controlled cause; no SDK exception or raw text persisted"
+}

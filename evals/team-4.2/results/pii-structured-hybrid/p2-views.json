@@ -1,0 +1,96 @@
+{
+  "task": "P2",
+  "status": "pass",
+  "scope": "Mapped Unicode views and process-local interval-bound trust only; no production activation",
+  "tdd": {
+    "initial_red": "ModuleNotFoundError collecting test_pii_views.py before module existed",
+    "followup_red": "Malformed numeric field_kind list raised TypeError: 1 failed, 2 passed, 54 deselected",
+    "boundary_red": "Tab-separated cells were compacted and CVV was unsupported: 2 failed, 57 deselected",
+    "green": "Final targeted suite: 340 passed, 0 failed, 0 skipped in 9.80 seconds",
+    "test_harness_note": "Oversize parametrized fixture IDs initially exceeded Windows path limits; tests use short explicit IDs"
+  },
+  "test_results": {
+    "views": 59,
+    "candidate_and_legacy_regression": 281,
+    "total_passed": 340,
+    "failed": 0,
+    "skipped": 0,
+    "files": [
+      "app/team-4.2/tests/test_pii_views.py",
+      "app/team-4.2/tests/test_pii_candidates.py",
+      "app/team-4.2/tests/test_pii_model.py",
+      "app/team-4.2/tests/test_pii.py",
+      "app/team-4.2/tests/test_pii_boundaries.py",
+      "app/team-4.2/tests/test_pii_query.py",
+      "app/team-4.2/tests/test_pii_bigmed.py"
+    ],
+    "python": ".test-tmp/pii-venv/Scripts/python.exe",
+    "environment": {
+      "PYTHONPATH": "F:/RAG_AI20k/app/team-4.2/src",
+      "PII_BACKEND": "regex"
+    },
+    "pytest_options": "--import-mode=importlib --basetemp=.test-tmp/pii-a-p2 -o cache_dir=.test-tmp/pii-a-cache -q"
+  },
+  "limits": {
+    "source_characters": 200000,
+    "utf8_bytes": 800000,
+    "compact_source_characters": 1024
+  },
+  "normalizer": {
+    "version": "nfc-grapheme-v1",
+    "grapheme_dependency": "regex==2024.11.6",
+    "unicode_database": "15.0.0"
+  },
+  "api_handoff": {
+    "nfc": "view = MappedView.nfc(original); view.text is NFC; view.source_text is exact immutable original retained in RAM (repr=False)",
+    "projection": "view.project(start,end) gives GLOBAL original character offsets; project before constructing/fusing final Candidate values",
+    "nfd_example": "MappedView.nfc('Ngo\\u0323c').text == 'Ngọc'; project(2,3) == (2,4)",
+    "bounded_compact": "compact = view.compact(start,end,mode='numeric',field_kind='phone'); start/end are view coordinates of an independently established single value field",
+    "compact_modes": "numeric kinds phone,cccd,cmnd,mst,bank,credit_card,national_id,insurance,imei,pin,cvv; email mode requires field_kind='email'; remove ordinary ASCII spaces only",
+    "issuer_ownership": "issuer = TrustIssuer(opaque_state_identity, opaque_verified_artifact_identity); P6 owns it; identities must be non-PII opaque IDs",
+    "issue": "claim = issuer.issue(exact_rendered_text, ((placeholder_start,placeholder_end),), whole_policy_fingerprint); only trusted internal renderers may issue",
+    "source_protection": "source_intervals = issuer.verify(original, claim, whole_policy_fingerprint) for clipping ORIGINAL-coordinate candidates",
+    "view_protection": "view_intervals = view.trusted_intervals(claim, issuer, whole_policy_fingerprint) for blanking only verified VIEW-coordinate positions",
+    "no_trust": "Use claim=None for untrusted input; placeholder shape, identical token spelling elsewhere and client JSON attrs convey no trust",
+    "history": "joined, joined_claim = concatenate([(history_text,history_claim),(new_user_text,None)], issuer, whole_policy_fingerprint)",
+    "json": "encoded, encoded_claim = serialize_json_strings([(text,claim),(other_text,None)],issuer,whole_policy_fingerprint); returns an actual JSON array-of-strings plus fresh capability bound to escaped output",
+    "serialization_contract": "Explicit per-character source-to-output maps handle escapes; no global find-all or token replacement; generic/nested JSON not implemented",
+    "pinning": "P6 whole-policy fingerprint must include normalizer/recognizer/resolver/policy versions, dependency versions including regex and Python Unicode database, all limits, thresholds and model/tokenizer identity",
+    "driver_limits": "P6 retains responsibility for <=128 identified regions and <=4 compact views TOTAL per text-call; not all identified regions need compaction; P2 never performs full-document compaction"
+  },
+  "self_review": [
+    "Source/view text, issuer identities/key, trust digest/signature/fingerprint excluded from repr; public failures use PIIUnavailable without raw input",
+    "Strict UTF8 rejects isolated surrogates; deterministic Unicode corpus covers emoji, combining reorder, Hangul, CRLF and one-to-many normalization",
+    "Map intervals are immutable, range checked and monotonic; repeated equal source intervals support one-to-many; distinct overlapping intervals or mismatched normalized contents fail safely",
+    "Partial-grapheme trust or bounded subviews whose mapping cannot be independently validated fail safely",
+    "NFD projection preserves original spans; compact global projection includes removed within-field gaps",
+    "Tabs/newlines/semicolons/brackets/quotes/JSON boundaries cannot be compacted; money/date/foreign text and unsupported punctuation are rejected without truncation",
+    "Capabilities bind exact SHA256 text digest, private issuer key, state identity, artifact identity, whole-policy fingerprint and explicit intervals",
+    "Same token at an untrusted position stays untrusted; wrong issuer/text/policy, malformed claims and JSON attrs are rejected",
+    "Concat/history and JSON escaping issue fresh digest-bound claims only for explicitly mapped verified source intervals"
+  ],
+  "limitations": [
+    "No P3-P9 implementation, quality/latency/accuracy claim, real model inference qualification or production activation",
+    "Compact views cannot distinguish unrelated space-separated numbers semantically: P3 must establish field context and boundaries before calling; field_kind is an internal caller contract",
+    "Only ordinary ASCII spaces can be removed; NBSP and punctuation separators intentionally unsupported",
+    "Only explicit JSON array-of-strings serialization is supplied; other serializers require their own reviewed maps",
+    "Trust is an internal process capability, not a sandbox against malicious Python code with access to issuer internals; persisted artifacts require independent verification and new issuer binding",
+    "Source text remains in RAM and must not be serialized/logged by callers despite repr exclusions"
+  ],
+  "files_changed": [
+    "app/team-4.2/src/rag/quality/pii_views.py",
+    "app/team-4.2/tests/test_pii_views.py",
+    "app/team-4.2/pyproject.toml (only add regex pin to existing pii extra)",
+    "evals/team-4.2/results/pii-structured-hybrid/p2-views.json"
+  ],
+  "environment_model_data_dataset_files_modified": false,
+  "live_environment_packages_changed": false,
+  "legacy_pii_state_and_detection_modified": false,
+  "production_activated": false,
+  "timestamp_utc": "2026-11-16T09:46:48.541500+00:00",
+  "source_sha256": {
+    "app/team-4.2/src/rag/quality/pii_views.py": "88a585cfcb27457a7a6d5d2e96d46b8863d756f85101ff4f8d0d3bb9976a3d26",
+    "app/team-4.2/tests/test_pii_views.py": "4bdf10e04a08f11c6363565923a12f13446b5e345e0d22a1b060443b85cc7660",
+    "app/team-4.2/pyproject.toml": "cd27c37ee47c717845f0eb916f385bc4c81a7007c3ee60be8076596ee4f9da57"
+  }
+}

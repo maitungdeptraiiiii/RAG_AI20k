@@ -1,0 +1,210 @@
+{
+  "all": {
+    "strict_before": {
+      "tp": 421,
+      "fp": 60,
+      "fn": 677,
+      "covered": 445,
+      "gold": 1098,
+      "protected": 0,
+      "protected_masked": 0,
+      "precision": 0.8752598752598753,
+      "recall": 0.38342440801457195,
+      "f1": 0.5332488917036099,
+      "coverage": 0.40528233151183973
+    },
+    "strict_after": {
+      "tp": 722,
+      "fp": 63,
+      "fn": 376,
+      "covered": 771,
+      "gold": 1098,
+      "protected": 0,
+      "protected_masked": 0,
+      "precision": 0.9197452229299363,
+      "recall": 0.6575591985428051,
+      "f1": 0.7668613913967074,
+      "coverage": 0.7021857923497268
+    },
+    "safe_errors_before": 32,
+    "safe_errors_after": 3,
+    "availability_after": 0.9969325153374233,
+    "dev_before_rules": {
+      "coverage": 0.5318761384335154,
+      "covered": 584,
+      "f1": 0.6654867256637168,
+      "fn": 534,
+      "fp": 33,
+      "gold": 1098,
+      "precision": 0.9447236180904522,
+      "recall": 0.5136612021857924,
+      "tp": 564
+    },
+    "dev_new_rules_old_thresholds": {
+      "coverage": 0.6493624772313297,
+      "covered": 713,
+      "f1": 0.7489130434782608,
+      "fn": 409,
+      "fp": 53,
+      "gold": 1098,
+      "precision": 0.9285714285714286,
+      "recall": 0.6275045537340619,
+      "tp": 689
+    },
+    "dev_new_rules_f2_thresholds": {
+      "coverage": 0.7085610200364298,
+      "covered": 778,
+      "f1": 0.7709320695102686,
+      "fn": 366,
+      "fp": 69,
+      "gold": 1098,
+      "precision": 0.9138576779026217,
+      "recall": 0.6666666666666666,
+      "tp": 732
+    },
+    "dev_safe_errors_after": 26,
+    "threshold_changes": {
+      "COUNTY": {
+        "before": 0.5,
+        "after": 0.2
+      },
+      "CREDITCARDISSUER": {
+        "before": 0.5,
+        "after": 0.4
+      },
+      "EYECOLOR": {
+        "before": 0.5,
+        "after": 0.05
+      },
+      "GENDER": {
+        "before": 0.5,
+        "after": 0.1
+      },
+      "IMEI": {
+        "before": 0.5,
+        "after": 0.25
+      },
+      "JOBTITLE": {
+        "before": 0.5,
+        "after": 0.4
+      },
+      "MIDDLENAME": {
+        "before": 0.5,
+        "after": 0.05
+      },
+      "PASSWORD": {
+        "before": 0.6,
+        "after": 0.3
+      },
+      "PHONE": {
+        "before": 0.8,
+        "after": 0.9
+      }
+    },
+    "validation": {
+      "same_test_and_gold": true,
+      "raw_model_unchanged": true,
+      "dev_only_threshold_selection": true,
+      "code_and_threshold_hashes_valid": true
+    }
+  },
+  "legal": {
+    "strict_before": {
+      "tp": 328,
+      "fp": 48,
+      "fn": 375,
+      "covered": 346,
+      "gold": 703,
+      "protected": 395,
+      "protected_masked": 0,
+      "precision": 0.8723404255319149,
+      "recall": 0.4665718349928876,
+      "f1": 0.607970342910102,
+      "coverage": 0.492176386913229
+    },
+    "strict_after": {
+      "tp": 597,
+      "fp": 22,
+      "fn": 106,
+      "covered": 617,
+      "gold": 703,
+      "protected": 395,
+      "protected_masked": 0,
+      "precision": 0.9644588045234249,
+      "recall": 0.8492176386913229,
+      "f1": 0.903177004538578,
+      "coverage": 0.8776671408250356
+    },
+    "safe_errors_before": 31,
+    "safe_errors_after": 1,
+    "availability_after": 0.9989775051124744,
+    "dev_before_rules": {
+      "coverage": 0.6842105263157895,
+      "covered": 481,
+      "f1": 0.7861952861952862,
+      "fn": 236,
+      "fp": 18,
+      "gold": 703,
+      "precision": 0.9628865979381444,
+      "protected": 395,
+      "protected_masked": 1,
+      "recall": 0.6642958748221907,
+      "tp": 467
+    },
+    "dev_new_rules_old_thresholds": {
+      "coverage": 0.8691322901849218,
+      "covered": 611,
+      "f1": 0.8905547226386806,
+      "fn": 109,
+      "fp": 37,
+      "gold": 703,
+      "precision": 0.9413629160063391,
+      "protected": 395,
+      "protected_masked": 1,
+      "recall": 0.844950213371266,
+      "tp": 594
+    },
+    "dev_new_rules_f2_thresholds": {
+      "coverage": 0.8890469416785206,
+      "covered": 625,
+      "f1": 0.9100449775112444,
+      "fn": 96,
+      "fp": 24,
+      "gold": 703,
+      "precision": 0.9619651347068146,
+      "protected": 395,
+      "protected_masked": 1,
+      "recall": 0.8634423897581792,
+      "tp": 607
+    },
+    "dev_safe_errors_after": 16,
+    "threshold_changes": {
+      "COUNTY": {
+        "before": 0.5,
+        "after": 0.05
+      },
+      "IMEI": {
+        "before": 0.5,
+        "after": 0.25
+      },
+      "MIDDLENAME": {
+        "before": 0.5,
+        "after": 0.05
+      },
+      "PASSWORD": {
+        "before": 0.6,
+        "after": 0.3
+      },
+      "PHONE": {
+        "before": 0.8,
+        "after": 0.9
+      }
+    },
+    "validation": {
+      "same_test_and_gold": true,
+      "raw_model_unchanged": true,
+      "dev_only_threshold_selection": true,
+      "code_and_threshold_hashes_valid": true
+    }
+  }
+}

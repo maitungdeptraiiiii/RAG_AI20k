@@ -1,0 +1,10 @@
+{
+  "config_valid": true,
+  "entity_policy": "legal",
+  "enhancement": "structured-v1",
+  "thresholds_file": "F:/RAG_AI20k/evals/team-4.2/results/pii-recall-v2/calibration-legal-dev/thresholds.json",
+  "thresholds_sha256": "0ba3d12e61a23e5ff7d0761b2e1aa02d5e04592e8834513fa760a32d4b24561a",
+  "thresholds_unchanged_from_recall_v2": true,
+  "policy_fingerprint": "460b6d8d6a79af85c5379ce6c3046e576ddfa73bfd5609bdfd2a1369cb21e5df",
+  "restart_required": true
+}

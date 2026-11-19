@@ -1,0 +1,250 @@
+{
+  "config": {
+    "backend": "hybrid",
+    "model_kind": "token-classification",
+    "model_dir": ".test-tmp/pii-models/electra",
+    "device": "cuda",
+    "dtype": "float16",
+    "threshold": 0.5,
+    "max_tokens": 256,
+    "overlap": 64,
+    "queue_timeout": 1.0,
+    "max_chars": 200000,
+    "cpu_threads": 4,
+    "inference_timeout": 30.0
+  },
+  "fingerprint": "b5da74647e91169d6cbc92568fad594c7d7124a0c0bb65521da4bf9b637f97de",
+  "split": "test",
+  "policy_version": "vi-pii-hybrid-v3",
+  "ablation_disable_neural": false,
+  "code_checksums": {
+    "pii.py": "fb4a19f44d26de576196648d8dce5ed7a26baea955d967b5b1194674ba3885e4",
+    "pii_detection.py": "0206d58f0d30650690113ac5fd41da5a6de45c79908951b31c9769ae091977d4",
+    "pii_eval.py": "bc2b9df2e46febba75478cf10b2c9e6aac12474e82b7bf9c5f86f6eab84f121d"
+  },
+  "dataset_sha256": "ac405e6bc61e06f87a8a0fb2f0e67346d6e81b8c48492f8a2d63dfcdf01583af",
+  "samples": 300,
+  "independent_review": false,
+  "development_regression": false,
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "peak_allocated_mib": 304.89892578125,
+    "peak_reserved_mib": 322.0,
+    "total_vram_mib": 4095.5
+  },
+  "accuracy": {
+    "micro": {
+      "tp": 2640,
+      "fp": 0,
+      "fn": 0,
+      "covered": 2640,
+      "gold": 2640,
+      "protected": 60,
+      "protected_masked": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "coverage": 1.0
+    },
+    "per_type": {
+      "address": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "bank": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "cccd": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "cmnd": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "dob": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "email": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "insurance": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "mst": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "name": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "national_id": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "covered": 0,
+        "gold": 0,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "coverage": null
+      },
+      "passport": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "phone": {
+        "tp": 240,
+        "fp": 0,
+        "fn": 0,
+        "covered": 240,
+        "gold": 240,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      }
+    },
+    "macro_f1": 1.0,
+    "documents_with_errors": 0,
+    "failures": []
+  },
+  "cold_load_and_first_mask_s": 6.672140899987426,
+  "latency_ms": {
+    "kind": "short input + output PII",
+    "warmup": 20,
+    "n": 200,
+    "p50": 15.065200015669689,
+    "p95": 17.671500041615218,
+    "max": 22.848299995530397
+  },
+  "production_approved": false,
+  "release_note": "Only benchmark evidence; independent labels and ALL PRD gates are required.",
+  "runtime": {
+    "torch": "2.10.0+cu128",
+    "transformers": "4.57.6",
+    "tokenizers": "0.22.2"
+  },
+  "extended": {
+    "history_1024": {
+      "input_tokens": 1024,
+      "n": 200,
+      "p50_ms": 51.31265000090934,
+      "p95_ms": 58.507699985057116,
+      "max_ms": 65.82389998948202
+    },
+    "ingest_10000": {
+      "input_tokens": 10000,
+      "n": 200,
+      "p50_ms": 488.14905001199804,
+      "p95_ms": 551.2178000062704,
+      "max_ms": 605.6544999592006
+    },
+    "concurrent_2chat_ingest": {
+      "requests": 60,
+      "failures": 0,
+      "p95_ms_including_wait": 530.5723999626935
+    }
+  }
+}

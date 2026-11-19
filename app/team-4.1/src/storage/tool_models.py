@@ -159,7 +159,9 @@ fee_rules = _fact(
     constraints=(
         CheckConstraint(
             "fee_type IN ('registration_tax','plate_fee',"
-            "'road_maintenance_fee_1y','compulsory_insurance_1y','inspection_fee')"
+            "'road_maintenance_fee_1y','compulsory_insurance_1y','inspection_fee',"
+            "'inspection_certificate_fee')",
+            name="fee_rules_fee_type_check",
         ),
         CheckConstraint("valid_to IS NULL OR valid_to >= valid_from"),
         CheckConstraint(

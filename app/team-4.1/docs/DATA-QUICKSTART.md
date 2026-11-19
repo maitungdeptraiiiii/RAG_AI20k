@@ -199,11 +199,51 @@ for f in ../../data/team-4.1/manifest/*-manual.yaml; do
   python -m scripts.ingest_tool_data --manifest "$f" --reviewed-by <tên>
 done
 
-# Bảng giá: ghi thẳng phiên bản + giá niêm yết, tự tạo và kích hoạt snapshot (không qua duyệt)
-python -m scripts.ingest_tool_data --vinfastvn ../../data/team-4.1/manifest/vinfastvn.yaml
+# Bảng dữ kiện cho tool (giá vinfastvn, thông số HDSD, phí lăn bánh): một lệnh, chạy lại được
+python -m scripts.sync_tool_data
 ```
 
-Mẫu xe chưa resolve (`vf-8-all-new`) hoặc thiếu `sections.json` bị bỏ qua, có cảnh báo.
+Mẫu xe chưa resolve hoặc thiếu `sections.json` bị bỏ qua, có cảnh báo.
+
+**Đồng bộ dữ liệu giữa các máy.** DB không lên git; mỗi người chạy Postgres local. Thứ được
+commit là nguồn để dựng lại DB: manifest, chỉnh tay thông số (`reviewed/specs/fixes.yaml`) và
+bundle phí đã duyệt (`reviewed/fees/`). File sinh ra hoặc tải về không commit: PDF văn bản phí
+(`raw/fees/`), bundle thông số (`raw/specs/`), `processed/`. Sau khi pull, chạy lại
+`python -m scripts.sync_tool_data` là có cùng bảng dữ kiện. Lệnh này:
+
+1. đăng ký văn bản thuế phí (`manifest/fee_regulations.yaml`) vào `documents` mà không chunk,
+   vì phí chỉ dùng cho tool tính giá, không vào RAG; cần file `raw/fees/<doc_id>.pdf` đúng checksum;
+2. nạp giá/phiên bản/màu/khuyến mại từ trang vinfastvn;
+3. sinh bundle thông số từ HDSD HTML + `fixes.yaml` vào `raw/specs/` (`extract_specs`, cập nhật
+   `reviewed/specs/REPORT.md`) rồi nạp, cùng bundle phí trong `reviewed/fees/` (bỏ bundle
+   `reviewed_by: chua-duyet`);
+4. tạo snapshot theo chunk config của snapshot đang active (không cần ingest lại corpus) rồi
+   kích hoạt; `--no-activate` chỉ tạo candidate.
+
+Điều kiện trên máy chạy (lệnh dừng và báo rõ nếu thiếu):
+
+- `alembic upgrade head` đã chạy (cần migration `0014_fee_inspection_certificate`).
+- Trang vinfastvn và HDSD HTML đã ingest (mục trên), nên có `processed/manuals/html/*.html`.
+  Bundle thông số chỉ nhận khi checksum HDSD trong `documents` khớp manifest; snapshot cần chunk
+  của chúng theo chunk config đang phục vụ.
+- `processed/vinfastvn/*/sections.json` có sẵn (`python -m scripts.scrape vinfastvn`).
+- PDF văn bản phí: tự tải khi thiếu, trừ QĐ 1838 trên `moc.gov.vn` (máy chủ thiếu chứng chỉ
+  trung gian): tải bằng trình duyệt từ URL trong `manifest/fee_regulations.yaml` vào
+  `raw/fees/vn-qd-1838-2026-gia-kiem-dinh.pdf`. Mạng công ty có proxy chặn HTTPS thì đổi mạng.
+
+Kiểm tra sau khi chạy (không tốn lượt LLM):
+
+```bash
+python -m scripts.run_tool estimate_on_road_cost --args '{"model": "VF 8",
+  "line": "VF 8", "version": "Vinfast VF 8 Eco (Pin CATL)", "color_group": "basic",
+  "province": "Hà Nội"}'                       # complete: true, 6 khoản phí, có VAT
+python -m scripts.run_tool get_vehicle_info --args '{"vehicles": [{"model": "VF 8", "line": "VF 8"}],
+  "include": ["prices", "specs"], "attributes": ["length", "curb_weight"]}'
+```
+
+Thông số: sửa `reviewed/specs/fixes.yaml` (tách ô nhiều giá trị, gán `version_key`), xem trước
+bằng `python -m scripts.extract_specs` (ghi `raw/specs/` và `REPORT.md`), rồi chạy
+`sync_tool_data`. Phí: nguồn và quyết định trong `reviewed/fees/SOURCES.md`.
 Snapshot gồm mọi batch trong DB; batch nào có mẫu xe ngoài `vehicles.yaml` sẽ làm lệnh dừng.
 
 Lệnh chính xác (đường dẫn tuyệt đối, config) có trong `$D/plan.yaml`.

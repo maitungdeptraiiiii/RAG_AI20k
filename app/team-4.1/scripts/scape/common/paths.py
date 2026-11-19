@@ -39,4 +39,6 @@ def artifact_path(
         return raw_dir / "warranty" / filename
     if file_format == "pdf" and doc_type == "sales_policy":
         return raw_dir / "sale-policies" / filename
+    if file_format == "pdf" and doc_type == "fee_regulation":
+        return raw_dir / "fees" / filename
     return raw_dir / filename

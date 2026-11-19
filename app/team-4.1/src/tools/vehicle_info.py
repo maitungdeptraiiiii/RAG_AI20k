@@ -240,6 +240,11 @@ def get_vehicle_info(args, ctx):
                 queries.specs(snapshot, vehicle.model, list(vehicle.versions), args.attributes), ctx
             )
             only = next(iter(vehicle.versions)) if len(vehicle.versions) == 1 else None
+            if only and any(r["version_key"] is None and r["variant"] for r in rows):
+                warnings.add(
+                    "Có thông số theo biến thể chưa gắn phiên bản đang bán (vd. pin khác); "
+                    "bỏ trống version để xem cả mẫu"
+                )
             for spec in spec_items(rows, only):
                 spec_rows = spec.pop("rows")
                 spec["refs"] = [row_source(r, "specs").ref for r in spec_rows]

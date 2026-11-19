@@ -35,6 +35,22 @@ def test_fact_import_also_accepts_vinfastvn_for_prices_and_specs():
     assert official_uri(uri) is True
 
 
+@pytest.mark.parametrize(
+    ("uri", "expected"),
+    [
+        ("https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2025/3/44397/51-nd-cp.pdf", True),
+        ("https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/155-btc.signed.pdf", True),
+        ("https://sxd.quangngai.gov.vn/tin-tuc.html", True),
+        ("https://chinhphu.vn.evil.test/doc.pdf", False),
+        ("https://notchinhphu.vn/doc.pdf", False),
+        ("http://congbaocdn.chinhphu.vn/doc.pdf", False),
+        ("https://vinfastvn.vn/vinfast-vf-3/", False),
+    ],
+)
+def test_fee_rules_accept_government_portal_sources(uri, expected):
+    assert official_uri(uri, government=True) is expected
+
+
 def test_profiles_keep_acquisition_time_and_hash_the_actual_markdown(tmp_path):
     root = tmp_path
     raw = root / "raw/vinfastvn/vinfastvn-vinfast-vf-3.html"

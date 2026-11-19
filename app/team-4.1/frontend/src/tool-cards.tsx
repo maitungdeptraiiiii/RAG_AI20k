@@ -5,7 +5,8 @@ import { safeUrl, type ToolOutput, type ToolSourceRef } from './api';
 type Row = Record<string, any>;
 const FEE_LABEL: Record<string, string> = {
   registration_tax: 'Lệ phí trước bạ', plate_fee: 'Phí biển số', road_maintenance_fee_1y: 'Phí bảo trì đường bộ (1 năm)',
-  compulsory_insurance_1y: 'Bảo hiểm TNDS bắt buộc (1 năm)', inspection_fee: 'Phí đăng kiểm', vat: 'Thuế VAT',
+  compulsory_insurance_1y: 'Bảo hiểm TNDS bắt buộc (1 năm)', inspection_fee: 'Giá dịch vụ đăng kiểm (cấp giấy, tem)',
+  inspection_certificate_fee: 'Lệ phí giấy chứng nhận kiểm định', vat: 'Thuế VAT',
 };
 // Decimal từ backend có thể về dạng chuỗi
 const num = (v: unknown) => typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' && !Number.isNaN(Number(v)) ? Number(v) : null;

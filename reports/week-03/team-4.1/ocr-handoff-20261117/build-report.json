@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "purpose": "isolated_ocr_retrieval_trial",
+  "production_ready": false,
+  "input_lock_sha256": "df6fc81c506b827d67331ea456ff42a5d0d228542cc10c2825258f43b9aace44",
+  "chunking": {
+    "chunker": "ocr_review_structured",
+    "version": 2,
+    "processing_version": "ocr-handoff-nfc-page-table-context-v3",
+    "boundary": "page_and_block",
+    "chunk_size": 1200,
+    "chunk_overlap": 0,
+    "handoff_code_sha256": "927dd4689e8075a6bc5eb0cd6db10f17fd9e49e7c836309f96a69cfd509c72f4",
+    "review_identity": "4e0faba63991c2a3d062d1c2726572ed0ea987437d3e17f8cbc6ecbc5a769900"
+  },
+  "chunk_config_hash": "a84feaa7",
+  "num_documents": 3,
+  "num_pages": 540,
+  "num_chunks": 1302,
+  "excluded_pages": [
+    {
+      "doc_id": "lux-sa2-0-2019-459e41a8",
+      "pdf_page": 218,
+      "reason": "fuse diagram values unverified; original source resolution insufficient"
+    },
+    {
+      "doc_id": "lux-a2-0-2019-f7c8429f",
+      "pdf_page": 107,
+      "reason": "fuse diagram details unverified; provisional source review"
+    }
+  ],
+  "source_set": [
+    {
+      "doc_id": "fadil-2019-caec6dfd",
+      "review_status": "full_assistant_source_pass_pending_independent_review",
+      "bundle": "data/team-4.1/processed/ocr/fadil-2019-caec6dfd/review-v18"
+    },
+    {
+      "doc_id": "lux-sa2-0-2019-459e41a8",
+      "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+      "bundle": "data/team-4.1/processed/ocr/lux-sa2-0-2019-459e41a8/review-v15"
+    },
+    {
+      "doc_id": "lux-a2-0-2019-f7c8429f",
+      "review_status": "partial_sample_review_only",
+      "bundle": "data/team-4.1/processed/ocr-pilot/lux-a2-0-2019-f7c8429f/review-ready"
+    }
+  ],
+  "artifacts_sha256": {
+    "documents.jsonl": "be6cbd19d3d423f40dfd0f43ec2309f6daa746b72964e3b4c1b6aa84bfca2fa3",
+    "pages.jsonl": "9a44b087b814f7d040f43cf45f27a842740023f55994bbe53931a04c98e2e143",
+    "chunks.jsonl": "599c5070e4c7545aa662f391686f53e154de37e5f718bc3487ad89a2896a4fd3",
+    "provenance.jsonl": "82cb07768094a0d61b91347e0565ba738f49cbd8f65ef41500c1677f7ea477d8"
+  },
+  "snapshot_id": "ocr-trial-414b9de1b321",
+  "output_dir": "data/team-4.1/processed/ocr-handoff/trial-v4",
+  "per_document_chunks": {
+    "fadil-2019-caec6dfd": 559,
+    "lux-sa2-0-2019-459e41a8": 377,
+    "lux-a2-0-2019-f7c8429f": 366
+  },
+  "deterministic_rebuild_verified": true,
+  "tests": "83 passed",
+  "ruff": "passed",
+  "pages_with_source_warnings": 11,
+  "blank_pages": 3,
+  "production_index_changed": false,
+  "database_changed": false
+}

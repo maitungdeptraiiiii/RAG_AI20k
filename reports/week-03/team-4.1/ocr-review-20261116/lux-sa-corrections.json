@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "doc_id": "lux-sa2-0-2019-459e41a8",
+  "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+  "replacements": [
+    {
+      "pdf_page": 13,
+      "old": "Phanh tay >T67",
+      "new": "Phanh tay T.61",
+      "expected_count": 1,
+      "reason": "Ảnh nguồn crop ID 271, source-crop-decisions.json; PDF 13."
+    },
+    {
+      "pdf_page": 20,
+      "old": "Bạn có thể cài đặt cách mở khóa xe. Xem >T.20O",
+      "new": "Bạn có thể cài đặt cách mở khóa xe. Xem T.200",
+      "expected_count": 1,
+      "reason": "Ảnh nguồn crop ID 272, source-crop-decisions.json; PDF 20."
+    },
+    {
+      "pdf_page": 29,
+      "old": ">T.2O.",
+      "new": "T.20.",
+      "expected_count": 1,
+      "reason": "Ảnh nguồn crop ID 273, source-crop-decisions.json; PDF 29."
+    },
+    {
+      "pdf_page": 31,
+      "old": "» Dây đai an toàn 2T.57.",
+      "new": "» Dây đai an toàn T.37.",
+      "expected_count": 1,
+      "reason": "Ảnh nguồn crop ID 274, source-crop-decisions.json; PDF 31."
+    },
+    {
+      "pdf_page": 31,
+      "old": "» Tựa đầu >T.59.",
+      "new": "» Tựa đầu T.39.",
+      "expected_count": 1,
+      "reason": "Ảnh nguồn crop ID 275, source-crop-decisions.json; PDF 31."
+    },
+    {
+      "pdf_page": 32,
+      "old": "5. Ngả tựa lưng",
+      "new": "3. Ngả tựa lưng",
+      "expected_count": 1,
+      "reason": "Ảnh nguồn crop ID 276, source-crop-decisions.json; PDF 32."
+    },
+    {
+      "pdf_page": 33,
+      "old": "5. Tiến/lùi",
+      "new": "3. Tiến/lùi",
+      "expected_count": 1,
+      "reason": "Ảnh nguồn crop ID 277, source-crop-decisions.json; PDF 33."
+    },
+    {
+      "pdf_page": 44,
+      "old": "Trẻ từ 15 tuổi trở lên, cân nang và kích",
+      "new": "Trẻ từ 13 tuổi trở lên, cân nang và kích",
+      "expected_count": 1,
+      "reason": "Ảnh nguồn crop ID 278, source-crop-decisions.json; PDF 44."
+    },
+    {
+      "pdf_page": 44,
+      "old": "Chỉ được để trẻ dưới 15 tuổi hoặc dưới",
+      "new": "Chỉ được để trẻ dưới 13 tuổi hoặc dưới",
+      "expected_count": 1,
+      "reason": "Ảnh nguồn crop ID 279, source-crop-decisions.json; PDF 44."
+    },
+    {
+      "pdf_page": 45,
+      "old": "Nếu xe có hàng ghế thứ 5: khi lắp hệ thống",
+      "new": "Nếu xe có hàng ghế thứ 3: khi lắp hệ thống",
+      "expected_count": 1,
+      "reason": "Ảnh nguồn crop ID 280, source-crop-decisions.json; PDF 45."
+    },
+    {
+      "pdf_page": 46,
+      "old": "Nhóm 0+ tới 15 kg",
+      "new": "Nhóm 0+ tới 13 kg",
+      "expected_count": 1,
+      "reason": "Ảnh nguồn crop ID 281, source-crop-decisions.json; PDF 46."
+    },
+    {
+      "pdf_page": 46,
+      "old": "ISO/R5",
+      "new": "ISO/R3",
+      "expected_count": 1,
+      "reason": "Ảnh nguồn crop ID 282, source-crop-decisions.json; PDF 46."
+    },
+    {
+      "pdf_page": 47,
+      "old": "» Khóa chặt tựa lưng hàng ghế thứ hai ở nấc 5 tính",
+      "new": "» Khóa chặt tựa lưng hàng ghế thứ hai ở nấc 3 tính",
+      "expected_count": 1,
+      "reason": "Ảnh nguồn crop ID 283, source-crop-decisions.json; PDF 47."
+    },
+    {
+      "pdf_page": 48,
+      "old": "Nhóm 0+ tới 15 kg",
+      "new": "Nhóm 0+ tới 13 kg",
+      "expected_count": 1,
+      "reason": "Ảnh nguồn crop ID 285, source-crop-decisions.json; PDF 48."
+    },
+    {
+      "pdf_page": 48,
+      "old": "Nhóm III 22 kg tới 56 kg",
+      "new": "Nhóm III 22 kg tới 36 kg",
+      "expected_count": 1,
+      "reason": "Ảnh nguồn crop ID 286, source-crop-decisions.json; PDF 48."
+    },
+    {
+      "pdf_page": 49,
+      "old": "ISO/R5",
+      "new": "ISO/R3",
+      "expected_count": 1,
+      "reason": "Ảnh nguồn crop ID 287, source-crop-decisions.json; PDF 49."
+    }
+  ]
+}

@@ -1,0 +1,5072 @@
+[
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 3,
+    "primary": "5",
+    "alternative": "3",
+    "text": "5",
+    "bbox_pdf_points": [
+      485.03999999999996,
+      85.92,
+      490.32,
+      93.11999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 3,
+    "primary": "56",
+    "alternative": "36",
+    "text": "56",
+    "bbox_pdf_points": [
+      478.32,
+      139.2,
+      491.28,
+      148.07999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 3,
+    "primary": "75",
+    "alternative": "73",
+    "text": "75",
+    "bbox_pdf_points": [
+      478.79999999999995,
+      193.44,
+      490.79999999999995,
+      201.84
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 8,
+    "primary": "1.",
+    "alternative": "11.",
+    "text": "1.",
+    "bbox_pdf_points": [
+      193.92,
+      123.11999999999999,
+      214.79999999999998,
+      133.44
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 9,
+    "primary": "19",
+    "alternative": "..9",
+    "text": "19",
+    "bbox_pdf_points": [
+      323.28,
+      119.28,
+      339.84,
+      128.88
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 9,
+    "primary": "12",
+    "alternative": "..2",
+    "text": "12",
+    "bbox_pdf_points": [
+      170.88,
+      147.6,
+      189.35999999999999,
+      157.2
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 9,
+    "primary": "14",
+    "alternative": "44",
+    "text": "An ninh trên xe........................ 14",
+    "bbox_pdf_points": [
+      49.199999999999996,
+      162.72,
+      190.07999999999998,
+      174.48
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 11,
+    "primary": ">T1O.",
+    "alternative": ">T.10.",
+    "text": "Hệ thống khóa trung tâm >T1O.",
+    "bbox_pdf_points": [
+      350.64,
+      140.4,
+      477.12,
+      151.68
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 12,
+    "primary": "2052),",
+    "alternative": "2032),",
+    "text": "Thay thế pin (loại pin CR 2052),",
+    "bbox_pdf_points": [
+      41.04,
+      148.56,
+      173.51999999999998,
+      160.32
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 12,
+    "primary": ">T.65.",
+    "alternative": "T.63.",
+    "text": "Cai đặt riêng của xe >T.65.",
+    "bbox_pdf_points": [
+      191.28,
+      272.15999999999997,
+      307.2,
+      284.88
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 13,
+    "primary": ">TT4.",
+    "alternative": "T.14.",
+    "text": ">TT4.",
+    "bbox_pdf_points": [
+      349.2,
+      131.76,
+      377.52,
+      143.28
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 14,
+    "primary": ">LI4.",
+    "alternative": "T.14.",
+    "text": ">LI4.",
+    "bbox_pdf_points": [
+      40.08,
+      103.2,
+      67.92,
+      115.19999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 15,
+    "primary": ">T11O.",
+    "alternative": "T.10.",
+    "text": "Hệ thống khóa trung tâm >T11O.",
+    "bbox_pdf_points": [
+      49.68,
+      249.35999999999999,
+      176.4,
+      261.59999999999997
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 16,
+    "text": ". Cửa, cửa hậu, nắp capô",
+    "bbox_pdf_points": [
+      40.559999999999995,
+      121.92,
+      147.84,
+      135.6
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 16,
+    "text": ". Khóa khởi động",
+    "bbox_pdf_points": [
+      40.8,
+      134.4,
+      116.39999999999999,
+      147.12
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 16,
+    "primary": "50",
+    "alternative": "30",
+    "text": "Trạng thái trong 50 giây sau khi",
+    "bbox_pdf_points": [
+      41.04,
+      306.71999999999997,
+      178.32,
+      318.96
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 17,
+    "primary": ">T1O.",
+    "alternative": "T.10.",
+    "text": "Hệ thống khóa trung tâm. >T1O.",
+    "bbox_pdf_points": [
+      53.04,
+      103.92,
+      174.72,
+      114.47999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 17,
+    "primary": ">TI4.",
+    "alternative": "T.14.",
+    "text": ">TI4.",
+    "bbox_pdf_points": [
+      51.36,
+      125.03999999999999,
+      78.24,
+      137.04
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 22,
+    "primary": "25",
+    "alternative": "23",
+    "text": "25",
+    "bbox_pdf_points": [
+      167.76,
+      123.11999999999999,
+      181.44,
+      133.44
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 22,
+    "primary": "5",
+    "alternative": ".31",
+    "text": "đặt ghế trẻ em........ 5",
+    "bbox_pdf_points": [
+      83.03999999999999,
+      254.64,
+      181.44,
+      267.59999999999997
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 22,
+    "primary": "54",
+    "alternative": ".34",
+    "text": "54",
+    "bbox_pdf_points": [
+      166.32,
+      303.84,
+      181.2,
+      313.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 23,
+    "primary": "3",
+    "alternative": "8",
+    "text": "3 vị trí thích hợp.",
+    "bbox_pdf_points": [
+      52.559999999999995,
+      151.92,
+      126.0,
+      164.4
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 24,
+    "text": ". Điều chỉnh vô lăng. Điều chỉnh",
+    "bbox_pdf_points": [
+      342.24,
+      55.68,
+      480.96,
+      68.39999999999999
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 24,
+    "text": ". Đặt ghế đủ cao để có thể",
+    "bbox_pdf_points": [
+      342.47999999999996,
+      79.67999999999999,
+      457.44,
+      92.39999999999999
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 24,
+    "primary": ">I2I",
+    "alternative": "T.27.",
+    "text": ">I2I",
+    "bbox_pdf_points": [
+      346.08,
+      176.64,
+      373.68,
+      187.68
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 29,
+    "primary": ">T.55.",
+    "alternative": "T.53.",
+    "text": "khan cốp >T.55.",
+    "bbox_pdf_points": [
+      49.68,
+      329.03999999999996,
+      119.75999999999999,
+      340.32
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 31,
+    "primary": "56",
+    "alternative": "36",
+    "text": "56 kg.",
+    "bbox_pdf_points": [
+      198.95999999999998,
+      240.72,
+      228.48,
+      254.39999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 33,
+    "primary": "15",
+    "alternative": "13",
+    "text": "Nhóm 0+ : tới 15 kg",
+    "bbox_pdf_points": [
+      52.08,
+      142.79999999999998,
+      135.35999999999999,
+      154.79999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 33,
+    "primary": "22",
+    "alternative": "2",
+    "text": "Nhóm Ill : 22 tới 56 kg",
+    "bbox_pdf_points": [
+      52.08,
+      191.76,
+      147.12,
+      203.76
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 33,
+    "primary": "56",
+    "alternative": "36",
+    "text": "Nhóm Ill : 22 tới 56 kg",
+    "bbox_pdf_points": [
+      52.08,
+      191.76,
+      147.12,
+      203.76
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 34,
+    "primary": "1O",
+    "alternative": "10",
+    "text": "Nhóm 0: tới 1O kg",
+    "bbox_pdf_points": [
+      43.68,
+      97.44,
+      120.24,
+      109.67999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 34,
+    "primary": "ISO/R5",
+    "alternative": "ISO/R3",
+    "text": "ISO/R5",
+    "bbox_pdf_points": [
+      226.07999999999998,
+      135.84,
+      258.24,
+      147.84
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 34,
+    "primary": "ISO/R5",
+    "alternative": "ISO/R3",
+    "text": "ISO/R5",
+    "bbox_pdf_points": [
+      225.84,
+      160.79999999999998,
+      258.48,
+      173.76
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 35,
+    "primary": "15",
+    "alternative": "13",
+    "text": "can nặng tới 15 kg.",
+    "bbox_pdf_points": [
+      200.16,
+      156.23999999999998,
+      280.56,
+      168.48
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 38,
+    "primary": "57",
+    "alternative": "37",
+    "text": "57",
+    "bbox_pdf_points": [
+      168.48,
+      71.52,
+      180.72,
+      80.64
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 38,
+    "primary": "57",
+    "alternative": "37",
+    "text": "57",
+    "bbox_pdf_points": [
+      168.72,
+      83.28,
+      180.95999999999998,
+      92.64
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 38,
+    "primary": "57",
+    "alternative": "37",
+    "text": "57",
+    "bbox_pdf_points": [
+      167.76,
+      106.56,
+      181.2,
+      117.11999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 38,
+    "primary": "57",
+    "alternative": "37",
+    "text": "57",
+    "bbox_pdf_points": [
+      168.23999999999998,
+      119.03999999999999,
+      180.95999999999998,
+      128.64
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 38,
+    "primary": "57",
+    "alternative": "37",
+    "text": "57",
+    "bbox_pdf_points": [
+      168.23999999999998,
+      131.04,
+      180.95999999999998,
+      140.64
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 38,
+    "primary": "58",
+    "alternative": "38",
+    "text": "58",
+    "bbox_pdf_points": [
+      167.04,
+      147.84,
+      180.48,
+      157.2
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 38,
+    "primary": "58",
+    "alternative": ".38",
+    "text": "58",
+    "bbox_pdf_points": [
+      167.28,
+      158.88,
+      181.2,
+      168.95999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 44,
+    "text": ". Cố định đồ trong khoang để",
+    "bbox_pdf_points": [
+      42.0,
+      211.44,
+      169.68,
+      223.44
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 44,
+    "primary": "2OI)",
+    "alternative": "207)",
+    "text": "+ T. 2OI) và trọng lượng",
+    "bbox_pdf_points": [
+      197.04,
+      309.84,
+      298.32,
+      322.32
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 45,
+    "primary": "55",
+    "alternative": "53",
+    "text": "55",
+    "bbox_pdf_points": [
+      325.2,
+      83.03999999999999,
+      337.91999999999996,
+      92.39999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 45,
+    "primary": "55",
+    "alternative": ".53",
+    "text": "55",
+    "bbox_pdf_points": [
+      324.47999999999996,
+      106.56,
+      338.15999999999997,
+      117.11999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 45,
+    "primary": "65",
+    "alternative": "63",
+    "text": "Cài đặt riêng của xe............... 65",
+    "bbox_pdf_points": [
+      350.15999999999997,
+      310.32,
+      491.76,
+      323.76
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 45,
+    "primary": "52",
+    "alternative": "..2",
+    "text": "52",
+    "bbox_pdf_points": [
+      168.72,
+      315.12,
+      187.92,
+      325.68
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 45,
+    "primary": "65",
+    "alternative": "..63",
+    "text": "65",
+    "bbox_pdf_points": [
+      470.4,
+      322.8,
+      489.12,
+      334.56
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 48,
+    "primary": ">T.65.",
+    "alternative": "T.63.",
+    "text": "Cai đặt riêng của xe >T.65.",
+    "bbox_pdf_points": [
+      40.8,
+      296.64,
+      156.72,
+      308.4
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 53,
+    "primary": "2002",
+    "alternative": "E00:",
+    "text": "2002 Đèn nhắc bật đèn »T.57.",
+    "bbox_pdf_points": [
+      353.28,
+      193.68,
+      473.03999999999996,
+      205.67999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 53,
+    "primary": ">T.55.",
+    "alternative": "T.53.",
+    "text": ">T.55.",
+    "bbox_pdf_points": [
+      67.44,
+      289.92,
+      95.75999999999999,
+      301.68
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 53,
+    "primary": ">T.55.",
+    "alternative": "T.53.",
+    "text": ">T.55.",
+    "bbox_pdf_points": [
+      67.92,
+      317.03999999999996,
+      95.75999999999999,
+      328.08
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 54,
+    "primary": ">T.165.",
+    "alternative": "T.163.",
+    "text": "Thay bóng den >T.165.",
+    "bbox_pdf_points": [
+      341.76,
+      295.92,
+      439.44,
+      307.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 55,
+    "primary": "$4",
+    "alternative": "2",
+    "text": "$4",
+    "bbox_pdf_points": [
+      353.76,
+      46.32,
+      364.08,
+      55.199999999999996
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 56,
+    "text": ". Dừng cho đến khi nhận thấy",
+    "bbox_pdf_points": [
+      192.0,
+      223.92,
+      320.88,
+      235.92
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 59,
+    "primary": "2002",
+    "alternative": "E00",
+    "text": "2002 sáng màu lục.",
+    "bbox_pdf_points": [
+      48.48,
+      106.56,
+      128.16,
+      122.39999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 63,
+    "primary": "5...",
+    "alternative": "3.",
+    "text": "5...",
+    "bbox_pdf_points": [
+      351.36,
+      59.04,
+      364.8,
+      69.12
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 63,
+    "primary": "2O.",
+    "alternative": "20.",
+    "text": "2O. Kiểm tra đèn cốt phải",
+    "bbox_pdf_points": [
+      351.36,
+      314.4,
+      465.35999999999996,
+      325.68
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 64,
+    "primary": "25.",
+    "alternative": "23.",
+    "text": "25. Lỗi đèn lùi xe",
+    "bbox_pdf_points": [
+      41.76,
+      58.32,
+      120.24,
+      70.32
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 64,
+    "primary": "59.",
+    "alternative": "39.",
+    "text": "59. Chức năng hỗ trợ lái giảm,",
+    "bbox_pdf_points": [
+      41.519999999999996,
+      206.16,
+      177.6,
+      218.88
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 65,
+    "text": ". Với đèn chiếu sáng bên ngoài bật.",
+    "bbox_pdf_points": [
+      49.68,
+      302.4,
+      190.07999999999998,
+      314.88
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 66,
+    "text": ". Khóa, mở khóa từ xa và đèn",
+    "bbox_pdf_points": [
+      42.0,
+      319.92,
+      172.56,
+      331.68
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 67,
+    "text": ". Khóa từ xa, mở khóa, đèn",
+    "bbox_pdf_points": [
+      350.88,
+      224.4,
+      471.12,
+      235.44
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 67,
+    "text": ". Chiếu sáng",
+    "bbox_pdf_points": [
+      199.92,
+      318.96,
+      258.48,
+      332.4
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 69,
+    "primary": "ngoài......68",
+    "alternative": "ngoài..688",
+    "text": "Bộ điều khiển đèn ngoài......68",
+    "bbox_pdf_points": [
+      56.4,
+      82.56,
+      189.84,
+      93.84
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 69,
+    "primary": "e8",
+    "alternative": "..68",
+    "text": "e8",
+    "bbox_pdf_points": [
+      174.48,
+      106.8,
+      189.84,
+      116.88
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 69,
+    "primary": "nước.......7O",
+    "alternative": "nuóc.70",
+    "text": "Vỏ đèn bị đọng hơi nước.......7O",
+    "bbox_pdf_points": [
+      55.199999999999996,
+      237.84,
+      189.84,
+      250.56
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 69,
+    "primary": "7",
+    "alternative": "71",
+    "text": "7",
+    "bbox_pdf_points": [
+      178.56,
+      319.92,
+      189.12,
+      328.8
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 70,
+    "primary": "200",
+    "alternative": "00=",
+    "text": "Khi bật đèn cốt, 200 sáng. Đèn",
+    "bbox_pdf_points": [
+      40.32,
+      282.96,
+      169.44,
+      295.68
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 70,
+    "primary": "200%",
+    "alternative": "00.",
+    "text": "báo điều khiển 200%",
+    "bbox_pdf_points": [
+      39.6,
+      293.03999999999996,
+      123.6,
+      308.4
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 71,
+    "primary": "5",
+    "alternative": "3",
+    "text": "Để đèn báo rẽ nhấp nháy 5 lần,",
+    "bbox_pdf_points": [
+      350.15999999999997,
+      43.199999999999996,
+      485.52,
+      56.16
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 73,
+    "primary": ">T.157.",
+    "alternative": "T.137.",
+    "text": "Vị trí khởi động >T.157.",
+    "bbox_pdf_points": [
+      350.64,
+      270.24,
+      447.84,
+      282.24
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 73,
+    "primary": ">T.6:5.",
+    "alternative": "T.63.",
+    "text": ">T.6:5.",
+    "bbox_pdf_points": [
+      349.91999999999996,
+      334.08,
+      378.24,
+      345.36
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 74,
+    "primary": ">T.157.",
+    "alternative": "T.137.",
+    "text": "Vị trí khởi động >T.157.",
+    "bbox_pdf_points": [
+      41.04,
+      252.0,
+      138.24,
+      263.28
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 74,
+    "primary": ">T.65.",
+    "alternative": "→T.63.",
+    "text": "Cai đặt riêng cua xe >T.65.",
+    "bbox_pdf_points": [
+      41.76,
+      308.64,
+      156.23999999999998,
+      319.2
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 75,
+    "primary": "Bluetooth.....115",
+    "alternative": "Bluetooth..113",
+    "text": "Âm thanh qua Bluetooth.....115",
+    "bbox_pdf_points": [
+      206.4,
+      210.0,
+      340.56,
+      223.2
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 78,
+    "text": ". Xoay để điều chỉnh âm",
+    "bbox_pdf_points": [
+      51.6,
+      127.92,
+      156.23999999999998,
+      139.2
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 78,
+    "text": ". Đa phương tiện",
+    "bbox_pdf_points": [
+      45.36,
+      228.48,
+      128.88,
+      239.76
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 78,
+    "text": ". ĐIỆN THOẠI",
+    "bbox_pdf_points": [
+      196.07999999999998,
+      234.23999999999998,
+      263.03999999999996,
+      245.51999999999998
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 80,
+    "text": ". Bấm để bật khi nguồn tat.",
+    "bbox_pdf_points": [
+      50.64,
+      60.239999999999995,
+      169.68,
+      72.24
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 80,
+    "text": ". Bấm và giữ để tắt khi",
+    "bbox_pdf_points": [
+      51.36,
+      72.72,
+      149.04,
+      84.0
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 80,
+    "text": ". Bấm nhanh để bật hoặc",
+    "bbox_pdf_points": [
+      51.36,
+      96.72,
+      164.4,
+      108.0
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 80,
+    "text": ". Cổng AUX",
+    "bbox_pdf_points": [
+      345.36,
+      99.6,
+      405.59999999999997,
+      112.56
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 80,
+    "text": ". Xoay để điều chỉnh âm",
+    "bbox_pdf_points": [
+      50.879999999999995,
+      132.24,
+      156.0,
+      144.23999999999998
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 80,
+    "text": ". RADIO",
+    "bbox_pdf_points": [
+      45.36,
+      161.28,
+      87.6,
+      171.35999999999999
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 80,
+    "text": ". Đa phương tiện",
+    "bbox_pdf_points": [
+      44.879999999999995,
+      237.12,
+      129.12,
+      249.12
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 81,
+    "text": ". Bấm SRCV/A để thay đồi",
+    "bbox_pdf_points": [
+      209.28,
+      154.79999999999998,
+      323.28,
+      168.48
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 81,
+    "text": ". Bấm +Ù1- dé tăng hoặc",
+    "bbox_pdf_points": [
+      209.04,
+      197.04,
+      314.15999999999997,
+      210.48
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 81,
+    "text": ". Bấm „ở bất kỳ chế độ phát",
+    "bbox_pdf_points": [
+      354.47999999999996,
+      299.28,
+      481.44,
+      312.24
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 82,
+    "text": ". Các nút bấm và hệ thống quay",
+    "bbox_pdf_points": [
+      191.76,
+      67.92,
+      331.2,
+      80.16
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 82,
+    "text": ". Bấm SRCV/A đề thay đổi",
+    "bbox_pdf_points": [
+      50.879999999999995,
+      118.8,
+      163.68,
+      132.24
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 82,
+    "text": ". Bấm +Ù- đề tăng hoặc",
+    "bbox_pdf_points": [
+      50.16,
+      160.32,
+      155.51999999999998,
+      174.23999999999998
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 83,
+    "text": ". Xoay MENU để chọn chế độ",
+    "bbox_pdf_points": [
+      205.67999999999998,
+      115.44,
+      331.44,
+      127.67999999999999
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 83,
+    "text": ". Xoay MENU sẽ thay đổi giá trị",
+    "bbox_pdf_points": [
+      205.92,
+      248.16,
+      338.4,
+      259.92
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 86,
+    "text": ". Chúng tôi không đảm bảo nếu",
+    "bbox_pdf_points": [
+      191.28,
+      125.52,
+      331.68,
+      138.48
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 86,
+    "text": ". Chúng tôi không đảm bảo",
+    "bbox_pdf_points": [
+      192.48,
+      245.76,
+      312.24,
+      257.76
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 87,
+    "primary": "MP5",
+    "alternative": "MP3",
+    "text": "phát nhạc MP5 hoặc máy ảnh",
+    "bbox_pdf_points": [
+      54.72,
+      116.16,
+      183.35999999999999,
+      127.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 87,
+    "primary": "16/52",
+    "alternative": "16/32",
+    "text": "16/52 rồi mới sử dụng.",
+    "bbox_pdf_points": [
+      356.15999999999997,
+      235.44,
+      456.47999999999996,
+      248.16
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 88,
+    "primary": "MP5",
+    "alternative": "MP3",
+    "text": "Giới thiệu về tệp nhạc MP5",
+    "bbox_pdf_points": [
+      41.28,
+      43.92,
+      162.23999999999998,
+      55.199999999999996
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 88,
+    "primary": "MP5",
+    "alternative": "MP3",
+    "text": ". Các tệp MP5 có thể được phát",
+    "bbox_pdf_points": [
+      41.76,
+      68.39999999999999,
+      176.88,
+      78.96
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 88,
+    "text": ". Các tệp MP5 có thể được phát",
+    "bbox_pdf_points": [
+      41.76,
+      68.39999999999999,
+      176.88,
+      78.96
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 88,
+    "primary": ".MP5",
+    "alternative": ".MP3",
+    "text": "thường) hoặc .MP5 hoặc WMA",
+    "bbox_pdf_points": [
+      47.28,
+      212.64,
+      178.79999999999998,
+      223.2
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 88,
+    "primary": "MP5.",
+    "alternative": "MP3.",
+    "text": "hoặc tên tệp đối với các tệp MP5.",
+    "bbox_pdf_points": [
+      46.32,
+      260.15999999999997,
+      180.48,
+      271.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 88,
+    "primary": "MP5",
+    "alternative": "MP3",
+    "text": "các tệp MP5 sử dụng VBR. Khi",
+    "bbox_pdf_points": [
+      47.04,
+      283.92,
+      178.07999999999998,
+      295.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 88,
+    "primary": "MP5",
+    "alternative": "MP3",
+    "text": "phát một tệp MP5 loại VBR,",
+    "bbox_pdf_points": [
+      47.04,
+      296.64,
+      166.32,
+      307.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 89,
+    "primary": "ID5",
+    "alternative": "ID3",
+    "text": "giải trí (Chỉ có thể sửa thẻ ID5",
+    "bbox_pdf_points": [
+      205.92,
+      79.92,
+      333.12,
+      91.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 89,
+    "primary": "ID5",
+    "alternative": "ID3",
+    "text": "thẻ ID5 được lưu cùng bài hát.",
+    "bbox_pdf_points": [
+      55.44,
+      236.16,
+      185.04,
+      247.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 89,
+    "primary": "ID5",
+    "alternative": "ID3",
+    "text": "Nếu thêm thông tin thẻ ID5",
+    "bbox_pdf_points": [
+      55.199999999999996,
+      248.16,
+      175.68,
+      259.44
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 89,
+    "primary": "MP5",
+    "alternative": "MP3",
+    "text": "tệp MP5 (WMA) trước khi được",
+    "bbox_pdf_points": [
+      55.919999999999995,
+      284.64,
+      188.4,
+      295.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 90,
+    "primary": "6.OOO",
+    "alternative": "6.000",
+    "text": "hơn 6.OOO bài hát, màn hình",
+    "bbox_pdf_points": [
+      46.8,
+      236.64,
+      168.95999999999998,
+      246.72
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 93,
+    "text": ". Tắt ( thủ công): Bật chế độ thủ",
+    "bbox_pdf_points": [
+      350.64,
+      131.51999999999998,
+      488.88,
+      144.23999999999998
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 93,
+    "text": ". Xoay MENU dé thay đổi Month",
+    "bbox_pdf_points": [
+      200.4,
+      200.4,
+      338.15999999999997,
+      211.67999999999998
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 93,
+    "text": ". Xoay MENU để thay đổi Day",
+    "bbox_pdf_points": [
+      200.16,
+      247.67999999999998,
+      324.47999999999996,
+      260.4
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 93,
+    "text": ". Xoay MENU để thay đổi Year",
+    "bbox_pdf_points": [
+      200.64,
+      295.44,
+      326.64,
+      308.15999999999997
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 95,
+    "text": ". Chất lượng và âm lượng cuộc",
+    "bbox_pdf_points": [
+      351.59999999999997,
+      308.64,
+      483.84,
+      319.92
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 97,
+    "primary": "0000\"",
+    "alternative": "000o\"",
+    "text": "PIN: 0000\" sẽ xuất hiện trên",
+    "bbox_pdf_points": [
+      199.92,
+      92.64,
+      321.84,
+      102.96
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 97,
+    "primary": "1O",
+    "alternative": "10",
+    "text": "với tối đa 1O thiết bị Bluetooth.",
+    "bbox_pdf_points": [
+      55.68,
+      212.16,
+      186.48,
+      223.2
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 98,
+    "text": ". Tép âm thanh trong thiết bị",
+    "bbox_pdf_points": [
+      342.71999999999997,
+      43.68,
+      468.96,
+      55.919999999999995
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 98,
+    "primary": "1O",
+    "alternative": "10",
+    "text": "với tối đa 1O thiết bị Bluetooth.",
+    "bbox_pdf_points": [
+      47.04,
+      80.16,
+      177.84,
+      91.2
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 98,
+    "text": ". Chon Delete ( Xóa): Xóa thiết bị",
+    "bbox_pdf_points": [
+      192.72,
+      128.16,
+      332.64,
+      140.16
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 98,
+    "primary": "1.0",
+    "alternative": "1.",
+    "text": "bản 1.0 hoặc cao hơn. Tùy vào",
+    "bbox_pdf_points": [
+      347.76,
+      295.44,
+      472.32,
+      307.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 100,
+    "primary": "4.O",
+    "alternative": "4.0",
+    "text": "iOS 4.O hoặc cao hơn.",
+    "bbox_pdf_points": [
+      46.559999999999995,
+      331.92,
+      140.16,
+      343.44
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 101,
+    "text": ". Bấm nut để chuyển cuộc gọi",
+    "bbox_pdf_points": [
+      350.15999999999997,
+      103.2,
+      481.68,
+      116.88
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 101,
+    "primary": "5",
+    "alternative": "3",
+    "text": "Phạm vi âm lượng từ mức 5 cho",
+    "bbox_pdf_points": [
+      49.199999999999996,
+      297.84,
+      187.68,
+      310.08
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 102,
+    "text": ". Cuộc gọi có thể kết thúc do",
+    "bbox_pdf_points": [
+      41.519999999999996,
+      67.92,
+      166.56,
+      79.92
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 102,
+    "text": ". Sau 5 giây, màn hình trở về",
+    "bbox_pdf_points": [
+      42.0,
+      127.67999999999999,
+      163.68,
+      140.16
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 103,
+    "text": ". Danh sách có chứa tên thiết",
+    "bbox_pdf_points": [
+      350.88,
+      68.16,
+      477.84,
+      79.2
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 103,
+    "text": ". Bấm và giữ núm trong thời",
+    "bbox_pdf_points": [
+      200.4,
+      223.92,
+      323.52,
+      235.92
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 105,
+    "text": ". Bấm để tới trang chủ.",
+    "bbox_pdf_points": [
+      365.52,
+      59.28,
+      465.59999999999997,
+      72.0
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 106,
+    "text": ". Radio: Bấm va thả tay dé",
+    "bbox_pdf_points": [
+      56.4,
+      60.0,
+      168.23999999999998,
+      71.28
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 107,
+    "primary": ">T.TI4.",
+    "alternative": "→T.114.",
+    "text": "quan) >T.TI4. Bluetooth",
+    "bbox_pdf_points": [
+      49.68,
+      56.4,
+      152.4,
+      67.67999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 107,
+    "primary": "+>T.12O.",
+    "alternative": "T.120.",
+    "text": "+>T.12O.",
+    "bbox_pdf_points": [
+      48.96,
+      311.28,
+      80.39999999999999,
+      322.56
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 110,
+    "text": ". Trực tiếp nhập đài phát hoặc",
+    "bbox_pdf_points": [
+      42.0,
+      133.2,
+      169.92,
+      143.51999999999998
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 112,
+    "text": ". Cham va giữ dé tua nhanh",
+    "bbox_pdf_points": [
+      342.24,
+      79.92,
+      463.91999999999996,
+      91.67999999999999
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 112,
+    "primary": "MP5",
+    "alternative": "MP3",
+    "text": "- MP5",
+    "bbox_pdf_points": [
+      51.839999999999996,
+      104.88,
+      79.2,
+      114.96
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 112,
+    "text": ". Cham để tim kiếm phần dau",
+    "bbox_pdf_points": [
+      192.23999999999998,
+      236.64,
+      322.32,
+      246.95999999999998
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 112,
+    "text": ". Cham và giữ để tua ngược",
+    "bbox_pdf_points": [
+      192.23999999999998,
+      272.64,
+      312.24,
+      283.2
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 112,
+    "primary": "MP5",
+    "alternative": "MP3",
+    "text": "Bộ phát USB MP5 và thiết bị",
+    "bbox_pdf_points": [
+      40.559999999999995,
+      304.8,
+      168.0,
+      316.8
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 112,
+    "primary": "MP5",
+    "alternative": "MP3",
+    "text": "Bộ phát USB MP5 và thiết bị",
+    "bbox_pdf_points": [
+      40.8,
+      329.28,
+      162.48,
+      340.32
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 113,
+    "primary": "m5u,",
+    "alternative": "m3u,",
+    "text": "sách phát là m5u, pls.",
+    "bbox_pdf_points": [
+      49.44,
+      216.48,
+      143.28,
+      228.48
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 115,
+    "primary": ">T.1O7.",
+    "alternative": "T.107.",
+    "text": "Radio AM-FM >T.1O7.",
+    "bbox_pdf_points": [
+      350.88,
+      196.56,
+      443.28,
+      207.6
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 116,
+    "primary": "91",
+    "alternative": "9,1",
+    "text": "có thể lên tới 91 m.",
+    "bbox_pdf_points": [
+      341.52,
+      228.0,
+      425.28,
+      240.0
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 117,
+    "primary": "1O",
+    "alternative": "10",
+    "text": "1O thiết bị với hệ thống",
+    "bbox_pdf_points": [
+      366.71999999999997,
+      312.0,
+      466.79999999999995,
+      324.47999999999996
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 118,
+    "text": ". Bắt đầu quá trình ghép đôi",
+    "bbox_pdf_points": [
+      348.0,
+      68.39999999999999,
+      474.96,
+      79.67999999999999
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 118,
+    "text": ". Cham vào Add Phone",
+    "bbox_pdf_points": [
+      197.51999999999998,
+      200.64,
+      303.84,
+      210.95999999999998
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 118,
+    "text": ". Nếu điện thoại yêu cầu chấp",
+    "bbox_pdf_points": [
+      347.52,
+      308.15999999999997,
+      478.56,
+      319.92
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 121,
+    "text": ". Cham biểu tượng Từ chối",
+    "bbox_pdf_points": [
+      362.4,
+      256.8,
+      477.84,
+      268.56
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 121,
+    "text": ". Chọn biểu tượng Từ chối",
+    "bbox_pdf_points": [
+      362.88,
+      293.28,
+      475.2,
+      304.56
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 122,
+    "text": ". Cham biểu tượng Từ chối",
+    "bbox_pdf_points": [
+      52.8,
+      208.07999999999998,
+      168.95999999999998,
+      220.07999999999998
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 122,
+    "text": ". Chọn biểu tượng Từ chối",
+    "bbox_pdf_points": [
+      52.8,
+      243.84,
+      165.84,
+      256.56
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 123,
+    "text": ". Dùng cáp USB tương thích",
+    "bbox_pdf_points": [
+      54.72,
+      92.16,
+      179.04,
+      104.39999999999999
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 123,
+    "text": ". Khi lần đầu kết nối điện",
+    "bbox_pdf_points": [
+      54.96,
+      187.92,
+      168.72,
+      199.2
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 124,
+    "primary": "5",
+    "alternative": "3",
+    "text": "thành 5 mục.",
+    "bbox_pdf_points": [
+      191.28,
+      108.72,
+      250.32,
+      120.24
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 125,
+    "primary": "5O,",
+    "alternative": "30,",
+    "text": "động, 5,10, 15, 20, 25, 5O, 35,",
+    "bbox_pdf_points": [
+      367.2,
+      176.16,
+      480.96,
+      187.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 125,
+    "text": ". Cham và Tắt màn hình.",
+    "bbox_pdf_points": [
+      61.68,
+      196.79999999999998,
+      168.0,
+      207.84
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 126,
+    "primary": "2>T.TO7.",
+    "alternative": "T.107.",
+    "text": "AM-FM 2>T.TO7.",
+    "bbox_pdf_points": [
+      209.04,
+      176.64,
+      277.2,
+      186.23999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 126,
+    "primary": ">T.2O.",
+    "alternative": "T.120.",
+    "text": ">T.2O.",
+    "bbox_pdf_points": [
+      40.559999999999995,
+      197.04,
+      72.96,
+      208.32
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 128,
+    "primary": "152",
+    "alternative": ".132",
+    "text": "152",
+    "bbox_pdf_points": [
+      163.68,
+      147.6,
+      181.2,
+      157.2
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 128,
+    "primary": "152",
+    "alternative": "..132",
+    "text": "152",
+    "bbox_pdf_points": [
+      163.44,
+      170.16,
+      181.44,
+      181.68
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 128,
+    "primary": "155",
+    "alternative": "..133",
+    "text": "155",
+    "bbox_pdf_points": [
+      164.16,
+      183.12,
+      181.2,
+      192.95999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 128,
+    "primary": "„155",
+    "alternative": ".133",
+    "text": "„155",
+    "bbox_pdf_points": [
+      163.68,
+      199.44,
+      181.2,
+      209.28
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 128,
+    "primary": "155",
+    "alternative": ".133",
+    "text": "155",
+    "bbox_pdf_points": [
+      164.64,
+      211.67999999999998,
+      181.2,
+      221.28
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 128,
+    "primary": "155",
+    "alternative": "..133",
+    "text": "155",
+    "bbox_pdf_points": [
+      164.16,
+      258.96,
+      181.44,
+      269.52
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 128,
+    "primary": "154",
+    "alternative": ".134",
+    "text": "154",
+    "bbox_pdf_points": [
+      163.44,
+      271.44,
+      181.2,
+      281.28
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 130,
+    "text": ". Bật hệ thống tuần hoàn",
+    "bbox_pdf_points": [
+      202.32,
+      180.72,
+      312.71999999999997,
+      193.44
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 130,
+    "text": ". Đặt điều khiển nhiệt độ ở",
+    "bbox_pdf_points": [
+      202.32,
+      216.95999999999998,
+      319.92,
+      228.72
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 130,
+    "text": ". Xoay núm phan phối gió",
+    "bbox_pdf_points": [
+      202.79999999999998,
+      306.71999999999997,
+      315.12,
+      318.96
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 132,
+    "text": ". An AUTO",
+    "bbox_pdf_points": [
+      41.04,
+      66.96,
+      89.52,
+      79.44
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 132,
+    "text": ". Cài đặt nhiệt độ mong muốn",
+    "bbox_pdf_points": [
+      42.0,
+      151.92,
+      173.04,
+      163.92
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 132,
+    "text": ". Để quay lại chế độ trước đó: Ấn",
+    "bbox_pdf_points": [
+      342.0,
+      162.96,
+      482.4,
+      176.16
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 134,
+    "text": ". Bật hệ thống tuần hoàn không",
+    "bbox_pdf_points": [
+      191.76,
+      180.72,
+      331.44,
+      193.68
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 137,
+    "primary": "156",
+    "alternative": ".136",
+    "text": "156",
+    "bbox_pdf_points": [
+      172.32,
+      82.8,
+      190.07999999999998,
+      92.64
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 137,
+    "primary": "146",
+    "alternative": "..46",
+    "text": "146",
+    "bbox_pdf_points": [
+      319.68,
+      82.56,
+      340.32,
+      93.36
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 137,
+    "primary": "156",
+    "alternative": ".136",
+    "text": "156",
+    "bbox_pdf_points": [
+      171.84,
+      94.08,
+      190.32,
+      105.83999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 137,
+    "primary": "157",
+    "alternative": "..137",
+    "text": "157",
+    "bbox_pdf_points": [
+      169.68,
+      122.64,
+      189.84,
+      133.44
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 137,
+    "primary": "157",
+    "alternative": "..137",
+    "text": "157",
+    "bbox_pdf_points": [
+      172.07999999999998,
+      135.12,
+      189.35999999999999,
+      145.2
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 137,
+    "primary": "158",
+    "alternative": ".138",
+    "text": "158",
+    "bbox_pdf_points": [
+      171.84,
+      146.64,
+      189.35999999999999,
+      157.44
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 137,
+    "primary": "1⁄48",
+    "alternative": "...18",
+    "text": "1⁄48",
+    "bbox_pdf_points": [
+      317.28,
+      194.88,
+      340.08,
+      205.44
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 139,
+    "primary": "3",
+    "alternative": "8",
+    "text": "3 vị trí này.",
+    "bbox_pdf_points": [
+      199.2,
+      254.88,
+      247.67999999999998,
+      267.84
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 140,
+    "primary": "=50",
+    "alternative": "-30",
+    "text": "Khi nhiệt độ dưới =50 °C, cần",
+    "bbox_pdf_points": [
+      341.52,
+      326.15999999999997,
+      465.59999999999997,
+      337.91999999999996
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 140,
+    "primary": "5",
+    "alternative": "3",
+    "text": "số 5 và nhả ra: Quy trình tự động",
+    "bbox_pdf_points": [
+      191.28,
+      330.96,
+      331.68,
+      344.4
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 141,
+    "primary": "5.",
+    "alternative": "3.",
+    "text": "trí 5.",
+    "bbox_pdf_points": [
+      49.44,
+      145.92,
+      70.56,
+      156.48
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 141,
+    "primary": "1O",
+    "alternative": "10",
+    "text": "phía người lái hoặc ít nhất 1O",
+    "bbox_pdf_points": [
+      198.72,
+      157.2,
+      324.0,
+      171.12
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 141,
+    "text": ". Cửa sổ điện",
+    "bbox_pdf_points": [
+      211.2,
+      182.16,
+      268.8,
+      193.44
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 141,
+    "text": ". Tắt động cơ và khóa khởi",
+    "bbox_pdf_points": [
+      354.0,
+      210.72,
+      468.96,
+      222.72
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 141,
+    "primary": "5O",
+    "alternative": "30",
+    "text": "trong 5O phút hoặc cho tới khi",
+    "bbox_pdf_points": [
+      199.68,
+      234.48,
+      330.24,
+      246.95999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 145,
+    "primary": ">T.T84.",
+    "alternative": "T.184.",
+    "text": ">T.T84.",
+    "bbox_pdf_points": [
+      349.44,
+      255.35999999999999,
+      382.08,
+      267.12
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 148,
+    "primary": "5",
+    "alternative": "3",
+    "text": "Trong khi phanh hoàn toàn, cả 5",
+    "bbox_pdf_points": [
+      341.52,
+      116.16,
+      482.15999999999997,
+      128.64
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 149,
+    "primary": ">T.5á.",
+    "alternative": "↔T.54.",
+    "text": "phanh va ly hợp >T.5á.",
+    "bbox_pdf_points": [
+      49.68,
+      315.36,
+      150.23999999999998,
+      328.08
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 152,
+    "primary": "5",
+    "alternative": "3",
+    "text": "Hệ thống có 5 cảm biến siêu âm",
+    "bbox_pdf_points": [
+      191.28,
+      128.64,
+      331.44,
+      139.2
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 156,
+    "primary": "185",
+    "alternative": ".183",
+    "text": "185",
+    "bbox_pdf_points": [
+      464.4,
+      82.32,
+      482.64,
+      93.36
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 156,
+    "primary": "168",
+    "alternative": "..18",
+    "text": "168",
+    "bbox_pdf_points": [
+      309.36,
+      106.56,
+      332.15999999999997,
+      117.11999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 156,
+    "primary": "184",
+    "alternative": "...14",
+    "text": "184",
+    "bbox_pdf_points": [
+      459.84,
+      110.64,
+      482.64,
+      121.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 156,
+    "primary": "160",
+    "alternative": "...1010",
+    "text": "160",
+    "bbox_pdf_points": [
+      158.4,
+      206.88,
+      181.2,
+      217.44
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 156,
+    "primary": "165",
+    "alternative": "..163",
+    "text": "165",
+    "bbox_pdf_points": [
+      162.48,
+      282.96,
+      181.68,
+      293.76
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 156,
+    "primary": "164",
+    "alternative": "...14",
+    "text": "164",
+    "bbox_pdf_points": [
+      158.88,
+      306.71999999999997,
+      181.92,
+      318.0
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 157,
+    "text": ". Bơm đầy bình chứa nước rửa",
+    "bbox_pdf_points": [
+      351.36,
+      157.68,
+      480.96,
+      168.23999999999998
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 161,
+    "primary": "(5.000",
+    "alternative": "(3.000",
+    "text": "km (5.000 dặm) kể từ lần thay",
+    "bbox_pdf_points": [
+      48.96,
+      324.24,
+      178.79999999999998,
+      337.44
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 162,
+    "primary": "11",
+    "alternative": "1:1",
+    "text": "hỗn hợp theo tỉ lệ 11 nước làm",
+    "bbox_pdf_points": [
+      341.52,
+      55.199999999999996,
+      472.08,
+      67.2
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 162,
+    "primary": "-57",
+    "alternative": "-37",
+    "text": "khoảng -57 °C.",
+    "bbox_pdf_points": [
+      40.559999999999995,
+      229.2,
+      104.88,
+      240.72
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 164,
+    "text": ". Ac quy xe có chứa axit sulphuric",
+    "bbox_pdf_points": [
+      194.4,
+      46.8,
+      330.0,
+      60.72
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 166,
+    "primary": "5",
+    "alternative": "3",
+    "text": "2. Thao 5 vít.",
+    "bbox_pdf_points": [
+      347.28,
+      43.68,
+      404.64,
+      54.96
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 169,
+    "primary": "(5)",
+    "alternative": "(3)",
+    "text": "Đèn lùi (5)",
+    "bbox_pdf_points": [
+      215.76,
+      67.2,
+      261.36,
+      79.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 172,
+    "primary": "5...",
+    "alternative": "3.",
+    "text": "5...",
+    "bbox_pdf_points": [
+      343.44,
+      110.16,
+      356.88,
+      121.67999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 172,
+    "primary": "1.",
+    "alternative": "11.",
+    "text": "1.",
+    "bbox_pdf_points": [
+      344.15999999999997,
+      292.56,
+      357.59999999999997,
+      303.36
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 173,
+    "primary": "4z.",
+    "alternative": "43.",
+    "text": "4z.",
+    "bbox_pdf_points": [
+      351.36,
+      120.0,
+      370.08,
+      133.2
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 173,
+    "primary": "25.",
+    "alternative": "23.",
+    "text": "25.",
+    "bbox_pdf_points": [
+      52.32,
+      299.76,
+      70.8,
+      311.52
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 174,
+    "primary": "5...",
+    "alternative": "3.",
+    "text": "5...",
+    "bbox_pdf_points": [
+      43.44,
+      112.08,
+      56.16,
+      121.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 174,
+    "primary": "1.",
+    "alternative": "11.",
+    "text": "1.",
+    "bbox_pdf_points": [
+      42.96,
+      257.52,
+      56.64,
+      267.84
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 175,
+    "primary": "25",
+    "alternative": "28.",
+    "text": "25",
+    "bbox_pdf_points": [
+      352.32,
+      51.6,
+      370.56,
+      63.839999999999996
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 175,
+    "primary": "3",
+    "alternative": "31.",
+    "text": "3",
+    "bbox_pdf_points": [
+      352.32,
+      124.56,
+      367.91999999999996,
+      136.07999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 175,
+    "primary": "52.",
+    "alternative": "32.",
+    "text": "52.",
+    "bbox_pdf_points": [
+      352.08,
+      148.56,
+      369.84,
+      160.79999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 175,
+    "primary": "2215",
+    "alternative": "22.",
+    "text": "2215",
+    "bbox_pdf_points": [
+      203.04,
+      217.67999999999998,
+      222.48,
+      228.48
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 175,
+    "primary": "0.",
+    "alternative": "10.",
+    "text": "0.",
+    "bbox_pdf_points": [
+      51.36,
+      229.2,
+      67.44,
+      240.72
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 175,
+    "primary": "55.",
+    "alternative": "35.",
+    "text": "55.",
+    "bbox_pdf_points": [
+      352.56,
+      239.51999999999998,
+      374.88,
+      251.04
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 175,
+    "primary": "56.",
+    "alternative": "36.",
+    "text": "56.",
+    "bbox_pdf_points": [
+      352.32,
+      275.52,
+      375.12,
+      287.28
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 176,
+    "primary": "58.",
+    "alternative": "38.",
+    "text": "58.",
+    "bbox_pdf_points": [
+      43.199999999999996,
+      54.0,
+      60.72,
+      65.03999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 176,
+    "primary": "185.",
+    "alternative": "183.",
+    "text": "Lốp dự phòng + T. 185.",
+    "bbox_pdf_points": [
+      191.28,
+      273.84,
+      289.68,
+      285.84
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 177,
+    "primary": "9",
+    "alternative": "91",
+    "text": "9",
+    "bbox_pdf_points": [
+      351.84,
+      70.8,
+      365.76,
+      82.56
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 177,
+    "text": ". tương đương với 615 kg",
+    "bbox_pdf_points": [
+      376.8,
+      77.03999999999999,
+      478.08,
+      89.52
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 178,
+    "primary": "2-5",
+    "alternative": "2-3",
+    "text": "độ sâu gai lốp 2-5 mm (4mm",
+    "bbox_pdf_points": [
+      341.76,
+      306.47999999999996,
+      469.44,
+      319.2
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 182,
+    "text": ". Vệ sinh đai ốc và ren bánh xe",
+    "bbox_pdf_points": [
+      192.0,
+      176.4,
+      323.03999999999996,
+      187.44
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 182,
+    "text": ". Lấy các vật nặng ra khỏi xe",
+    "bbox_pdf_points": [
+      342.71999999999997,
+      200.4,
+      463.91999999999996,
+      211.67999999999998
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 182,
+    "text": ". Dùng vải sạch để vệ sinh dai",
+    "bbox_pdf_points": [
+      342.96,
+      308.64,
+      470.4,
+      319.2
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 183,
+    "text": ". Tháo các dai ốc bánh xe ra.",
+    "bbox_pdf_points": [
+      355.44,
+      281.03999999999996,
+      484.56,
+      293.52
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 187,
+    "primary": "]6",
+    "alternative": "16",
+    "text": "ngang tối thiểu là ]6 mm? (25",
+    "bbox_pdf_points": [
+      54.96,
+      223.92,
+      181.92,
+      236.16
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 187,
+    "text": ". Không được tháo ắc quy hết",
+    "bbox_pdf_points": [
+      50.4,
+      248.39999999999998,
+      178.32,
+      259.68
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 187,
+    "primary": "5",
+    "alternative": "3",
+    "text": "không tải trong khoảng 5",
+    "bbox_pdf_points": [
+      366.71999999999997,
+      292.56,
+      473.03999999999996,
+      304.56
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 193,
+    "primary": "195",
+    "alternative": ".193",
+    "text": "195",
+    "bbox_pdf_points": [
+      172.32,
+      162.96,
+      190.07999999999998,
+      173.76
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 198,
+    "primary": "1O",
+    "alternative": "10",
+    "text": "km hoặc 1O năm, tùy điều",
+    "bbox_pdf_points": [
+      58.8,
+      88.32,
+      170.16,
+      100.32
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 198,
+    "primary": "(5)",
+    "alternative": "(3)",
+    "text": "(5) Thay thế mỗi năm hoặc khi",
+    "bbox_pdf_points": [
+      45.6,
+      162.96,
+      173.28,
+      177.35999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 198,
+    "primary": "50",
+    "alternative": "30",
+    "text": "đến 50 °C (90 °F) hoặc",
+    "bbox_pdf_points": [
+      218.16,
+      316.08,
+      314.64,
+      328.08
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 200,
+    "primary": "A5/B4",
+    "alternative": "A3/B4",
+    "text": "ACEA A5/B4 hoặc A3/B3 (chỉ một",
+    "bbox_pdf_points": [
+      40.8,
+      184.56,
+      181.2,
+      196.32
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 200,
+    "primary": "-55",
+    "alternative": "-35",
+    "text": "khoảng -55 °C. Ở những quốc",
+    "bbox_pdf_points": [
+      341.76,
+      190.56,
+      469.2,
+      201.84
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 200,
+    "primary": "OW-20",
+    "alternative": "0W-20",
+    "text": "SAE OW-20 là độ nhớt tốt nhất",
+    "bbox_pdf_points": [
+      191.28,
+      204.48,
+      315.59999999999997,
+      215.51999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 200,
+    "primary": "10W-5O,",
+    "alternative": "10W-30,",
+    "text": "độ nhớt khác như SAE 10W-5O,",
+    "bbox_pdf_points": [
+      191.51999999999998,
+      240.23999999999998,
+      324.47999999999996,
+      251.51999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 200,
+    "primary": "1O0W-4O",
+    "alternative": "10W-40",
+    "text": "1O0W-4O hoặc 20W-50.",
+    "bbox_pdf_points": [
+      191.04,
+      252.23999999999998,
+      286.8,
+      263.52
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 202,
+    "primary": "205",
+    "alternative": "203",
+    "text": "205",
+    "bbox_pdf_points": [
+      162.72,
+      147.6,
+      181.2,
+      157.2
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 202,
+    "primary": "205",
+    "alternative": "203",
+    "text": "205",
+    "bbox_pdf_points": [
+      162.48,
+      159.35999999999999,
+      181.2,
+      168.95999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 204,
+    "primary": "1599",
+    "alternative": "1399",
+    "text": "1599",
+    "bbox_pdf_points": [
+      356.15999999999997,
+      153.6,
+      378.96,
+      165.84
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 204,
+    "primary": "75",
+    "alternative": "73",
+    "text": "75 kW / 6200",
+    "bbox_pdf_points": [
+      337.91999999999996,
+      170.16,
+      396.96,
+      181.68
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 204,
+    "primary": "9]",
+    "alternative": "91",
+    "text": "9] hoặc hơn",
+    "bbox_pdf_points": [
+      341.28,
+      220.32,
+      394.32,
+      231.12
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 205,
+    "primary": "14",
+    "alternative": "1.4",
+    "text": "Phiên bản Động cơ 14 - Hộp số CVT",
+    "bbox_pdf_points": [
+      52.8,
+      146.88,
+      207.12,
+      159.6
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 205,
+    "primary": "995",
+    "alternative": "993",
+    "text": "995 kg",
+    "bbox_pdf_points": [
+      366.47999999999996,
+      146.4,
+      399.12,
+      160.56
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 205,
+    "primary": "1579",
+    "alternative": "1379",
+    "text": "1579 kg",
+    "bbox_pdf_points": [
+      365.28,
+      199.68,
+      400.8,
+      213.12
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 206,
+    "primary": "5676",
+    "alternative": "3676",
+    "text": "5676",
+    "bbox_pdf_points": [
+      364.32,
+      71.28,
+      390.0,
+      84.24
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 206,
+    "primary": "1652",
+    "alternative": "1632",
+    "text": "1652",
+    "bbox_pdf_points": [
+      365.76,
+      88.32,
+      388.56,
+      99.84
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 206,
+    "primary": "2585",
+    "alternative": "2385",
+    "text": "2585",
+    "bbox_pdf_points": [
+      364.56,
+      217.67999999999998,
+      389.52,
+      230.16
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 207,
+    "primary": "52",
+    "alternative": "32",
+    "text": "52",
+    "bbox_pdf_points": [
+      375.12,
+      136.32,
+      390.96,
+      149.04
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 208,
+    "primary": "19KDR/OOOO55",
+    "alternative": "19KDR/000035",
+    "text": "*Theo số GCN: 19KDR/OOOO55 được chứng nhận bởi Cục Đăng Kiểm Việt Nam.",
+    "bbox_pdf_points": [
+      40.32,
+      109.92,
+      375.12,
+      122.88
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 211,
+    "text": ". Dây an toàn của lái xe và hành",
+    "bbox_pdf_points": [
+      200.88,
+      56.16,
+      336.24,
+      67.92
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 211,
+    "text": ". Tốc độ xe đã chạy là bao nhiêu.",
+    "bbox_pdf_points": [
+      199.92,
+      127.44,
+      340.08,
+      140.16
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 211,
+    "text": ". Cách thức hoạt động của các",
+    "bbox_pdf_points": [
+      50.16,
+      331.44,
+      182.4,
+      342.71999999999997
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 214,
+    "primary": "E|ji90o232389",
+    "alternative": "1900",
+    "text": "E|ji90o232389",
+    "bbox_pdf_points": [
+      206.64,
+      328.32,
+      232.32,
+      338.15999999999997
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "fadil-2019-caec6dfd",
+    "pdf_page": 214,
+    "primary": "E|ji90o232389",
+    "alternative": "232389",
+    "text": "E|ji90o232389",
+    "bbox_pdf_points": [
+      230.88,
+      328.32,
+      268.32,
+      337.91999999999996
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 2,
+    "primary": "SA2.0:",
+    "alternative": "SA2.O:",
+    "text": "LUX SA2.0: Hướng dan sử dung xe",
+    "bbox_pdf_points": [
+      48.239999999999995,
+      148.56,
+      244.56,
+      166.07999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 10,
+    "primary": "*T.61",
+    "alternative": "→T.81",
+    "text": "Điều khiển chiếu sáng *T.61",
+    "bbox_pdf_points": [
+      280.08,
+      38.879999999999995,
+      403.2,
+      50.4
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 10,
+    "primary": "*TL65",
+    "alternative": "T.63",
+    "text": "*TL65",
+    "bbox_pdf_points": [
+      313.44,
+      95.52,
+      341.28,
+      107.03999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 10,
+    "primary": ">T.85",
+    "alternative": "T.83",
+    "text": "Đèn pha, nháy đèn pha >T.85",
+    "bbox_pdf_points": [
+      314.15999999999997,
+      120.47999999999999,
+      443.52,
+      132.72
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 10,
+    "primary": ">T.85",
+    "alternative": "T.83",
+    "text": "Đèn báo đỗ xe bên đường >T.85",
+    "bbox_pdf_points": [
+      313.44,
+      182.64,
+      455.03999999999996,
+      195.35999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 11,
+    "primary": ">T.öo4",
+    "alternative": "T.64",
+    "text": ">T.öo4",
+    "bbox_pdf_points": [
+      320.4,
+      66.72,
+      349.91999999999996,
+      79.2
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 47,
+    "primary": "5",
+    "alternative": "3",
+    "text": "» Khóa chặt tựa lưng hàng ghế thứ hai ở nấc 5",
+    "bbox_pdf_points": [
+      266.4,
+      234.95999999999998,
+      465.84,
+      247.44
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 49,
+    "primary": "11-15",
+    "alternative": "15",
+    "text": "~„ 11-15 tới 25 kg",
+    "bbox_pdf_points": [
+      41.519999999999996,
+      128.88,
+      102.96,
+      142.07999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 49,
+    "text": ". III- 22 tới 36 kg",
+    "bbox_pdf_points": [
+      41.76,
+      175.44,
+      107.75999999999999,
+      188.4
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 50,
+    "primary": "15",
+    "alternative": "13",
+    "text": "Nhom 0+ tới 15 kg",
+    "bbox_pdf_points": [
+      36.24,
+      106.56,
+      112.56,
+      118.8
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 50,
+    "primary": "O4",
+    "alternative": "04",
+    "text": "CC Số phê duyệt E4 O4 444 505",
+    "bbox_pdf_points": [
+      226.07999999999998,
+      113.03999999999999,
+      341.76,
+      125.28
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 50,
+    "primary": "505",
+    "alternative": "305",
+    "text": "CC Số phê duyệt E4 O4 444 505",
+    "bbox_pdf_points": [
+      226.07999999999998,
+      113.03999999999999,
+      341.76,
+      125.28
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 50,
+    "primary": "56kg",
+    "alternative": "36kg",
+    "text": "22 kg tới 56kg",
+    "bbox_pdf_points": [
+      36.72,
+      165.84,
+      97.44,
+      178.32
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 50,
+    "primary": "O4",
+    "alternative": "04",
+    "text": "Số phê duyệt E] O4 501 304",
+    "bbox_pdf_points": [
+      226.56,
+      166.79999999999998,
+      337.2,
+      177.6
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 50,
+    "primary": "501",
+    "alternative": "301",
+    "text": "Số phê duyệt E] O4 501 304",
+    "bbox_pdf_points": [
+      226.56,
+      166.79999999999998,
+      337.2,
+      177.6
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 50,
+    "primary": "15",
+    "alternative": "13",
+    "text": "tới 15 kg",
+    "bbox_pdf_points": [
+      36.48,
+      221.28,
+      74.16,
+      234.0
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 50,
+    "primary": "56",
+    "alternative": "36",
+    "text": "22 kg tới 56 kg",
+    "bbox_pdf_points": [
+      36.72,
+      301.2,
+      99.6,
+      313.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 52,
+    "primary": "5.",
+    "alternative": "3.",
+    "text": "5. Khóa dây đai an toàn lại.",
+    "bbox_pdf_points": [
+      259.2,
+      226.07999999999998,
+      373.91999999999996,
+      236.88
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 52,
+    "primary": "5.",
+    "alternative": "3.",
+    "text": "5. Để dây đai an toàn tự động hồi về.",
+    "bbox_pdf_points": [
+      258.96,
+      276.0,
+      418.56,
+      287.52
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 54,
+    "primary": "5",
+    "alternative": "3",
+    "text": "Có 5 điểm lắp dây giữ trên của hệ thống ghế an",
+    "bbox_pdf_points": [
+      34.08,
+      72.0,
+      249.35999999999999,
+      84.96
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 55,
+    "primary": "5.",
+    "alternative": "3.",
+    "text": "5. Nếu có dây giữ, đi dây vào giữa tựa lưng và nắp",
+    "bbox_pdf_points": [
+      40.32,
+      158.64,
+      253.92,
+      170.88
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 58,
+    "primary": "*T.]84.",
+    "alternative": "T.184.",
+    "text": "động *T.]84.",
+    "bbox_pdf_points": [
+      34.56,
+      216.23999999999998,
+      91.44,
+      227.04
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 63,
+    "primary": "5",
+    "alternative": "3",
+    "text": "Gạt cần nửa hành trình. Đèn báo rẽ sẽ nháy 5 lần.",
+    "bbox_pdf_points": [
+      265.44,
+      98.39999999999999,
+      476.4,
+      110.16
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 75,
+    "primary": "76O",
+    "alternative": "T.160",
+    "text": "mức dung dịch nước làm mát >7 76O",
+    "bbox_pdf_points": [
+      265.44,
+      144.48,
+      425.03999999999996,
+      154.56
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 75,
+    "text": ". s Tránh để động cơ chạy ở vùng tốc độ màu đỏ.",
+    "bbox_pdf_points": [
+      40.8,
+      163.2,
+      256.32,
+      174.95999999999998
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 75,
+    "primary": "(2T.75),",
+    "alternative": "(T.75),",
+    "text": "được còn lại (2T.75), nếu không sẽ không",
+    "bbox_pdf_points": [
+      299.52,
+      264.24,
+      480.96,
+      276.0
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 78,
+    "primary": "5",
+    "alternative": "3",
+    "text": "Chiếc xe này được trang bị 5 loại nhật ký hành",
+    "bbox_pdf_points": [
+      34.32,
+      287.52,
+      248.64,
+      299.03999999999996
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 79,
+    "primary": "5.",
+    "alternative": "3.",
+    "text": "5. “Múi giờ”",
+    "bbox_pdf_points": [
+      264.96,
+      103.92,
+      316.8,
+      117.36
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 79,
+    "primary": "5.",
+    "alternative": ".3.",
+    "text": "5. “Định dạng:",
+    "bbox_pdf_points": [
+      252.23999999999998,
+      312.47999999999996,
+      329.52,
+      325.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 80,
+    "primary": "5.",
+    "alternative": "3.",
+    "text": "5. “Ngôn ngữ:",
+    "bbox_pdf_points": [
+      258.71999999999997,
+      112.56,
+      322.8,
+      125.28
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 80,
+    "primary": "5.",
+    "alternative": "3.",
+    "text": "5. “Cài đặt thời gian tự động”",
+    "bbox_pdf_points": [
+      33.839999999999996,
+      122.16,
+      156.48,
+      135.12
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 80,
+    "text": ". Nhấn bộ điều khiển. (Sài",
+    "bbox_pdf_points": [
+      34.32,
+      222.72,
+      132.24,
+      234.48
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 80,
+    "text": ". “ Màn hình điều khiển”",
+    "bbox_pdf_points": [
+      258.48,
+      251.28,
+      367.91999999999996,
+      262.56
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 80,
+    "text": ". “Độ sáng” NNN",
+    "bbox_pdf_points": [
+      258.24,
+      263.28,
+      313.68,
+      276.48
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 80,
+    "primary": "5.",
+    "alternative": "3.",
+    "text": "5. “Định dang!”",
+    "bbox_pdf_points": [
+      32.64,
+      307.2,
+      102.0,
+      324.24
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 82,
+    "primary": "5.",
+    "alternative": "3.",
+    "text": "5. “Ánh sáng”",
+    "bbox_pdf_points": [
+      33.6,
+      121.19999999999999,
+      95.75999999999999,
+      135.35999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 82,
+    "primary": "5.",
+    "alternative": "3.",
+    "text": "5. “Đèn chờ”",
+    "bbox_pdf_points": [
+      33.36,
+      222.23999999999998,
+      91.2,
+      234.48
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 82,
+    "primary": "20:",
+    "alternative": "0:",
+    "text": "Vị trí công tắc 20: đèn cốt bật và tắt tự động, ví dụ",
+    "bbox_pdf_points": [
+      34.8,
+      260.88,
+      250.79999999999998,
+      273.12
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 82,
+    "primary": "2D",
+    "alternative": "≥D0E.",
+    "text": "xe sáng ởvị trí 2D",
+    "bbox_pdf_points": [
+      258.24,
+      258.0,
+      348.96,
+      271.2
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 84,
+    "primary": "5",
+    "alternative": "3",
+    "text": "Để tắt hẳn: ấn và giữ nút khoảng 5 giây.",
+    "bbox_pdf_points": [
+      258.48,
+      87.84,
+      430.08,
+      101.03999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 85,
+    "primary": "5",
+    "alternative": "3",
+    "text": "5 giờ và 9 giờ để giảm thiểu tối đa nguy cơ bàn",
+    "bbox_pdf_points": [
+      273.12,
+      304.08,
+      474.96,
+      315.84
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 88,
+    "primary": "5.",
+    "alternative": "3.",
+    "text": "5. Nhấn “OK” để kết thúc.",
+    "bbox_pdf_points": [
+      34.08,
+      314.88,
+      143.51999999999998,
+      326.4
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 96,
+    "primary": "5O",
+    "alternative": "30",
+    "text": "biến quá lâu và giữ khoảng cách tối thiểu là 5O",
+    "bbox_pdf_points": [
+      266.4,
+      303.12,
+      467.28,
+      315.84
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 98,
+    "primary": "5",
+    "alternative": "3",
+    "text": "Chuông báo sẽ bị gián đoạn sau khoảng 5 giây khi:",
+    "bbox_pdf_points": [
+      34.32,
+      50.879999999999995,
+      249.84,
+      63.839999999999996
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 99,
+    "primary": "50",
+    "alternative": "30",
+    "text": "50 cm.",
+    "bbox_pdf_points": [
+      48.48,
+      248.16,
+      80.39999999999999,
+      260.4
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 101,
+    "primary": "(5Om).",
+    "alternative": "(50m).",
+    "text": "khoảng cách lái xe nhất định (5Om).",
+    "bbox_pdf_points": [
+      40.559999999999995,
+      149.51999999999998,
+      195.35999999999999,
+      161.51999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 105,
+    "primary": "5.",
+    "alternative": "3.",
+    "text": "5. Xoay núm - Âm lượng/ BẬT/TẮT",
+    "bbox_pdf_points": [
+      40.559999999999995,
+      312.96,
+      186.72,
+      326.88
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 106,
+    "primary": "2",
+    "alternative": "0.0",
+    "text": "2",
+    "bbox_pdf_points": [
+      342.0,
+      111.11999999999999,
+      355.68,
+      120.72
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 108,
+    "primary": "“O,5”",
+    "alternative": "“0,5”",
+    "text": "xuống “O,5” °C.",
+    "bbox_pdf_points": [
+      42.239999999999995,
+      164.64,
+      107.52,
+      176.4
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 110,
+    "primary": "5.",
+    "alternative": "3.",
+    "text": "5. Lấy gió ngoài",
+    "bbox_pdf_points": [
+      258.24,
+      71.75999999999999,
+      328.08,
+      84.96
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 111,
+    "primary": "(“5”)",
+    "alternative": "(“3”)",
+    "text": "kính chắn gió (“5”) cho bên lái và bên khách. Bật/",
+    "bbox_pdf_points": [
+      264.71999999999997,
+      34.8,
+      474.71999999999997,
+      47.04
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 117,
+    "primary": "250",
+    "alternative": "230",
+    "text": "_ - — O cam 250 V và 5V DC ở ghế sau",
+    "bbox_pdf_points": [
+      42.48,
+      233.04,
+      191.51999999999998,
+      246.23999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 122,
+    "primary": "5.",
+    "alternative": "3.",
+    "text": "5. Đèn sáng lên",
+    "bbox_pdf_points": [
+      34.32,
+      36.72,
+      102.24,
+      47.76
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 134,
+    "primary": "55",
+    "alternative": "33",
+    "text": "tới 55 %. Độ dốc cho phép tối đa là 50 %.",
+    "bbox_pdf_points": [
+      42.0,
+      87.11999999999999,
+      215.51999999999998,
+      99.11999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 135,
+    "text": ". Lấy tổng XXX kg trừ đi tổng trọng lượng của",
+    "bbox_pdf_points": [
+      265.2,
+      203.76,
+      480.24,
+      216.72
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 135,
+    "text": ". Xác định tổng trọng lượng của hang hóa và",
+    "bbox_pdf_points": [
+      264.96,
+      287.52,
+      480.96,
+      300.71999999999997
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 139,
+    "primary": "2T:748",
+    "alternative": "→T.148",
+    "text": "của ro moóc. Đối với xe, tham khảo 2T:748 để",
+    "bbox_pdf_points": [
+      41.04,
+      137.04,
+      236.16,
+      149.28
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 144,
+    "primary": "(2T.75),",
+    "alternative": "(→T.75),",
+    "text": "được còn lại (2T.75), nếu không sẽ không",
+    "bbox_pdf_points": [
+      65.03999999999999,
+      172.79999999999998,
+      249.6,
+      184.79999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 149,
+    "primary": "250",
+    "alternative": "2,5",
+    "text": "250",
+    "bbox_pdf_points": [
+      466.32,
+      73.92,
+      478.32,
+      82.8
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 149,
+    "primary": "320",
+    "alternative": "3,2",
+    "text": "320",
+    "bbox_pdf_points": [
+      466.32,
+      121.92,
+      478.32,
+      131.04
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 149,
+    "primary": "260",
+    "alternative": "2,6",
+    "text": "260",
+    "bbox_pdf_points": [
+      91.92,
+      264.71999999999997,
+      104.16,
+      273.36
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 149,
+    "primary": "330",
+    "alternative": "3,3",
+    "text": "330",
+    "bbox_pdf_points": [
+      107.03999999999999,
+      264.71999999999997,
+      119.28,
+      273.36
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 150,
+    "primary": "17O",
+    "alternative": "170",
+    "text": "R= tối đa 17O km/h",
+    "bbox_pdf_points": [
+      34.08,
+      36.0,
+      118.56,
+      47.519999999999996
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 150,
+    "primary": "5",
+    "alternative": "3",
+    "text": "Nếu chiều cao hoa lốp dưới 5 mm sẽ làm tăng",
+    "bbox_pdf_points": [
+      258.24,
+      90.24,
+      456.47999999999996,
+      102.72
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 152,
+    "primary": "500",
+    "alternative": "300",
+    "text": "Lái xe ở tốc độ vừa phải trong 500 km đầu tiên.",
+    "bbox_pdf_points": [
+      258.96,
+      310.08,
+      460.08,
+      321.59999999999997
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 154,
+    "primary": "(9)",
+    "alternative": "4",
+    "text": "(9) Bình nước rửa kính",
+    "bbox_pdf_points": [
+      260.15999999999997,
+      36.0,
+      355.91999999999996,
+      47.76
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 163,
+    "primary": "56",
+    "alternative": "36",
+    "text": "56",
+    "bbox_pdf_points": [
+      436.32,
+      116.39999999999999,
+      452.15999999999997,
+      128.4
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 173,
+    "primary": "45Oml",
+    "alternative": "450ml",
+    "text": "5. Keo vá lốp 45Oml",
+    "bbox_pdf_points": [
+      40.8,
+      84.47999999999999,
+      126.24,
+      96.0
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 175,
+    "primary": "6",
+    "alternative": "8",
+    "text": "bơm với 6 điện 12V trên xe. Nhấn nút khởi động",
+    "bbox_pdf_points": [
+      266.4,
+      66.48,
+      481.44,
+      79.67999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 184,
+    "primary": "1O.Sau",
+    "alternative": "10.Sau",
+    "text": "1O.Sau khi làm theo các bước này, khóa điện sẽ bật,",
+    "bbox_pdf_points": [
+      259.2,
+      72.96,
+      474.0,
+      83.75999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 184,
+    "text": ". Nha bàn đạp phanh ơ",
+    "bbox_pdf_points": [
+      34.56,
+      248.39999999999998,
+      131.76,
+      259.92
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 184,
+    "text": ". Ấn nút công tắc động cơ để bật khóa điện ơ",
+    "bbox_pdf_points": [
+      34.56,
+      259.44,
+      227.04,
+      272.4
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 184,
+    "text": ". Nhấn bàn đạp phanh và tắt phanh tay điện tử œ",
+    "bbox_pdf_points": [
+      34.8,
+      284.4,
+      241.67999999999998,
+      295.92
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 184,
+    "text": ". Nhả phanh và bắt đầu chế độ rửa xe tự động œ",
+    "bbox_pdf_points": [
+      34.56,
+      295.92,
+      236.64,
+      308.64
+    ],
+    "reason": "missing_step_marker"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 186,
+    "primary": "6O",
+    "alternative": "60",
+    "text": "độ trên 6O °C. Tuân theo hướng dẫn sử dụng của",
+    "bbox_pdf_points": [
+      34.08,
+      188.4,
+      249.12,
+      201.35999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 187,
+    "primary": "5",
+    "alternative": "3",
+    "text": "sử dụng xe quá 5 tháng. Thông tin chỉ tiết có ở nhà",
+    "bbox_pdf_points": [
+      265.2,
+      285.84,
+      480.96,
+      298.8
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 190,
+    "primary": "550/1.750",
+    "alternative": "350/1.750",
+    "text": "550/1.750",
+    "bbox_pdf_points": [
+      388.08,
+      118.8,
+      427.91999999999996,
+      130.79999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 190,
+    "primary": "2140",
+    "alternative": "2.140",
+    "text": "2140",
+    "bbox_pdf_points": [
+      395.52,
+      213.12,
+      420.0,
+      224.88
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 190,
+    "primary": "1505",
+    "alternative": "1.305",
+    "text": "1505",
+    "bbox_pdf_points": [
+      395.52,
+      239.28,
+      420.24,
+      252.0
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 190,
+    "primary": "4.940x1.960x1.775",
+    "alternative": "4.940x1.960x1.773",
+    "text": "4.940x1.960x1.775",
+    "bbox_pdf_points": [
+      372.0,
+      280.8,
+      443.52,
+      291.36
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 190,
+    "primary": "2.955",
+    "alternative": "2.933",
+    "text": "2.955",
+    "bbox_pdf_points": [
+      395.28,
+      293.76,
+      420.24,
+      305.28
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 191,
+    "primary": "475",
+    "alternative": "4,75",
+    "text": "475",
+    "bbox_pdf_points": [
+      404.64,
+      49.199999999999996,
+      425.76,
+      61.44
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 191,
+    "primary": "93x19",
+    "alternative": "9JX79“",
+    "text": "93x19",
+    "bbox_pdf_points": [
+      173.51999999999998,
+      137.28,
+      202.32,
+      149.04
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 191,
+    "primary": "103X19”",
+    "alternative": "10JX19“",
+    "text": "103X19”",
+    "bbox_pdf_points": [
+      256.56,
+      137.04,
+      289.2,
+      149.04
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 191,
+    "primary": "103X20”",
+    "alternative": "10JX20“",
+    "text": "103X20”",
+    "bbox_pdf_points": [
+      336.47999999999996,
+      137.04,
+      370.8,
+      149.04
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 191,
+    "primary": "TIJX2O",
+    "alternative": "11JX20“",
+    "text": "TIJX2O",
+    "bbox_pdf_points": [
+      420.71999999999997,
+      137.28,
+      453.12,
+      149.04
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 191,
+    "primary": "55",
+    "alternative": "53",
+    "text": "55",
+    "bbox_pdf_points": [
+      266.15999999999997,
+      165.35999999999999,
+      279.84,
+      176.88
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 191,
+    "primary": "4O",
+    "alternative": "40",
+    "text": "4O",
+    "bbox_pdf_points": [
+      345.12,
+      164.4,
+      361.44,
+      177.6
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 191,
+    "primary": "57",
+    "alternative": "37",
+    "text": "57",
+    "bbox_pdf_points": [
+      430.08,
+      165.35999999999999,
+      444.0,
+      176.88
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 191,
+    "primary": "R2O",
+    "alternative": "R20",
+    "text": "315/35 R2O TIOT",
+    "bbox_pdf_points": [
+      408.47999999999996,
+      297.84,
+      470.64,
+      308.88
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 192,
+    "primary": "SA2.0/X7B2ALAVN*",
+    "alternative": "SA2.O/X7B2ALAVN*",
+    "text": "LUX SA2.0/X7B2ALAVN*",
+    "bbox_pdf_points": [
+      43.199999999999996,
+      70.08,
+      146.16,
+      81.36
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 192,
+    "primary": "718",
+    "alternative": "7,18",
+    "text": "718 Lit/100 km",
+    "bbox_pdf_points": [
+      288.24,
+      84.47999999999999,
+      352.8,
+      96.24
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 192,
+    "primary": "9KDR/000044",
+    "alternative": "19KDR/000044",
+    "text": "**Theo số GCN: 9KDR/000044 được chứng nhận bởi Cục Đăng Kiểm Việt Nam",
+    "bbox_pdf_points": [
+      85.2,
+      109.67999999999999,
+      423.59999999999997,
+      123.36
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 196,
+    "primary": "197",
+    "alternative": "...1977",
+    "text": "197",
+    "bbox_pdf_points": [
+      448.8,
+      35.28,
+      471.84,
+      45.12
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 196,
+    "primary": "205",
+    "alternative": "...203",
+    "text": "205",
+    "bbox_pdf_points": [
+      447.84,
+      167.28,
+      471.59999999999997,
+      177.12
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 198,
+    "primary": "5",
+    "alternative": "3",
+    "text": "Chọn một trong 5 hình nền.",
+    "bbox_pdf_points": [
+      258.48,
+      168.48,
+      380.15999999999997,
+      180.72
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 198,
+    "primary": "25:59.",
+    "alternative": "23:59.",
+    "text": "dạng: 25:59.",
+    "bbox_pdf_points": [
+      34.56,
+      190.79999999999998,
+      87.11999999999999,
+      203.76
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 201,
+    "primary": "50s,",
+    "alternative": "30s,",
+    "text": "dé kích hoạt chức năng này. Ví dụ: chọn 50s, đèn",
+    "bbox_pdf_points": [
+      40.8,
+      98.16,
+      256.08,
+      110.64
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 201,
+    "primary": "50",
+    "alternative": "30",
+    "text": "sẽ sáng và giữ sáng trong 50 giây sau khi mở khóa",
+    "bbox_pdf_points": [
+      40.32,
+      110.16,
+      256.56,
+      123.11999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 203,
+    "primary": "5,",
+    "alternative": "3,",
+    "text": "đang được dùng, vị trí 5, 4 và 5 không được dùng.",
+    "bbox_pdf_points": [
+      265.2,
+      152.16,
+      478.32,
+      165.35999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 203,
+    "primary": "(5,",
+    "alternative": "(3,",
+    "text": "Lưu đài phát ở nơi không dùng đến (5, 4, 5 trên",
+    "bbox_pdf_points": [
+      265.2,
+      290.4,
+      472.56,
+      301.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 204,
+    "primary": "5,",
+    "alternative": "3,",
+    "text": "Để lưu đài phát vào số 5, 4 hoặc 5, ấn nút tương",
+    "bbox_pdf_points": [
+      34.08,
+      74.88,
+      250.32,
+      89.75999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 204,
+    "primary": ">T.T6.",
+    "alternative": "T.716.",
+    "text": ">T.T6.",
+    "bbox_pdf_points": [
+      257.03999999999996,
+      92.64,
+      288.47999999999996,
+      103.92
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 207,
+    "primary": "86",
+    "alternative": "88",
+    "text": "86",
+    "bbox_pdf_points": [
+      49.68,
+      40.8,
+      65.75999999999999,
+      56.64
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 207,
+    "primary": "5",
+    "alternative": "3",
+    "text": "5 Tìm kiếm xung quanh",
+    "bbox_pdf_points": [
+      72.48,
+      97.92,
+      182.16,
+      110.16
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 209,
+    "primary": "5",
+    "alternative": "3",
+    "text": "Từ màn hình Quay số, bạn có thể truy cập 5 chức",
+    "bbox_pdf_points": [
+      40.559999999999995,
+      227.51999999999998,
+      251.28,
+      240.0
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 212,
+    "primary": "57",
+    "alternative": ".37",
+    "text": "57",
+    "bbox_pdf_points": [
+      453.59999999999997,
+      49.68,
+      468.24,
+      60.96
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 212,
+    "primary": "„s7",
+    "alternative": "37",
+    "text": "„s7",
+    "bbox_pdf_points": [
+      454.08,
+      61.199999999999996,
+      468.24,
+      72.48
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 212,
+    "primary": "T5",
+    "alternative": ".115",
+    "text": "T5",
+    "bbox_pdf_points": [
+      450.71999999999997,
+      266.15999999999997,
+      468.71999999999997,
+      277.68
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 212,
+    "primary": "5",
+    "alternative": ".31",
+    "text": "5",
+    "bbox_pdf_points": [
+      454.56,
+      300.71999999999997,
+      467.52,
+      311.28
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 213,
+    "primary": "54",
+    "alternative": "..34",
+    "text": "54",
+    "bbox_pdf_points": [
+      457.2,
+      139.68,
+      473.28,
+      150.48
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 213,
+    "primary": "56",
+    "alternative": ".36",
+    "text": "56",
+    "bbox_pdf_points": [
+      458.64,
+      150.48,
+      473.28,
+      161.51999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 215,
+    "primary": "25",
+    "alternative": "23",
+    "text": "25",
+    "bbox_pdf_points": [
+      459.35999999999996,
+      139.92,
+      472.56,
+      150.23999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 215,
+    "primary": "25",
+    "alternative": ".23",
+    "text": "25",
+    "bbox_pdf_points": [
+      458.64,
+      150.72,
+      473.28,
+      161.51999999999998
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 215,
+    "primary": ".150",
+    "alternative": "..130",
+    "text": ".150",
+    "bbox_pdf_points": [
+      452.64,
+      253.2,
+      473.28,
+      264.24
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 215,
+    "primary": "1⁄46",
+    "alternative": "..146",
+    "text": "1⁄46",
+    "bbox_pdf_points": [
+      452.4,
+      299.28,
+      472.56,
+      309.59999999999997
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 215,
+    "primary": "n7",
+    "alternative": "..117",
+    "text": "n7",
+    "bbox_pdf_points": [
+      454.32,
+      321.12,
+      473.03999999999996,
+      333.12
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 216,
+    "primary": "95",
+    "alternative": ".93",
+    "text": "95",
+    "bbox_pdf_points": [
+      453.12,
+      72.96,
+      468.24,
+      83.75999999999999
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 217,
+    "primary": "„I7",
+    "alternative": ".171",
+    "text": "„I7",
+    "bbox_pdf_points": [
+      456.47999999999996,
+      59.76,
+      472.56,
+      70.32
+    ],
+    "reason": "unresolved_numeric_readings"
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "pdf_page": 217,
+    "primary": "156",
+    "alternative": ".136",
+    "text": "156",
+    "bbox_pdf_points": [
+      453.59999999999997,
+      321.84,
+      473.28,
+      332.88
+    ],
+    "reason": "unresolved_numeric_readings"
+  }
+]

@@ -245,3 +245,12 @@ cd frontend && npm run dev                         # terminal khác, mở http:/
 
 Giao diện React gọi `POST /api/v1/agent/chat` qua proxy `/api` của Vite; cách kiểm tra thủ công ở
 [frontend/README.md](frontend/README.md). Streamlit đã bỏ ([ADR-0002](docs/adr/0002-ui-streamlit.md)).
+
+### OCR PDF cục bộ
+
+Pipeline OCR dùng chung nhận PDF, cấu hình và output riêng theo tài liệu; có resume,
+correction khóa theo checksum và bộ review từng trang. Xem [hướng dẫn OCR](docs/OCR.md).
+Ba cuốn đã review dùng `REVIEWED_OCR=1` và cùng luồng prepare/ingest/index/API với
+PDF/HTML/Markdown khác; xem [Data Quickstart](docs/DATA-QUICKSTART.md).
+Engine OCR vẫn là dependency tùy chọn (`requirements-ocr.txt`) cho scan mới;
+đọc bản review trong Git không cần cài engine hoặc chạy OCR lại.

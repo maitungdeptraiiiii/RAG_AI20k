@@ -1,0 +1,77 @@
+{
+  "doc_id": "lux-sa2-0-2019-459e41a8",
+  "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+  "pdf_page": 218,
+  "printed_page": null,
+  "status": "diagram_values_unverified",
+  "images": [
+    {
+      "xref": 1569,
+      "width": 154,
+      "height": 217,
+      "asset_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-fuse-originals/xref-1569.png",
+      "asset_sha256": "1f9f0f0ced7010f64aa4f7893d300f5848965412da8232baf37efc3a6f53668f",
+      "placements_pdf_points": [
+        [
+          38.232513427734375,
+          152.02752685546875,
+          194.3396453857422,
+          262.3176574707031
+        ],
+        [
+          148.16575622558594,
+          152.02752685546875,
+          304.27288818359375,
+          262.3176574707031
+        ],
+        [
+          258.0768737792969,
+          152.02755737304688,
+          414.21600341796875,
+          262.3176574707031
+        ],
+        [
+          368.03240966796875,
+          152.02752685546875,
+          524.1395263671875,
+          262.3176574707031
+        ]
+      ]
+    },
+    {
+      "xref": 1570,
+      "width": 155,
+      "height": 216,
+      "asset_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-fuse-originals/xref-1570.png",
+      "asset_sha256": "7ed1bf3601eeb760a63d6c3b17143a7b021927b0c41c495342fb21b395d6a60d",
+      "placements_pdf_points": [
+        [
+          38.963409423828125,
+          45.075714111328125,
+          193.8252716064453,
+          156.583984375
+        ],
+        [
+          148.8966827392578,
+          45.075714111328125,
+          303.758544921875,
+          156.583984375
+        ],
+        [
+          258.8078918457031,
+          45.07574462890625,
+          413.70147705078125,
+          156.58401489257812
+        ],
+        [
+          368.7633056640625,
+          45.075714111328125,
+          523.6251831054688,
+          156.583984375
+        ]
+      ]
+    }
+  ],
+  "native_text": "SƠ ĐỒ CẦU CHÌ\n \n \n \n \n",
+  "reason": "Hai ảnh gốc154×217 và155×216px lặp4lần mỗi ảnh; không có lớp chữ bảng đủ để xác minh các số. Không suy đoán giá trị cầu chì bằng phóng ảnh hoặc lấy từ tài liệu khác."
+}

@@ -1,0 +1,656 @@
+{
+  "snapshot_id": "ocr-trial-414b9de1b321",
+  "method": "bm25",
+  "top_k": 5,
+  "filter": "explicit doc_id; does not test question routing",
+  "is_quality_eval": false,
+  "cases_sha256": "011e4e20f0aaa4cf5fac73ee2470f386a49eef7acb5af70f50bfdbda097a8108",
+  "case_count": 9,
+  "expected_page_hits": 9,
+  "citation_provenance_checks": "passed",
+  "results": [
+    {
+      "id": "fadil-key-battery",
+      "doc_id": "fadil-2019-caec6dfd",
+      "query": "Thay pin chìa khóa CR 2032",
+      "expected_pdf_pages": [
+        12
+      ],
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00022",
+          "pdf_page": 12,
+          "printed_page": 10,
+          "rank": 1,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p12",
+          "review_status": "full_assistant_source_pass_pending_independent_review",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Fadil | PDF 12 | trang in 10\nKéo chìa khóa ra và mở bộ phận.\nThay thế pin (loại pin CR 2032),\nchú ý tới vị trí lắp.\nĐóng bộ phận và đồng bộ hóa.\nĐồng bộ hóa bộ điều khiển\ntừ xa\nSau khi thay pin, mở khóa cửa\nbằng chìa khóa trong khóa cửa\nphía người lái. Bộ điều khiển từ\nxa sẽ được đồng bộ hóa k"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00018",
+          "pdf_page": 10,
+          "printed_page": 8,
+          "rank": 2,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p10",
+          "review_status": "full_assistant_source_pass_pending_independent_review",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Fadil | PDF 10 | trang in 8\n<Loại 2>\nChìa khóa vận hành tất cả\nkhóa và khóa khởi động.\n• Bấm [nút biểu tượng VINFAST] để khóa cửa và cửa\nhậu.\n• Bấm [biểu tượng ổ khóa mở] để mở cửa và cửa\nhậu.\nHệ thống khóa trung tâm → T.10.\nThay thế chìa khóa\nMã chìa khóa được xác định trên\ntấm thẻ có thể thá"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00368",
+          "pdf_page": 139,
+          "printed_page": 137,
+          "rank": 3,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p139",
+          "review_status": "full_assistant_source_pass_pending_independent_review",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Fadil | PDF 139 | trang in 137\nVị trí khởi động\nXe có ổ khóa khởi động\n0 (KHÓA): Một số thiết bị điện\nvà động cơ tắt khi chìa khóa\nở vị trí này.\nChỉ có thể cắm và rút chìa khóa\nở vị trí này.\nĐộng cơ tự động tắt ngay sau\nkhi rút chìa khóa ra khỏi khóa\nkhởi động."
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00016",
+          "pdf_page": 10,
+          "printed_page": 8,
+          "rank": 4,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p10",
+          "review_status": "full_assistant_source_pass_pending_independent_review",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Fadil | PDF 10 | trang in 8\nChìa khóa và Khóa\nChìa khóa\n[Biểu tượng tam giác cảnh báo] CẢNH BÁO\nĐể trẻ nhỏ trong xe cùng\nchìa khóa khởi động hoặc Bộ\nđiều khiển từ xa (RKE) là rất\nnguy hiểm, có thể khiến trẻ\nbị thương nghiêm trọng hoặc\ntử vong. Trẻ có thể vận hành\ncửa sổ điện hoặc các thao tác\n"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00370",
+          "pdf_page": 140,
+          "printed_page": 138,
+          "rank": 5,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p140",
+          "review_status": "full_assistant_source_pass_pending_independent_review",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Fadil | PDF 140 | trang in 138\nĐể mở khóa vô lăng, cắm lại\nchìa khóa vào và xoay chìa về\nphía trước xe. Nếu vẫn chưa mở\nđược, xoay nhẹ vô lăng về bên\ntrái hoặc phải khi chìa khóa vẫn\nđang xoay về phía trước xe.\n1. (ACC): Khi chìa khóa ở vị trí\nnày, hệ thống âm thanh sẽ\nhoạt động.\n2. (ON): Đèn "
+        }
+      ]
+    },
+    {
+      "id": "fadil-engine",
+      "doc_id": "fadil-2019-caec6dfd",
+      "query": "Dung tích xy lanh 1399 công suất động cơ 73 kW",
+      "expected_pdf_pages": [
+        204
+      ],
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00543",
+          "pdf_page": 204,
+          "printed_page": 202,
+          "rank": 1,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p204",
+          "review_status": "full_assistant_source_pass_pending_independent_review",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Fadil | PDF 204 | trang in 202\nThông số xe\nThông số động cơ\nKý hiệu sản phẩm | 1.4\nMã nhận dạng động cơ | LV7\nSố lượng xy lanh | 4\nDung tích xy lanh [cm³] | 1399\nCông suất động cơ [kW] theo vòng/phút | 73 kW / 6200\nMomen xoắn [Nm] theo vòng/phút (MT, CVT) | 120 N•m / 4400, 128 N•m / 4400\nChỉ s"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00147",
+          "pdf_page": 58,
+          "printed_page": 56,
+          "rank": 2,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p58",
+          "review_status": "full_assistant_source_pass_pending_independent_review",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Fadil | PDF 58 | trang in 56\nĐèn báo công suất động\ncơ giảm\n[Biểu tượng động cơ và mũi tên xuống] sáng màu vàng.\nSáng khi bật khóa khởi động và\ntắt ngay sau khi động cơ khởi\nđộng.\nCông suất động cơ hạn chế.\nTham khảo ý kiến xưởng sửa chữa.\nĐèn báo đạp chân phanh\n[Biểu tượng bàn chân đạp bàn đạ"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00409",
+          "pdf_page": 153,
+          "printed_page": 151,
+          "rank": 3,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p153",
+          "review_status": "full_assistant_source_pass_pending_independent_review",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Fadil | PDF 153 | trang in 151\nNhiên liệu\nNhiên liệu (dùng cho\nđộng cơ xăng)\nChỉ sử dụng nhiên liệu không\nchì tuân theo tiêu chuẩn DIN\nEN 228.\nCó thể dùng loại nhiên liệu tiêu\nchuẩn tương đương với ethanol\ncó hàm lượng thể tích tối đa 10%.\nSử dụng nhiên liệu có chỉ số\noctan khuyến cáo. Chỉ số "
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00546",
+          "pdf_page": 207,
+          "printed_page": 205,
+          "rank": 4,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p207",
+          "review_status": "full_assistant_source_pass_pending_independent_review",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Fadil | PDF 207 | trang in 205\nDung tích và thông số kỹ thuật\nDầu động cơ | Động cơ 1.4\nBao gồm bộ lọc [l] | 4,0 L\nGiữa mức MIN và mức MAX [l] | 1\nBình nhiên liệu\nXăng, dung tích danh nghĩa [l] | 32\nLực siết tối đa cho đai ốc bánh xe | 140 Nm"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00540",
+          "pdf_page": 202,
+          "printed_page": 200,
+          "rank": 5,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p202",
+          "review_status": "full_assistant_source_pass_pending_independent_review",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Fadil | PDF 202 | trang in 200\nThông số kỹ thuật\nNhận dạng xe — 201\nMã số nhận dạng (VIN) — 201\nMã nhận dạng động cơ — 201\nTấm nhận dạng — 201\nThông số xe — 202\nThông số động cơ — 202\nTốc độ tối đa [km/h] — 203\nTrọng lượng xe — 203\nKích thước xe — 204\nDung tích và thông số kỹ thuật — 205\nÁp su"
+        }
+      ]
+    },
+    {
+      "id": "fadil-pressure",
+      "doc_id": "fadil-2019-caec6dfd",
+      "query": "Áp suất khuyến nghị lốp 165/65 R14 SL 79T",
+      "expected_pdf_pages": [
+        207
+      ],
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00547",
+          "pdf_page": 207,
+          "printed_page": 205,
+          "rank": 1,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p207",
+          "review_status": "full_assistant_source_pass_pending_independent_review",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Fadil | PDF 207 | trang in 205\nÁp suất lốp\nÁp suất khuyến nghị\nKích thước lốp | Kích thước bánh xe | Tải trọng thông thường: lốp trước kPa/PSI | lốp sau kPa/PSI | Tải trọng Eco: lốp trước kPa/PSI | lốp sau kPa/PSI | Tải trọng tối đa: lốp trước kPa/PSI | lốp sau kPa/PSI | Lốp dự phòng kPa/PSI\n1"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00478",
+          "pdf_page": 178,
+          "printed_page": 176,
+          "rank": 2,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p178",
+          "review_status": "full_assistant_source_pass_pending_independent_review",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Fadil | PDF 178 | trang in 176\nÁp suất lốp không đúng sẽ làm\ngiảm an toàn, vận hành xe, tiện\nnghi và mức tiết kiệm nhiên liệu\nvà làm tăng độ mòn lốp.\nÁp suất lốp khác nhau tùy vào\ncác tùy chọn khác nhau. Tuân\ntheo quy trình dưới đây để đạt\nđược đúng giá trị áp suất lốp:\n1. Xác định mã nhận dạn"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00477",
+          "pdf_page": 178,
+          "printed_page": 176,
+          "rank": 3,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p178",
+          "review_status": "full_assistant_source_pass_pending_independent_review",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Fadil | PDF 178 | trang in 176\nÁp suất lốp\nKiểm tra áp suất lốp nguội với\ntần suất tối thiểu 14 ngày và trước\nmỗi chuyến đi dài. Không được\nquên bánh xe dự phòng. Điều\nnày cũng áp dụng cho các xe có\nhệ thống giám sát áp suất lốp.\nTháo vít nắp van.\nÁp suất lốp ➜ T.205.\nNhãn thông tin áp suất lố"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00484",
+          "pdf_page": 180,
+          "printed_page": 178,
+          "rank": 4,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p180",
+          "review_status": "full_assistant_source_pass_pending_independent_review",
+          "warnings": [
+            "Nên lắp lốp mới theo cặp vào phía trước. / ... ưu tiên 2 lốp mới lắp ở cầu sau. — Both source statements retained. Source owner must resolve placement conflict before deriving tyre-replacement advice."
+          ],
+          "excerpt": "Hướng dẫn sử dụng VinFast Fadil | PDF 180 | trang in 178\n[CẢNH BÁO NGUỒN: Nên lắp lốp mới theo cặp vào phía trước. / ... ưu tiên 2 lốp mới lắp ở cầu sau. — Both source statements retained. Source owner must resolve placement conflict before deriving tyre-replacement advice.]\nLốp trước và sau có thể mòn\nkhác nhau tùy th"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00488",
+          "pdf_page": 181,
+          "printed_page": 179,
+          "rank": 5,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p181",
+          "review_status": "full_assistant_source_pass_pending_independent_review",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Fadil | PDF 181 | trang in 179\nChỉ được phép sử dụng xích\nchống trượt cho bánh trước.\nLuôn sử dụng xích mắt lưới nhỏ\nkhông quá 10 mm so với gai lốp\nvà các mặt bên trong (bao gồm\ncả khóa xích).\n[Biểu tượng tam giác cảnh báo] CẢNH BÁO\nHư hỏng có thể dẫn đến nổ lốp.\nChỉ được phép sử dụng xích\nchố"
+        }
+      ]
+    },
+    {
+      "id": "sa-engine",
+      "doc_id": "lux-sa2-0-2019-459e41a8",
+      "query": "VF20SUV Mô men xoắn lớn nhất tốc độ quay",
+      "expected_pdf_pages": [
+        190
+      ],
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00339",
+          "pdf_page": 190,
+          "printed_page": 190,
+          "rank": 1,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p190",
+          "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux SA2.0 | PDF 190 | trang in 190\nThông số kỹ thuật\n| Thông số Kỹ thuật | Đơn vị | LUX SA2.0 |\n|---|---|---|\n| Thông số động cơ | | |\n| Kiểu động cơ | | VF20SUV |\n| Số lượng xy lanh | | 4 |\n| Thể tích làm việc | [cm3] | 1.997 |\n| Công suất lớn nhất / tốc độ quay | [kW]/[vòng/phút] | 170/5.500"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00162",
+          "pdf_page": 91,
+          "printed_page": 91,
+          "rank": 2,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p91",
+          "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux SA2.0 | PDF 91 | trang in 91\nHệ thống kiểm soát ổn định lái\nĐiều chỉnh phong cách lái theo tình\nhuống.\nNgười lái phải có trách nhiệm lái xe đúng\ncách để đảm bảo an toàn cho mình và\nhành khách\nCác nguyên lý vật lý là không thể thay đổi,\nkể cả với tính năng hỗ trợ ESC.\nĐèn LED chỉ báo/cảnh b"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00137",
+          "pdf_page": 78,
+          "printed_page": 78,
+          "rank": 3,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p78",
+          "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux SA2.0 | PDF 78 | trang in 78\nMáy tính tích hợp trên xe\nMức tiêu thụ nhiên liệu trung bình\nMức tiêu thụ nhiên liệu trung bình được tính\ntrong khoảng thời gian động cơ đang hoạt động.\nMức tiêu thụ nhiên liệu trung bình được tính cho\nquãng đường đã đi từ lần thiết lập lại gần nhất.\nTốc độ tru"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00139",
+          "pdf_page": 79,
+          "printed_page": 79,
+          "rank": 4,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p79",
+          "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux SA2.0 | PDF 79 | trang in 79\nMáy tính tích hợp trên xe\nCảnh báo tốc độ\nKhái niệm\nHiển thị giới hạn tốc độ mà khi xe đạt đến tốc độ đó thì hệ thống sẽ phát cảnh báo.\nThông báo sẽ lại hiện ra khi tốc độ của xe đã giảm xuống ít nhất 5km/h so với tốc độ giới hạn cài đặt.\nHiển thị, cài đặt hoặc"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00124",
+          "pdf_page": 70,
+          "printed_page": 70,
+          "rank": 5,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p70",
+          "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux SA2.0 | PDF 70 | trang in 70\nLái xe\nKích hoạt chế độ điều khiển bằng tay\n1. Đẩy cần số sang bên trái ra khỏi vị trí D.\n2. Đẩy cần số về phía trước hoặc kéo về phía sau.\nChế độ điều khiển bằng tay được kích hoạt và\nđổi số.\nCụm đồng hồ hiển thị số được chọn, ví dụ: M1.\nMột khi động cơ đạt tố"
+        }
+      ]
+    },
+    {
+      "id": "sa-capacity",
+      "doc_id": "lux-sa2-0-2019-459e41a8",
+      "query": "Dung tích bình nhiên liệu 85",
+      "expected_pdf_pages": [
+        191
+      ],
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00260",
+          "pdf_page": 145,
+          "printed_page": 145,
+          "rank": 1,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p145",
+          "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux SA2.0 | PDF 145 | trang in 145\nNạp nhiên liệu\nđồng hồ cho đến khi nghe rõ tiếng cách.\n2. Đóng nắp bình nhiên liệu.\nKhông kéo dây giữ\nKhông kéo dây giữ chèn vào nắp nhiên\nliệu, nếu không nắp có thể không đóng\nkín và nhiên liệu có thể bay hơi ra ngoài.\nMở nắp bình nhiên liệu bằng tay\nVí dụ t"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00261",
+          "pdf_page": 145,
+          "printed_page": 145,
+          "rank": 2,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p145",
+          "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux SA2.0 | PDF 145 | trang in 145\nKhi tiếp nhiên liệu cần tuân theo những điều\nsau đây\nKhông đổ đầy tràn bình nhiên liệu\nKhông đổ đầy tràn bình nhiên liệu, nếu\nkhông nhiên liệu có thể tràn ra ngoài, gây\nnguy hiểm cho môi trường và làm hỏng\nxe.\nXử lý nhiên liệu\nTuân thủ các quy định về an toàn"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00259",
+          "pdf_page": 144,
+          "printed_page": 144,
+          "rank": 3,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p144",
+          "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux SA2.0 | PDF 144 | trang in 144\n2. Xoay nắp nhiên liệu ngược chiều kim đồng hồ.\n3. Đặt nắp nhiên liệu vào móc giữ được gắn với\nnắp bình nhiên liệu.\nĐóng\n1. Đậy nắp nhiên liệu và xoay theo chiều kim\n144"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00258",
+          "pdf_page": 144,
+          "printed_page": 144,
+          "rank": 4,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p144",
+          "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux SA2.0 | PDF 144 | trang in 144\nNạp nhiên liệu\nThiết bị trên xe\nTất cả các thiết bị tiêu chuẩn, đặc trưng của từng\nquốc gia và các thiết bị tùy chọn có trong sê-ri xe\nđều được mô tả trong chương này. Do tính chất\ntùy chọn hoặc tùy theo quốc gia mà một số thiết\nbị được mô tả cũng có thể khôn"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00341",
+          "pdf_page": 191,
+          "printed_page": 191,
+          "rank": 5,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p191",
+          "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux SA2.0 | PDF 191 | trang in 191\nThông số kỹ thuật\nDung tích\n| Hạng mục | Đơn vị | Giá trị |\n|---|---|---|\n| Dung tích dầu động cơ bao gồm bộ lọc | [L] | 4,75 |\n| Dung tích thùng nhiên liệu | [L] | 85 ± 2 |\nBánh xe\nLux SA2.0\n[Chú thích reviewer: giữ hai nhóm cột Loại1/Loại2 và cặp Phía trước"
+        }
+      ]
+    },
+    {
+      "id": "sa-maintenance",
+      "doc_id": "lux-sa2-0-2019-459e41a8",
+      "query": "Lịch bảo dưỡng 36 tháng",
+      "expected_pdf_pages": [
+        163,
+        164,
+        165
+      ],
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00008",
+          "pdf_page": 5,
+          "printed_page": 5,
+          "rank": 1,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p5",
+          "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux SA2.0 | PDF 5 | trang in 5\nBảo dưỡng\nThường xuyên bảo dưỡng và kiểm tra định kì xe để\nđảm bảo tính ổn định và an toàn của xe.\nXe không được bảo dưỡng theo lịch bảo dưỡng định\nkỳ của nhà sản xuất có thể gây nên các hư hỏng\nnghiêm trọng. Các hư hỏng đó sẽ không được bảo\nhành theo quy định tr"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00292",
+          "pdf_page": 163,
+          "printed_page": 163,
+          "rank": 2,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p163",
+          "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux SA2.0 | PDF 163 | trang in 163\nBảo dưỡng\nkhí xả, đặc biệt là bộ trung hòa khí xả.\nChương này bao gồm các thông tin về bảo dưỡng và mục lục giúp bạn nhanh chóng tìm kiếm thông tin mong muốn.\nHạng mục bảo dưỡng\n○ Kiểm tra\n● Thay thế\nKilomet hoặc thời gian theo tháng, tùy điều kiện nào đến tr"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00255",
+          "pdf_page": 141,
+          "printed_page": 141,
+          "rank": 3,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p141",
+          "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux SA2.0 | PDF 141 | trang in 141\nNgoài ra, mức tiêu thụ nhiên liệu cũng được xác\nđịnh bởi các yếu tố khác như thói quen lái xe, điều\nkiện đường xá, bảo dưỡng hoặc các yếu tố về môi\ntrường.\nTắt các chức năng không cần dùng\nCác chức năng như sưởi ghế - tính năng này có\nthể không áp dụng cho mộ"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00001",
+          "pdf_page": 1,
+          "printed_page": null,
+          "rank": 4,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p1",
+          "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux SA2.0 | PDF 1\n143\tHOẠT ĐỘNG\n144\tNạp nhiên liệu\n146\tNhiên liệu\n148\tVành và lốp xe\n154\tKhoang động cơ\n157\tDầu động cơ\n160\tDung dịch làm mát\n162\tBảo dưỡng\n166\tThay thế phụ tùng\n177\tHỗ trợ trong trường hợp gặp sự cố\n183\tChăm sóc xe\n189\tTHAM KHẢO\n190\tThông số kỹ thuật\n195\tSỔ TAY NGƯỜI SỬ DỤNG"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00257",
+          "pdf_page": 143,
+          "printed_page": 143,
+          "rank": 5,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p143",
+          "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux SA2.0 | PDF 143 | trang in 143\nHoạt động\nChương này cung cấp cho bạn\nthông tin về về quãng bảo dưỡng,\ncác dung dịch dùng trên xe, vành\nvà lốp xe, các hệ thống hỗ trợ khẩn\ncấp. Đồng thời mô tả thêm các\ntính năng, phụ kiện giúp bạn có\nđược trải nghiệm lái xe an toàn,\nthoải mái và hiệu quả.\n1"
+        }
+      ]
+    },
+    {
+      "id": "a-child-seat",
+      "doc_id": "lux-a2-0-2019-f7c8429f",
+      "query": "Hệ thống ghế trẻ em khuyên dùng cho hàng ghế thứ hai",
+      "expected_pdf_pages": [
+        25
+      ],
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00084",
+          "pdf_page": 25,
+          "printed_page": null,
+          "rank": 1,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p25",
+          "review_status": "partial_sample_review_only",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux A2.0 | PDF 25\nHệ thống ghế trẻ em khuyên dùng cho hàng\t» Nhóm I/II/IIl\nghế thứ hai\tHệ thống ghế trẻ em Britax Römer Duo Plus- quay\nNhóm O+\tmặt về phía trước có đai giữ trên.\nHệ thống ghế trẻ em Bitrax Baby Safe Plus IS OFIX\nBase quay mặt về phía sau có chân đỡ hỗ trợ.\nGhế trẻ em khuyên dùn"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00077",
+          "pdf_page": 23,
+          "printed_page": null,
+          "rank": 2,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p23",
+          "review_status": "partial_sample_review_only",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux A2.0 | PDF 23\nX= Vị trí ghế không phù hợp cho ghế trẻ em ở nhóm cân nặng này.\nU= Phù hợp với dây đai loại “phd thông” dùng cho nhóm cân nặng này.\nL= Phù hợp với hệ thống dây đai bán phổ thông dùng cho nhóm cân nặng này.\nFWD-= được phép dùng cho ghế trẻ em quay mặt về phía trước.\nLắp đặt hệ"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00078",
+          "pdf_page": 24,
+          "printed_page": null,
+          "rank": 3,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p24",
+          "review_status": "partial_sample_review_only",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux A2.0 | PDF 24\nHàng ghế thứ hai- ghế giữa\nKhông thể lắp hệ thống ISOFIX và I-SIZE\nĐược phép lắp ghế trẻ nhỏ cài dây đai trên ghế giữa.\nPhân loại theo cin ndng\tNhém kích thước\tCo ché&\tGhế ngoài phía sau\tGhế giữa phía sau\nCó dây đai:\t\t\t\t\nNhóm 0+ tới 13 kg\t\tGabarit\tU,L\tU,L\nNhóm 1 /II 9 kg tới "
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00076",
+          "pdf_page": 23,
+          "printed_page": null,
+          "rank": 4,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p23",
+          "review_status": "partial_sample_review_only",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux A2.0 | PDF 23\nHệ thống ghế trẻ em Isofix Hệ thống ghế trẻ em i-Size-Kinder\tE D C B BI B2\tISO/R1 ISO/R2 ISO/R3 ISO/F2 ISO/F2X Chân đỡ ISO/B2\tx"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00086",
+          "pdf_page": 25,
+          "printed_page": null,
+          "rank": 5,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p25",
+          "review_status": "partial_sample_review_only",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux A2.0 | PDF 25\none trẻ em Maxi Cosi Milofix (RWD & FWD)\n6 phê duyệt E2 0410 450\none tré em Britax Romer KIDFIX XP\n6 phê duyệt E] 04 301 304\nche trẻ em Britax Romer KIDFIX XP\n6 phê duyệt E1 04 301 304\nKhóa hệ thống ghế dành cho trẻ\n1. Kéo dây đai an toàn ra hết cổ.\n2. Dùng dây đai an toàn cố"
+        }
+      ]
+    },
+    {
+      "id": "a-engine",
+      "doc_id": "lux-a2-0-2019-f7c8429f",
+      "query": "VF20SED Công suất lớn nhất tốc độ quay",
+      "expected_pdf_pages": [
+        94
+      ],
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00330",
+          "pdf_page": 94,
+          "printed_page": null,
+          "rank": 1,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p94",
+          "review_status": "partial_sample_review_only",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux A2.0 | PDF 94\nThông số Kỹ thuật\tĐơn vị\tLux A2.0\nKiểu động cơ\t\tVF20SED\nSố lượng xy lanh\t\t4\nThể tích làm việc\t[cm3]\t1.997\nCông suất lớn nhất / tốc độ quay\t\t\t[kW]/vòng/phút]\t\t130/4.500\nMô men xoắn lớn nhất / tốc độ quay\t[Nm]/Ivòng/phút]\t300/1.500\nLoại nhiên liệu Xăng không chì có chỉ số octan"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00189",
+          "pdf_page": 53,
+          "printed_page": null,
+          "rank": 2,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p53",
+          "review_status": "partial_sample_review_only",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux A2.0 | PDF 53\nĐiều hòa không khí - chức năng “Điều hòa\ntối đa” (MAX A/C)\nMAX\nA/C\nKhái niệm MAX A/C - Tối đa công suất điều hòa\nTrong hai chế độ “Tự động” và “Thủ công”, khách\nhàng có thể chọn vận hành làm mát tối đa bằng\ncách điều chỉnh giá trị nhiệt độ trong xe về mức\nnhỏ nhất.\nNút “Điều "
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00165",
+          "pdf_page": 47,
+          "printed_page": null,
+          "rank": 3,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p47",
+          "review_status": "partial_sample_review_only",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux A2.0 | PDF 47\nỞ chế độ hoạt động, nhấn lâu để giảm tốc độ liên\ntục.\nII\tGat công tắc lên\nNếu hệ thống kiểm soát hành trình ở chế độ chờ\nvà đã có tốc độ được lưu trữ, nhấn nhẹ RES để xe\ntăng tốc hoặc giảm tốc đến tốc độ đã được lưu trữ.\nỞ chế độ hoạt động, nhấn nhẹ để tăng tốc độ thực\ntế lên"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00342",
+          "pdf_page": 98,
+          "printed_page": null,
+          "rank": 4,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p98",
+          "review_status": "partial_sample_review_only",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux A2.0 | PDF 98\n63 Hz\t400 Hz 1000 Hz 2500 Hz 6300 Hz\nFlat\tPop\tRock\tJazz\tClassic Vocal Custom\nCó thé sử dụng cài đặt tùy chỉnh bằng cách điều\nchỉnh riêng từng âm, hoặc có thể sử dụng cấu\nhình cài đặt sẵn như Pop, Rock, Jazz, v.v.\nChạm biểu tượng quay lại để trở lại cài đặt, hoặc\nđóng cài đặt "
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00120",
+          "pdf_page": 34,
+          "printed_page": null,
+          "rank": 5,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p34",
+          "review_status": "partial_sample_review_only",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux A2.0 | PDF 34\n↑\nR\tM D\n_N P‡\t↓\nM D\n+\t+\nChuyển sang chế độ điều khiển bằng tay\nĐể sang số thấp: đầy cần số về phía trước.\n» Để sang số cao: kéo cần số về phía sau.\nChỉ có thể sang số khi động cơ và xe ở tốc độ phù\nhợp, ví dụ: không thể sang số thấp khi tốc độ vòng\nquay động cơ quá lớn.\nCụm đ"
+        }
+      ]
+    },
+    {
+      "id": "a-dimensions",
+      "doc_id": "lux-a2-0-2019-f7c8429f",
+      "query": "Kích thước xe dài rộng cao chiều dài cơ sở",
+      "expected_pdf_pages": [
+        94
+      ],
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00330",
+          "pdf_page": 94,
+          "printed_page": null,
+          "rank": 1,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p94",
+          "review_status": "partial_sample_review_only",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux A2.0 | PDF 94\nThông số Kỹ thuật\tĐơn vị\tLux A2.0\nKiểu động cơ\t\tVF20SED\nSố lượng xy lanh\t\t4\nThể tích làm việc\t[cm3]\t1.997\nCông suất lớn nhất / tốc độ quay\t\t\t[kW]/vòng/phút]\t\t130/4.500\nMô men xoắn lớn nhất / tốc độ quay\t[Nm]/Ivòng/phút]\t300/1.500\nLoại nhiên liệu Xăng không chì có chỉ số octan"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00254",
+          "pdf_page": 72,
+          "printed_page": null,
+          "rank": 2,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p72",
+          "review_status": "partial_sample_review_only",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux A2.0 | PDF 72\nhoặc khi xe đã dừng được ít nhất 2 giờ.\tÁp suất lốp\nBảng áp suất lốp xe\t6 6\nĐể lái xe được thoải mái nhất hãy lưu ý các giá trị\náp suất trong bảng áp suất lốp, và điều chỉnh khi\t245/45 R18 100V M&S XL\t2,5 250 2,7 270\t2,5 250 3,1 310\tmax\tpba pba\t\t= 230 3,1 310\ncan thiét\n245/45"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00085",
+          "pdf_page": 25,
+          "printed_page": null,
+          "rank": 3,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p25",
+          "review_status": "partial_sample_review_only",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux A2.0 | PDF 25\nNhóm 1/ II\nNhu kg\nKích thước: Bĩ\nNhóm II\n15 kg tới Em\nKích thước:\nNhóm III\n>2 ko tới 36 kg\nKích thước:\nBao dam an toan ché ngéi cho tré\nCó thể khóa các dây dai an toàn ghế sau lai để ghế\nkhỏi bị kéo ra khi lắp hệ thống ghế an toàn dành\ncho trẻ nhỏ."
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00253",
+          "pdf_page": 72,
+          "printed_page": null,
+          "rank": 4,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p72",
+          "review_status": "partial_sample_review_only",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux A2.0 | PDF 72\nCác chỉ số áp suất\nBảng áp suất lốp >T.145, bao gồm tất cả các chỉ\nsố áp suất cho các kích thước lốp ở nhiệt độ môi\ntrường. Các chỉ số này áp dụng cho các kích thước\nlốp tiêu chuẩn và các nhãn hiệu lốp khuyên dùng.\nBạn có thể tham khảo thông tin này tại nhà phân\nphối xe.\nLưu "
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00241",
+          "pdf_page": 68,
+          "printed_page": null,
+          "rank": 5,
+          "source_pdf": "data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf",
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p68",
+          "review_status": "partial_sample_review_only",
+          "warnings": [],
+          "excerpt": "Hướng dẫn sử dụng VinFast Lux A2.0 | PDF 68\nsau khi sử dụng.\nCác bộ phận đính kèm trên xe làm giảm khí động\nhọc và làm tăng mức tiêu thụ nhiên liệu.\nDóng cùa sô\nLái xe khi cửa sổ đang mở làm tăng sức cản không\nkhí và do đó làm giảm hiệu suất của xe.\nLop\nThông tin chung\nLốp xe có thể ảnh hưởng đến mức tiêu thụ nhiên\nliệ"
+        }
+      ]
+    }
+  ]
+}

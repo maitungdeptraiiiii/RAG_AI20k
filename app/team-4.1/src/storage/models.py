@@ -156,3 +156,13 @@ icons = Table(
     Column("occurrences", JSONB, nullable=False),
     Column("callout_refs", JSONB, nullable=False),
 )
+
+# Parser/content revision is per document and global chunk configuration.
+# API/index selection remains based on the ordinary chunk configuration.
+document_processing = Table(
+    "document_processing",
+    metadata,
+    Column("doc_id", Text, ForeignKey("documents.doc_id", ondelete="CASCADE"), primary_key=True),
+    Column("chunk_config_hash", CHAR(8), primary_key=True),
+    Column("revision", Text, nullable=False),
+)

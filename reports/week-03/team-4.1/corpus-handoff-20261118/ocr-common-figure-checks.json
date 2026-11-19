@@ -1,0 +1,38 @@
+{
+  "documents": [
+    {
+      "doc_id": "fadil-2019-caec6dfd",
+      "figures": 237,
+      "chunks": 903
+    },
+    {
+      "doc_id": "lux-sa2-0-2019-459e41a8",
+      "figures": 191,
+      "chunks": 539
+    },
+    {
+      "doc_id": "lux-a2-0-2019-f7c8429f",
+      "figures": 187,
+      "chunks": 548
+    }
+  ],
+  "pngs": 615,
+  "reference_png_sha_matches": 615,
+  "native_assets_unchanged": 3652,
+  "chunk_config_hash": "6d665ec8",
+  "no_provider": true,
+  "database": "fake_store_no_production_write",
+  "crop_plan_sha256": "d0a1c445a6c1be6569a3a29bc70a893744983244dac53183cf834aea455d8524",
+  "unit_tests_passed": 734,
+  "postgres_integration": {
+    "tests_passed": 1,
+    "figure_rows": 615,
+    "repeat_ingest": "duplicate",
+    "index_and_chat": "passed",
+    "schema": "disposable_ingestion_test_schema_removed"
+  },
+  "retired_bitmap_spike_removed": true,
+  "frontend_build": "passed",
+  "retired_trial_servers_removed": true,
+  "crop_plan_format": "643 lines; JSON values unchanged"
+}

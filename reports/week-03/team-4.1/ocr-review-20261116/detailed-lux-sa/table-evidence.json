@@ -1,0 +1,137 @@
+[
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+    "pdf_page": 149,
+    "label": "RWD",
+    "bbox_pdf_points": [
+      265,
+      47,
+      480,
+      138
+    ],
+    "crop_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-tables/pdf-149-rwd.png",
+    "crop_sha256": "9fc6d61791e3fa3a1f6ed78c691ebc91460d6d2b66963f80d37363152c6cd814",
+    "rows": 4,
+    "columns": 7,
+    "pressure_units": [
+      "bar",
+      "kPa"
+    ],
+    "representation": "Giữ vị trí các ô mũi tên trong hình; nhãn trong ngoặc vuông do reviewer thêm. Không tự gán tên trục hoặc ghép cặp cấu hình ngoài hình nguồn."
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+    "pdf_page": 149,
+    "label": "AWD",
+    "bbox_pdf_points": [
+      40,
+      220,
+      255,
+      313
+    ],
+    "crop_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-tables/pdf-149-awd.png",
+    "crop_sha256": "b906ef583cfd2537813937216220df17f43b253557a49b3804888ea0680786a6",
+    "rows": 4,
+    "columns": 7,
+    "pressure_units": [
+      "bar",
+      "kPa"
+    ],
+    "representation": "Giữ vị trí các ô mũi tên trong hình; nhãn trong ngoặc vuông do reviewer thêm. Không tự gán tên trục hoặc ghép cặp cấu hình ngoài hình nguồn."
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+    "pdf_page": 163,
+    "label": "maintenance-163",
+    "bbox_pdf_points": [
+      40,
+      80,
+      480,
+      337
+    ],
+    "crop_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-tables/pdf-163-service.png",
+    "crop_sha256": "d3dcd1107c891fe35424483829893ebbfcd03298a33ff2fe0846f3e72c9e9eaa",
+    "columns": 4,
+    "representation": "○Kiểm tra/●Thay thế; nhãn cột km/tháng lấy từ đầu bảng163; giữ ôgộp như nguồn."
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+    "pdf_page": 164,
+    "label": "maintenance-164",
+    "bbox_pdf_points": [
+      34,
+      36,
+      475,
+      326
+    ],
+    "crop_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-tables/pdf-164-service.png",
+    "crop_sha256": "8bcd0be97c768fb3d21639d05fd50a212f14debdad2f1a21b184d01693c4f60a",
+    "columns": 4,
+    "representation": "○Kiểm tra/●Thay thế; nhãn cột km/tháng lấy từ đầu bảng163; giữ ôgộp như nguồn."
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+    "pdf_page": 165,
+    "label": "maintenance-165",
+    "bbox_pdf_points": [
+      40,
+      36,
+      480,
+      119
+    ],
+    "crop_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-tables/pdf-165-service.png",
+    "crop_sha256": "efd844cb0de17c1b5b85ceb82a095b7e14ee5c3e8409e9a186f554f118d0ea2d",
+    "columns": 4,
+    "representation": "○Kiểm tra/●Thay thế; nhãn cột km/tháng lấy từ đầu bảng163; giữ ôgộp như nguồn."
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+    "pdf_page": 190,
+    "label": "specs-190",
+    "bbox_pdf_points": [
+      35,
+      35,
+      475,
+      334
+    ],
+    "crop_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-tables/pdf-190-specs.png",
+    "crop_sha256": "cd647f1f37cdb23d25c13fb26d5fb9ae406e66c3003b6bec9b448ea78032798c",
+    "representation": "Chép đúng từng bảng/cột và đơn vị; chưa xác minh đời/phiên bản ngoài nhãn nguồn."
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+    "pdf_page": 191,
+    "label": "specs-191",
+    "bbox_pdf_points": [
+      40,
+      32,
+      480,
+      337
+    ],
+    "crop_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-tables/pdf-191-specs.png",
+    "crop_sha256": "17cf1bf48fc20352ae2f9520b60a35fffa82008c3f319da7e676e409ea42af50",
+    "representation": "Chép đúng từng bảng/cột và đơn vị; chưa xác minh đời/phiên bản ngoài nhãn nguồn."
+  },
+  {
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+    "pdf_page": 192,
+    "label": "specs-192",
+    "bbox_pdf_points": [
+      35,
+      26,
+      475,
+      124
+    ],
+    "crop_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-tables/pdf-192-specs.png",
+    "crop_sha256": "dacafd1fa6b43fdee67f6879086dcedbf4e62c53443cfa287c24aa590d8743ee",
+    "representation": "Chép đúng từng bảng/cột và đơn vị; chưa xác minh đời/phiên bản ngoài nhãn nguồn."
+  }
+]

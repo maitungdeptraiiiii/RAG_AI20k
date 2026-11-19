@@ -68,7 +68,10 @@ def test_four_groups_ingest_existing_files_without_collection_side_effects(
     monkeypatch.setattr(ingest, "make_engine", lambda uri: engine)
     monkeypatch.setattr(ingest, "make_session_factory", lambda engine: object())
     monkeypatch.setattr(ingest, "PostgresDocumentStore", lambda factory: store)
-    assert ingest.main(["--manifest", str(catalog), "--data-dir", str(tmp_path)]) == 0
+    assert (
+        ingest.main(["--manifest", str(catalog), "--data-dir", str(tmp_path), "--skip-figures"])
+        == 0
+    )
     assert written["document"] == document
     assert written["chunks"]
     assert (tmp_path / "processed/chunks.jsonl").is_file()

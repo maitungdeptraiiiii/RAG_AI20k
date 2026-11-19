@@ -11,7 +11,7 @@ from src.domain.documents import Chunk, Document, DocumentWriteResult
 from src.domain.errors import DocumentConflictError, MetadataConflictError
 from src.domain.figures import Figure, FigureDescription, Icon
 from src.storage.models import chunks as chunks_table
-from src.storage.models import documents
+from src.storage.models import document_processing, documents
 from src.storage.models import figures as figures_table
 from src.storage.models import icons as icons_table
 
@@ -38,6 +38,7 @@ class PostgresDocumentStore:
         figures: Sequence[Figure] = (),
         icons: Sequence[Icon] = (),
         update_metadata: bool = False,
+        processing_revision: str | None = None,
     ) -> DocumentWriteResult:
         self._validate_chunks(document, chunks)
         try:
@@ -96,14 +97,47 @@ class PostgresDocumentStore:
                 existing_chunks = self._read_chunks(
                     session, stored.doc_id, chunks[0].chunk_config_hash
                 )
-                if existing_chunks:
-                    # Same processing version/config must have the same output.
-                    if existing_chunks != chunks:
-                        raise DocumentConflictError(
-                            "Chunk output changed for an existing config; bump processing version"
+                if processing_revision is not None:
+                    previous_revision = session.execute(
+                        select(document_processing.c.revision).where(
+                            document_processing.c.doc_id == stored.doc_id,
+                            document_processing.c.chunk_config_hash == chunks[0].chunk_config_hash,
                         )
+                    ).scalar_one_or_none()
                 else:
+                    previous_revision = None
+                if existing_chunks and existing_chunks != chunks:
+                    if processing_revision is None or previous_revision == processing_revision:
+                        raise DocumentConflictError(
+                            "Chunk output changed for an existing config/revision; "
+                            "bump processing version"
+                        )
+                    # The source lock above serializes replacement. Cascading deletes
+                    # invalidate only embeddings of this document/config, atomically.
+                    session.execute(
+                        delete(chunks_table).where(
+                            chunks_table.c.doc_id == stored.doc_id,
+                            chunks_table.c.chunk_config_hash == chunks[0].chunk_config_hash,
+                        )
+                    )
+                    existing_chunks = []
+                if not existing_chunks:
                     session.execute(insert(chunks_table), [chunk.model_dump() for chunk in chunks])
+                if processing_revision is not None:
+                    statement = insert(document_processing).values(
+                        doc_id=stored.doc_id,
+                        chunk_config_hash=chunks[0].chunk_config_hash,
+                        revision=processing_revision,
+                    )
+                    session.execute(
+                        statement.on_conflict_do_update(
+                            index_elements=[
+                                document_processing.c.doc_id,
+                                document_processing.c.chunk_config_hash,
+                            ],
+                            set_={"revision": statement.excluded.revision},
+                        )
+                    )
                 if figures:
                     self._upsert_figures(session, figures)
                 if icons:

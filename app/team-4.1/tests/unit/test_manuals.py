@@ -407,6 +407,37 @@ def test_api_rejects_redirect_before_accepting_content(monkeypatch):
         api.request_json(api.menu_url("Synthetic EV", 2026), api.RateLimiter(0))
 
 
+@pytest.mark.parametrize("failed_reads", [1, 3])
+def test_api_retries_incomplete_http_body_without_accepting_partial_json(monkeypatch, failed_reads):
+    from http.client import IncompleteRead
+
+    monkeypatch.setattr(api.time, "sleep", lambda _: None)
+    uri = api.menu_url("Synthetic EV", 2026)
+    calls = []
+
+    class Response(io.BytesIO):
+        def geturl(self):
+            return uri
+
+        def read(self, *args):
+            if len(calls) <= failed_reads:
+                raise IncompleteRead(b'{"success": true', 10)
+            return super().read(*args)
+
+    def respond(*args, **kwargs):
+        calls.append(1)
+        return Response(b'{"success": true, "data": {}}')
+
+    monkeypatch.setattr(api, "urlopen", respond)
+    if failed_reads == 1:
+        assert api.request_json(uri, api.RateLimiter(0)) == {"success": True, "data": {}}
+        assert len(calls) == 2
+    else:
+        with pytest.raises(ValueError, match="after 3 attempts"):
+            api.request_json(uri, api.RateLimiter(0))
+        assert len(calls) == 3
+
+
 def test_discover_error_keeps_published_documents_and_previous_survey(collector, monkeypatch):
     assert main(["manuals", "collect"]) == 0
     documents = (collector.root / "manifest/manuals.yaml").read_bytes()

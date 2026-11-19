@@ -1,0 +1,22 @@
+{
+  "database": "isolated Docker PostgreSQL; localhost:55439",
+  "container": "team41-ocr-trial",
+  "schema": "ocr_trial_handoff_v1",
+  "snapshot_id": "ocr-trial-414b9de1b321",
+  "counts": {
+    "documents": 3,
+    "chunks": 1302,
+    "ocr_trial_evidence": 1302,
+    "ocr_trial_state": 1
+  },
+  "public_documents_table_absent": true,
+  "serving_database_changed": false,
+  "tests": {
+    "unit_ocr_handoff_review_contract": "37 passed",
+    "postgres_api_integration": "4 passed"
+  },
+  "idempotent_reimport": "verified: duplicate for every document",
+  "api_base_url": "http://127.0.0.1:18089",
+  "retrieval": "BM25 from PostgreSQL readback; no embeddings or generation",
+  "production_ready": false
+}

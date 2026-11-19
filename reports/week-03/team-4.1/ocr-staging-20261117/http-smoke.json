@@ -1,0 +1,382 @@
+{
+  "snapshot_id": "ocr-trial-414b9de1b321",
+  "base_url": "http://127.0.0.1:18089",
+  "source": "PostgreSQL trial schema via HTTP API",
+  "case_count": 9,
+  "expected_page_hits": 9,
+  "chunk_content_matches_pinned_bundle": true,
+  "provenance_matches_pinned_bundle": true,
+  "is_quality_eval": false,
+  "filter": "explicit doc_id; does not test router",
+  "results": [
+    {
+      "id": "fadil-key-battery",
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00022",
+          "pdf_page": 12,
+          "printed_page": 10,
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p12"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00018",
+          "pdf_page": 10,
+          "printed_page": 8,
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p10"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00368",
+          "pdf_page": 139,
+          "printed_page": 137,
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p139"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00016",
+          "pdf_page": 10,
+          "printed_page": 8,
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p10"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00370",
+          "pdf_page": 140,
+          "printed_page": 138,
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p140"
+        }
+      ]
+    },
+    {
+      "id": "fadil-engine",
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00543",
+          "pdf_page": 204,
+          "printed_page": 202,
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p204"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00147",
+          "pdf_page": 58,
+          "printed_page": 56,
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p58"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00409",
+          "pdf_page": 153,
+          "printed_page": 151,
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p153"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00546",
+          "pdf_page": 207,
+          "printed_page": 205,
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p207"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00540",
+          "pdf_page": 202,
+          "printed_page": 200,
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p202"
+        }
+      ]
+    },
+    {
+      "id": "fadil-pressure",
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00547",
+          "pdf_page": 207,
+          "printed_page": 205,
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p207"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00478",
+          "pdf_page": 178,
+          "printed_page": 176,
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p178"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00477",
+          "pdf_page": 178,
+          "printed_page": 176,
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p178"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00484",
+          "pdf_page": 180,
+          "printed_page": 178,
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p180"
+        },
+        {
+          "chunk_id": "fadil-2019-caec6dfd#a84feaa7#00488",
+          "pdf_page": 181,
+          "printed_page": 179,
+          "source_uri": "https://om.vinfastauto.com/vfom/c4/4ca4/ca423/210305_HDSDFADIL(182x130).pdf?c=6ae0867b08bb3",
+          "evidence_unit": "fadil-2019-caec6dfd@p181"
+        }
+      ]
+    },
+    {
+      "id": "sa-engine",
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00339",
+          "pdf_page": 190,
+          "printed_page": 190,
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p190"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00162",
+          "pdf_page": 91,
+          "printed_page": 91,
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p91"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00137",
+          "pdf_page": 78,
+          "printed_page": 78,
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p78"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00139",
+          "pdf_page": 79,
+          "printed_page": 79,
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p79"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00124",
+          "pdf_page": 70,
+          "printed_page": 70,
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p70"
+        }
+      ]
+    },
+    {
+      "id": "sa-capacity",
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00260",
+          "pdf_page": 145,
+          "printed_page": 145,
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p145"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00261",
+          "pdf_page": 145,
+          "printed_page": 145,
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p145"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00259",
+          "pdf_page": 144,
+          "printed_page": 144,
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p144"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00258",
+          "pdf_page": 144,
+          "printed_page": 144,
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p144"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00341",
+          "pdf_page": 191,
+          "printed_page": 191,
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p191"
+        }
+      ]
+    },
+    {
+      "id": "sa-maintenance",
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00008",
+          "pdf_page": 5,
+          "printed_page": 5,
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p5"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00292",
+          "pdf_page": 163,
+          "printed_page": 163,
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p163"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00255",
+          "pdf_page": 141,
+          "printed_page": 141,
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p141"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00001",
+          "pdf_page": 1,
+          "printed_page": null,
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p1"
+        },
+        {
+          "chunk_id": "lux-sa2-0-2019-459e41a8#a84feaa7#00257",
+          "pdf_page": 143,
+          "printed_page": 143,
+          "source_uri": "https://om.vinfastauto.com/vfom/d7/714d/14d2c/260603_HDSD_LuxSA2.0.pdf?c=6ae0869945416",
+          "evidence_unit": "lux-sa2-0-2019-459e41a8@p143"
+        }
+      ]
+    },
+    {
+      "id": "a-child-seat",
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00084",
+          "pdf_page": 25,
+          "printed_page": null,
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p25"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00077",
+          "pdf_page": 23,
+          "printed_page": null,
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p23"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00078",
+          "pdf_page": 24,
+          "printed_page": null,
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p24"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00076",
+          "pdf_page": 23,
+          "printed_page": null,
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p23"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00086",
+          "pdf_page": 25,
+          "printed_page": null,
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p25"
+        }
+      ]
+    },
+    {
+      "id": "a-engine",
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00330",
+          "pdf_page": 94,
+          "printed_page": null,
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p94"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00189",
+          "pdf_page": 53,
+          "printed_page": null,
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p53"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00165",
+          "pdf_page": 47,
+          "printed_page": null,
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p47"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00342",
+          "pdf_page": 98,
+          "printed_page": null,
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p98"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00120",
+          "pdf_page": 34,
+          "printed_page": null,
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p34"
+        }
+      ]
+    },
+    {
+      "id": "a-dimensions",
+      "hit": true,
+      "hits": [
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00330",
+          "pdf_page": 94,
+          "printed_page": null,
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p94"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00254",
+          "pdf_page": 72,
+          "printed_page": null,
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p72"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00085",
+          "pdf_page": 25,
+          "printed_page": null,
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p25"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00253",
+          "pdf_page": 72,
+          "printed_page": null,
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p72"
+        },
+        {
+          "chunk_id": "lux-a2-0-2019-f7c8429f#a84feaa7#00241",
+          "pdf_page": 68,
+          "printed_page": null,
+          "source_uri": "https://om.vinfastauto.com/vfom/10/09f9/9f912/260603_HDSD_LuxA2.0.pdf?c=6ae08696db831",
+          "evidence_unit": "lux-a2-0-2019-f7c8429f@p68"
+        }
+      ]
+    }
+  ]
+}

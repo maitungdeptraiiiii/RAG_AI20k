@@ -36,6 +36,8 @@ class Settings(BaseSettings):
 
     data_dir: Path = Path("../../data/team-4.1")
     config_path: Path = Path("configs/base.yaml")
+    # Use pinned reviewed PDF text through the common ingestion/index/export workflow.
+    reviewed_ocr: bool = False
     # Ghim snapshot API phục vụ theo chunk config có sẵn trong DB (vd. 2b6fa32c); trống: tính từ
     # config. Ingest qua API vẫn ghi theo config, nên tài liệu mới không hiện khi đang ghim.
     chunk_config_hash: str | None = None

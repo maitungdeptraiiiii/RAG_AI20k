@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "corpus_snapshot_id": "corpus-trial-36e7f694708a",
+  "retrieval_snapshot_id": "snap-20261110-48fa6e6d",
+  "documents": 39,
+  "chunks": 16128,
+  "production_ready": false,
+  "facts_eligible": false,
+  "artifacts_sha256": {
+    "bundle/manifest.json": "52869302da1fdbcd679a5114f18812a2c873f72b69b45f6ac84bc217e9078bc1",
+    "bundle/documents.jsonl": "5d18e40e1148d1dd35f3891dee6b214afb73ac9952c855a3d5dc31dc3fe089dc",
+    "bundle/pages.jsonl": "76d32c2b5828334ca8e1815d2d609a9b96f42c3ee5261bda2e595997d86fe806",
+    "bundle/chunks.jsonl": "5a8d32cd58caf847e9628408a7dc1c1a829efec433b2e7ec175e3de308280048",
+    "bundle/provenance.jsonl": "35aacde4cd894c4c9b8cb8a29820b5b124a01a027b3b1569314cd37e482d4422",
+    "retrieval/snapshot.json": "238fd6821548c03127cb8f489808780c83aceda0a04d3a2e9d9cc8fedd5cca8f",
+    "retrieval/chunks.jsonl": "cf9e1fd0b1b3a13e8ecd0ced6ae04c85beb1030d1126e3962098d0dba9f1e700"
+  },
+  "archive_sha256": "880233d1f2dd3089f1aad4a53e27c9c2fa2070b73a31cbb798ab236fec154615",
+  "archive_bytes": 7372736,
+  "archive_readback_verified": true,
+  "deterministic_second_archive": true,
+  "clean_directory_restore_verified": true,
+  "original_ocr_not_required_to_import_archive": true
+}

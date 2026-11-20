@@ -1,0 +1,1615 @@
+{
+  "schema_version": 1,
+  "purpose": "isolated_corpus_retrieval_trial",
+  "production_ready": false,
+  "num_documents": 39,
+  "num_chunks": 16128,
+  "num_pages": 1813,
+  "num_pdf_pages": 1066,
+  "num_section_units": 747,
+  "chunk_config_hash": "69ca658c",
+  "chunking": {
+    "chunker": "ocr_review_structured",
+    "version": 2,
+    "processing_version": "ocr-handoff-nfc-page-table-context-v3",
+    "boundary": "page_and_block",
+    "chunk_size": 1200,
+    "chunk_overlap": 0,
+    "handoff_code_sha256": "927dd4689e8075a6bc5eb0cd6db10f17fd9e49e7c836309f96a69cfd509c72f4",
+    "review_identity": "11c1028da96d162c71645d96b0ac206eec513abc37a0288dbbcc11999368ba92"
+  },
+  "artifacts_sha256": {
+    "documents.jsonl": "5d18e40e1148d1dd35f3891dee6b214afb73ac9952c855a3d5dc31dc3fe089dc",
+    "chunks.jsonl": "5a8d32cd58caf847e9628408a7dc1c1a829efec433b2e7ec175e3de308280048",
+    "pages.jsonl": "76d32c2b5828334ca8e1815d2d609a9b96f42c3ee5261bda2e595997d86fe806",
+    "provenance.jsonl": "35aacde4cd894c4c9b8cb8a29820b5b124a01a027b3b1569314cd37e482d4422"
+  },
+  "input_identity": {
+    "ocr_manifest_sha256": "f7e1b4563031e2b5d2d4dc61138d2e1b27b4bf5ce41d940d0068fa9c103913d0",
+    "native": [
+      {
+        "document": {
+          "doc_id": "vinfast-ec-van-2026-manual-vi",
+          "title": "Hướng dẫn sử dụng xe VinFast VF EC VAN",
+          "source_uri": "https://om.vinfastauto.com/vi_vn/detail?car=EC%20VAN&year=2026",
+          "format": "html",
+          "doc_type": "manual",
+          "brand": "VinFast",
+          "model": "VF EC VAN",
+          "model_year": 2026,
+          "vehicle_group": "VAN",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "e9e5c467e05c3f82af2e9a84cd973db383c8e8c1f51651644f88d2736c4f8358",
+          "retrieved_at": "2026-11-06T17:11:42+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/processed/manuals/html/vinfast-ec-van-2026-manual-vi.html",
+        "manifest_sha256": "ca5649b63e962d841b39a1f6d3fdf58ca974ffac44913049262906fba40dde74"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-herio-green-2026-manual-vi",
+          "title": "Hướng dẫn sử dụng xe VinFast Herio Green",
+          "source_uri": "https://om.vinfastauto.com/vi_vn/detail?car=Herio%20Green&year=2026",
+          "format": "html",
+          "doc_type": "manual",
+          "brand": "VinFast",
+          "model": "Herio Green",
+          "model_year": 2026,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "0c930b375c46da627b077416b9e87f0e653572b9c08f4cf3bc50c1933a4c4953",
+          "retrieved_at": "2026-11-06T17:04:06+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/processed/manuals/html/vinfast-herio-green-2026-manual-vi.html",
+        "manifest_sha256": "f5c2ac7f942b3e0b7af99d3b62edbdae9fdea1458836f1aae0f40bcbb4ee7ecc"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-lac-hong-900lx-2026-manual-vi",
+          "title": "Hướng dẫn sử dụng xe VinFast Lạc Hồng 900 LX",
+          "source_uri": "https://om.vinfastauto.com/vi_vn/detail?car=LacHong900LX&year=2026",
+          "format": "html",
+          "doc_type": "manual",
+          "brand": "VinFast",
+          "model": "Lạc Hồng 900 LX",
+          "model_year": 2026,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "c80f5b875c2c0c7a6446bf045cb26a1f070726b61ef6e84ee3daa11ea1674d2c",
+          "retrieved_at": "2026-11-10T10:03:38+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/processed/manuals/html/vinfast-lac-hong-900lx-2026-manual-vi.html",
+        "manifest_sha256": "c413971e5c5a5d16bc9941b8d222a7b7bbdeb6bfa9df05032d004cf95608b77e"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-limo-green-2026-manual-vi",
+          "title": "Hướng dẫn sử dụng xe VinFast Limo Green",
+          "source_uri": "https://om.vinfastauto.com/vi_vn/detail?car=Limo%20Green&year=2026",
+          "format": "html",
+          "doc_type": "manual",
+          "brand": "VinFast",
+          "model": "Limo Green",
+          "model_year": 2026,
+          "vehicle_group": "MPV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "a25a88d68181f5ff80590ee77765424ba85cacb744cc78b9dd8c595e6b0d671c",
+          "retrieved_at": "2026-11-09T09:26:48+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/processed/manuals/html/vinfast-limo-green-2026-manual-vi.html",
+        "manifest_sha256": "9dad0192fbbe8d2ddaa05cf2e7eb53b7127bf9add2acc430462a427f3df89698"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-minio-green-2026-manual-vi",
+          "title": "Hướng dẫn sử dụng xe VinFast Minio Green",
+          "source_uri": "https://om.vinfastauto.com/vi_vn/detail?car=Minio%20Green&year=2026",
+          "format": "html",
+          "doc_type": "manual",
+          "brand": "VinFast",
+          "model": "Minio Green",
+          "model_year": 2026,
+          "vehicle_group": "MINICAR",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "b3b44dc452447596605af3d75e279f930b71b9fe33017ff61c3c19e07a7999cb",
+          "retrieved_at": "2026-11-06T17:02:40+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/processed/manuals/html/vinfast-minio-green-2026-manual-vi.html",
+        "manifest_sha256": "30ec29c1f76b04867decff820e2e58edd595b3e5809de76e700f9842a1885064"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-nerio-green-2026-manual-vi",
+          "title": "Hướng dẫn sử dụng xe VinFast Nerio Green",
+          "source_uri": "https://om.vinfastauto.com/vi_vn/detail?car=Nerio%20Green&year=2026",
+          "format": "html",
+          "doc_type": "manual",
+          "brand": "VinFast",
+          "model": "Nerio Green",
+          "model_year": 2026,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "480e41806d9113be8368723564d90d479c71dc96dccf7cdfc699d56a783ce2f5",
+          "retrieved_at": "2026-11-06T17:05:28+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/processed/manuals/html/vinfast-nerio-green-2026-manual-vi.html",
+        "manifest_sha256": "8b7e7913787c58c2326bf706cbad501982fbfb6b92b24aaaa7c410a12a2f8ffb"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-president-2020-manual-vi",
+          "title": "Hướng dẫn sử dụng xe VinFast President V8",
+          "source_uri": "https://om.vinfastauto.com/vfom/a8/87ff/7ff67/HDSDV8_PresidentINMARKET.pdf?c=6ae0867d37e57",
+          "format": "pdf",
+          "doc_type": "manual",
+          "brand": "VinFast",
+          "model": "President V8",
+          "model_year": 2020,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "6534868da8f6d3cdee83d524a77239ff0f8392dc21be677188099c01f532586f",
+          "retrieved_at": "2026-11-10T10:22:56+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/manuals/pdf/vinfast-president-2020-manual-vi.pdf",
+        "manifest_sha256": "f175116916a59d31f9a3b63dcce6a1d1a8db5be60372dd6de056845efaec91e1"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-vf-e34-2024-manual-vi",
+          "title": "Hướng dẫn sử dụng xe VinFast VF e34",
+          "source_uri": "https://om.vinfastauto.com/vi_vn/detail?car=VF%20e34&year=2024",
+          "format": "html",
+          "doc_type": "manual",
+          "brand": "VinFast",
+          "model": "VF e34",
+          "model_year": 2024,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "fd9a3eea42f812bb1499f371e904090fc56ac7620f61ca9ef15cd68204eb19e0",
+          "retrieved_at": "2026-11-06T17:07:07+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf-e34-2024-manual-vi.html",
+        "manifest_sha256": "9901d7a258501d0e3865cd5d5b5964724db4a1ac3d07db8f2b26cc49fa000aab"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-vf-mpv7-2026-manual-vi",
+          "title": "Hướng dẫn sử dụng xe VinFast VF MPV 7",
+          "source_uri": "https://om.vinfastauto.com/vi_vn/detail?car=VF%20MPV%207&year=2026",
+          "format": "html",
+          "doc_type": "manual",
+          "brand": "VinFast",
+          "model": "VF MPV 7",
+          "model_year": 2026,
+          "vehicle_group": "MPV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "ea098a0ca1d9f66ccfbf272ac36e961aa1af580f78196a6744f66a9cb45e76ac",
+          "retrieved_at": "2026-11-06T17:10:41+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf-mpv7-2026-manual-vi.html",
+        "manifest_sha256": "61fa38b8937f037c23d7f179e57f59078bee6489cbf5d76d618f78989ea2a1b8"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-vf2-2026-manual-vi",
+          "title": "Hướng dẫn sử dụng xe VinFast VF 2",
+          "source_uri": "https://om.vinfastauto.com/vi_vn/detail?car=VF2&year=2026",
+          "format": "html",
+          "doc_type": "manual",
+          "brand": "VinFast",
+          "model": "VF 2",
+          "model_year": 2026,
+          "vehicle_group": "MINICAR",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "7718361cb8ded4d7b717c1cd129148cc65cb7463acbd11733c2cf7c671cca513",
+          "retrieved_at": "2026-11-10T09:54:57+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf2-2026-manual-vi.html",
+        "manifest_sha256": "0d3dbd20057e99e0f971d483c546192bd7ac718b58a73f37c56cbd83212b89b0"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-vf3-2026-manual-vi",
+          "title": "Hướng dẫn sử dụng xe VinFast VF 3",
+          "source_uri": "https://om.vinfastauto.com/vi_vn/detail?car=VF3&year=2026",
+          "format": "html",
+          "doc_type": "manual",
+          "brand": "VinFast",
+          "model": "VF 3",
+          "model_year": 2026,
+          "vehicle_group": "MINICAR",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "ad4cb5173bebab3f89d8632a5a87c96881c8bb15971a3648d8e4b305d72a2655",
+          "retrieved_at": "2026-11-06T15:30:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf3-2026-manual-vi.html",
+        "manifest_sha256": "3afab309c649ab35bd969bfa76933d9dd475a7f7bb111b23cd6a157428b9113e"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-vf5-2026-manual-vi",
+          "title": "Hướng dẫn sử dụng xe VinFast VF 5",
+          "source_uri": "https://om.vinfastauto.com/vi_vn/detail?car=VF5&year=2026",
+          "format": "html",
+          "doc_type": "manual",
+          "brand": "VinFast",
+          "model": "VF 5",
+          "model_year": 2026,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "deec3611f47d7bba4f922e1989b005d2fc8857b60b6ed9f194d20aa6fffb47df",
+          "retrieved_at": "2026-11-10T09:56:19+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf5-2026-manual-vi.html",
+        "manifest_sha256": "b185f2468e2f2b7277ccf9f59424146d743e5bae7a727961f6fe5a074aad14a8"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-vf6-2026-manual-vi",
+          "title": "Hướng dẫn sử dụng xe VinFast VF 6",
+          "source_uri": "https://om.vinfastauto.com/vi_vn/detail?car=VF6&year=2026",
+          "format": "html",
+          "doc_type": "manual",
+          "brand": "VinFast",
+          "model": "VF 6",
+          "model_year": 2026,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "6de9c6b64c6ab055424f452c4eec66292ee61ac875cf02eebb90be86b6448528",
+          "retrieved_at": "2026-11-06T16:30:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf6-2026-manual-vi.html",
+        "manifest_sha256": "69bff6e535b06bb731115e17f66c4cbfa6533165ac5f37a9d7a70e2d230979c1"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-vf7-2026-manual-vi",
+          "title": "Hướng dẫn sử dụng xe VinFast VF 7",
+          "source_uri": "https://om.vinfastauto.com/vi_vn/detail?car=VF7&year=2026",
+          "format": "html",
+          "doc_type": "manual",
+          "brand": "VinFast",
+          "model": "VF 7",
+          "model_year": 2026,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "83b52b9622052393e10bb8d0a044cfd895b5ba888072aac62a1ff20a9c698a7a",
+          "retrieved_at": "2026-11-10T09:57:58+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf7-2026-manual-vi.html",
+        "manifest_sha256": "7f28ad210badfdce29556aa627ce42694359b0aa5a6596b946680f237be8488c"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-vf8-2026-manual-vi",
+          "title": "Hướng dẫn sử dụng xe VinFast VF 8",
+          "source_uri": "https://om.vinfastauto.com/vi_vn/detail?car=VF8&year=2026",
+          "format": "html",
+          "doc_type": "manual",
+          "brand": "VinFast",
+          "model": "VF 8",
+          "model_year": 2026,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "087a54d2949f99d408a944bd633f59533ae37297f24cb4cc0fd92d0545805fdf",
+          "retrieved_at": "2026-11-10T09:59:31+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf8-2026-manual-vi.html",
+        "manifest_sha256": "7c7b3328e7593225f7f6ce3bea64122339a48088b64105902f4b9ffcf93d34c5"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-vf9-2026-manual-vi",
+          "title": "Hướng dẫn sử dụng xe VinFast VF 9",
+          "source_uri": "https://om.vinfastauto.com/vi_vn/detail?car=VF9&year=2026",
+          "format": "html",
+          "doc_type": "manual",
+          "brand": "VinFast",
+          "model": "VF 9",
+          "model_year": 2026,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "0d7318a1edd36d39341c2bd360fbc0fe53f97958c7a7c10461b9255511a11d47",
+          "retrieved_at": "2026-11-10T10:02:15+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf9-2026-manual-vi.html",
+        "manifest_sha256": "d083418bc7fc635dca585d2cc0fa7d2af582133f32f0246263a408703a8d6140"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-vf3-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast VF 3",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/250618_vf3_vn_vi_1.5_svc69000164aa.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "VF 3",
+          "model_year": null,
+          "vehicle_group": "MINICAR",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": "SVC69000164AA v1.5",
+          "checksum_sha256": "dcd1e2b912608650c5480e0d3340c60c376e9ee449379c18bcd91ab3512553d8",
+          "retrieved_at": "2026-11-06T15:05:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-vf3-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-vf5-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast VF 5",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/250618_vf5_vn_vn_2.2_svc73000155aa.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "VF 5",
+          "model_year": null,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "6f2ce600ee6f8d67d42de31448193854f9318b58eb2bce375225053c7f388f41",
+          "retrieved_at": "2026-11-06T17:00:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-vf5-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-vf6-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast VF 6",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/250618_vf6_vn_vi_1.5_svc70001295aa.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "VF 6",
+          "model_year": null,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": "SVC70001295AA v1.5",
+          "checksum_sha256": "30373eaf1b50ae3e7fec210b113d600677a8bb2cdfa9180a8cd77cc0b62d7178",
+          "retrieved_at": "2026-11-06T16:25:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-vf6-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-vf8-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast VF 8",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/brochure/260309_VF8_VN_1.6.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "VF 8",
+          "model_year": null,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "a598f00438052ac8afb9383382f72e29d5bfa5689a7605651ad598521da65ff4",
+          "retrieved_at": "2026-11-06T17:00:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-vf8-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-vf7-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast VF 7",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/260613_vf7_vn_vn_1.6_260810.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "VF 7",
+          "model_year": null,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "b9ef20ab83a9e7b42c3017f46bd427ad5541dbd88a1f3d8ec83a99594554d264",
+          "retrieved_at": "2026-11-06T17:00:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-vf7-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-vf9-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast VF 9",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/brochure/260309_VF9_VN_VI_2.0.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "VF 9",
+          "model_year": null,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "107a49cc536e163a77c13fb15b3e895616f849d22cd57afa62f5526f514b9ba9",
+          "retrieved_at": "2026-11-06T17:00:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-vf9-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-lac-hong-900lx-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast Lạc Hồng 900 LX",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/250924_wb_lh-900lx_vn_vi_v1.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "Lạc Hồng 900 LX",
+          "model_year": null,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "0a69c965aa73926c11c2caa372f51dc46a8d07c814404390f7062e15c94c4659",
+          "retrieved_at": "2026-11-06T17:00:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-lac-hong-900lx-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-minio-green-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast Minio Green",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/250312_wb_mgreen_vn_vi_250618.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "Minio Green",
+          "model_year": null,
+          "vehicle_group": "MINICAR",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "a56b0555040a2accfc5de2ca044e43543b0487c5ad4468c5eb49718818c379d0",
+          "retrieved_at": "2026-11-06T17:00:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-minio-green-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-nerio-green-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast Nerio Green",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/250618_nerio-green_vn_vi_1.1_svc20000368aa.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "Nerio Green",
+          "model_year": null,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "0d93c8e5d3ede046c7945d3758ebb5414806bec2f5ac2360dacfaa4961256794",
+          "retrieved_at": "2026-11-06T17:00:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-nerio-green-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-herio-green-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast Herio Green",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/250618_herio_vn_vn_1.2_svc73000217aa.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "Herio Green",
+          "model_year": null,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "f26f7857c890bf68cfe0b550da96969eeb098f76d33031954c2b11e6aa581ac7",
+          "retrieved_at": "2026-11-06T17:00:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-herio-green-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-limo-green-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast Limo Green",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/250312_wb_limogreen_vn_vi_250618.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "Limo Green",
+          "model_year": null,
+          "vehicle_group": "MPV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "d9b9a45c76e307de05de63092d8036cdc1b7bdc789fc7c1c7b8b85c8ee159920",
+          "retrieved_at": "2026-11-06T17:00:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-limo-green-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-ec-van-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast VF EC VAN",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/260115_ecvan-wb_vn_vi_v2.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "VF EC VAN",
+          "model_year": null,
+          "vehicle_group": "VAN",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "b42d01d0176d9fcc387b304657390bf3f78dfb68ad76942d364c1ff7f448c373",
+          "retrieved_at": "2026-11-06T17:00:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-ec-van-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-fadil-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast Fadil",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/So%20bao%20Hanh%20-%20Fadil%20%28FINAL%29_1644573657.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "Fadil",
+          "model_year": null,
+          "vehicle_group": "CUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "9ab9875d007564d1f8f0791020537956b4294cafb90e7348eecb0a7b35b9c52a",
+          "retrieved_at": "2026-11-06T17:00:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-fadil-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-lux-a-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast LUX A2.0",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/So%20bao%20Hanh%20-%20LUX%20A%20%28FINAL%29_1644573676.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "LUX A2.0",
+          "model_year": null,
+          "vehicle_group": "SEDAN",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "e4e209e4e5fce47810c1587459c81714be74e1dfeb6b1c2bb100ad03631f36b6",
+          "retrieved_at": "2026-11-06T17:00:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-lux-a-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-lux-sa-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast LUX SA 2.0",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/So%20bao%20Hanh%20-%20LUX%20SA%20%28FINAL%29_1644573699.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "LUX SA 2.0",
+          "model_year": null,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "e2d507f5db9d48e760ebdeab51e566a779fdcf6b3ac34993f038034529c4e248",
+          "retrieved_at": "2026-11-06T17:00:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-lux-sa-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-president-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast President V8",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/So%20bao%20Hanh%20-%20PRESIDENT%20%28FINAL%29_1644573719.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "President V8",
+          "model_year": null,
+          "vehicle_group": "SUV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "72b36657e0f787ef89c19d1a62bd9dd86522ab7bcfda51bc4e57b996b110ad38",
+          "retrieved_at": "2026-11-06T17:00:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-president-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-vf-mpv7-warranty-vi",
+          "title": "Sổ bảo hành xe VinFast VF MPV 7",
+          "source_uri": "https://static-cms-prod.vinfastauto.com/260325_wb_mpv7_vn_vi_1.0.pdf",
+          "format": "pdf",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": "VF MPV 7",
+          "model_year": null,
+          "vehicle_group": "MPV",
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "853caa324de890f0c96042bae46255a4db782570052efbf3f9ac4cd5f76af2dd",
+          "retrieved_at": "2026-11-06T17:00:00+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/warranty/vinfast-vf-mpv7-warranty-vi.pdf",
+        "manifest_sha256": "a78b4e7d8722835b75e8409aef573a93b10c86d5b3a4db40acb07d3d33ca9d92"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-warranty-policy-vi",
+          "title": "Chính sách bảo hành ô tô VinFast",
+          "source_uri": "https://vinfastauto.com/vn_vi/chinh-sach-bao-hanh-oto",
+          "format": "markdown",
+          "doc_type": "warranty_policy",
+          "brand": "VinFast",
+          "model": null,
+          "model_year": null,
+          "vehicle_group": null,
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "2a907a4decd0987bc284716127321612ef8fb75b7540dc9c3e24e38134c5d379",
+          "retrieved_at": "2026-11-06T17:08:30+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/vinfast-warranty-policy-vi.md",
+        "manifest_sha256": "dbb4895fe4b931c9611853dac8dd3eb2b37efb5a1d231e59a9abec14170a1d1e"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-maintenance-service-vi",
+          "title": "Dịch vụ bảo dưỡng ô tô VinFast",
+          "source_uri": "https://vinfastauto.com/vn_vi/dich-vu-bao-duong-oto",
+          "format": "markdown",
+          "doc_type": "service_policy",
+          "brand": "VinFast",
+          "model": null,
+          "model_year": null,
+          "vehicle_group": null,
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "13890e0ab585199e8de42b2db5fcad2f33328aaa41cdd06ad7e35a79de9aba3f",
+          "retrieved_at": "2026-11-06T17:23:57+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/vinfast-maintenance-service-vi.md",
+        "manifest_sha256": "dbb4895fe4b931c9611853dac8dd3eb2b37efb5a1d231e59a9abec14170a1d1e"
+      },
+      {
+        "document": {
+          "doc_id": "vinfast-repair-service-vi",
+          "title": "Dịch vụ sửa chữa ô tô VinFast",
+          "source_uri": "https://vinfastauto.com/vn_vi/dich-vu-sua-chua-oto",
+          "format": "markdown",
+          "doc_type": "service_policy",
+          "brand": "VinFast",
+          "model": null,
+          "model_year": null,
+          "vehicle_group": null,
+          "trim": null,
+          "market": "VN",
+          "language": "vi",
+          "effective_date": null,
+          "version": null,
+          "checksum_sha256": "24b6cac840a60b68faf0493887941d3437546d1b47c331cfcbe7f191d51dc169",
+          "retrieved_at": "2026-11-06T17:19:57+07:00",
+          "license_note": "Tài liệu công khai trên website VinFast; chỉ dùng thử nghiệm nội bộ"
+        },
+        "path": "data/team-4.1/raw/vinfast-repair-service-vi.md",
+        "manifest_sha256": "dbb4895fe4b931c9611853dac8dd3eb2b37efb5a1d231e59a9abec14170a1d1e"
+      }
+    ],
+    "scope_decisions": [
+      {
+        "manifest": "data/team-4.1/manifest/ec-van-manual.yaml",
+        "doc_id": "vinfast-ec-van-2026-manual-vi",
+        "path": "data/team-4.1/processed/manuals/html/vinfast-ec-van-2026-manual-vi.html",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/herio-green-manual.yaml",
+        "doc_id": "vinfast-herio-green-2026-manual-vi",
+        "path": "data/team-4.1/processed/manuals/html/vinfast-herio-green-2026-manual-vi.html",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/lac-hong-900lx-manual.yaml",
+        "doc_id": "vinfast-lac-hong-900lx-2026-manual-vi",
+        "path": "data/team-4.1/processed/manuals/html/vinfast-lac-hong-900lx-2026-manual-vi.html",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/limo-green-manual.yaml",
+        "doc_id": "vinfast-limo-green-2026-manual-vi",
+        "path": "data/team-4.1/processed/manuals/html/vinfast-limo-green-2026-manual-vi.html",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/minio-green-manual.yaml",
+        "doc_id": "vinfast-minio-green-2026-manual-vi",
+        "path": "data/team-4.1/processed/manuals/html/vinfast-minio-green-2026-manual-vi.html",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/nerio-green-manual.yaml",
+        "doc_id": "vinfast-nerio-green-2026-manual-vi",
+        "path": "data/team-4.1/processed/manuals/html/vinfast-nerio-green-2026-manual-vi.html",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/president-manual.yaml",
+        "doc_id": "vinfast-president-2020-manual-vi",
+        "path": "data/team-4.1/raw/manuals/pdf/vinfast-president-2020-manual-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vf-e34-manual.yaml",
+        "doc_id": "vinfast-vf-e34-2024-manual-vi",
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf-e34-2024-manual-vi.html",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vf-mpv7-manual.yaml",
+        "doc_id": "vinfast-vf-mpv7-2026-manual-vi",
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf-mpv7-2026-manual-vi.html",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vf2-manual.yaml",
+        "doc_id": "vinfast-vf2-2026-manual-vi",
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf2-2026-manual-vi.html",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vf3-manual.yaml",
+        "doc_id": "vinfast-vf3-2026-manual-vi",
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf3-2026-manual-vi.html",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vf5-manual.yaml",
+        "doc_id": "vinfast-vf5-2026-manual-vi",
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf5-2026-manual-vi.html",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vf6-manual.yaml",
+        "doc_id": "vinfast-vf6-2026-manual-vi",
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf6-2026-manual-vi.html",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vf7-manual.yaml",
+        "doc_id": "vinfast-vf7-2026-manual-vi",
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf7-2026-manual-vi.html",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vf8-manual.yaml",
+        "doc_id": "vinfast-vf8-2026-manual-vi",
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf8-2026-manual-vi.html",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vf9-manual.yaml",
+        "doc_id": "vinfast-vf9-2026-manual-vi",
+        "path": "data/team-4.1/processed/manuals/html/vinfast-vf9-2026-manual-vi.html",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "fadil-2019-caec6dfd",
+        "path": "data/team-4.1/raw/manuals/pdf/fadil-2019-caec6dfd.pdf",
+        "status": "duplicate",
+        "duplicate_of": "fadil-2019-caec6dfd"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "lux-a2-0-2019-f7c8429f",
+        "path": "data/team-4.1/raw/manuals/pdf/lux-a2-0-2019-f7c8429f.pdf",
+        "status": "duplicate",
+        "duplicate_of": "lux-a2-0-2019-f7c8429f"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "lux-sa2-0-2019-459e41a8",
+        "path": "data/team-4.1/raw/manuals/pdf/lux-sa2-0-2019-459e41a8.pdf",
+        "status": "duplicate",
+        "duplicate_of": "lux-sa2-0-2019-459e41a8"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "president-2020-f51c35b5",
+        "path": "data/team-4.1/raw/manuals/pdf/president-2020-f51c35b5.pdf",
+        "status": "duplicate",
+        "duplicate_of": "vinfast-president-2020-manual-vi"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "eb-10-2021-423fe099",
+        "path": "data/team-4.1/raw/manuals/pdf/eb-10-2021-423fe099.pdf",
+        "status": "excluded_non_car"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "eb-8-2025-461b1cbe",
+        "path": "data/team-4.1/processed/manuals/markdown/eb-8-2025-461b1cbe.md",
+        "status": "excluded_non_car"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "herio-green-2026-bbdb3c21",
+        "path": "data/team-4.1/processed/manuals/markdown/herio-green-2026-bbdb3c21.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "vf5-bco3-2026-f4384f1c",
+        "path": "data/team-4.1/processed/manuals/markdown/vf5-bco3-2026-f4384f1c.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "nerio-green-2026-a60cd6b7",
+        "path": "data/team-4.1/processed/manuals/markdown/nerio-green-2026-a60cd6b7.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "vf-e34-2024-ade14de4",
+        "path": "data/team-4.1/processed/manuals/markdown/vf-e34-2024-ade14de4.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "lachong900lx-2026-f5fe296a",
+        "path": "data/team-4.1/processed/manuals/markdown/lachong900lx-2026-f5fe296a.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "vf6-2026-9f841fe5",
+        "path": "data/team-4.1/processed/manuals/markdown/vf6-2026-9f841fe5.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "vf7-2026-1af0368f",
+        "path": "data/team-4.1/processed/manuals/markdown/vf7-2026-1af0368f.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "vf5-2026-35158ee8",
+        "path": "data/team-4.1/processed/manuals/markdown/vf5-2026-35158ee8.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "vf8np-2026-651d464f",
+        "path": "data/team-4.1/processed/manuals/markdown/vf8np-2026-651d464f.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "vf9-2026-b2010b9a",
+        "path": "data/team-4.1/processed/manuals/markdown/vf9-2026-b2010b9a.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "vf8-2026-994ff936",
+        "path": "data/team-4.1/processed/manuals/markdown/vf8-2026-994ff936.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "minio-green-2026-5658d489",
+        "path": "data/team-4.1/processed/manuals/markdown/minio-green-2026-5658d489.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "vf3-2026-6c18b5f1",
+        "path": "data/team-4.1/processed/manuals/markdown/vf3-2026-6c18b5f1.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "vf2-2026-a9c9c96c",
+        "path": "data/team-4.1/processed/manuals/markdown/vf2-2026-a9c9c96c.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "eb-6-2025-37544c92",
+        "path": "data/team-4.1/processed/manuals/markdown/eb-6-2025-37544c92.md",
+        "status": "excluded_non_car"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "limo-green-2026-3196d63d",
+        "path": "data/team-4.1/processed/manuals/markdown/limo-green-2026-3196d63d.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "vf-mpv-7-2026-65986ea7",
+        "path": "data/team-4.1/processed/manuals/markdown/vf-mpv-7-2026-65986ea7.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "ec-van-2026-8893a9eb",
+        "path": "data/team-4.1/processed/manuals/markdown/ec-van-2026-8893a9eb.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/manuals.yaml",
+        "doc_id": "vf-wild-2026-13f04120",
+        "path": "data/team-4.1/processed/manuals/markdown/vf-wild-2026-13f04120.md",
+        "status": "missing_file"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-vf3-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-vf3-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-vf5-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-vf5-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-vf6-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-vf6-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-vf8-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-vf8-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-vf7-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-vf7-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-vf9-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-vf9-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-lac-hong-900lx-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-lac-hong-900lx-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-minio-green-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-minio-green-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-nerio-green-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-nerio-green-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-herio-green-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-herio-green-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-limo-green-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-limo-green-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-ec-van-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-ec-van-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-fadil-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-fadil-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-lux-a-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-lux-a-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-lux-sa-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-lux-sa-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-president-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-president-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "vinfast-vf-mpv7-warranty-vi",
+        "path": "data/team-4.1/raw/warranty/vinfast-vf-mpv7-warranty-vi.pdf",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "eb-6-warranty-book-vi",
+        "path": "data/team-4.1/raw/warranty/eb-6-warranty-book-vi.pdf",
+        "status": "excluded_non_car"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "eb-8-warranty-book-vi",
+        "path": "data/team-4.1/raw/warranty/eb-8-warranty-book-vi.pdf",
+        "status": "excluded_non_car"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/warranty_books.yaml",
+        "doc_id": "eb-10-warranty-book-vi",
+        "path": "data/team-4.1/raw/warranty/eb-10-warranty-book-vi.pdf",
+        "status": "excluded_non_car"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/shared-policies.yaml",
+        "doc_id": "vinfast-warranty-policy-vi",
+        "path": "data/team-4.1/raw/vinfast-warranty-policy-vi.md",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/shared-policies.yaml",
+        "doc_id": "vinfast-maintenance-service-vi",
+        "path": "data/team-4.1/raw/vinfast-maintenance-service-vi.md",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/shared-policies.yaml",
+        "doc_id": "vinfast-repair-service-vi",
+        "path": "data/team-4.1/raw/vinfast-repair-service-vi.md",
+        "status": "selected"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-4cd0333adb",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinf-b4a57a88e1",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-916e630a3d",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-khach-hang-than-thiet-vi-bf24bc1508",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-uu-ai-sac-pin-cho-cac-do-0f34b78655",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-khach-hang-than-thiet-vi-d28142778a",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-39d07131ec",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-ban-hang-cho-cac-dong-xe-a15e3c1799",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinf-3f69ca713b",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-53039682d1",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-gia-ban-phan-mem-vf-esto-c0a398fda7",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-be26498873",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinf-236a5af441",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-4c0a5ec50e",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-uu-ai-sac-pin-cho-cac-do-a8016a4bc7",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-c305c05b3a",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-uu-ai-sac-pin-cho-cac-do-0e24678fa3",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-59c51b6a36",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-ban-hang-cho-cac-dong-xe-6b8ce77e00",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-ho-tro-khach-hang-chuyen-0a7f032861",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-ho-tro-khach-hang-chuyen-488850a649",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinf-716883200d",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-uu-ai-sac-pin-cho-cac-do-388780c1a3",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-88a6cc8fc8",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-gia-ban-cac-dong-xe-vinf-026d5d85fd",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-ban-hang-cho-cac-dong-xe-547676f47c",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-uu-ai-sac-pin-cho-cac-do-877e77e029",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-thuc-ay-ban-hang-o-to-ie-c95ed9f8f0",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-uu-ai-vi-thu-o-trong-xan-50af14fc65",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/sales_policies.yaml",
+        "doc_id": "sales-2026-thong-bao-chinh-sach-ho-tro-cho-khach-hang-ch-16ddd008b2",
+        "status": "held_out",
+        "reason": "promotion_effective_dates_require_group2_verification"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vinfastvn.yaml",
+        "doc_id": "vinfastvn-vinfast-ec-van",
+        "status": "held_out",
+        "reason": "dealer_profiles_prices_specs_require_group2_review"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vinfastvn.yaml",
+        "doc_id": "vinfastvn-vinfast-herio-green",
+        "status": "held_out",
+        "reason": "dealer_profiles_prices_specs_require_group2_review"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vinfastvn.yaml",
+        "doc_id": "vinfastvn-vinfast-limo-green",
+        "status": "held_out",
+        "reason": "dealer_profiles_prices_specs_require_group2_review"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vinfastvn.yaml",
+        "doc_id": "vinfastvn-vinfast-minio-green",
+        "status": "held_out",
+        "reason": "dealer_profiles_prices_specs_require_group2_review"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vinfastvn.yaml",
+        "doc_id": "vinfastvn-vinfast-nerio-green",
+        "status": "held_out",
+        "reason": "dealer_profiles_prices_specs_require_group2_review"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vinfastvn.yaml",
+        "doc_id": "vinfastvn-vinfast-vf-2",
+        "status": "held_out",
+        "reason": "dealer_profiles_prices_specs_require_group2_review"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vinfastvn.yaml",
+        "doc_id": "vinfastvn-vinfast-vf-3",
+        "status": "held_out",
+        "reason": "dealer_profiles_prices_specs_require_group2_review"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vinfastvn.yaml",
+        "doc_id": "vinfastvn-vinfast-vf-5",
+        "status": "held_out",
+        "reason": "dealer_profiles_prices_specs_require_group2_review"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vinfastvn.yaml",
+        "doc_id": "vinfastvn-vinfast-vf-6",
+        "status": "held_out",
+        "reason": "dealer_profiles_prices_specs_require_group2_review"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vinfastvn.yaml",
+        "doc_id": "vinfastvn-vinfast-vf-7",
+        "status": "held_out",
+        "reason": "dealer_profiles_prices_specs_require_group2_review"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vinfastvn.yaml",
+        "doc_id": "vinfastvn-vinfast-vf-8",
+        "status": "held_out",
+        "reason": "dealer_profiles_prices_specs_require_group2_review"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vinfastvn.yaml",
+        "doc_id": "vinfastvn-vinfast-vf-8-all-new",
+        "status": "held_out",
+        "reason": "dealer_profiles_prices_specs_require_group2_review"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vinfastvn.yaml",
+        "doc_id": "vinfastvn-vinfast-vf-9",
+        "status": "held_out",
+        "reason": "dealer_profiles_prices_specs_require_group2_review"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vinfastvn.yaml",
+        "doc_id": "vinfastvn-vinfast-vf-mpv-7",
+        "status": "held_out",
+        "reason": "dealer_profiles_prices_specs_require_group2_review"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/vinfastvn.yaml",
+        "doc_id": "vinfastvn-vinfast-vf-wild",
+        "status": "held_out",
+        "reason": "dealer_profiles_prices_specs_require_group2_review"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/brochures.yaml",
+        "doc_id": "vf2-brochure-vi",
+        "status": "held_out",
+        "reason": "brochure_not_used_for_week3_specs"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/brochures.yaml",
+        "doc_id": "vf3-brochure-vi-2026",
+        "status": "held_out",
+        "reason": "brochure_not_used_for_week3_specs"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/brochures.yaml",
+        "doc_id": "vf5-brochure-vi-2026",
+        "status": "held_out",
+        "reason": "brochure_not_used_for_week3_specs"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/brochures.yaml",
+        "doc_id": "vf6-brochure-vi-2026",
+        "status": "held_out",
+        "reason": "brochure_not_used_for_week3_specs"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/brochures.yaml",
+        "doc_id": "vf-mpv7-brochure-vi-2026",
+        "status": "held_out",
+        "reason": "brochure_not_used_for_week3_specs"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/brochures.yaml",
+        "doc_id": "vf7-brochure-vi-2026",
+        "status": "held_out",
+        "reason": "brochure_not_used_for_week3_specs"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/brochures.yaml",
+        "doc_id": "vf8-brochure-vi-2026",
+        "status": "held_out",
+        "reason": "brochure_not_used_for_week3_specs"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/brochures.yaml",
+        "doc_id": "vf8-new-brochure-vi-2026",
+        "status": "held_out",
+        "reason": "brochure_not_used_for_week3_specs"
+      },
+      {
+        "manifest": "data/team-4.1/manifest/brochures.yaml",
+        "doc_id": "vf9-brochure-vi-2026",
+        "status": "held_out",
+        "reason": "brochure_not_used_for_week3_specs"
+      }
+    ],
+    "pdf_parser_margins_pt": [
+      30,
+      34
+    ],
+    "code_sha256": "3bbf51b1c6e7f078b479bdb5b1849d32566c6eb1faf315790a7b2588c5a9151d",
+    "helpers": {
+      "app/team-4.1/src/ingestion/parsers/pdf_structured.py": "3e36b035937d1e39794d4957683b63f56ca1fb04bbded2c8bf98d86927ef2b22",
+      "app/team-4.1/src/ingestion/parsers/om_html.py": "8fd5e918dadbfeedd4977b41913a1ac55b41ae56fbda545309488adf1fdb97fd",
+      "app/team-4.1/src/ingestion/parsers/markdown.py": "90b8cfeaea6e813dfb3bd2ef5dfd3a8811ba60e48ccaf0b9f567d21205db3d42",
+      "app/team-4.1/src/core/privacy.py": "16f55262d8207e82effb159b4943e5f311a50bc7abaf3be02dfc682eb72c2d7f",
+      "app/team-4.1/src/ingestion/pdf_layout.py": "03df6ee5be3e407ae9a295c2a404e25f17baa50d026fc97f8b403891dd6d37e2",
+      "app/team-4.1/src/ingestion/normalize.py": "5143a9e7377507e700c3a1a44fc6588fc2855a12b043e5c41c87f5033e539af3",
+      "app/team-4.1/src/ingestion/chunkers/structured.py": "cd3a2e755a7e5029693c442655b06406980daca44b9ad26e3fa782e2846a88c8",
+      "app/team-4.1/src/ingestion/pipeline.py": "3df670076f118e718266f529bd5cb097a07668925c28cb211df5dff7af5e582a"
+    }
+  },
+  "scope_counts": {
+    "selected": 36,
+    "duplicate": 4,
+    "excluded_non_car": 6,
+    "missing_file": 18,
+    "held_out": 54
+  },
+  "source_anomalies_and_partial_reviews": "retained in per-page provenance",
+  "ocr_review_statuses": [
+    {
+      "doc_id": "fadil-2019-caec6dfd",
+      "review_status": "full_assistant_source_pass_pending_independent_review",
+      "bundle": "data/team-4.1/processed/ocr/fadil-2019-caec6dfd/review-v18"
+    },
+    {
+      "doc_id": "lux-sa2-0-2019-459e41a8",
+      "review_status": "source_text_tables_reviewed_except_fuse_diagram",
+      "bundle": "data/team-4.1/processed/ocr/lux-sa2-0-2019-459e41a8/review-v15"
+    },
+    {
+      "doc_id": "lux-a2-0-2019-f7c8429f",
+      "review_status": "full_assistant_source_page_pass_except_fuse_diagram_pending_independent_review",
+      "bundle": "data/team-4.1/processed/ocr/lux-a2-0-2019-f7c8429f/source-review-v2"
+    }
+  ],
+  "snapshot_id": "corpus-trial-36e7f694708a"
+}

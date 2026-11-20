@@ -11,13 +11,14 @@ import yaml
 from dotenv import dotenv_values
 from sqlalchemy.exc import SQLAlchemyError
 
+from scripts.scape.inputs import load_local_inputs
+from src.core.config import Settings
+from src.core.errors import AppError
 from src.domain.documents import Document
-from src.ingestion.chunkers.fixed import FixedSizeChunker
+from src.generation.llm.openai_compat import make_llm
 from src.ingestion.export import export_snapshot
-from src.ingestion.fetchers.http import fetch_source
-from src.ingestion.manifest import load_manifest, source_path
-from src.ingestion.pipeline import IngestionPipeline
 from src.ingestion.validate import SUPPORTED_SUFFIXES, checksum_file
+from src.ingestion.wiring import build_ingestion, make_chunker
 from src.storage.db import make_engine, make_session_factory
 from src.storage.repositories.documents import PostgresDocumentStore
 
@@ -52,30 +53,39 @@ def _upload_document(path: Path, metadata_path: Path) -> Document:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Ingest PDF/Markdown; does not build retrieval indexes"
+        description="Ingest PDF/Markdown and describe figures; does not build retrieval indexes"
     )
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--manifest", type=Path, help="YAML manifest with complete Document entries")
     mode.add_argument("--file", type=Path, help="Local PDF/Markdown, paired with --metadata")
     mode.add_argument("--export-only", action="store_true", help="Export the existing DB corpus")
     parser.add_argument("--metadata", type=Path, help="YAML/JSON Document metadata for --file")
-    parser.add_argument("--fetch", action="store_true", help="Download manifest sources to raw/")
     parser.add_argument(
         "--update-metadata",
         action="store_true",
         help="Apply metadata corrections to existing documents and all their chunk configs",
     )
+    parser.add_argument(
+        "--skip-figures",
+        action="store_true",
+        help="Không gọi VLM mô tả hình cho lượt này (giữ chunk config hash); ghi lại lựa chọn này "
+        "trong manifest để ingest lại cho cùng kết quả",
+    )
     parser.add_argument("--env-file", type=Path, default=APP_DIR / ".env")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--data-dir", type=Path)
+    parser.add_argument(
+        "--reviewed-ocr",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Use pinned reviewed OCR pages; also enabled by REVIEWED_OCR=1 in .env",
+    )
     return parser
 
 
 def run(args: argparse.Namespace) -> int:
     if bool(args.file) != bool(args.metadata):
         raise ValueError("--file and --metadata must be supplied together")
-    if args.fetch and not args.manifest:
-        raise ValueError("--fetch requires --manifest")
     if args.update_metadata and args.export_only:
         raise ValueError("--update-metadata requires --file or --manifest")
     environment = dict(dotenv_values(_app_path(args.env_file))) | dict(os.environ)
@@ -86,34 +96,46 @@ def run(args: argparse.Namespace) -> int:
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     if not isinstance(config, dict) or not isinstance(config.get("ingestion"), dict):
         raise ValueError("Config must contain an ingestion mapping")
-    ingestion = config["ingestion"]
-    if ingestion.get("chunker", "fixed") != "fixed":
-        raise ValueError("Week 1 supports the fixed chunker only")
-    chunker = FixedSizeChunker(
-        chunk_size=ingestion.get("chunk_size", 800),
-        chunk_overlap=ingestion.get("chunk_overlap", 100),
-    )
     data_dir = _app_path(args.data_dir or environment.get("DATA_DIR") or "../../data/team-4.1")
+    if args.manifest:
+        inputs = load_local_inputs(_app_path(args.manifest), data_dir)
+        if not inputs:
+            raise ValueError(
+                "Manifest is empty or has no downloaded sources; "
+                "run the collector or use --file with --metadata"
+            )
+    elif args.file:
+        path = _app_path(args.file)
+        inputs = [(path, _upload_document(path, _app_path(args.metadata)))]
+    else:
+        inputs = []
     engine = make_engine(database_url)
     try:
         store = PostgresDocumentStore(make_session_factory(engine))
-        pipeline = IngestionPipeline(store, chunker)
-        if args.manifest:
-            documents = load_manifest(_app_path(args.manifest))
-            if not documents:
-                raise ValueError(
-                    "Manifest is empty; add verified sources or use --file with --metadata"
-                )
-            inputs = [(source_path(data_dir / "raw", doc), doc) for doc in documents]
-        elif args.file:
-            path = _app_path(args.file)
-            inputs = [(path, _upload_document(path, _app_path(args.metadata)))]
-        else:
-            inputs = []
+        settings = Settings(
+            _env_file=_app_path(args.env_file),
+            config_path=config_path,
+            data_dir=data_dir,
+            **(
+                {"reviewed_ocr": args.reviewed_ocr}
+                if getattr(args, "reviewed_ocr", None) is not None
+                else {}
+            ),
+        )
+        chunker = make_chunker(settings)
+        # Chỉ dựng pipeline khi có file: --export-only không cần LLM_API_KEY
+        pipeline = (
+            build_ingestion(settings, store, make_llm, describe_figures=not args.skip_figures)
+            if inputs
+            else None
+        )
         for path, document in inputs:
-            if args.fetch:
-                fetch_source(document, path)
-            result = pipeline.ingest(path, document, update_metadata=args.update_metadata)
+            result = pipeline.ingest(
+                path,
+                document,
+                update_metadata=args.update_metadata,
+                describe_figures=not args.skip_figures,
+            )
             print(
                 json.dumps(
                     {
@@ -155,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
             "Database operation failed; check connectivity, migrations and server logs",
             file=sys.stderr,
         )
-    except (ValueError, OSError, yaml.YAMLError) as exc:
+    except (ValueError, OSError, yaml.YAMLError, AppError) as exc:
         print(f"Ingestion failed: {exc}", file=sys.stderr)
     return 1
 

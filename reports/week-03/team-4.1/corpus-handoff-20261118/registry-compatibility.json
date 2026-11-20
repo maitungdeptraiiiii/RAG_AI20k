@@ -1,0 +1,218 @@
+{
+  "registry_commit": "8f4f9165199625c6ea1b0af601ad787938b5aad8",
+  "huy_commit": "4ff7dcd",
+  "documents_validated": 39,
+  "chunks_validated": 16128,
+  "canonical_mapping_needed": [
+    {
+      "doc_id": "lux-sa2-0-2019-459e41a8",
+      "model": "Lux SA2.0",
+      "canonical_model": "LUX SA 2.0"
+    },
+    {
+      "doc_id": "lux-a2-0-2019-f7c8429f",
+      "model": "Lux A2.0",
+      "canonical_model": "LUX A2.0"
+    }
+  ],
+  "missing_doc_ids_in_group1_manifests": [],
+  "metadata_differences": [
+    {
+      "doc_id": "fadil-2019-caec6dfd",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2019
+        }
+      }
+    },
+    {
+      "doc_id": "lux-sa2-0-2019-459e41a8",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2019
+        }
+      }
+    },
+    {
+      "doc_id": "lux-a2-0-2019-f7c8429f",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2019
+        }
+      }
+    },
+    {
+      "doc_id": "vinfast-ec-van-2026-manual-vi",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2026
+        }
+      }
+    },
+    {
+      "doc_id": "vinfast-herio-green-2026-manual-vi",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2026
+        }
+      }
+    },
+    {
+      "doc_id": "vinfast-lac-hong-900lx-2026-manual-vi",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2026
+        }
+      }
+    },
+    {
+      "doc_id": "vinfast-limo-green-2026-manual-vi",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2026
+        }
+      }
+    },
+    {
+      "doc_id": "vinfast-minio-green-2026-manual-vi",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2026
+        }
+      }
+    },
+    {
+      "doc_id": "vinfast-nerio-green-2026-manual-vi",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2026
+        }
+      }
+    },
+    {
+      "doc_id": "vinfast-president-2020-manual-vi",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2020
+        }
+      }
+    },
+    {
+      "doc_id": "vinfast-vf-e34-2024-manual-vi",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2024
+        }
+      }
+    },
+    {
+      "doc_id": "vinfast-vf-mpv7-2026-manual-vi",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2026
+        }
+      }
+    },
+    {
+      "doc_id": "vinfast-vf2-2026-manual-vi",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2026
+        }
+      }
+    },
+    {
+      "doc_id": "vinfast-vf3-2026-manual-vi",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2026
+        }
+      }
+    },
+    {
+      "doc_id": "vinfast-vf5-2026-manual-vi",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2026
+        }
+      }
+    },
+    {
+      "doc_id": "vinfast-vf6-2026-manual-vi",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2026
+        }
+      }
+    },
+    {
+      "doc_id": "vinfast-vf7-2026-manual-vi",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2026
+        }
+      }
+    },
+    {
+      "doc_id": "vinfast-vf8-2026-manual-vi",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2026
+        }
+      }
+    },
+    {
+      "doc_id": "vinfast-vf9-2026-manual-vi",
+      "differences": {
+        "model_year": {
+          "huy": null,
+          "group1": 2026
+        }
+      }
+    }
+  ],
+  "registry_plan_actions": {
+    "update": 19,
+    "unchanged": 20
+  },
+  "registry_plan_blockers": [],
+  "database_written": false,
+  "date": "2026-11-18",
+  "scope": "local origin ref and source code; offline compatibility against manifests, not production DB or full integration",
+  "group1_selected_unit_tests_passed": 29,
+  "registry_schema_api_available": true,
+  "registry_migrations": [
+    "0009_document_registry",
+    "0012_document_intake",
+    "0013_corpus_reviews"
+  ],
+  "existing_document_id_and_source_checksum_matches": 39,
+  "source_year_metadata_differences": 19,
+  "year_difference_policy": "Huy retains unknown years as null; Group 1 manifests contain years. Offline plan proposes updates; no update approved or applied. Review provenance before reconciling.",
+  "ocr_upload_or_retry_calls_reviewed_transcripts": false,
+  "ocr_integration_gap": "Registry upload/retry use pipeline.ingest on the source PDF; no adapter to Huy reviewed OCR bundle.",
+  "snapshot_config_integration_required": true,
+  "huy_chunk_config": "69ca658c",
+  "production_database_read": false,
+  "production_database_written": false,
+  "group1_code_modified": false,
+  "full_combined_integration_tested": false
+}

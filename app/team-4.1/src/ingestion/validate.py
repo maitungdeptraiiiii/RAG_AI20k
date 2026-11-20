@@ -7,8 +7,13 @@ from pathlib import Path
 from src.domain.documents import Document, ParsedDocument, SourceFormat
 from src.ingestion.errors import IngestionError, UnsupportedFormatError
 
-# The first suffix is the canonical raw/ filename (manifest.source_path).
-SUPPORTED_SUFFIXES = {SourceFormat.PDF: (".pdf",), SourceFormat.MARKDOWN: (".md", ".markdown")}
+# Collectors use the first suffix as the canonical artifact extension.
+SUPPORTED_SUFFIXES = {
+    SourceFormat.PDF: (".pdf",),
+    SourceFormat.MARKDOWN: (".md", ".markdown"),
+    SourceFormat.HTML: (".html",),
+}
+UNSUPPORTED_FORMAT = f"Supported formats: {', '.join(SUPPORTED_SUFFIXES)}"
 
 
 def checksum_file(path: Path) -> str:
@@ -18,7 +23,7 @@ def checksum_file(path: Path) -> str:
 
 def validate_source(path: Path, document: Document) -> None:
     if document.format not in SUPPORTED_SUFFIXES:
-        raise UnsupportedFormatError("Week 1 supports PDF and Markdown only")
+        raise UnsupportedFormatError(UNSUPPORTED_FORMAT)
     if path.suffix.lower() not in SUPPORTED_SUFFIXES[document.format]:
         raise UnsupportedFormatError("File extension does not match document format")
     if not path.is_file() or path.stat().st_size == 0:
@@ -62,4 +67,4 @@ def validate_parsed(parsed: ParsedDocument) -> list[str]:
         if parsed.document.format == SourceFormat.PDF:
             raise IngestionError("No usable text; scanned PDF needs OCR (outside week-1 scope)")
         raise IngestionError("No usable text after Markdown normalization")
-    return warnings
+    return list(dict.fromkeys(warnings))

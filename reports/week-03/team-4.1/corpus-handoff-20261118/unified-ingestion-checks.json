@@ -1,0 +1,335 @@
+{
+  "schema": "ocr_trial_common_f664ef0689",
+  "data_dir": "/tmp/huy-common-data-ocr_trial_common_f664ef0689",
+  "documents": 39,
+  "chunks": 18683,
+  "chunk_config_hash": "6d665ec8",
+  "excluded_diagram_chunks": 0,
+  "public_documents_before_after": [
+    58,
+    58
+  ],
+  "external_llm_or_embedding_calls": false,
+  "command": "scripts.ingest --manifest documents.yaml --reviewed-ocr --skip-figures",
+  "idempotent_ocr_reingest": [
+    {
+      "doc_id": "fadil-2019-caec6dfd",
+      "status": "duplicate",
+      "chunks": 924,
+      "unique_warnings": 16
+    },
+    {
+      "doc_id": "lux-a2-0-2019-f7c8429f",
+      "status": "duplicate",
+      "chunks": 556,
+      "unique_warnings": 27
+    },
+    {
+      "doc_id": "lux-sa2-0-2019-459e41a8",
+      "status": "duplicate",
+      "chunks": 544,
+      "unique_warnings": 5
+    }
+  ],
+  "snapshot_and_database_exact_match": true,
+  "make_chunker_matches_pipeline_export": true,
+  "date": "2026-11-18",
+  "mode": "REVIEWED_OCR=1 through common pipeline",
+  "fresh_checkout": {
+    "documents": [
+      {
+        "doc_id": "fadil-2019-caec6dfd",
+        "pages": 214
+      },
+      {
+        "doc_id": "lux-sa2-0-2019-459e41a8",
+        "pages": 218
+      },
+      {
+        "doc_id": "lux-a2-0-2019-f7c8429f",
+        "pages": 108
+      }
+    ],
+    "legacy_ocr_bundles_required": false,
+    "ocr_engines_required": false,
+    "pages": 540
+  },
+  "readiness": {
+    "documents": 39,
+    "formats": {
+      "pdf": 21,
+      "html": 15,
+      "markdown": 3
+    },
+    "pending_legacy_markdown": [
+      "vf5-bco3-2026-f4384f1c",
+      "vf8np-2026-651d464f",
+      "vf-wild-2026-13f04120"
+    ]
+  },
+  "search_smoke": [
+    {
+      "id": "fadil-key-battery",
+      "passed": true,
+      "hit_units": [
+        "fadil-2019-caec6dfd@p12",
+        "fadil-2019-caec6dfd@p10",
+        "fadil-2019-caec6dfd@p139",
+        "fadil-2019-caec6dfd@p10",
+        "fadil-2019-caec6dfd@p140"
+      ]
+    },
+    {
+      "id": "fadil-engine",
+      "passed": true,
+      "hit_units": [
+        "fadil-2019-caec6dfd@p204",
+        "fadil-2019-caec6dfd@p58",
+        "fadil-2019-caec6dfd@p153",
+        "fadil-2019-caec6dfd@p207",
+        "fadil-2019-caec6dfd@p53"
+      ]
+    },
+    {
+      "id": "fadil-pressure",
+      "passed": true,
+      "hit_units": [
+        "fadil-2019-caec6dfd@p207",
+        "fadil-2019-caec6dfd@p207",
+        "fadil-2019-caec6dfd@p178",
+        "fadil-2019-caec6dfd@p178",
+        "fadil-2019-caec6dfd@p181"
+      ]
+    },
+    {
+      "id": "sa-engine",
+      "passed": true,
+      "hit_units": [
+        "lux-sa2-0-2019-459e41a8@p190",
+        "lux-sa2-0-2019-459e41a8@p190",
+        "lux-sa2-0-2019-459e41a8@p5",
+        "lux-sa2-0-2019-459e41a8@p190",
+        "lux-sa2-0-2019-459e41a8@p78"
+      ]
+    },
+    {
+      "id": "sa-capacity",
+      "passed": true,
+      "hit_units": [
+        "lux-sa2-0-2019-459e41a8@p145",
+        "lux-sa2-0-2019-459e41a8@p145",
+        "lux-sa2-0-2019-459e41a8@p144",
+        "lux-sa2-0-2019-459e41a8@p144",
+        "lux-sa2-0-2019-459e41a8@p191"
+      ]
+    },
+    {
+      "id": "sa-maintenance",
+      "passed": true,
+      "hit_units": [
+        "lux-sa2-0-2019-459e41a8@p163",
+        "lux-sa2-0-2019-459e41a8@p5",
+        "lux-sa2-0-2019-459e41a8@p141",
+        "lux-sa2-0-2019-459e41a8@p175",
+        "lux-sa2-0-2019-459e41a8@p4"
+      ]
+    },
+    {
+      "id": "a-child-seat",
+      "passed": true,
+      "hit_units": [
+        "lux-a2-0-2019-f7c8429f@p25",
+        "lux-a2-0-2019-f7c8429f@p23",
+        "lux-a2-0-2019-f7c8429f@p25",
+        "lux-a2-0-2019-f7c8429f@p23",
+        "lux-a2-0-2019-f7c8429f@p24"
+      ]
+    },
+    {
+      "id": "a-engine",
+      "passed": true,
+      "hit_units": [
+        "lux-a2-0-2019-f7c8429f@p94",
+        "lux-a2-0-2019-f7c8429f@p94",
+        "lux-a2-0-2019-f7c8429f@p4",
+        "lux-a2-0-2019-f7c8429f@p53",
+        "lux-a2-0-2019-f7c8429f@p47"
+      ]
+    },
+    {
+      "id": "a-dimensions",
+      "passed": true,
+      "hit_units": [
+        "lux-a2-0-2019-f7c8429f@p94",
+        "lux-a2-0-2019-f7c8429f@p72",
+        "lux-a2-0-2019-f7c8429f@p72",
+        "lux-a2-0-2019-f7c8429f@p49",
+        "lux-a2-0-2019-f7c8429f@p25"
+      ]
+    },
+    {
+      "id": "native-vf3-seatbelt",
+      "passed": true,
+      "hit_units": [
+        "vinfast-vf3-2026-manual-vi@som-1272225",
+        "vinfast-vf3-2026-manual-vi@som-1272225",
+        "vinfast-vf3-2026-manual-vi@som-1272225",
+        "vinfast-vf3-2026-manual-vi@som-1272225",
+        "vinfast-vf3-2026-manual-vi@som-1272225"
+      ]
+    },
+    {
+      "id": "native-vf3-wheels",
+      "passed": true,
+      "hit_units": [
+        "vinfast-vf3-2026-manual-vi@som-1272250",
+        "vinfast-vf3-2026-manual-vi@som-1272250",
+        "vinfast-vf3-2026-manual-vi@som-1272256",
+        "vinfast-vf3-2026-manual-vi@som-1272250",
+        "vinfast-vf3-2026-manual-vi@som-1272250"
+      ]
+    },
+    {
+      "id": "native-warranty-scope",
+      "passed": true,
+      "hit_units": [
+        "vinfast-warranty-policy-vi@schính-sách-bảo-hành",
+        "vinfast-warranty-policy-vi@schính-sách-bảo-hành",
+        "vinfast-warranty-policy-vi@schính-sách-bảo-hành",
+        "vinfast-warranty-policy-vi@schính-sách-bảo-hành",
+        "vinfast-warranty-policy-vi@schính-sách-bảo-hành"
+      ]
+    },
+    {
+      "id": "native-vf3-warranty",
+      "passed": true,
+      "hit_units": [
+        "vinfast-vf3-warranty-vi@p6",
+        "vinfast-vf3-warranty-vi@p7",
+        "vinfast-vf3-warranty-vi@p6",
+        "vinfast-vf3-warranty-vi@p6",
+        "vinfast-vf3-warranty-vi@p3"
+      ]
+    },
+    {
+      "id": "luxa-restored-fuse-warning",
+      "passed": true,
+      "hit_units": [
+        "lux-a2-0-2019-f7c8429f@p86",
+        "lux-a2-0-2019-f7c8429f@p86",
+        "lux-a2-0-2019-f7c8429f@p86",
+        "lux-a2-0-2019-f7c8429f@p82",
+        "lux-a2-0-2019-f7c8429f@p32"
+      ]
+    },
+    {
+      "id": "luxa-restored-hood-step",
+      "passed": true,
+      "hit_units": [
+        "lux-a2-0-2019-f7c8429f@p76",
+        "lux-a2-0-2019-f7c8429f@p76",
+        "lux-a2-0-2019-f7c8429f@p77",
+        "lux-a2-0-2019-f7c8429f@p76",
+        "lux-a2-0-2019-f7c8429f@p60"
+      ]
+    },
+    {
+      "id": "luxa-restored-fuel-cap-order",
+      "passed": true,
+      "hit_units": [
+        "lux-a2-0-2019-f7c8429f@p70",
+        "lux-a2-0-2019-f7c8429f@p70",
+        "lux-a2-0-2019-f7c8429f@p70",
+        "lux-a2-0-2019-f7c8429f@p70",
+        "lux-a2-0-2019-f7c8429f@p79"
+      ]
+    },
+    {
+      "id": "luxa-reviewed-seat-approval",
+      "passed": true,
+      "hit_units": [
+        "lux-a2-0-2019-f7c8429f@p25",
+        "lux-a2-0-2019-f7c8429f@p25",
+        "lux-a2-0-2019-f7c8429f@p25",
+        "lux-a2-0-2019-f7c8429f@p25",
+        "lux-a2-0-2019-f7c8429f@p25"
+      ]
+    },
+    {
+      "id": "luxa-reviewed-consumption-variants",
+      "passed": true,
+      "hit_units": [
+        "lux-a2-0-2019-f7c8429f@p95",
+        "lux-a2-0-2019-f7c8429f@p13",
+        "lux-a2-0-2019-f7c8429f@p38",
+        "lux-a2-0-2019-f7c8429f@p36",
+        "lux-a2-0-2019-f7c8429f@p37"
+      ]
+    }
+  ],
+  "tests": {
+    "unit_tests_ocr_disabled_passed": 711,
+    "unit_tests_ocr_enabled_passed": 711,
+    "real_postgresql_native_ocr_vector_agent_trace_test_passed": true,
+    "embedding_and_llm_in_integration_test": "local fake only",
+    "ruff": "passed"
+  },
+  "main_api_catalog_route_included_in_git": true,
+  "removed_duplicate_requirements": "experiments/team-4.1/w03-ocr-luxa/requirements-ocr.txt",
+  "reviewed_transcripts_and_original_trial_artifacts_preserved": true,
+  "production_snapshot_activated": false,
+  "quality_evaluation": false,
+  "original_trial_rebuild_byte_identical": true,
+  "metadata_publication_in_private_schema": {
+    "snapshot_id": "tool-snap-7138a6689099f3d0d52972b8",
+    "documents": 39,
+    "chunks": 18683,
+    "catalog_route_http": 200,
+    "bm25_only": true,
+    "production_approval": false
+  },
+  "clean_git_export_verified": {
+    "no_env_or_ignored_ocr_folders_required": true,
+    "health_and_catalog_http": 200,
+    "chunk_config_hash": "6d665ec8",
+    "scope": "Complete source including the three catalog files explicitly approved by Huy"
+  },
+  "crlf_checkout_simulation": {
+    "transcript_hashes_verified": 540,
+    "review_logs_verified": 3,
+    "common_profile_identical": true
+  },
+  "whole_application_ruff_on_clean_checkout": "passed",
+  "documentation_links_verified": 64,
+  "temporary_validation_schema_and_exports_removed": true,
+  "public_documents_and_active_snapshot_unchanged_after_cleanup": true,
+  "original_pdf_hashes_verified_after_cleanup": 3,
+  "core_only_git_export_verified": {
+    "unit_tests_passed": 709,
+    "protected_catalog_files_included": false,
+    "env_file_present": false,
+    "legacy_ocr_run_folders_present": false
+  },
+  "catalog_commit_authorization": {
+    "status": "approved",
+    "date": "2026-11-18",
+    "user_reply": "Cho phép commit 3 file catalog",
+    "files": [
+      "app/team-4.1/src/api/main.py",
+      "app/team-4.1/src/api/routes/catalog.py",
+      "app/team-4.1/tests/unit/test_catalog_api.py"
+    ]
+  },
+  "full_approved_git_export_verified": {
+    "unit_tests_passed": 711,
+    "ruff": "passed",
+    "health_http": 200,
+    "catalog_http": 200,
+    "chunk_config_hash": "6d665ec8",
+    "env_file_present": false,
+    "legacy_ocr_run_folders_present": false
+  },
+  "status": "historical_validation_before_ocr_only_scope_narrowing",
+  "current_scope_evidence": "ocr-only-scope-checks.json",
+  "scope_note": "Automatic HTML/shared discovery and non-OCR source-selection changes were reverted. Counts below describe the earlier isolated test cohort, not the current preparer selection policy."
+}

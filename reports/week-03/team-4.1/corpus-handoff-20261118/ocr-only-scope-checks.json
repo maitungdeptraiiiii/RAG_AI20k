@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-18",
+  "scope": "OCR adapter only; existing native-data selection and processing preserved",
+  "catalogs_and_supplemental_exactly_match_pre_ocr_baseline": true,
+  "native_preflight_parity": [
+    {
+      "group": "president",
+      "doc_id": "vinfast-president-2020-manual-vi",
+      "status": "ready",
+      "same_preflight_and_metadata_as_baseline": true
+    },
+    {
+      "group": "legacy_vf3",
+      "doc_id": "vinfast-vf3-2026-manual-vi",
+      "status": "ready",
+      "same_preflight_and_metadata_as_baseline": true
+    },
+    {
+      "group": "warranty",
+      "doc_id": "vinfast-vf3-warranty-vi",
+      "status": "ready",
+      "same_preflight_and_metadata_as_baseline": true
+    },
+    {
+      "group": "shared",
+      "doc_id": "vinfast-warranty-policy-vi",
+      "status": "ready",
+      "same_preflight_and_metadata_as_baseline": true
+    },
+    {
+      "group": "vinfastvn",
+      "doc_id": "vinfastvn-vinfast-ec-van",
+      "status": "ready",
+      "same_preflight_and_metadata_as_baseline": true
+    }
+  ],
+  "native_preflight_groups_without_local_inputs": [
+    {
+      "group": "brochures",
+      "reason": "no checksum-bearing local input available"
+    },
+    {
+      "group": "sales",
+      "reason": "no checksum-bearing local input available"
+    }
+  ],
+  "api_real_exactly_matches_pre_ocr_baseline": true,
+  "native_parse_and_chunk_content_parity_formats": [
+    "pdf",
+    "html",
+    "markdown"
+  ],
+  "unit_tests_ocr_enabled_passed": 713,
+  "real_pg_vector_agent_integration_local_fake_providers_passed": true,
+  "public_database_or_active_snapshot_changed": false,
+  "global_chunk_config_changes_when_ocr_enabled": true,
+  "required_action": "Reingest/build_index with one common config when enabling OCR; native text and business rules are unchanged",
+  "approved_readonly_catalog_retained": true
+}

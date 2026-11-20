@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from rank_bm25 import BM25Okapi
 
 from src.domain.documents import Chunk
-from src.retrieval.tokenize import tokenize
+from src.retrieval.tokenize import bm25_terms
 
 
 @dataclass(frozen=True)
@@ -53,7 +53,7 @@ class BM25Index:
 
     def get_scores(self, query: str) -> list[tuple[Chunk, float]]:
         """Điểm BM25 của mọi chunk, theo thứ tự `chunk_id`. Lọc, xếp hạng do retriever làm."""
-        return _scores(self._snap, tokenize(query))
+        return _scores(self._snap, bm25_terms(query))
 
     def get_matches(self, query: str) -> list[tuple[Chunk, float]]:
         """Như `get_scores` nhưng chỉ giữ chunk có ít nhất một token trùng với query.
@@ -62,7 +62,7 @@ class BM25Index:
         và âm khi có trong hơn nửa corpus, nên chunk khớp thật vẫn có thể có điểm <= 0.
         """
         snap = self._snap
-        query_tokens = tokenize(query)
+        query_tokens = bm25_terms(query)
         wanted = set(query_tokens)
         return [
             (c, s)
@@ -77,7 +77,7 @@ class BM25Index:
 
     def _build(self, chunks: Iterable[Chunk]) -> _Snapshot:
         ordered = tuple(sorted(chunks, key=lambda c: c.chunk_id))
-        corpus = [tokenize(c.text) for c in ordered]
+        corpus = [bm25_terms(c.text) for c in ordered]
         tokens = tuple(frozenset(t) for t in corpus)
         # BM25Okapi chia cho độ dài trung bình: corpus rỗng hoặc toàn chunk không token sẽ lỗi.
         if not any(corpus):

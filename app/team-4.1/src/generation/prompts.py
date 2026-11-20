@@ -2,21 +2,8 @@
 
 from __future__ import annotations
 
-import re
-from pathlib import Path
-
+from src.core.config import load_prompt  # noqa: F401
 from src.domain.documents import RetrievedChunk
-
-_HEADER_COMMENT = re.compile(r"\A\s*<!--.*?-->\s*", re.DOTALL)
-
-
-def load_prompt(path: Path) -> tuple[str, str]:
-    """Trả (version, template). version = tên file bỏ đuôi (`answer.v2`).
-
-    Bỏ comment HTML đầu file: đó là ghi chú cho người sửa prompt, không gửi cho LLM.
-    """
-    text = path.read_text(encoding="utf-8")
-    return path.stem, _HEADER_COMMENT.sub("", text, count=1)
 
 
 def format_pages(page_start: int, page_end: int) -> str:

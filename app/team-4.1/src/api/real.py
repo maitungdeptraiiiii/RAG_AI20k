@@ -8,10 +8,9 @@ import threading
 from datetime import UTC, datetime
 from pathlib import Path
 
-import yaml
-
+from src.api.agent_service import AgentChatService
 from src.api.schemas import IngestMetadata, IngestResponse
-from src.core.config import Settings, load_generation_config
+from src.core.config import Settings, load_generation_config, load_retrieval_config
 from src.core.errors import AppError, UnsupportedFormat, ValidationFailed
 from src.domain.citations import Answer
 from src.domain.documents import Document, RetrievalMethod, RetrievedChunk, SourceFormat
@@ -19,14 +18,20 @@ from src.domain.ports import LLMClient, Retriever
 from src.generation.answer import answer_question
 from src.generation.llm.openai_compat import make_llm
 from src.generation.prompts import load_prompt
+from src.indexing.vector import VectorIndexer
+from src.indexing.vector_store import PgVectorStore
 from src.ingestion.chunkers.fixed import FixedSizeChunker
 from src.ingestion.errors import IngestionError, UnsupportedFormatError
 from src.ingestion.export import export_snapshot
 from src.ingestion.pipeline import IngestionPipeline
+from src.ingestion.wiring import build_ingestion, make_chunker
+from src.retrieval.embedder import make_embedder
 from src.retrieval.factory import Retrievers, load_retrievers
+from src.retrieval.rerank import answer_retriever
 from src.retrieval.runfile import Snapshot, load_snapshot
 from src.storage.db import make_engine, make_session_factory
 from src.storage.repositories.documents import PostgresDocumentStore
+from src.tools.runtime import ToolRuntime
 
 
 class LiveRetrievers:
@@ -71,6 +76,20 @@ class LiveRetrievers:
             return self._current[method]
 
 
+class PinnedChunker:
+    """Chunker có config hash ghim sẵn, để đọc/export snapshot đã ingest bằng config cũ."""
+
+    def __init__(self, inner: FixedSizeChunker, config_hash: str) -> None:
+        self._inner = inner
+        self._hash = config_hash
+
+    def config_hash(self) -> str:
+        return self._hash
+
+    def configuration(self) -> dict:
+        return {**self._inner.configuration(), "pinned_chunk_config_hash": self._hash}
+
+
 class _EmptyRetriever:
     def __init__(self, method: RetrievalMethod) -> None:
         self.method = method
@@ -102,8 +121,16 @@ class RealGenerator:
 
 
 class RealIngestService:
-    def __init__(self, pipeline: IngestionPipeline, live: LiveRetrievers) -> None:
+    """Ingest rồi embed chunk mới vào pgvector (như scripts.build_index) trước khi reload.
+
+    `load_retrievers` chỉ đọc vector, nên bước embed phải nằm ở đường ghi này.
+    """
+
+    def __init__(
+        self, pipeline: IngestionPipeline, indexer: VectorIndexer, live: LiveRetrievers
+    ) -> None:
         self._pipeline = pipeline
+        self._indexer = indexer
         self._live = live
 
     def ingest(self, filename: str, content: bytes, meta: IngestMetadata) -> IngestResponse:
@@ -135,8 +162,9 @@ class RealIngestService:
                 raise UnsupportedFormat(str(exc)) from exc
             except IngestionError as exc:
                 raise ValidationFailed(str(exc)) from exc
-        if result.status != "duplicate":
-            self._live.reload()
+        # Retry sau lỗi provider vẫn hoàn tất indexing dù tài liệu đã commit (duplicate).
+        self._indexer.index(result.chunks)
+        self._live.reload()
         return IngestResponse(
             doc_id=result.document.doc_id,
             status="duplicate" if result.status == "duplicate" else "indexed",
@@ -146,25 +174,35 @@ class RealIngestService:
         )
 
 
-def _chunker(settings: Settings) -> FixedSizeChunker:
-    config = yaml.safe_load(settings.config_path.read_text(encoding="utf-8")) or {}
-    ingestion = config.get("ingestion") or {}
-    return FixedSizeChunker(
-        chunk_size=ingestion.get("chunk_size", 800),
-        chunk_overlap=ingestion.get("chunk_overlap", 100),
-    )
-
-
 def build_real(settings: Settings):
-    """Trả (store, retrievers, generator, ingest) thật; cần DATABASE_URL và LLM_*/embedding key."""
+    """Trả (store, retrievers, generator, ingest, rerank, tool runtime, agent chat) thật.
+
+    Cần DATABASE_URL, LLM_*/embedding key và OPENROUTER_API_KEY khi bật retrieval.rerank.
+    """
     if not settings.database_url:
         raise AppError("Thiếu DATABASE_URL trong .env (hoặc chạy với USE_FAKES=1)")
-    store = PostgresDocumentStore(make_session_factory(make_engine(settings.database_url)))
-    chunker = _chunker(settings)
-    live = LiveRetrievers(settings, store, chunker)
+    sessions = make_session_factory(make_engine(settings.database_url))
+    store = PostgresDocumentStore(sessions)
+    chunker = make_chunker(settings)
+    served = (
+        PinnedChunker(chunker, settings.chunk_config_hash)
+        if settings.chunk_config_hash
+        else chunker
+    )
+    live = LiveRetrievers(settings, store, served)
+    indexer = VectorIndexer(
+        make_embedder(settings), PgVectorStore(sessions, chunk_config_hash=chunker.config_hash())
+    )
+    rerank = answer_retriever(settings, load_retrieval_config(settings.config_path))
+    runtime = ToolRuntime(settings, sessions, live=live, rerank=rerank)
     return (
         store,
         live,
         RealGenerator(settings, live),
-        RealIngestService(IngestionPipeline(store, chunker), live),
+        RealIngestService(build_ingestion(settings, store, make_llm), indexer, live),
+        rerank,
+        runtime,
+        AgentChatService(
+            settings, live, rerank, store.list_figures, runtime.store.record_trace, tools=runtime
+        ),
     )

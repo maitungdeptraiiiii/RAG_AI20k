@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from src.domain.documents import RetrievalMethod, RetrievedChunk, SearchFilter
 from src.indexing.bm25 import BM25Index
-from src.retrieval.filters import allowed_doc_ids
+from src.retrieval.filters import DocumentCatalog, allowed_doc_ids
 
 
 class BM25Retriever:
@@ -12,8 +12,9 @@ class BM25Retriever:
 
     method: RetrievalMethod = "bm25"
 
-    def __init__(self, index: BM25Index) -> None:
+    def __init__(self, index: BM25Index, documents: DocumentCatalog | None = None) -> None:
         self._index = index
+        self._documents = documents
 
     def search(
         self, query: str, top_k: int = 5, filters: SearchFilter | None = None
@@ -22,7 +23,7 @@ class BM25Retriever:
             return []
 
         scored = self._index.get_matches(query)
-        allowed = allowed_doc_ids(filters, self.method)
+        allowed = allowed_doc_ids(filters, self._documents)
         if allowed is not None:
             scored = [(c, s) for c, s in scored if c.doc_id in allowed]
 

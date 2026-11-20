@@ -1,14 +1,19 @@
 """Transactional PostgreSQL document/chunk-set storage (contract v2)."""
 
+from collections.abc import Sequence
+
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
-from src.domain.documents import Chunk, Document, DocumentWriteResult
+from src.domain.documents import Chunk, DocType, Document, DocumentWriteResult
 from src.domain.errors import DocumentConflictError, MetadataConflictError
+from src.domain.figures import Figure, FigureDescription, Icon
 from src.storage.models import chunks as chunks_table
-from src.storage.models import documents
+from src.storage.models import document_processing, documents
+from src.storage.models import figures as figures_table
+from src.storage.models import icons as icons_table
 
 CHUNK_METADATA = ("doc_type", "model", "model_year", "language")
 MUTABLE_METADATA = tuple(
@@ -26,7 +31,14 @@ class PostgresDocumentStore:
         return self.write(document, chunks).status in ("stored", "rechunked")
 
     def write(
-        self, document: Document, chunks: list[Chunk], *, update_metadata: bool = False
+        self,
+        document: Document,
+        chunks: list[Chunk],
+        *,
+        figures: Sequence[Figure] = (),
+        icons: Sequence[Icon] = (),
+        update_metadata: bool = False,
+        processing_revision: str | None = None,
     ) -> DocumentWriteResult:
         self._validate_chunks(document, chunks)
         try:
@@ -85,14 +97,51 @@ class PostgresDocumentStore:
                 existing_chunks = self._read_chunks(
                     session, stored.doc_id, chunks[0].chunk_config_hash
                 )
-                if existing_chunks:
-                    # Same processing version/config must have the same output.
-                    if existing_chunks != chunks:
-                        raise DocumentConflictError(
-                            "Chunk output changed for an existing config; bump processing version"
+                if processing_revision is not None:
+                    previous_revision = session.execute(
+                        select(document_processing.c.revision).where(
+                            document_processing.c.doc_id == stored.doc_id,
+                            document_processing.c.chunk_config_hash == chunks[0].chunk_config_hash,
                         )
+                    ).scalar_one_or_none()
                 else:
+                    previous_revision = None
+                if existing_chunks and existing_chunks != chunks:
+                    if processing_revision is None or previous_revision == processing_revision:
+                        raise DocumentConflictError(
+                            "Chunk output changed for an existing config/revision; "
+                            "bump processing version"
+                        )
+                    # The source lock above serializes replacement. Cascading deletes
+                    # invalidate only embeddings of this document/config, atomically.
+                    session.execute(
+                        delete(chunks_table).where(
+                            chunks_table.c.doc_id == stored.doc_id,
+                            chunks_table.c.chunk_config_hash == chunks[0].chunk_config_hash,
+                        )
+                    )
+                    existing_chunks = []
+                if not existing_chunks:
                     session.execute(insert(chunks_table), [chunk.model_dump() for chunk in chunks])
+                if processing_revision is not None:
+                    statement = insert(document_processing).values(
+                        doc_id=stored.doc_id,
+                        chunk_config_hash=chunks[0].chunk_config_hash,
+                        revision=processing_revision,
+                    )
+                    session.execute(
+                        statement.on_conflict_do_update(
+                            index_elements=[
+                                document_processing.c.doc_id,
+                                document_processing.c.chunk_config_hash,
+                            ],
+                            set_={"revision": statement.excluded.revision},
+                        )
+                    )
+                if figures:
+                    self._upsert_figures(session, figures)
+                if icons:
+                    self._replace_icons(session, stored.doc_id, icons)
                 if created:
                     status = "stored"
                 elif not existing_chunks:
@@ -115,6 +164,52 @@ class PostgresDocumentStore:
                     "use a new version ID"
                 ) from exc
             raise
+
+    @staticmethod
+    def _upsert_figures(session: Session, figures: Sequence[Figure]) -> None:
+        """Ghi đè phần xử lý lại được, giữ `status` đã duyệt."""
+        statement = insert(figures_table).values([f.model_dump(mode="json") for f in figures])
+        updated = {
+            column.name: statement.excluded[column.name]
+            for column in figures_table.columns
+            if column.name not in ("figure_id", "status")
+        }
+        session.execute(
+            statement.on_conflict_do_update(
+                index_elements=[figures_table.c.figure_id], set_=updated
+            )
+        )
+
+    @staticmethod
+    def _replace_icons(session: Session, doc_id: str, icons: Sequence[Icon]) -> None:
+        """Từ điển icon sinh lại trọn vẹn mỗi lần ingest, không có trạng thái cần giữ."""
+        session.execute(delete(icons_table).where(icons_table.c.doc_id == doc_id))
+        session.execute(insert(icons_table), [icon.model_dump(mode="json") for icon in icons])
+
+    def find_figure_description(
+        self, image_sha256: str, prompt_version: str, vlm_model: str
+    ) -> FigureDescription | None:
+        with self.sessions() as session:
+            description = session.execute(
+                select(figures_table.c.description)
+                .where(
+                    figures_table.c.image_sha256 == image_sha256,
+                    figures_table.c.prompt_version == prompt_version,
+                    figures_table.c.vlm_model == vlm_model,
+                )
+                .limit(1)
+            ).scalar_one_or_none()
+        return None if description is None else FigureDescription.model_validate(description)
+
+    def list_figures(self, doc_ids: Sequence[str]) -> list[Figure]:
+        """Hình của các tài liệu, theo trang và thứ tự; dùng để trích dẫn hình theo số chú thích."""
+        with self.sessions() as session:
+            rows = session.execute(
+                select(figures_table)
+                .where(figures_table.c.doc_id.in_(list(doc_ids)))
+                .order_by(figures_table.c.doc_id, figures_table.c.figure_id)
+            ).mappings()
+            return [Figure.model_validate(dict(row)) for row in rows]
 
     @staticmethod
     def _validate_chunks(document: Document, chunks: list[Chunk]) -> None:
@@ -179,9 +274,17 @@ class PostgresDocumentStore:
             session.execute(delete(documents).where(documents.c.doc_id == doc_id))
 
     def read_snapshot(self, *, chunk_config_hash: str) -> tuple[list[Document], list[Chunk]]:
-        """Read all documents and only the requested config in one DB snapshot."""
+        """Read the RAG corpus and only the requested config in one DB snapshot.
+
+        `fee_regulation` documents are tool-only sources registered without chunks
+        (`ToolDataStore.register_tool_source`), so they are not part of the RAG corpus.
+        """
         with self.sessions() as session:
             session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
-            rows = session.execute(select(documents).order_by(documents.c.doc_id)).mappings()
+            rows = session.execute(
+                select(documents)
+                .where(documents.c.doc_type != DocType.FEE_REGULATION.value)
+                .order_by(documents.c.doc_id)
+            ).mappings()
             source_documents = [Document.model_validate(dict(row)) for row in rows]
             return source_documents, self._read_chunks(session, chunk_config_hash=chunk_config_hash)

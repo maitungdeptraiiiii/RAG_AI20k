@@ -1,7 +1,7 @@
 # ADR 0002: Dùng Streamlit cho giao diện tuần 1
 
 - Ngày: 2026-11-02
-- Status: Proposed
+- Status: Superseded (2026-11-16): đã bỏ Streamlit (`ui/`), giao diện dùng React + Vite trong `frontend/`
 - Owner và reviewer: E (Minh); reviewer: chưa điền
 
 ## Context

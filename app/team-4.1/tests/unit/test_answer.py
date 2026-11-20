@@ -82,11 +82,13 @@ def snapshot_dir(tmp_path):
 
 def test_ask_answer_prints_answer_and_citations(snapshot_dir, monkeypatch, capsys):
     monkeypatch.setattr("scripts.ask.make_llm", lambda settings: FakeLLM())
+    # Unit test không gọi API rerank; luồng rerank có test riêng trong test_rerank.py
+    monkeypatch.setattr("scripts.ask.answer_retriever", lambda settings, config: lambda r: r)
     question = "Đèn cảnh báo áp suất lốp màu vàng"
     args = [question, "--method", "bm25", "--snapshot-dir", str(snapshot_dir), "--answer"]
     assert ask_main(args) == 0
     out = capsys.readouterr().out
-    assert "--- answer · fake/llm-served · answer.v2" in out
+    assert "--- answer · fake/llm-served · answer.v3" in out
     assert "Đèn vàng nghĩa là áp suất lốp thấp [1]." in out
     assert "[1] fx-vf8-2024-manual-vi · trang 42: " in out
 

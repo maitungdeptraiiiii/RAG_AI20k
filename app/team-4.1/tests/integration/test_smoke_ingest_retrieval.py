@@ -4,6 +4,7 @@ Lưới an toàn cho refactor (docs/REFACTOR-ROADMAP.md): chạy `pytest tests -
 """
 
 import pytest
+from alembic import command
 
 from src.core.config import RetrievalConfig, Settings
 from src.ingestion.chunkers.fixed import FixedSizeChunker
@@ -16,7 +17,8 @@ pytestmark = [pytest.mark.integration, pytest.mark.smoke]
 
 
 def test_smoke_ingest_to_bm25_search(postgres_store, tmp_path, markdown_file, make_document):
-    store, _, _ = postgres_store
+    store, _, config = postgres_store
+    command.upgrade(config, "head")  # Model `documents` cần mọi cột tới migration mới nhất
     chunker = FixedSizeChunker()
     result = IngestionPipeline(store, chunker).ingest(markdown_file, make_document(markdown_file))
 

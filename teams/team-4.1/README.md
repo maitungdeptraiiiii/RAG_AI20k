@@ -6,13 +6,13 @@ Team gồm **5 thành viên**, tự xây một sản phẩm xuyên suốt 5 tu�
 
 ## Thành viên
 
-| Ký hiệu trong team | Họ tên |
-|---|---|
-| A | Cuong |
-| B | Dung |
-| C | Duong |
-| D | Huy|
-| E | Minh |
+| Ký hiệu trong team | Tên GitHub | Họ tên | Mã học viên |
+|---|---|---|---|
+| A | absolute-avatar | Nguyễn Quốc Cường | 2A202602886 |
+| B | Dung34 | Nguyễn Việt Dũng | 2A202602533 |
+| C | minhduong814 | Nguyễn Minh Dương | 2A202602920 |
+| D | hshdhu | Nguyễn Quang Huy | 2A202602820 |
+| E | gminh123 | Nguyễn Danh Gia Minh | 2A202602441 |
 
 Mentor: anh Mạnh, anh Cường, anh Hiếu. Lĩnh vực: trợ lý mua và sử dụng xe VinFast (sơ bộ, theo [SPEC](../../app/team-4.1/SPEC.md)). Lịch: tuần 1 từ 30/10/2026 đến 05/11/2026; các tuần sau chưa chốt.
 

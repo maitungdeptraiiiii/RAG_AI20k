@@ -13,3 +13,5 @@ Báo cáo phân tích theo mapping A–E, tách bằng chứng triển khai, ben
 
 - [Team 4.1 — thành viên, kết quả và việc cần chốt](team-4.1/review-2026-11-21.md)
 - [Team 4.2 — thành viên, kết quả và việc cần chốt](team-4.2/review-2026-11-21.md)
+
+- [Phân tích tiến độ tuần 1–3, nhóm theo team](../weeks-01-03/README.md)

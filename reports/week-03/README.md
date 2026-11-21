@@ -6,3 +6,10 @@
 - [Team 4.2](team-4.2/README.md)
 
 Mỗi team nộp báo cáo, slides, demo và kết quả riêng. Không gộp metric giữa hai team. Dùng [mẫu báo cáo](../../templates/WEEKLY-REPORT.md).
+
+## Phân tích cuối tuần — 21/11/2026
+
+Báo cáo phân tích theo mapping A–E, tách bằng chứng triển khai, benchmark và phần còn thiếu; không thay xác nhận nghiệm thu của mentor.
+
+- [Team 4.1 — thành viên, kết quả và việc cần chốt](team-4.1/review-2026-11-21.md)
+- [Team 4.2 — thành viên, kết quả và việc cần chốt](team-4.2/review-2026-11-21.md)

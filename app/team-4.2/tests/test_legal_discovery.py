@@ -241,3 +241,67 @@ def test_decree_replaced_by_decree_is_fetched_with_its_own_type(tmp_path):
     rels = [(r.source_key, r.relation, r.target_key) for r in store.relations("nghi-dinh:74/2024/NĐ-CP")]
     assert rels == [("nghi-dinh:293/2025/NĐ-CP", "THAY_THE", "nghi-dinh:74/2024/NĐ-CP")]
     assert ("nghi-dinh:74/2024/NĐ-CP", "THAY_THE", "hết hiệu lực: Nghị định số 74/2024/NĐ-CP") in report.added
+
+
+DECREE = vb("50", "Nghị định", "95/2024/NĐ-CP", "Nghị định quy định chi tiết một số điều của Luật Nhà ở số 95/2024/NĐ-CP",
+            "2024-07-24", "Điều 1. Phạm vi\nNội dung cũ.\nĐiều 2. Đối tượng\n1. Cá nhân.")
+DECREE_AMEND = vb("51", "Nghị định", "54/2026/NĐ-CP", "Nghị định sửa đổi, bổ sung một số điều của Nghị định số "
+                  "95/2024/NĐ-CP số 54/2026/NĐ-CP", "2026-02-10",
+                  "Điều 1. Sửa đổi, bổ sung một số điều của Nghị định số 95/2024/NĐ-CP\n"
+                  "1. Sửa đổi khoản 1 Điều 2 như sau:\n“1. Cá nhân, tổ chức.”.\n"
+                  "Điều 2. Hiệu lực thi hành\nNghị định này có hiệu lực thi hành từ ngày 01 tháng 3 năm 2026.")
+CIRCULAR = vb("52", "Thông tư", "05/2026/TT-BXD", "Thông tư sửa đổi, bổ sung Nghị định số 95/2024/NĐ-CP số "
+              "05/2026/TT-BXD", "2026-03-01", DECREE_AMEND["documentContent"]["content"].replace("<p>", "").replace("</p>", "\n"))
+
+
+def test_decree_can_be_amended_by_decree_but_not_by_circular(tmp_path):
+    """Q.2: văn bản gốc là nghị định thì nghị định (cùng cấp) hoặc văn bản của Quốc hội sửa được; thông tư thì không."""
+    store = LegalStore(tmp_path / "c.sqlite")
+    report = discover(FakeClient([DECREE, DECREE_AMEND, CIRCULAR]), store, [Seed("Nghị định", "95/2024/NĐ-CP")],
+                      tmp_path / "raw", now=NOW)
+    assert [(k, r) for k, r, _ in report.added] == [("nghi-dinh:54/2026/NĐ-CP", "SUA_DOI_BO_SUNG")]
+    assert dict(report.rejected)[CIRCULAR["title"]] == "discovery.subordinate_document"
+
+
+class NumberSearchClient(FakeClient):
+    """Như vbpl: tìm theo số hiệu trả cả văn bản chỉ nhắc số hiệu trong nội dung; tìm theo tên chỉ khớp tiêu đề."""
+
+    def iter_list(self, *, keyword=None, **_):
+        for d in self.docs.values():
+            body = d["documentContent"]["content"]
+            if keyword is None or keyword in d["title"] or keyword in body:
+                yield self._item(d)
+
+
+MULTI_AMEND = vb("53", "Nghị định", "54/2026/NĐ-CP", "Nghị định sửa đổi, bổ sung một số điều của các Nghị định trong "
+                 "lĩnh vực nhà ở, kinh doanh bất động sản", "2026-02-10",
+                 DECREE_AMEND["documentContent"]["content"].replace("<p>", "").replace("</p>", "\n"))
+UNRELATED = vb("54", "Nghị định", "60/2026/NĐ-CP", "Nghị định sửa đổi, bổ sung một số điều của Nghị định về chợ",
+               "2026-03-10", "Điều 1. Sửa đổi, bổ sung một số điều của Nghị định số 02/2003/NĐ-CP\n"
+               "1. Sửa đổi khoản 1 Điều 2 như sau:\n“1. Chợ.”.\nĐiều 2. Hiệu lực thi hành\n"
+               "Nghị định này có hiệu lực thi hành từ ngày 01 tháng 4 năm 2026. Thay thế quy định tại 95/2024/NĐ-CP.")
+
+
+def test_multi_target_amendment_found_by_number_and_confirmed_by_content(tmp_path):
+    """Q.2: văn bản sửa nhiều văn bản có tiêu đề không nêu văn bản gốc (NĐ 54/2026 sửa NĐ 95/2024): tìm theo số hiệu thì
+    vẫn xét, nội dung xác nhận mới thêm; văn bản chỉ nhắc số hiệu mà không sửa thì bị loại."""
+    store = LegalStore(tmp_path / "c.sqlite")
+    report = discover(NumberSearchClient([DECREE, MULTI_AMEND, UNRELATED]), store, [Seed("Nghị định", "95/2024/NĐ-CP")],
+                      tmp_path / "raw", now=NOW)
+    assert [(k, r) for k, r, _ in report.added] == [("nghi-dinh:54/2026/NĐ-CP", "SUA_DOI_BO_SUNG")]
+    assert dict(report.rejected)[UNRELATED["title"]] == "discovery.not_confirmed_by_content"
+    assert store.document("nghi-dinh:60/2026/NĐ-CP") is None
+
+
+def test_chapter_style_multi_target_amendment_confirmed(tmp_path):
+    """Q.2: NĐ 54/2026 thật ghi văn bản đích ở tiêu đề Chương; discovery xác nhận được bằng nội dung."""
+    body = ("Chương I\nSỬA ĐỔI, BỔ SUNG MỘT SỐ ĐIỀU CỦA NGHỊ ĐỊNH SỐ\n95/2024/NĐ-CP NGÀY 24 THÁNG 7 NĂM 2024 CỦA CHÍNH PHỦ\n"
+            "QUY ĐỊNH CHI TIẾT MỘT SỐ ĐIỀU CỦA LUẬT NHÀ Ở\nĐiều 1. Sửa đổi Điều 2\nSửa đổi khoản 1 Điều 2 như sau:\n"
+            "“1. Cá nhân, tổ chức.”.\nBãi bỏ khoản 2 Điều 2.\nChương II\nHIỆU LỰC THI HÀNH\nĐiều 2. Hiệu lực thi hành\n"
+            "Nghị định này có hiệu lực thi hành từ ngày 09 tháng 02 năm 2026.")
+    amend = vb("55", "Nghị định", "54/2026/NĐ-CP", "Nghị định sửa đổi, bổ sung một số điều của các Nghị định trong lĩnh "
+               "vực nhà ở, kinh doanh bất động sản", "2026-02-10", body + "\n(dẫn chiếu 95/2024/NĐ-CP)")
+    store = LegalStore(tmp_path / "c.sqlite")
+    report = discover(NumberSearchClient([DECREE, amend]), store, [Seed("Nghị định", "95/2024/NĐ-CP")],
+                      tmp_path / "raw", now=NOW)
+    assert [(k, r) for k, r, _ in report.added] == [("nghi-dinh:54/2026/NĐ-CP", "SUA_DOI_BO_SUNG")]

@@ -1,0 +1,374 @@
+# Bản liệt kê rule hợp đồng vay tài sản (phần Tuấn, T3; BLDS 91/2015/QH13 Đ463–471, Đ357).
+# Người soạn: Claude theo yêu cầu của Tùng — CẦN TÙNG DUYỆT (xem đầu labor_w04.yaml). Quote kiểm bằng tests/test_rule_inventory.py.
+# Quan hệ với Luật các tổ chức tín dụng: chỉ ghi nhận là ngoại lệ (Đ468.1 "trừ trường hợp luật khác có liên quan quy định khác").
+# Bổ sung 23/11 (văn bản tải thêm qua scripts/team-4.2/fetch_loan_scope.py): Luật Các TCTD 32/2024/QH15 Đ100;
+# Nghị quyết 01/2019/NQ-HĐTP (hướng dẫn lãi, lãi suất); BLDS 2005 Đ476 cho hợp đồng xác lập trước 01/01/2017.
+# Rà lại đủ Đ463–471 ngày 23/11 (xây gói đầy đủ): thêm civil_loan.demand_loan_notice; lãi chậm trả chuyển lên gói chung.
+
+- id: civil_loan.interest_cap
+  source:
+    pid: "bo-luat:91/2015/QH13#d468.k1"
+    quote: "Trường hợp các bên có thỏa thuận về lãi suất thì lãi suất theo thỏa thuận không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật khác có liên quan quy định khác."
+  type: threshold
+  kind: rate_cap
+  derogation: ceiling
+  applies_when: "Hợp đồng vay có thỏa thuận lãi suất"
+  facts_needed:
+    - {name: interest_rate, kind: percent, unit: percent_per_year, from: contract, note: "ghi theo tháng thì quy đổi ×12"}
+    - {name: special_law_applies, kind: bool, from: user, note: "vd. bên cho vay là tổ chức tín dụng"}
+  threshold: {value: 20, unit: percent_per_year}
+  exceptions:
+    - pid: "bo-luat:91/2015/QH13#d468.k1"
+      quote: "trừ trường hợp luật khác có liên quan quy định khác"
+      condition: "Giao dịch chịu luật chuyên ngành quy định khác (vd. cho vay của tổ chức tín dụng)"
+    - pid: "luat:32/2024/QH15#d100.k2"
+      quote: "Tổ chức tín dụng và khách hàng có quyền thỏa thuận về lãi suất, phí cấp tín dụng trong hoạt động ngân hàng của tổ chức tín dụng theo quy định của pháp luật về các tổ chức tín dụng."
+      condition: "Bên cho vay là tổ chức tín dụng (hợp đồng tín dụng)"
+    - pid: "nghi-quyet:01/2019/NQ-HĐTP#d7.k2"
+      quote: "Tòa án áp dụng quy định của Luật Các tổ chức tín dụng, văn bản quy phạm pháp luật quy định chi tiết, hướng dẫn áp dụng Luật Các tổ chức tín dụng để giải quyết mà không áp dụng quy định về giới hạn lãi suất của Bộ luật Dân sự năm 2005, Bộ luật Dân sự năm 2015 để xác định lãi, lãi suất."
+      condition: "Hợp đồng tín dụng: không áp trần lãi của BLDS"
+  conclusion: "Lãi suất thỏa thuận vượt 20%/năm: phần vượt không có hiệu lực (xem civil_loan.excess_interest_void)"
+  on_silence: none
+  derived_from: []
+  yaml_rule: "loan.interest_cap/r1 (+ r1_special_law)"
+  examples:
+    - {facts: {interest_rate: 18, special_law_applies: false}, expected: PASS}
+    - {facts: {interest_rate: 24, special_law_applies: false}, expected: FAIL}
+    - {facts: {interest_rate: 24}, expected: UNKNOWN, why: "chưa biết có luật chuyên ngành áp dụng không"}
+  open_questions:
+    - "Đ468.1 cho phép UBTVQH điều chỉnh mức 20%; kho chưa có nghị quyết điều chỉnh nào."
+    - "Hợp đồng xác lập trước 01/01/2017: xem civil_loan.interest_cap_blds2005 (trần 150% lãi suất cơ bản)."
+
+- id: civil_loan.excess_interest_void
+  source:
+    pid: "bo-luat:91/2015/QH13#d468.k1"
+    quote: "Trường hợp lãi suất theo thỏa thuận vượt quá lãi suất giới hạn được quy định tại khoản này thì mức lãi suất vượt quá không có hiệu lực."
+  type: derived
+  kind: rate_cap
+  derogation: mandatory
+  applies_when: "Lãi suất thỏa thuận vượt trần"
+  facts_needed:
+    - {name: interest_rate, kind: percent, unit: percent_per_year, from: contract}
+  exceptions: []
+  conclusion: "Kết luận trung gian: lãi suất có hiệu lực = min(lãi thỏa thuận, 20%/năm); hợp đồng không vô hiệu toàn bộ"
+  on_silence: none
+  derived_from: [civil_loan.interest_cap]
+  yaml_rule: "không làm rule: hệ quả (phần vượt không có hiệu lực), đã nằm trong kết luận FAIL của loan.interest_cap/r1"
+  examples:
+    - {facts: {interest_rate: 24}, expected: 20}
+    - {facts: {interest_rate: 15}, expected: 15}
+  open_questions: []
+
+- id: civil_loan.interest_only_if_agreed
+  source:
+    pid: "bo-luat:91/2015/QH13#d463"
+    quote: "khi đến hạn trả, bên vay phải hoàn trả cho bên cho vay tài sản cùng loại theo đúng số lượng, chất lượng và chỉ phải trả lãi nếu có thoả thuận hoặc pháp luật có quy định."
+  type: default
+  kind: payment
+  derogation: default
+  applies_when: "Mọi hợp đồng vay tài sản"
+  facts_needed:
+    - {name: interest_agreed, kind: bool, from: contract}
+  exceptions: []
+  conclusion: "Hợp đồng không thỏa thuận lãi thì bên vay không phải trả lãi (trừ pháp luật quy định, vd. lãi chậm trả Đ466.4)"
+  on_silence: default_applies
+  derived_from: []
+  yaml_rule: "không làm rule: quy tắc mặc định khi hợp đồng im lặng, không có điều khoản trái luật"
+  examples:
+    - {facts: {interest_agreed: true}, expected: PASS}
+    - {facts: {interest_agreed: false, lender_demands_interest: true}, expected: FAIL}
+    - {facts: {}, expected: UNKNOWN, why: "chưa đọc được điều khoản lãi"}
+  open_questions: []
+
+- id: civil_loan.unclear_rate_half_cap
+  source:
+    pid: "bo-luat:91/2015/QH13#d468.k2"
+    quote: "Trường hợp các bên có thoả thuận về việc trả lãi, nhưng không xác định rõ lãi suất và có tranh chấp về lãi suất thì lãi suất được xác định bằng 50% mức lãi suất giới hạn quy định tại khoản 1 Điều này tại thời điểm trả nợ."
+  type: derived
+  kind: rate_cap
+  derogation: mandatory
+  applies_when: "Có thỏa thuận trả lãi nhưng không ghi rõ lãi suất, và có tranh chấp"
+  facts_needed:
+    - {name: interest_agreed, kind: bool, from: contract}
+    - {name: interest_rate, kind: percent, unit: percent_per_year, from: contract}
+    - {name: interest_dispute, kind: bool, from: user}
+  exceptions: []
+  conclusion: "Kết luận trung gian: lãi suất áp dụng = 10%/năm (50% của 20%)"
+  on_silence: none
+  derived_from: [civil_loan.interest_cap]
+  yaml_rule: "không làm rule: chỉ dùng khi có tranh chấp về lãi (sự kiện ngoài văn bản)"
+  examples:
+    - {facts: {interest_agreed: true, interest_dispute: true}, expected: 10}
+    - {facts: {interest_agreed: true, interest_rate: 12, interest_dispute: true}, expected: 12}
+  open_questions: []
+
+- id: civil_loan.late_interest_no_interest_loan
+  source:
+    pid: "bo-luat:91/2015/QH13#d466.k4"
+    quote: "Trường hợp vay không có lãi mà khi đến hạn bên vay không trả nợ hoặc trả không đầy đủ thì bên cho vay có quyền yêu cầu trả tiền lãi với mức lãi suất theo quy định tại khoản 2 Điều 468 của Bộ luật này trên số tiền chậm trả tương ứng với thời gian chậm trả, trừ trường hợp có thoả thuận khác hoặc luật có quy định khác."
+  type: default
+  kind: penalty
+  derogation: default
+  applies_when: "Vay không lãi, quá hạn chưa trả"
+  facts_needed:
+    - {name: late_interest_rate, kind: percent, unit: percent_per_year, from: contract}
+  threshold: {value: 10, unit: percent_per_year, note: "mức Đ468.2 khi hợp đồng không thỏa thuận khác"}
+  exceptions:
+    - pid: "bo-luat:91/2015/QH13#d466.k4"
+      quote: "trừ trường hợp có thoả thuận khác hoặc luật có quy định khác"
+      condition: "Hợp đồng có thỏa thuận khác về lãi chậm trả"
+  conclusion: "Không thỏa thuận: lãi chậm trả theo 50% trần; có thỏa thuận: theo thỏa thuận nhưng không vượt trần (Đ357.2)"
+  on_silence: default_applies
+  derived_from: [civil_loan.unclear_rate_half_cap]
+  yaml_rule: "không làm rule riêng: mức thỏa thuận đã kiểm bởi civil.late_payment_interest_cap/r1; mức mặc định không có vi phạm"
+  examples:
+    - {facts: {late_interest_rate: 10}, expected: PASS}
+    - {facts: {late_interest_rate: 25}, expected: FAIL}
+    - {facts: {}, expected: UNKNOWN, why: "hợp đồng không nói: áp mức mặc định, cần biết thời gian chậm trả"}
+  open_questions: []
+
+- id: civil_loan.late_payment_interest_cap
+  source:
+    pid: "bo-luat:91/2015/QH13#d357.k2"
+    quote: "Lãi suất phát sinh do chậm trả tiền được xác định theo thỏa thuận của các bên nhưng không được vượt quá mức lãi suất được quy định tại khoản 1 Điều 468 của Bộ luật này; nếu không có thỏa thuận thì thực hiện theo quy định tại khoản 2 Điều 468 của Bộ luật này."
+  type: threshold
+  kind: rate_cap
+  derogation: ceiling
+  applies_when: "Hợp đồng có điều khoản lãi chậm trả"
+  facts_needed:
+    - {name: late_interest_rate, kind: percent, unit: percent_per_year, from: contract}
+  threshold: {value: 20, unit: percent_per_year}
+  exceptions: []
+  conclusion: "Lãi chậm trả thỏa thuận vượt 20%/năm là vượt trần Đ357.2"
+  on_silence: none
+  derived_from: []
+  yaml_rule: civil.late_payment_interest_cap/r1
+  examples:
+    - {facts: {late_interest_rate: 15}, expected: PASS}
+    - {facts: {late_interest_rate: 30}, expected: FAIL}
+    - {facts: {late_interest_rate: [2, null]}, expected: UNKNOWN, why: "không ghi theo tháng hay theo năm"}
+  open_questions: []
+
+- id: civil_loan.overdue_principal_150
+  source:
+    pid: "bo-luat:91/2015/QH13#d466.k5.b"
+    quote: "Lãi trên nợ gốc quá hạn chưa trả bằng 150% lãi suất vay theo hợp đồng tương ứng với thời gian chậm trả, trừ trường hợp có thoả thuận khác."
+  type: default
+  kind: penalty
+  derogation: default
+  applies_when: "Vay có lãi, nợ gốc quá hạn chưa trả"
+  facts_needed:
+    - {name: interest_rate, kind: percent, unit: percent_per_year, from: contract}
+    - {name: overdue_principal_rate, kind: percent, unit: percent_per_year, from: contract}
+  exceptions:
+    - pid: "bo-luat:91/2015/QH13#d466.k5.b"
+      quote: "trừ trường hợp có thoả thuận khác"
+      condition: "Hợp đồng có thỏa thuận khác về lãi nợ gốc quá hạn"
+  conclusion: "Không thỏa thuận: lãi nợ gốc quá hạn = 150% lãi vay; mức thỏa thuận có trần riêng (civil_loan.overdue_principal_cap)"
+  on_silence: default_applies
+  derived_from: []
+  yaml_rule: "không làm rule riêng: mức thỏa thuận đã kiểm bởi loan.overdue_interest_cap/r1"
+  examples:
+    - {facts: {interest_rate: 12, overdue_principal_rate: 18}, expected: PASS}
+    - {facts: {interest_rate: 12, overdue_principal_rate: 18, agreed_otherwise: false, applied_rate: 24}, expected: FAIL}
+    - {facts: {interest_rate: 12}, expected: UNKNOWN, why: "hợp đồng không nói: mức mặc định 18%/năm, chưa có dữ kiện áp dụng"}
+  open_questions: []          # câu hỏi "150% có bị chặn bởi trần 20% không" đã có trả lời ở NQ 01/2019 Đ5.2.c: trần riêng 30%/năm
+
+- id: civil_loan.early_repayment_interest_loan
+  source:
+    pid: "bo-luat:91/2015/QH13#d470.k2"
+    quote: "Đối với hợp đồng vay có kỳ hạn và có lãi thì bên vay có quyền trả lại tài sản trước kỳ hạn, nhưng phải trả toàn bộ lãi theo kỳ hạn, trừ trường hợp có thoả thuận khác hoặc luật có quy định khác."
+  type: default
+  kind: termination
+  derogation: default
+  applies_when: "Vay có kỳ hạn và có lãi"
+  facts_needed:
+    - {name: borrower_may_repay_early, kind: bool, from: contract}
+  exceptions:
+    - pid: "bo-luat:91/2015/QH13#d470.k2"
+      quote: "trừ trường hợp có thoả thuận khác hoặc luật có quy định khác"
+      condition: "Hợp đồng thỏa thuận khác về lãi khi trả trước hạn"
+  conclusion: "Bên vay được trả trước hạn; mặc định vẫn phải trả toàn bộ lãi theo kỳ hạn"
+  on_silence: default_applies
+  derived_from: []
+  yaml_rule: "chưa có: chờ Tùng chọn cách đọc (open_questions)"
+  examples:
+    - {facts: {borrower_may_repay_early: true}, expected: PASS}
+    - {facts: {borrower_may_repay_early: false}, expected: FAIL}
+    - {facts: {}, expected: UNKNOWN, why: "hợp đồng không nói: quyền mặc định vẫn còn"}
+  open_questions:
+    - "Điều khoản cấm hẳn trả trước hạn có trái Đ470.2 không, hay là 'thỏa thuận khác' hợp lệ? Câu 'trừ trường hợp có thỏa thuận khác' có thể chỉ áp cho phần lãi."
+
+- id: civil_loan.early_repayment_no_interest
+  source:
+    pid: "bo-luat:91/2015/QH13#d470.k1"
+    quote: "Đối với hợp đồng vay có kỳ hạn và không có lãi thì bên vay có quyền trả lại tài sản bất cứ lúc nào, nhưng phải báo trước cho bên cho vay một thời gian hợp lý, còn bên cho vay chỉ được đòi lại tài sản trước kỳ hạn, nếu được bên vay đồng ý."
+  type: required
+  kind: termination
+  derogation: mandatory
+  applies_when: "Vay có kỳ hạn, không lãi"
+  facts_needed:
+    - {name: lender_may_recall_early_without_consent, kind: bool, from: contract}
+  exceptions: []
+  conclusion: "Điều khoản cho bên cho vay đòi lại trước hạn mà không cần bên vay đồng ý là trái Đ470.1"
+  on_silence: none
+  derived_from: []
+  yaml_rule: "loan.lender_early_recall/r1 (bên cho vay) và loan.borrower_early_repayment/r1 (bên vay)"
+  examples:
+    - {facts: {lender_may_recall_early_without_consent: false}, expected: PASS}
+    - {facts: {lender_may_recall_early_without_consent: true, recall_only_on_misuse: false}, expected: FAIL}
+    - {facts: {}, expected: UNKNOWN, why: "chưa xác định hợp đồng có lãi hay không"}
+  open_questions:
+    - "Đ470.1 không ghi 'trừ trường hợp có thỏa thuận khác'; vẫn cần xác nhận đây là quy định bắt buộc."
+
+- id: civil_loan.lender_no_early_demand
+  source:
+    pid: "bo-luat:91/2015/QH13#d465.k3"
+    quote: "Không được yêu cầu bên vay trả lại tài sản trước thời hạn, trừ trường hợp quy định tại Điều 470 của Bộ luật này hoặc luật khác có liên quan quy định khác."
+  type: prohibited
+  kind: termination
+  derogation: mandatory
+  applies_when: "Vay có kỳ hạn"
+  facts_needed:
+    - {name: lender_may_recall_early_without_consent, kind: bool, from: contract}
+  exceptions:
+    - pid: "bo-luat:91/2015/QH13#d467"
+      quote: "Bên cho vay có quyền kiểm tra việc sử dụng tài sản và có quyền đòi lại tài sản vay trước thời hạn nếu đã nhắc nhở mà bên vay vẫn sử dụng tài sản trái mục đích."
+      condition: "Hợp đồng có thỏa thuận mục đích vay và bên vay dùng trái mục đích sau khi đã được nhắc"
+  conclusion: "Bên cho vay không được đòi trước hạn, trừ các trường hợp luật cho phép"
+  on_silence: none
+  derived_from: []
+  yaml_rule: "loan.lender_early_recall/r1 (+ r1_misuse)"
+  examples:
+    - {facts: {lender_may_recall_early_without_consent: false}, expected: PASS}
+    - {facts: {lender_may_recall_early_without_consent: true, recall_only_on_misuse: false}, expected: FAIL}
+    - {facts: {lender_may_recall_early_without_consent: true}, expected: UNKNOWN, why: "chưa biết điều khoản có gắn với dùng sai mục đích không"}
+  open_questions: []
+
+- id: civil_loan.ho_hui_interest
+  source:
+    pid: "bo-luat:91/2015/QH13#d471.k3"
+    quote: "Trường hợp việc tổ chức họ có lãi thì mức lãi suất phải tuân theo quy định của Bộ luật này."
+  type: threshold
+  kind: rate_cap
+  derogation: ceiling
+  applies_when: "Họ, hụi, biêu, phường có lãi"
+  facts_needed:
+    - {name: interest_rate, kind: percent, unit: percent_per_year, from: contract}
+  threshold: {value: 20, unit: percent_per_year}
+  exceptions: []
+  conclusion: "Lãi của họ cũng chịu trần Đ468.1"
+  on_silence: none
+  derived_from: [civil_loan.interest_cap]
+  yaml_rule: "ngoài phạm vi W04 (không có hợp đồng mẫu)"
+  examples:
+    - {facts: {interest_rate: 15}, expected: PASS}
+    - {facts: {interest_rate: 30}, expected: FAIL}
+    - {facts: {}, expected: UNKNOWN, why: "không có dữ kiện lãi"}
+  open_questions: []
+
+- id: civil_loan.interest_cap_blds2005
+  source:
+    pid: "bo-luat:33/2005/QH11#d476.k1"
+    quote: "Lãi suất vay do các bên thoả thuận nhưng không được vượt quá 150% của lãi suất cơ bản do Ngân hàng Nhà nước công bố đối với loại cho vay tương ứng."
+  type: threshold
+  kind: rate_cap
+  derogation: ceiling
+  applies_when: "Hợp đồng vay không phải hợp đồng tín dụng, xác lập trước 01/01/2017"
+  facts_needed:
+    - {name: interest_rate, kind: percent, unit: percent_per_year, from: contract}
+    - {name: sign_date, kind: date, from: contract}
+  threshold: {value: 13.5, unit: percent_per_year, note: "150% × lãi suất cơ bản 9%/năm (QĐ 2868/QĐ-NHNN, áp dụng từ 01/12/2010) theo ví dụ 1 Đ2 NQ 01/2019"}
+  exceptions:
+    - pid: "nghi-quyet:01/2019/NQ-HĐTP#d2.k1"
+      quote: "quy định mức lãi suất cơ bản là 9%/năm, tương ứng với mức 150% lãi suất cơ bản là 13,5%/năm"
+      condition: "Nguồn của con số 13,5%/năm (lãi suất cơ bản 9%/năm theo QĐ 2868/QĐ-NHNN)"
+  conclusion: "Hợp đồng vay xác lập trước 01/01/2017 với lãi vượt 150% lãi suất cơ bản là vượt trần BLDS 2005"
+  on_silence: none
+  derived_from: []
+  yaml_rule: "loan.interest_cap/r1 (giá trị luật theo kỳ: từ 01/12/2010 13,5; từ 01/01/2017 20)"
+  examples:
+    - {facts: {interest_rate: 12, special_law_applies: false}, day: "2016-06-01", expected: PASS}
+    - {facts: {interest_rate: 15, special_law_applies: false}, day: "2016-06-01", expected: FAIL}
+    - {facts: {interest_rate: 15, special_law_applies: false}, day: "2009-06-01", expected: UNKNOWN, why: "trước 01/12/2010 lãi suất cơ bản khác, chưa có trong gói"}
+  open_questions:
+    - "QĐ 2868/QĐ-NHNN không có trong kho; con số 9%/năm lấy từ ví dụ của NQ 01/2019. Trước 01/12/2010 chưa có giá trị."
+    - "NQ 01/2019 Đ2.1: hợp đồng xác lập trước 2017 nhưng đang thực hiện, lãi phù hợp BLDS 2015 thì phần thời gian từ 01/01/2017 áp BLDS 2015. Engine soát theo ngày ký, chưa chia theo khoảng thời gian thực hiện."
+
+- id: civil_loan.overdue_principal_cap
+  source:
+    pid: "nghi-quyet:01/2019/NQ-HĐTP#d5.k2.c"
+    quote: "Mức lãi suất trên nợ gốc quá hạn do các bên thỏa thuận không được vượt quá 150% mức lãi suất quy định tại khoản 1 Điều 468 Bộ luật Dân sự năm 2015."
+  type: threshold
+  kind: rate_cap
+  derogation: ceiling
+  applies_when: "Hợp đồng vay có thỏa thuận lãi trên nợ gốc quá hạn (áp BLDS 2015)"
+  facts_needed:
+    - {name: overdue_rate, kind: percent, unit: percent_per_year, from: contract}
+  threshold: {value: 30, unit: percent_per_year, note: "150% × 20%/năm"}
+  exceptions: []
+  conclusion: "Lãi trên nợ gốc quá hạn thỏa thuận vượt 30%/năm: phần vượt không có hiệu lực (NQ 01/2019 Đ9)"
+  on_silence: none
+  derived_from: [civil_loan.overdue_principal_150]
+  yaml_rule: loan.overdue_interest_cap/r1
+  examples:
+    - {facts: {overdue_rate: 27}, expected: PASS}
+    - {facts: {overdue_rate: 36}, expected: FAIL}
+    - {facts: {overdue_rate: [3, null]}, expected: UNKNOWN, why: "không ghi theo tháng hay theo năm"}
+  open_questions: []
+
+- id: civil_loan.lender_early_recall
+  source:
+    pid: "bo-luat:91/2015/QH13#d465.k3"
+    quote: "Không được yêu cầu bên vay trả lại tài sản trước thời hạn, trừ trường hợp quy định tại Điều 470 của Bộ luật này hoặc luật khác có liên quan quy định khác."
+  type: prohibited
+  kind: termination
+  derogation: mandatory
+  applies_when: "Hợp đồng vay có kỳ hạn có điều khoản cho bên cho vay đòi lại trước hạn"
+  facts_needed:
+    - {name: lender_may_recall_early_without_consent, kind: bool, from: contract}
+    - {name: recall_only_on_misuse, kind: bool, from: contract, note: "điều khoản đòi trước hạn chỉ khi dùng sai mục đích sau khi đã nhắc"}
+  exceptions:
+    - pid: "bo-luat:91/2015/QH13#d467"
+      quote: "Bên cho vay có quyền kiểm tra việc sử dụng tài sản và có quyền đòi lại tài sản vay trước thời hạn nếu đã nhắc nhở mà bên vay vẫn sử dụng tài sản trái mục đích."
+      condition: "Điều khoản đòi trước hạn gắn với việc dùng sai mục đích sau khi đã nhắc"
+  conclusion: "Điều khoản cho bên cho vay đòi trước hạn tùy ý là trái Đ465.3 (trừ trường hợp Đ467, Đ470)"
+  on_silence: none
+  derived_from: []
+  yaml_rule: "loan.lender_early_recall/r1 (+ r1_misuse)"
+  examples:
+    - {facts: {lender_may_recall_early_without_consent: false}, expected: PASS}
+    - {facts: {lender_may_recall_early_without_consent: true, recall_only_on_misuse: false}, expected: FAIL}
+    - {facts: {lender_may_recall_early_without_consent: true}, expected: UNKNOWN, why: "chưa biết điều khoản có gắn với dùng sai mục đích không"}
+  open_questions:
+    - "Trùng nội dung với civil_loan.lender_no_early_demand (mục cũ); giữ mục này làm nguồn của rule, mục cũ để tham chiếu."
+
+- id: civil_loan.demand_loan_notice
+  source:
+    pid: "bo-luat:91/2015/QH13#d469.k2"
+    quote: "Đối với hợp đồng vay không kỳ hạn và có lãi thì bên cho vay có quyền đòi lại tài sản bất cứ lúc nào, nhưng phải báo trước cho bên vay một thời gian hợp lý và được trả lãi đến thời điểm nhận lại tài sản"
+  type: required
+  kind: notice
+  derogation: mandatory
+  applies_when: "Vay không kỳ hạn và có lãi"
+  facts_needed:
+    - {name: has_interest, kind: enum, from: contract}
+    - {name: loan_term_months, kind: duration, from: contract, note: "không có = vay không kỳ hạn"}
+    - {name: lender_demands_without_notice, kind: bool, from: contract}
+  exceptions: []
+  conclusion: "Vay không kỳ hạn có lãi: điều khoản cho bên cho vay đòi lại ngay, không báo trước, trái Đ469.2"
+  on_silence: none
+  derived_from: []
+  yaml_rule: loan.demand_loan_notice/r1
+  examples:
+    - {facts: {has_interest: co_lai, lender_demands_without_notice: false}, expected: PASS}
+    - {facts: {has_interest: co_lai, lender_demands_without_notice: true}, expected: FAIL}
+    - {facts: {has_interest: khong_lai, lender_demands_without_notice: true}, expected: NOT_APPLICABLE, why: "Đ469.1 (không lãi) có 'trừ trường hợp có thoả thuận khác'"}
+    - {facts: {has_interest: co_lai, loan_term_months: 12, lender_demands_without_notice: true}, expected: NOT_APPLICABLE, why: "vay có kỳ hạn: xét ở loan.lender_early_recall"}
+    - {facts: {lender_demands_without_notice: true}, expected: UNKNOWN, why: "chưa biết khoản vay có lãi hay không"}
+  open_questions:
+    - "Đ469.2 không có câu 'trừ trường hợp có thỏa thuận khác' (khác Đ469.1): đọc là bắt buộc."
+    - "Chưa làm vế bên vay (Đ469.2: chỉ trả lãi đến thời điểm trả nợ) vì chưa có hợp đồng mẫu nào ghi trái."
+
+# ── Đã đọc, không làm rule: Đ463–464 (khái niệm, sở hữu), Đ465.1–2 (giao tài sản, sự kiện khi thực hiện), Đ466.1–3
+#    (mặc định, "trừ có thỏa thuận khác"), Đ469.1 (mặc định), Đ471 họ/hụi (ngoài phạm vi: không phải hợp đồng vay hai bên).

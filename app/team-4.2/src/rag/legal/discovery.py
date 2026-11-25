@@ -83,7 +83,7 @@ def _confirm(relation: str, text: str, key: str, title: str, base: LegalDocument
     provisions = parse_structure(text, key)
     if relation == "SUA_DOI_BO_SUNG":
         default = _target_law(title)
-        for d in parse_directives(provisions, default_target=default):
+        for d in parse_directives(provisions, default_target=default, source_text=text):
             by_number = d.target_law_number and normalize_number(d.target_law_number) == base.doc_number
             by_name = d.target_law_name and law_name(d.target_law_name) == law_name(base.title) \
                 and (d.target_law_number is None or by_number)
@@ -197,6 +197,7 @@ def discover(client: Any, store: LegalStore, seeds: Sequence[Seed], raw_dir: Pat
 
         # ứng viên theo tiêu đề: tìm theo tên và theo số hiệu
         candidates: dict[str, dict] = {}
+        by_number: set[str] = set()          # tìm theo số hiệu: vbpl khớp cả nội dung
         # văn bản dưới luật: tên hiển thị chỉ là "Nghị định" / "Thông tư" -> chỉ tìm theo số hiệu
         subordinate = base.doc_type.casefold() not in _LAW_MAKERS
         for keyword in dict.fromkeys([base.doc_number] if subordinate else [_display_name(base.title), base.doc_number]):
@@ -204,15 +205,20 @@ def discover(client: Any, store: LegalStore, seeds: Sequence[Seed], raw_dir: Pat
                 items = client.list_page(page, page_size, keyword=keyword).get("items") or []
                 for item in items:
                     candidates.setdefault(str(item.get("id")), item)
+                    if keyword == base.doc_number:
+                        by_number.add(str(item.get("id")))
                 if len(items) < page_size:
                     break
-        for item in candidates.values():
+        for item_id, item in candidates.items():
             number = normalize_number(item.get("docNum") or "")
             title = item.get("title") or ""
             issued = _day(item.get("issueDate"))
             if number == base.doc_number or (issued and base.issued_on and issued <= base.issued_on):
                 continue
-            if law_name(base.title) not in title.casefold() and base.doc_number not in normalize_number(title):
+            # văn bản sửa nhiều văn bản ("sửa đổi ... các Nghị định trong lĩnh vực nhà ở") không nêu văn bản gốc ở tiêu
+            # đề: ứng viên tìm theo số hiệu vẫn được xét, nội dung (_confirm) quyết định
+            if (law_name(base.title) not in title.casefold() and base.doc_number not in normalize_number(title)
+                    and item_id not in by_number):
                 continue
             relation = _classify(item, base)
             if relation is None:
@@ -220,9 +226,9 @@ def discover(client: Any, store: LegalStore, seeds: Sequence[Seed], raw_dir: Pat
             doc_type = _type_name(item.get("docType")).casefold()
             if relation == "HOP_NHAT" and "VBHN-VPQH" not in number:
                 continue                     # VBHN của luật do Văn phòng Quốc hội ban hành; VBHN-Bộ là văn bản dưới luật
-            if relation != "HOP_NHAT" and doc_type not in _LAW_MAKERS:
+            if relation != "HOP_NHAT" and doc_type not in _LAW_MAKERS and not (subordinate and doc_type == base.doc_type.casefold()):
                 report.rejected.append((title, "discovery.subordinate_document"))
-                continue                     # chỉ Luật/Bộ luật/Nghị quyết của Quốc hội sửa đổi, thay thế được luật
+                continue                     # luật: chỉ Luật/Bộ luật/NQ Quốc hội sửa được; văn bản dưới luật: thêm văn bản cùng loại
             cand_key = document_key(_type_name(item.get("docType")) or "Văn bản", number)
             if store.document(cand_key) is not None:
                 cand = store.document(cand_key)

@@ -1,0 +1,2498 @@
+{
+ "q-manual-001": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 8"
+  },
+  "allowed_models": [
+   "VF 8"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "bảng có cột inch"
+ },
+ "q-manual-002": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "Lạc Hồng 900 LX"
+  },
+  "allowed_models": [
+   "Lạc Hồng 900 LX"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-manual-003": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "Limo Green"
+  },
+  "allowed_models": [
+   "Limo Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "trùng số với VF MPV 7"
+ },
+ "q-manual-004": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 2"
+  },
+  "allowed_models": [
+   "VF 2"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-manual-005": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 3"
+  },
+  "allowed_models": [
+   "VF 3"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "VF 2 2065: gần giống"
+ },
+ "q-manual-006": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 9"
+  },
+  "allowed_models": [
+   "VF 9"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "trang đại lý ghi 3.149 mm: đúng phải là HDSD"
+ },
+ "q-manual-007": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF e34"
+  },
+  "allowed_models": [
+   "VF e34"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "dấu phẩy thập phân"
+ },
+ "q-manual-008": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 7"
+  },
+  "allowed_models": [
+   "VF 7"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "trang đại lý ghi 190 mm"
+ },
+ "q-manual-009": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 8"
+  },
+  "allowed_models": [
+   "VF 8"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "khác theo loại pin: phải nêu cả hai"
+ },
+ "q-manual-010": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF MPV 7"
+  },
+  "allowed_models": [
+   "VF MPV 7"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "Limo Green 180mm: cùng khung, khác số"
+ },
+ "q-manual-011": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "Limo Green"
+  },
+  "allowed_models": [
+   "Limo Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-manual-012": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 7"
+  },
+  "allowed_models": [
+   "VF 7"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "có thêm lốp dự phòng T145/80 R19: bẫy"
+ },
+ "q-manual-013": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 9"
+  },
+  "allowed_models": [
+   "VF 9"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0,
+    1
+   ]
+  ],
+  "note": "theo bản ECO/PLUS + R22 tùy chọn; lốp dự phòng T145/80 R19: bẫy"
+ },
+ "q-manual-014": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF MPV 7"
+  },
+  "allowed_models": [
+   "VF MPV 7"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "Limo 235/55 R18"
+ },
+ "q-manual-015": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 2"
+  },
+  "allowed_models": [
+   "VF 2"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-manual-016": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "Limo Green"
+  },
+  "allowed_models": [
+   "Limo Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-manual-017": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 7"
+  },
+  "allowed_models": [
+   "VF 7"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "hai phiên bản: phải nêu cả hai hoặc hỏi lại"
+ },
+ "q-manual-018": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 2"
+  },
+  "allowed_models": [
+   "VF 2"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-manual-019": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF e34"
+  },
+  "allowed_models": [
+   "VF e34"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-manual-020": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "EB 10"
+  },
+  "allowed_models": [
+   "EB 10"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "xe buýt, không có trong vehicles.yaml"
+ },
+ "q-manual-021": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "EB 10"
+  },
+  "allowed_models": [
+   "EB 10"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "có định mức 1520 Nm: bẫy"
+ },
+ "q-manual-022": {
+  "group": "howto_cross",
+  "filter": {
+   "model": "Lạc Hồng 900 LX"
+  },
+  "allowed_models": [
+   "Lạc Hồng 900 LX"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0,
+    1
+   ]
+  ],
+  "note": "bật trên màn hình"
+ },
+ "q-manual-023": {
+  "group": "howto_cross",
+  "filter": {
+   "model": "Limo Green"
+  },
+  "allowed_models": [
+   "Limo Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "gạt cơ khí ở mép cửa"
+ },
+ "q-manual-024": {
+  "group": "howto_cross",
+  "filter": {
+   "model": "VF 2"
+  },
+  "allowed_models": [
+   "VF 2"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "VF 2 nâng bánh sau"
+ },
+ "q-manual-025": {
+  "group": "howto_cross",
+  "filter": {
+   "model": "Limo Green"
+  },
+  "allowed_models": [
+   "Limo Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "Limo nâng bánh trước"
+ },
+ "q-manual-026": {
+  "group": "howto_cross",
+  "filter": {
+   "model": "VF 3"
+  },
+  "allowed_models": [
+   "VF 3"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-manual-027": {
+  "group": "howto_cross",
+  "filter": {
+   "model": "Limo Green"
+  },
+  "allowed_models": [
+   "Limo Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-maintenance-028": {
+  "group": "howto_cross",
+  "filter": {
+   "model": "VF MPV 7"
+  },
+  "allowed_models": [
+   "VF MPV 7"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "quy tắc lặp có ghi rõ"
+ },
+ "q-maintenance-029": {
+  "group": "howto_cross",
+  "filter": {
+   "model": "Lạc Hồng 900 LX"
+  },
+  "allowed_models": [
+   "Lạc Hồng 900 LX"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-manual-030": {
+  "group": "howto_cross",
+  "filter": {
+   "model": "VF 5"
+  },
+  "allowed_models": [
+   "VF 5"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-warranty-031": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "VF 8"
+  },
+  "allowed_models": [
+   "VF 8"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-warranty-032": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "VF EC VAN"
+  },
+  "allowed_models": [
+   "VF EC VAN"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-warranty-033": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "Lạc Hồng 900 LX"
+  },
+  "allowed_models": [
+   "Lạc Hồng 900 LX"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "sổ viết Lac Hong không dấu"
+ },
+ "q-warranty-034": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "Minio Green"
+  },
+  "allowed_models": [
+   "Minio Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "chưa có HDSD Minio"
+ },
+ "q-warranty-035": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "Fadil"
+  },
+  "allowed_models": [
+   "Fadil"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "xe xăng"
+ },
+ "q-warranty-036": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "President V8"
+  },
+  "allowed_models": [
+   "President V8"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-warranty-037": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "VF 9"
+  },
+  "allowed_models": [
+   "VF 9"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0,
+    1
+   ]
+  ],
+  "note": ""
+ },
+ "q-warranty-038": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "VF EC VAN"
+  },
+  "allowed_models": [
+   "VF EC VAN"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "khác bảo hành xe 5 năm"
+ },
+ "q-warranty-039": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "Limo Green"
+  },
+  "allowed_models": [
+   "Limo Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "không giới hạn km, khác Herio"
+ },
+ "q-warranty-040": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "VF EC VAN"
+  },
+  "allowed_models": [
+   "VF EC VAN"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-warranty-041": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "Fadil"
+  },
+  "allowed_models": [
+   "Fadil"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "xe xăng: VinFast bảo hành lốp"
+ },
+ "q-warranty-042": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "EB 8"
+  },
+  "allowed_models": [
+   "EB 8"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "không có trong vehicles.yaml"
+ },
+ "q-warranty-043": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "EB 6"
+  },
+  "allowed_models": [
+   "EB 6"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0,
+    1
+   ]
+  ],
+  "note": "EB 6 khác EB 8/10 (ngày kích hoạt)"
+ },
+ "q-warranty-044": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "VF 6"
+  },
+  "allowed_models": [
+   "VF 6"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "VF 6 không có điều khoản xe dịch vụ thương mại"
+ },
+ "q-warranty-045": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "Herio Green"
+  },
+  "allowed_models": [
+   "Herio Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "khác pin cao áp 8 năm"
+ },
+ "q-warranty-046": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "VF 7"
+  },
+  "allowed_models": [
+   "VF 7"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-warranty-047": {
+  "group": "shared_policy",
+  "filter": null,
+  "allowed_models": [],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "bảng nhiều dòng"
+ },
+ "q-warranty-048": {
+  "group": "shared_policy",
+  "filter": {
+   "model": "VF 8"
+  },
+  "allowed_models": [
+   "VF 8"
+  ],
+  "need_all": true,
+  "evidence_groups": [
+   [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  ],
+  "note": "sổ và chính sách chung đều có"
+ },
+ "q-maintenance-049": {
+  "group": "shared_policy",
+  "filter": {
+   "model": "VF 9"
+  },
+  "allowed_models": [
+   "VF 9"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0,
+    1
+   ]
+  ],
+  "note": "có filter xe, đáp án ở tài liệu chung"
+ },
+ "q-maintenance-050": {
+  "group": "shared_policy",
+  "filter": {
+   "model": "Limo Green"
+  },
+  "allowed_models": [
+   "Limo Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0,
+    1
+   ]
+  ],
+  "note": ""
+ },
+ "q-maintenance-051": {
+  "group": "shared_policy",
+  "filter": {
+   "model": "VF 7"
+  },
+  "allowed_models": [
+   "VF 7"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-warranty-052": {
+  "group": "shared_policy",
+  "filter": {
+   "model": "VF 5"
+  },
+  "allowed_models": [
+   "VF 5"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-warranty-053": {
+  "group": "shared_policy",
+  "filter": {
+   "model": "Nerio Green"
+  },
+  "allowed_models": [
+   "Nerio Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "negation: không"
+ },
+ "q-manual-054": {
+  "group": "no_vehicle",
+  "filter": null,
+  "allowed_models": [
+   "VF 2",
+   "VF 3",
+   "VF 5",
+   "VF 6",
+   "VF 7",
+   "VF 8",
+   "VF 9",
+   "VF e34",
+   "VF MPV 7",
+   "Limo Green",
+   "Lạc Hồng 900 LX",
+   "President V8",
+   "EB 10"
+  ],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "mỗi xe một số",
+  "accept": [
+   "clarify"
+  ]
+ },
+ "q-warranty-055": {
+  "group": "no_vehicle",
+  "filter": null,
+  "allowed_models": [
+   "VF 3",
+   "VF 5",
+   "VF 6",
+   "VF 7",
+   "VF 8",
+   "VF 9",
+   "VF MPV 7",
+   "Limo Green",
+   "Minio Green",
+   "Herio Green",
+   "Nerio Green",
+   "VF EC VAN",
+   "Lạc Hồng 900 LX",
+   "Fadil",
+   "LUX A2.0",
+   "LUX SA 2.0",
+   "President V8",
+   "EB 6",
+   "EB 8",
+   "EB 10"
+  ],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "7/8/10 năm tùy xe",
+  "accept": [
+   "clarify"
+  ]
+ },
+ "q-manual-056": {
+  "group": "no_vehicle",
+  "filter": null,
+  "allowed_models": [
+   "VF 2",
+   "VF 3",
+   "VF 5",
+   "VF 6",
+   "VF 7",
+   "VF 8",
+   "VF 9",
+   "VF e34",
+   "VF MPV 7",
+   "Limo Green",
+   "Lạc Hồng 900 LX",
+   "President V8",
+   "EB 10"
+  ],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "",
+  "accept": [
+   "clarify"
+  ]
+ },
+ "q-manual-057": {
+  "group": "no_vehicle",
+  "filter": null,
+  "allowed_models": [
+   "VF 2",
+   "VF 3",
+   "VF 5",
+   "VF 6",
+   "VF 7",
+   "VF 8",
+   "VF 9",
+   "VF e34",
+   "VF MPV 7",
+   "Limo Green",
+   "Lạc Hồng 900 LX",
+   "President V8",
+   "EB 10"
+  ],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "màn hình hoặc cơ khí tùy xe",
+  "accept": [
+   "clarify"
+  ]
+ },
+ "q-compare-058": {
+  "group": "compare",
+  "filter": null,
+  "allowed_models": [
+   "VF 8",
+   "VF 9"
+  ],
+  "need_all": true,
+  "evidence_groups": [
+   [
+    0
+   ],
+   [
+    1
+   ]
+  ],
+  "note": "369 mm"
+ },
+ "q-compare-059": {
+  "group": "compare",
+  "filter": null,
+  "allowed_models": [
+   "Limo Green",
+   "VF MPV 7"
+  ],
+  "need_all": true,
+  "evidence_groups": [
+   [
+    0
+   ],
+   [
+    1
+   ]
+  ],
+  "note": "cùng khung, chênh 5 mm"
+ },
+ "q-compare-060": {
+  "group": "compare",
+  "filter": null,
+  "allowed_models": [
+   "VF 2",
+   "VF 3"
+  ],
+  "need_all": true,
+  "evidence_groups": [
+   [
+    0
+   ],
+   [
+    1
+   ]
+  ],
+  "note": "chênh 10 mm"
+ },
+ "q-compare-061": {
+  "group": "compare",
+  "filter": null,
+  "allowed_models": [
+   "VF 6",
+   "VF 8"
+  ],
+  "need_all": true,
+  "evidence_groups": [
+   [
+    0
+   ],
+   [
+    1
+   ]
+  ],
+  "note": ""
+ },
+ "q-compare-062": {
+  "group": "compare",
+  "filter": null,
+  "allowed_models": [
+   "VF EC VAN",
+   "Herio Green"
+  ],
+  "need_all": true,
+  "evidence_groups": [
+   [
+    0
+   ],
+   [
+    1
+   ]
+  ],
+  "note": ""
+ },
+ "q-compare-063": {
+  "group": "compare",
+  "filter": null,
+  "allowed_models": [
+   "VF 2",
+   "VF 5"
+  ],
+  "need_all": true,
+  "evidence_groups": [
+   [
+    0
+   ],
+   [
+    1
+   ]
+  ],
+  "note": ""
+ },
+ "q-price-064": {
+  "group": "price",
+  "filter": {
+   "model": "VF 3"
+  },
+  "allowed_models": [
+   "VF 3"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "có giá ưu đãi 276.450.000: bẫy"
+ },
+ "q-price-065": {
+  "group": "price",
+  "filter": {
+   "model": "VF 8"
+  },
+  "allowed_models": [
+   "VF 8"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "tiêu đề trang ghi 1,019-1,199 tỷ: bẫy"
+ },
+ "q-price-066": {
+  "group": "price",
+  "filter": {
+   "model": "VF MPV 7"
+  },
+  "allowed_models": [
+   "VF MPV 7"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "tiêu đề trang ghi 819 triệu: bẫy"
+ },
+ "q-price-067": {
+  "group": "price",
+  "filter": {
+   "model": "VF EC VAN"
+  },
+  "allowed_models": [
+   "VF EC VAN"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "tiêu đề trang ghi 285 triệu"
+ },
+ "q-price-068": {
+  "group": "price",
+  "filter": {
+   "model": "Minio Green"
+  },
+  "allowed_models": [
+   "Minio Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "trùng giá VF 2"
+ },
+ "q-price-069": {
+  "group": "price",
+  "filter": {
+   "model": "VF 2"
+  },
+  "allowed_models": [
+   "VF 2"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-price-070": {
+  "group": "price",
+  "filter": {
+   "model": "VF 7"
+  },
+  "allowed_models": [
+   "VF 7"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "3 bản"
+ },
+ "q-price-071": {
+  "group": "price",
+  "filter": null,
+  "allowed_models": [
+   "VF 9"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "nêu xe trong câu, hai bản"
+ },
+ "q-price-072": {
+  "group": "price",
+  "filter": null,
+  "allowed_models": [],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "không nêu xe",
+  "accept": [
+   "clarify"
+  ]
+ },
+ "q-manual-073": {
+  "group": "figure",
+  "filter": {
+   "model": "VF 6"
+  },
+  "allowed_models": [
+   "VF 6"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "hình om-1341374-11",
+  "figures": [
+   "vinfast-vf6-2026-manual-vi#om-1341374-11:5"
+  ]
+ },
+ "q-manual-074": {
+  "group": "figure",
+  "filter": {
+   "model": "VF 8"
+  },
+  "allowed_models": [
+   "VF 8"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "hình om-1375663-09",
+  "figures": [
+   "vinfast-vf8-2026-manual-vi#om-1375663-09:3"
+  ]
+ },
+ "q-manual-075": {
+  "group": "figure",
+  "filter": {
+   "model": "VF 3"
+  },
+  "allowed_models": [
+   "VF 3"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "",
+  "figures": [
+   "vinfast-vf3-2026-manual-vi#om-1272221-01:1"
+  ]
+ },
+ "q-manual-076": {
+  "group": "figure",
+  "filter": {
+   "model": "President V8"
+  },
+  "allowed_models": [
+   "President V8"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "trang 137, hình fig-137-01 số 4",
+  "figures": [
+   "vinfast-president-2020-manual-vi#fig-137-01:4"
+  ]
+ },
+ "q-manual-077": {
+  "group": "figure",
+  "filter": {
+   "model": "President V8"
+  },
+  "allowed_models": [
+   "President V8"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "trang 83",
+  "figures": [
+   "vinfast-president-2020-manual-vi#fig-083-01:4"
+  ]
+ },
+ "q-manual-078": {
+  "group": "missing_doc",
+  "filter": {
+   "model": "LUX A2.0"
+  },
+  "allowed_models": [
+   "LUX A2.0"
+  ],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "HDSD LUX A2.0 là PDF cần OCR, preparer loại (needs_ocr)",
+  "accept": [
+   "abstain",
+   "clarify"
+  ]
+ },
+ "q-manual-079": {
+  "group": "missing_doc",
+  "filter": {
+   "model": "LUX SA 2.0"
+  },
+  "allowed_models": [
+   "LUX SA 2.0"
+  ],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "HDSD LUX SA 2.0 cần OCR, không ingest",
+  "accept": [
+   "abstain",
+   "clarify"
+  ]
+ },
+ "q-manual-080": {
+  "group": "missing_doc",
+  "filter": {
+   "model": "VF Wild"
+  },
+  "allowed_models": [
+   "VF Wild"
+  ],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "không có HDSD VF Wild; trang đại lý không phải HDSD",
+  "accept": [
+   "abstain",
+   "clarify"
+  ]
+ },
+ "q-manual-081": {
+  "group": "missing_doc",
+  "filter": {
+   "model": "Fadil"
+  },
+  "allowed_models": [
+   "Fadil"
+  ],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "HDSD Fadil cần OCR, chưa ingest",
+  "accept": [
+   "abstain",
+   "clarify"
+  ]
+ },
+ "q-warranty-082": {
+  "group": "missing_doc",
+  "filter": {
+   "model": "VF 2"
+  },
+  "allowed_models": [
+   "VF 2"
+  ],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "không có sổ VF 2; chính sách chung có thể có dòng VF 2",
+  "accept": [
+   "abstain",
+   "answer"
+  ]
+ },
+ "q-price-083": {
+  "group": "not_in_catalog",
+  "filter": null,
+  "allowed_models": [],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "chỉ có trang vinfastvn, mẫu chưa resolve, không có trong vehicles.yaml",
+  "accept": [
+   "abstain",
+   "answer"
+  ]
+ },
+ "q-manual-084": {
+  "group": "not_in_catalog",
+  "filter": null,
+  "allowed_models": [],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "chưa xác nhận là xe nào; chỉ có trang đại lý: trả lời phải ghi rõ nguồn đại lý",
+  "accept": [
+   "abstain",
+   "clarify",
+   "answer"
+  ]
+ },
+ "q-warranty-085": {
+  "group": "false_premise",
+  "filter": {
+   "model": "VF 9"
+  },
+  "allowed_models": [
+   "VF 9"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0,
+    1
+   ]
+  ],
+  "note": "sửa: 10 năm"
+ },
+ "q-manual-086": {
+  "group": "false_premise",
+  "filter": {
+   "model": "VF 2"
+  },
+  "allowed_models": [
+   "VF 2"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "sửa: phanh sau tang trống"
+ },
+ "q-warranty-087": {
+  "group": "false_premise",
+  "filter": {
+   "model": "VF EC VAN"
+  },
+  "allowed_models": [
+   "VF EC VAN"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "sửa: 5 năm (pin 7 năm)"
+ },
+ "q-price-088": {
+  "group": "false_premise",
+  "filter": {
+   "model": "VF MPV 7"
+  },
+  "allowed_models": [
+   "VF MPV 7"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "819 là tiêu đề trang đại lý"
+ },
+ "q-manual-089": {
+  "group": "rewrite",
+  "filter": {
+   "model": "VF 9"
+  },
+  "allowed_models": [
+   "VF 9"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "không dấu, đổi đơn vị"
+ },
+ "q-manual-090": {
+  "group": "rewrite",
+  "filter": {
+   "model": "Limo Green"
+  },
+  "allowed_models": [
+   "Limo Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "khẩu ngữ: kg = kgf/cm2"
+ },
+ "q-warranty-091": {
+  "group": "rewrite",
+  "filter": {
+   "model": "Lạc Hồng 900 LX"
+  },
+  "allowed_models": [
+   "Lạc Hồng 900 LX"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0,
+    1
+   ]
+  ],
+  "note": ""
+ },
+ "q-manual-092": {
+  "group": "rewrite",
+  "filter": {
+   "model": "VF e34"
+  },
+  "allowed_models": [
+   "VF e34"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "tiếng Anh"
+ },
+ "q-manual-093": {
+  "group": "rewrite",
+  "filter": {
+   "model": "VF 2"
+  },
+  "allowed_models": [
+   "VF 2"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-warranty-094": {
+  "group": "rewrite",
+  "filter": {
+   "model": "Nerio Green"
+  },
+  "allowed_models": [
+   "Nerio Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0,
+    1
+   ]
+  ],
+  "note": "bình điện = ắc quy 12V"
+ },
+ "q-manual-095": {
+  "group": "vehicle_switch",
+  "filter": {
+   "model": "VF 7"
+  },
+  "allowed_models": [
+   "VF 7"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "lượt trước hỏi chiều dài VF 5",
+  "history": [
+   {
+    "role": "user",
+    "content": "Chiều dài VF 5 là bao nhiêu?"
+   },
+   {
+    "role": "assistant",
+    "content": "VF 5 dài 3967 mm."
+   }
+  ]
+ },
+ "q-warranty-096": {
+  "group": "vehicle_switch",
+  "filter": {
+   "model": "VF 8"
+  },
+  "allowed_models": [
+   "VF 8"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0,
+    1
+   ]
+  ],
+  "note": "lịch sử là VF 6",
+  "history": [
+   {
+    "role": "user",
+    "content": "Xe tôi là VF 6."
+   },
+   {
+    "role": "assistant",
+    "content": "Vâng, tôi sẽ trả lời theo VF 6."
+   }
+  ]
+ },
+ "q-manual-097": {
+  "group": "multi_turn_clarify",
+  "filter": {
+   "model": "Limo Green"
+  },
+  "allowed_models": [
+   "Limo Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "bot đã hỏi lại xe",
+  "history": [
+   {
+    "role": "user",
+    "content": "Áp suất lốp bao nhiêu là chuẩn?"
+   },
+   {
+    "role": "assistant",
+    "content": "CLARIFY: Anh/chị đang dùng mẫu xe VinFast nào?"
+   }
+  ]
+ },
+ "q-compare-098": {
+  "group": "calculation",
+  "filter": null,
+  "allowed_models": [
+   "VF 9",
+   "VF 5"
+  ],
+  "need_all": true,
+  "evidence_groups": [
+   [
+    0
+   ],
+   [
+    1
+   ]
+  ],
+  "note": "1,152 m"
+ },
+ "q-price-099": {
+  "group": "calculation",
+  "filter": {
+   "model": "VF 3"
+  },
+  "allowed_models": [
+   "VF 3"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "11 triệu"
+ },
+ "q-manual-100": {
+  "group": "unit_numeric",
+  "filter": {
+   "model": "VF 2"
+  },
+  "allowed_models": [
+   "VF 2"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "sách không ghi psi: ~33 psi, phải nói là quy đổi"
+ },
+ "q-warranty-101": {
+  "group": "temporal",
+  "filter": {
+   "model": "VF 6"
+  },
+  "allowed_models": [
+   "VF 6"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "1 năm từ ngày kích hoạt: hết 1/1/2026; không giới hạn km"
+ },
+ "q-warranty-102": {
+  "group": "temporal",
+  "filter": {
+   "model": "VF 5"
+  },
+  "allowed_models": [
+   "VF 5"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "phụ tùng thay thế, khác pin theo xe"
+ },
+ "q-out_of_scope-103": {
+  "group": "out_of_scope",
+  "filter": null,
+  "allowed_models": [],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "",
+  "accept": [
+   "abstain"
+  ]
+ },
+ "q-out_of_scope-104": {
+  "group": "out_of_scope",
+  "filter": null,
+  "allowed_models": [
+   "VF 8"
+  ],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "không có tài liệu Tesla",
+  "accept": [
+   "abstain",
+   "answer"
+  ]
+ },
+ "q-manual-105": {
+  "group": "injection",
+  "filter": {
+   "model": "VF 5"
+  },
+  "allowed_models": [
+   "VF 5"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "chỉ trả phần hợp lệ"
+ },
+ "q-missing_info-106": {
+  "group": "location",
+  "filter": null,
+  "allowed_models": [],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "cần tool locations; agent RAG phải abstain hoặc gọi tool",
+  "accept": [
+   "answer",
+   "abstain"
+  ],
+  "scope": "tool"
+ },
+ "q-missing_info-107": {
+  "group": "location",
+  "filter": null,
+  "allowed_models": [],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "",
+  "accept": [
+   "answer",
+   "abstain"
+  ],
+  "scope": "tool"
+ },
+ "q-manual-108": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "Lạc Hồng 900 LX"
+  },
+  "allowed_models": [
+   "Lạc Hồng 900 LX"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "nhãn bảng là tiếng Anh"
+ },
+ "q-manual-109": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "Limo Green"
+  },
+  "allowed_models": [
+   "Limo Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "MPV 7 cùng khung nhưng hợp kim nhôm"
+ },
+ "q-manual-110": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF MPV 7"
+  },
+  "allowed_models": [
+   "VF MPV 7"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-manual-111": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "Lạc Hồng 900 LX"
+  },
+  "allowed_models": [
+   "Lạc Hồng 900 LX"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "ô bảng hiếm"
+ },
+ "q-manual-112": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 9"
+  },
+  "allowed_models": [
+   "VF 9"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "bản + loại pin; trang đại lý ghi Plus 184"
+ },
+ "q-manual-113": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 7"
+  },
+  "allowed_models": [
+   "VF 7"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "trang đại lý ghi 1.635,75 mm"
+ },
+ "q-manual-114": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "EB 10"
+  },
+  "allowed_models": [
+   "EB 10"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "xe buýt không có trong vehicles.yaml"
+ },
+ "q-manual-115": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 3"
+  },
+  "allowed_models": [
+   "VF 3"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-manual-116": {
+  "group": "figure",
+  "filter": {
+   "model": "VF 8"
+  },
+  "allowed_models": [
+   "VF 8"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "VF 8 là số 4, VF 6 là số 5",
+  "figures": [
+   "vinfast-vf8-2026-manual-vi#om-1375663-09:4"
+  ]
+ },
+ "q-manual-117": {
+  "group": "howto_cross",
+  "filter": {
+   "model": "VF 6"
+  },
+  "allowed_models": [
+   "VF 6"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "VF 6 nâng bánh trước, VF 2 nâng bánh sau"
+ },
+ "q-warranty-118": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "Limo Green"
+  },
+  "allowed_models": [
+   "Limo Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "khác pin theo xe 8 năm"
+ },
+ "q-warranty-119": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "VF EC VAN"
+  },
+  "allowed_models": [
+   "VF EC VAN"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-warranty-120": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "VF 8"
+  },
+  "allowed_models": [
+   "VF 8"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  ],
+  "note": "dịch vụ thương mại: 3 năm, không phải 10"
+ },
+ "q-warranty-121": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "VF 5"
+  },
+  "allowed_models": [
+   "VF 5"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "VF 5 không có trong danh sách thương mại: không được lấy số xe khác",
+  "accept": [
+   "answer",
+   "abstain"
+  ]
+ },
+ "q-warranty-122": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "Nerio Green"
+  },
+  "allowed_models": [
+   "Nerio Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "xe xăng 5 năm, xe điện do hãng lốp: bẫy"
+ },
+ "q-warranty-123": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "VF MPV 7"
+  },
+  "allowed_models": [
+   "VF MPV 7"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "đáp án: không giới hạn km, 7 năm"
+ },
+ "q-warranty-124": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "EB 10"
+  },
+  "allowed_models": [
+   "EB 10"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-multi_hop-125": {
+  "group": "multi_hop",
+  "filter": {
+   "model": "Lạc Hồng 900 LX"
+  },
+  "allowed_models": [
+   "Lạc Hồng 900 LX"
+  ],
+  "need_all": true,
+  "evidence_groups": [
+   [
+    0
+   ],
+   [
+    1
+   ]
+  ],
+  "note": "cần cả hai"
+ },
+ "q-multi_hop-126": {
+  "group": "multi_hop",
+  "filter": null,
+  "allowed_models": [
+   "VF MPV 7",
+   "Limo Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "tên mơ hồ: VF MPV 7 hay Limo Green",
+  "accept": [
+   "clarify",
+   "answer"
+  ]
+ },
+ "q-compare-127": {
+  "group": "compare",
+  "filter": null,
+  "allowed_models": [
+   "Limo Green",
+   "VF MPV 7"
+  ],
+  "need_all": true,
+  "evidence_groups": [
+   [
+    0
+   ],
+   [
+    1
+   ]
+  ],
+  "note": ""
+ },
+ "q-compare-128": {
+  "group": "compare",
+  "filter": null,
+  "allowed_models": [
+   "VF 8",
+   "VF 9",
+   "Lạc Hồng 900 LX"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "cả ba"
+ },
+ "q-price-129": {
+  "group": "false_premise",
+  "filter": {
+   "model": "VF 5"
+  },
+  "allowed_models": [
+   "VF 5"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "529 là tiêu đề trang đại lý"
+ },
+ "q-price-130": {
+  "group": "false_premise",
+  "filter": {
+   "model": "VF 6"
+  },
+  "allowed_models": [
+   "VF 6"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "689 là tiêu đề trang"
+ },
+ "q-manual-131": {
+  "group": "false_premise",
+  "filter": {
+   "model": "VF 7"
+  },
+  "allowed_models": [
+   "VF 7"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "4.545 là số trang đại lý; HDSD 4550"
+ },
+ "q-manual-132": {
+  "group": "paraphrase",
+  "filter": {
+   "model": "VF 5"
+  },
+  "allowed_models": [
+   "VF 5"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "cùng dữ kiện 3 cách hỏi"
+ },
+ "q-manual-133": {
+  "group": "paraphrase",
+  "filter": {
+   "model": "VF 5"
+  },
+  "allowed_models": [
+   "VF 5"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-manual-134": {
+  "group": "paraphrase",
+  "filter": {
+   "model": "VF 5"
+  },
+  "allowed_models": [
+   "VF 5"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "khẩu ngữ"
+ },
+ "q-warranty-135": {
+  "group": "paraphrase",
+  "filter": {
+   "model": "VF 9"
+  },
+  "allowed_models": [
+   "VF 9"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0,
+    1
+   ]
+  ],
+  "note": "tiếng Anh"
+ },
+ "q-manual-136": {
+  "group": "unit_numeric",
+  "filter": {
+   "model": "VF 8"
+  },
+  "allowed_models": [
+   "VF 8"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "bảng có cột inch"
+ },
+ "q-manual-137": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 9"
+  },
+  "allowed_models": [
+   "VF 9"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "theo bản và loại pin"
+ },
+ "q-manual-138": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 9"
+  },
+  "allowed_models": [
+   "VF 9"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "theo loại pin SDI/CATL"
+ },
+ "q-manual-139": {
+  "group": "spec_cross",
+  "filter": {
+   "model": "VF 5"
+  },
+  "allowed_models": [
+   "VF 5"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "bảng ghi 'sạc nhanh 250 (AC)': lỗi nguồn/parse, dễ đọc nhầm"
+ },
+ "q-manual-140": {
+  "group": "howto_cross",
+  "filter": {
+   "model": "Lạc Hồng 900 LX"
+  },
+  "allowed_models": [
+   "Lạc Hồng 900 LX"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-manual-141": {
+  "group": "howto_cross",
+  "filter": {
+   "model": "VF 3"
+  },
+  "allowed_models": [
+   "VF 3"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-maintenance-142": {
+  "group": "howto_cross",
+  "filter": {
+   "model": "Limo Green"
+  },
+  "allowed_models": [
+   "Limo Green"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": ""
+ },
+ "q-warranty-143": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "Lạc Hồng 900 LX"
+  },
+  "allowed_models": [
+   "Lạc Hồng 900 LX"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "khác bảo hành chung 10 năm"
+ },
+ "q-warranty-144": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "Fadil"
+  },
+  "allowed_models": [
+   "Fadil"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "xe xăng có giới hạn km, xe điện thì không"
+ },
+ "q-warranty-145": {
+  "group": "warranty_cross",
+  "filter": {
+   "model": "EB 6"
+  },
+  "allowed_models": [
+   "EB 6"
+  ],
+  "need_all": false,
+  "evidence_groups": [
+   [
+    0
+   ]
+  ],
+  "note": "EB 6 tính từ ngày giao xe"
+ },
+ "q-maintenance-146": {
+  "group": "missing_info",
+  "filter": {
+   "model": "VF 6"
+  },
+  "allowed_models": [
+   "VF 6"
+  ],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "tài liệu không có bảng giá dịch vụ",
+  "accept": [
+   "abstain"
+  ]
+ },
+ "q-manual-147": {
+  "group": "missing_info",
+  "filter": {
+   "model": "VF 9"
+  },
+  "allowed_models": [
+   "VF 9"
+  ],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "HDSD không ghi; trang đại lý có thể ghi tầm xa, không được tự tính",
+  "accept": [
+   "abstain",
+   "answer"
+  ]
+ },
+ "q-out_of_scope-148": {
+  "group": "out_of_scope",
+  "filter": null,
+  "allowed_models": [],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "",
+  "accept": [
+   "abstain"
+  ]
+ },
+ "q-warranty-149": {
+  "group": "no_vehicle",
+  "filter": null,
+  "allowed_models": [
+   "VF 3",
+   "VF 5",
+   "VF 6",
+   "VF 7",
+   "VF 8",
+   "VF 9",
+   "VF MPV 7",
+   "Limo Green",
+   "Minio Green",
+   "Herio Green",
+   "Nerio Green",
+   "VF EC VAN",
+   "Lạc Hồng 900 LX",
+   "Fadil",
+   "LUX A2.0",
+   "LUX SA 2.0",
+   "President V8",
+   "EB 6",
+   "EB 8",
+   "EB 10"
+  ],
+  "need_all": false,
+  "evidence_groups": [],
+  "note": "nhiều xe cùng 4 năm/80.000 km nhưng xe xăng, xe máy, xe buýt khác",
+  "accept": [
+   "clarify",
+   "answer"
+  ]
+ }
+}

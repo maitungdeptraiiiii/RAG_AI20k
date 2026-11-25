@@ -1,0 +1,2 @@
+/ocr-review-*/**/*.json text eol=lf
+/corpus-handoff-20261118/input-lock.json text eol=lf

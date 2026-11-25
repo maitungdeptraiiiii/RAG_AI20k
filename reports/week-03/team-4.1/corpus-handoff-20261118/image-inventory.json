@@ -1,0 +1,350 @@
+{
+  "bundle_snapshot_id": "corpus-trial-36e7f694708a",
+  "audit_chunk_config_hash": "aa8f8a1f",
+  "no_vlm": true,
+  "is_quality_eval": false,
+  "purpose": "structural_caption_coverage_spike",
+  "total_image_occurrences": 5182,
+  "html_caption_count": 367,
+  "caption_kind_counts": {
+    "page_context_only": 1907,
+    "source_legend_structural_match": 367,
+    "section_context_only": 2908
+  },
+  "issues": {
+    "likely_full_page_scan_not_an_individual_figure": 45,
+    "inline_image_outside_visible_page": 23,
+    "page_excluded_from_retrieval": 20,
+    "callouts_from_html_table": 367,
+    "badge_order_mismatch": 22
+  },
+  "documents": [
+    {
+      "doc_id": "fadil-2019-caec6dfd",
+      "format": "pdf",
+      "image_occurrences": 377,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "lux-sa2-0-2019-459e41a8",
+      "format": "pdf",
+      "image_occurrences": 485,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "lux-a2-0-2019-f7c8429f",
+      "format": "pdf",
+      "image_occurrences": 583,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-ec-van-2026-manual-vi",
+      "format": "html",
+      "image_occurrences": 110,
+      "local_images": 110,
+      "with_source_legend": 16
+    },
+    {
+      "doc_id": "vinfast-herio-green-2026-manual-vi",
+      "format": "html",
+      "image_occurrences": 237,
+      "local_images": 237,
+      "with_source_legend": 21
+    },
+    {
+      "doc_id": "vinfast-lac-hong-900lx-2026-manual-vi",
+      "format": "html",
+      "image_occurrences": 223,
+      "local_images": 223,
+      "with_source_legend": 26
+    },
+    {
+      "doc_id": "vinfast-limo-green-2026-manual-vi",
+      "format": "html",
+      "image_occurrences": 194,
+      "local_images": 194,
+      "with_source_legend": 30
+    },
+    {
+      "doc_id": "vinfast-minio-green-2026-manual-vi",
+      "format": "html",
+      "image_occurrences": 141,
+      "local_images": 141,
+      "with_source_legend": 20
+    },
+    {
+      "doc_id": "vinfast-nerio-green-2026-manual-vi",
+      "format": "html",
+      "image_occurrences": 230,
+      "local_images": 230,
+      "with_source_legend": 1
+    },
+    {
+      "doc_id": "vinfast-president-2020-manual-vi",
+      "format": "pdf",
+      "image_occurrences": 267,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-vf-e34-2024-manual-vi",
+      "format": "html",
+      "image_occurrences": 252,
+      "local_images": 252,
+      "with_source_legend": 1
+    },
+    {
+      "doc_id": "vinfast-vf-mpv7-2026-manual-vi",
+      "format": "html",
+      "image_occurrences": 199,
+      "local_images": 199,
+      "with_source_legend": 32
+    },
+    {
+      "doc_id": "vinfast-vf2-2026-manual-vi",
+      "format": "html",
+      "image_occurrences": 141,
+      "local_images": 141,
+      "with_source_legend": 19
+    },
+    {
+      "doc_id": "vinfast-vf3-2026-manual-vi",
+      "format": "html",
+      "image_occurrences": 181,
+      "local_images": 181,
+      "with_source_legend": 30
+    },
+    {
+      "doc_id": "vinfast-vf5-2026-manual-vi",
+      "format": "html",
+      "image_occurrences": 244,
+      "local_images": 244,
+      "with_source_legend": 21
+    },
+    {
+      "doc_id": "vinfast-vf6-2026-manual-vi",
+      "format": "html",
+      "image_occurrences": 273,
+      "local_images": 273,
+      "with_source_legend": 38
+    },
+    {
+      "doc_id": "vinfast-vf7-2026-manual-vi",
+      "format": "html",
+      "image_occurrences": 267,
+      "local_images": 267,
+      "with_source_legend": 37
+    },
+    {
+      "doc_id": "vinfast-vf8-2026-manual-vi",
+      "format": "html",
+      "image_occurrences": 289,
+      "local_images": 289,
+      "with_source_legend": 40
+    },
+    {
+      "doc_id": "vinfast-vf9-2026-manual-vi",
+      "format": "html",
+      "image_occurrences": 294,
+      "local_images": 294,
+      "with_source_legend": 35
+    },
+    {
+      "doc_id": "vinfast-vf3-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 2,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-vf5-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 2,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-vf6-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 2,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-vf8-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 3,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-vf7-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 2,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-vf9-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 2,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-lac-hong-900lx-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 2,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-minio-green-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 2,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-nerio-green-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 4,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-herio-green-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 3,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-limo-green-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 2,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-ec-van-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 2,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-fadil-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 39,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-lux-a-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 48,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-lux-sa-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 47,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-president-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 31,
+      "with_source_legend": 0
+    },
+    {
+      "doc_id": "vinfast-vf-mpv7-warranty-vi",
+      "format": "pdf",
+      "image_occurrences": 2,
+      "with_source_legend": 0
+    }
+  ],
+  "pending": [
+    {
+      "doc_id": "fadil-2019-caec6dfd",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "lux-sa2-0-2019-459e41a8",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "lux-a2-0-2019-f7c8429f",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-president-2020-manual-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-vf3-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-vf5-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-vf6-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-vf8-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-vf7-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-vf9-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-lac-hong-900lx-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-minio-green-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-nerio-green-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-herio-green-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-limo-green-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-ec-van-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-fadil-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-lux-a-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-lux-sa-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-president-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    },
+    {
+      "doc_id": "vinfast-vf-mpv7-warranty-vi",
+      "reason": "PDF vector drawings and semantic caption matching not evaluated"
+    }
+  ],
+  "code_sha256": "b53f8ca74e9e23e179267f082466031a100144764f9cd929b42092b49f59c618",
+  "helpers_sha256": {
+    "figures.py": "1fe9b71e1f81d052ac56f7dcbc97a63d2c47d818710156695c3c316a6b259100",
+    "om_figures.py": "50c2a9759d700fb221fb84153c7ca9f565b6dd8e6290a8fc0b2919f30e869f27"
+  },
+  "artifacts_sha256": {
+    "images.jsonl": "ba04bc8af98f28d5d477ffd5072a1cd2c34eeaafcdf162ec878463d85d332f73",
+    "caption-chunks.jsonl": "f793f58290625fb9b0f7989d364a50f57db8c1d7a00c984b134e49e2d84b505d",
+    "REVIEW.html": "2425853be2b24484186e4d7f4f4729f19ea2b4ee422193cd3a26a5bea4ae9199"
+  }
+}

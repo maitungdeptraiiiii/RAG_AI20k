@@ -1,0 +1,41 @@
+{
+  "review_date": "2026-11-17",
+  "output": "review-v15",
+  "source_sha_verified": true,
+  "baseline_and_reviewed_text_sha_verified": true,
+  "exported_pages_exact_match": 218,
+  "source_pages_visited": 218,
+  "text_and_table_pages_source_compared": 217,
+  "source_text_tables_compared_range": [
+    1,
+    217
+  ],
+  "pending_symbol_count": 0,
+  "symbols_source_compared": 7,
+  "diagram_values_unverified_pages": [
+    218
+  ],
+  "fuse_original_images": [
+    [
+      154,
+      217
+    ],
+    [
+      155,
+      216
+    ]
+  ],
+  "original_fuse_assets_and_repetitions_verified": true,
+  "table_column_counts_verified": true,
+  "maintenance_markers_verified": true,
+  "bar_kPa_pairs_verified": 20,
+  "index_rows_checked": 160,
+  "critical_values_verified": true,
+  "source_identity_and_links_verified_pages": 218,
+  "book_screened_pages": 218,
+  "all_pages_visited": true,
+  "book_fully_source_reviewed": false,
+  "approved_for_ingest": false,
+  "unreviewed_page_ranges": [],
+  "independent_approval": "pending"
+}

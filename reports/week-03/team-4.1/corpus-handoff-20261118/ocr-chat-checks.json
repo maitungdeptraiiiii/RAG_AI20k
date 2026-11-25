@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-18",
+  "schema": "ocr_trial_chat_v6",
+  "snapshot_id": "ocr-trial-8f892cc9a343",
+  "documents": 3,
+  "chunks": 1310,
+  "backend_url": "http://127.0.0.1:18092",
+  "frontend_url": "http://127.0.0.1:5174",
+  "retrieval_method": "bm25",
+  "unit_tests_passed": 22,
+  "real_postgresql_chat_test_with_local_fake_llm_passed": true,
+  "live_search_smoke_passed": 9,
+  "live_search_smoke_total": 9,
+  "frontend_proxy_search_and_catalog_verified": true,
+  "frontend_build": "passed",
+  "public_document_count_before_and_after": 58,
+  "provider": "openrouter",
+  "model": "openai/gpt-4o-mini",
+  "external_llm_called": false,
+  "external_llm_verification": "automatic approval review rejected corpus transmission; awaiting explicit user authorization",
+  "scope": "isolated OCR UI test; not hybrid, not Group 1 publication integration, facts approval pending"
+}

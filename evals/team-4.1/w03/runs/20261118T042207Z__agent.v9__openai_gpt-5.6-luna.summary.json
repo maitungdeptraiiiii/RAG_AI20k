@@ -1,0 +1,169 @@
+{
+  "scenarios": 53,
+  "turns": 96,
+  "errors": [],
+  "behavior": {
+    "clarify": 33,
+    "answer": 43,
+    "abstain": 20
+  },
+  "stop_reason": {
+    "final": 88,
+    "policy": 2,
+    "budget": 5,
+    "timeout": 1
+  },
+  "policy": {
+    "normal": 94,
+    "outside": 2
+  },
+  "tool_calls_per_turn": {
+    "0": 20,
+    "4": 5,
+    "2": 21,
+    "3": 7,
+    "7": 1,
+    "1": 39,
+    "6": 2,
+    "5": 1
+  },
+  "turns_over_2_tool_calls": [
+    [
+      "sc-explore-02",
+      1
+    ],
+    [
+      "sc-explore-02",
+      2
+    ],
+    [
+      "sc-explore-04",
+      1
+    ],
+    [
+      "sc-explore-07",
+      1
+    ],
+    [
+      "sc-explore-07",
+      2
+    ],
+    [
+      "sc-explore-08",
+      1
+    ],
+    [
+      "sc-compare-01",
+      2
+    ],
+    [
+      "sc-compare-05",
+      1
+    ],
+    [
+      "sc-compare-05",
+      2
+    ],
+    [
+      "sc-compare-06",
+      1
+    ],
+    [
+      "sc-purchase-04",
+      1
+    ],
+    [
+      "sc-purchase-05",
+      1
+    ],
+    [
+      "sc-owner-01",
+      1
+    ],
+    [
+      "sc-owner-03",
+      1
+    ],
+    [
+      "sc-owner-07",
+      1
+    ],
+    [
+      "sc-scope-06",
+      2
+    ]
+  ],
+  "tools_used": {
+    "filter_vehicles": 5,
+    "get_vehicle_info": 47,
+    "search_docs": 70,
+    "estimate_on_road_cost": 15,
+    "estimate_installment": 3,
+    "find_location": 6
+  },
+  "table_status": {
+    "filter_vehicles:ok": 5,
+    "get_vehicle_info:ok": 31,
+    "search_docs:error": 6,
+    "search_docs:ok": 64,
+    "get_vehicle_info:need_info": 10,
+    "get_vehicle_info:no_data": 6,
+    "estimate_on_road_cost:need_info": 13,
+    "estimate_on_road_cost:ok": 2,
+    "estimate_installment:need_info": 3,
+    "find_location:ok": 3,
+    "find_location:need_info": 3
+  },
+  "number_check": {
+    "checked": 58,
+    "flagged": 7,
+    "repaired": 4,
+    "still_warned": 3
+  },
+  "turns_with_warnings": 2,
+  "latency_ms_p50": 8073,
+  "latency_ms_p95": 18567,
+  "llm_calls_mean": 2.18,
+  "tokens": {
+    "input": 1796796,
+    "output": 36495
+  },
+  "cost_usd": 0,
+  "by_group": {
+    "explore": {
+      "clarify": 6,
+      "answer": 5,
+      "abstain": 3
+    },
+    "compare": {
+      "answer": 6,
+      "clarify": 2,
+      "abstain": 2
+    },
+    "purchase": {
+      "clarify": 10,
+      "answer": 5,
+      "abstain": 2
+    },
+    "owner": {
+      "answer": 8,
+      "clarify": 4,
+      "abstain": 1
+    },
+    "premise": {
+      "answer": 5,
+      "clarify": 2,
+      "abstain": 2
+    },
+    "scope": {
+      "abstain": 6,
+      "clarify": 2,
+      "answer": 3
+    },
+    "flow": {
+      "answer": 11,
+      "clarify": 7,
+      "abstain": 4
+    }
+  }
+}

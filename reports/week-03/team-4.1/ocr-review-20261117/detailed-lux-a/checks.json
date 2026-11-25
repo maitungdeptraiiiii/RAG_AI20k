@@ -1,0 +1,25 @@
+{
+  "source_sha256": "efa0d5f4629810fc376571c66e45ae6357e0f8ab4f58997344cae2182439487d",
+  "pages_with_review_records": 108,
+  "replayed_page_scoped_edits": 719,
+  "transcript_replay_and_hashes_verified": true,
+  "regression_pages": [
+    6,
+    25,
+    33,
+    38,
+    58,
+    70,
+    72,
+    76,
+    80,
+    81,
+    86,
+    94,
+    95
+  ],
+  "unverified_diagram_pdf_page": 107,
+  "independent_approval": "pending",
+  "facts_eligible": false,
+  "not_character_accuracy_measurement": true
+}

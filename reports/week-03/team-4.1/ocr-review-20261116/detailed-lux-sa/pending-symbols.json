@@ -1,0 +1,128 @@
+[
+  {
+    "id": "S81-1",
+    "pdf_page": 81,
+    "bbox_pdf_points": [
+      264.0,
+      168.0,
+      367.0,
+      187.0
+    ],
+    "status": "source_symbol_compared",
+    "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+    "crop_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-symbols/S81-1.png",
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "crop_sha256": "6b4f8e1f681a844d56ded9cf435f3693300c95e153e40d22086d6bb636b0c23e",
+    "transcription": "[ký hiệu đèn cốt], [ký hiệu đèn tự động (A)]",
+    "representation": "Tên mô tả trong ngoặc vuông do reviewer bổ sung, không phải chữ nguyên bản của PDF. Ký hiệu gốc giữ trong crop.",
+    "basis": "Đối chiếu crop với mục Đèn vị trí/Đèn cốt cùng trang81 và mục Điều chỉnh cụm đèn tự động trang82; chú giải vị trí công tắc ở Tổng quan trang81."
+  },
+  {
+    "id": "S81-2",
+    "pdf_page": 81,
+    "bbox_pdf_points": [
+      264.0,
+      219.0,
+      480.0,
+      237.0
+    ],
+    "status": "source_symbol_compared",
+    "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+    "crop_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-symbols/S81-2.png",
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "crop_sha256": "3844c34ce6ce3cf65641f378f6c3dce45489a62c7367193141f3fa2e35c634be",
+    "transcription": "[ký hiệu đèn vị trí]",
+    "representation": "Tên mô tả trong ngoặc vuông do reviewer bổ sung, không phải chữ nguyên bản của PDF. Ký hiệu gốc giữ trong crop.",
+    "basis": "Đối chiếu crop với mục Đèn vị trí/Đèn cốt cùng trang81 và mục Điều chỉnh cụm đèn tự động trang82; chú giải vị trí công tắc ở Tổng quan trang81."
+  },
+  {
+    "id": "S81-3",
+    "pdf_page": 81,
+    "bbox_pdf_points": [
+      264.0,
+      290.0,
+      445.0,
+      307.0
+    ],
+    "status": "source_symbol_compared",
+    "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+    "crop_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-symbols/S81-3.png",
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "crop_sha256": "76997793be33af495ef63c9c470c7d4a03ec6f32fd3cc998eb8e4af116361f6c",
+    "transcription": "[ký hiệu đèn cốt]",
+    "representation": "Tên mô tả trong ngoặc vuông do reviewer bổ sung, không phải chữ nguyên bản của PDF. Ký hiệu gốc giữ trong crop.",
+    "basis": "Đối chiếu crop với mục Đèn vị trí/Đèn cốt cùng trang81 và mục Điều chỉnh cụm đèn tự động trang82; chú giải vị trí công tắc ở Tổng quan trang81."
+  },
+  {
+    "id": "S82-1",
+    "pdf_page": 82,
+    "bbox_pdf_points": [
+      32.0,
+      44.0,
+      250.0,
+      63.0
+    ],
+    "status": "source_symbol_compared",
+    "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+    "crop_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-symbols/S82-1.png",
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "crop_sha256": "8064e541bce244292d958c5eb9bf9d3ec4072a3d1a400c35063bdb62ca4c09e0",
+    "transcription": "[ký hiệu đèn cốt] hoặc [ký hiệu đèn tự động (A)]",
+    "representation": "Tên mô tả trong ngoặc vuông do reviewer bổ sung, không phải chữ nguyên bản của PDF. Ký hiệu gốc giữ trong crop.",
+    "basis": "Đối chiếu crop với mục Đèn vị trí/Đèn cốt cùng trang81 và mục Điều chỉnh cụm đèn tự động trang82; chú giải vị trí công tắc ở Tổng quan trang81."
+  },
+  {
+    "id": "S82-2",
+    "pdf_page": 82,
+    "bbox_pdf_points": [
+      33.0,
+      259.0,
+      252.0,
+      275.0
+    ],
+    "status": "source_symbol_compared",
+    "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+    "crop_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-symbols/S82-2.png",
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "crop_sha256": "40964f5cc0f0324888ce1bc8277a9cf2794f4bcea9c9d482e90f25ae0e06c983",
+    "transcription": "[ký hiệu đèn tự động (A)]",
+    "representation": "Tên mô tả trong ngoặc vuông do reviewer bổ sung, không phải chữ nguyên bản của PDF. Ký hiệu gốc giữ trong crop.",
+    "basis": "Đối chiếu crop với mục Đèn vị trí/Đèn cốt cùng trang81 và mục Điều chỉnh cụm đèn tự động trang82; chú giải vị trí công tắc ở Tổng quan trang81."
+  },
+  {
+    "id": "S82-3",
+    "pdf_page": 82,
+    "bbox_pdf_points": [
+      257.0,
+      233.0,
+      466.0,
+      260.0
+    ],
+    "status": "source_symbol_compared",
+    "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+    "crop_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-symbols/S82-3.png",
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "crop_sha256": "0036aac3ac4ac78cb0f8d4e1cf829bee6f1f6040724b2d3b1bfe6a0d22013745",
+    "transcription": "0, [ký hiệu đèn vị trí] hoặc [ký hiệu đèn tự động (A)]",
+    "representation": "Tên mô tả trong ngoặc vuông do reviewer bổ sung, không phải chữ nguyên bản của PDF. Ký hiệu gốc giữ trong crop.",
+    "basis": "Đối chiếu crop với mục Đèn vị trí/Đèn cốt cùng trang81 và mục Điều chỉnh cụm đèn tự động trang82; chú giải vị trí công tắc ở Tổng quan trang81."
+  },
+  {
+    "id": "S82-4",
+    "pdf_page": 82,
+    "bbox_pdf_points": [
+      257.0,
+      257.0,
+      353.0,
+      273.0
+    ],
+    "status": "source_symbol_compared",
+    "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+    "crop_path": "data/team-4.1/processed/ocr/review-proofs/lux-sa-symbols/S82-4.png",
+    "doc_id": "lux-sa2-0-2019-459e41a8",
+    "crop_sha256": "bcf2de5186c1c54e2113b5071ec700d78fece855d251b2d983ed661321e1852d",
+    "transcription": "[ký hiệu đèn vị trí]",
+    "representation": "Tên mô tả trong ngoặc vuông do reviewer bổ sung, không phải chữ nguyên bản của PDF. Ký hiệu gốc giữ trong crop.",
+    "basis": "Đối chiếu crop với mục Đèn vị trí/Đèn cốt cùng trang81 và mục Điều chỉnh cụm đèn tự động trang82; chú giải vị trí công tắc ở Tổng quan trang81."
+  }
+]

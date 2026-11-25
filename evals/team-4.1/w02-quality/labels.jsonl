@@ -1,0 +1,15 @@
+{"fixture_id": "q01", "split": "dev", "issues": ["source.checksum_mismatch"], "note": "Thêm byte vào cuối PDF sau khi ghi checksum"}
+{"fixture_id": "q02", "split": "test", "issues": ["source.missing"], "note": "Manifest có entry nhưng không có file"}
+{"fixture_id": "q03", "split": "dev", "issues": ["source.duplicate"], "note": "Cùng một file khai hai lần với doc_id khác trong một manifest"}
+{"fixture_id": "q04", "split": "test", "issues": ["store.identity_conflict"], "note": "Lần chạy sau nạp lại cùng file dưới doc_id khác"}
+{"fixture_id": "q05", "split": "dev", "issues": ["store.metadata_conflict"], "note": "Lần chạy sau khai cùng file với model VF 7"}
+{"fixture_id": "q06", "split": "dev", "issues": ["pdf.needs_ocr"], "note": "PDF chỉ có ảnh trang, không có lớp chữ"}
+{"fixture_id": "q07", "split": "test", "issues": [], "note": "Không lỗi: bìa, lời nói đầu, mục lục ít chữ nhưng hợp lệ"}
+{"fixture_id": "q08", "split": "dev", "issues": ["text.nul"], "note": "Chèn 3 ký tự NUL vào Markdown"}
+{"fixture_id": "q09", "split": "test", "issues": ["text.empty"], "note": "Markdown chỉ có khoảng trắng"}
+{"fixture_id": "q10", "split": "dev", "issues": ["figure.legend_mismatch"], "note": "Đảo hai dòng đầu bảng chú giải của một hình trong HDSD VF 6 HTML"}
+{"fixture_id": "q11", "split": "test", "issues": ["figure.legend_missing"], "note": "EB 10: hình trang 38 có nhãn số, xóa các dòng chú giải ở trang 39"}
+{"fixture_id": "q12", "split": "dev", "issues": ["parse.content_dropped"], "note": "Dòng số liệu thật in sát mép dưới, lặp trên 3 trang"}
+{"fixture_id": "q13", "split": "test", "issues": ["meta.wrong_model"], "note": "HDSD VF 3 khai model VF 5"}
+{"fixture_id": "q14", "split": "dev", "issues": ["dedup.near"], "note": "Cùng nội dung, lưu lại nên khác byte và checksum"}
+{"fixture_id": "q15", "split": "test", "issues": ["numeric.conflict"], "note": "Hai nguồn VF 6 ghi bảo hành pin 10 năm và 8 năm"}

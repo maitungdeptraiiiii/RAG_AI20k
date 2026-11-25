@@ -15,27 +15,46 @@ from rag.contracts.graph.oplog import GraphOperation, machine_op
 from rag.contracts.llm_json import _norm, ask_json, quote_ok
 from rag.contracts.models import Contract
 
-TAG_PROMPT_VERSION = "concept-tag-2"
+TAG_PROMPT_VERSION = "concept-tag-5"
 BATCH_BUDGET = BUDGET
 _TEXT_SLOTS = ("duration", "percent", "money")
 
-TAG_PROMPT = """Bạn đọc MỘT PHẦN của một hợp đồng lao động tiếng Việt (các đơn vị có uid trong "units"). "context" và
+_TAG_PROMPT_TEMPLATE = """Bạn đọc MỘT PHẦN của một <<DOCUMENT>> tiếng Việt (các đơn vị có uid trong "units"). "context" và
 "references" chỉ để hiểu, không gán khái niệm cho chúng.
 
 "concepts" là danh sách khái niệm cố định. Với MỖI đơn vị trong "units", tìm những khái niệm mà đơn vị đó NÓI TỚI
 (dựa vào "describe" và "phrasing"). Một đơn vị có thể nói tới nhiều khái niệm; một khái niệm có thể ở nhiều đơn vị.
+"kind" là loại khái niệm dùng chung cho mọi loại hợp đồng: các khái niệm cùng "kind" đọc slot theo cùng cách.
+  rate_cap = tỉ lệ có trần; time_limit = khoảng thời gian có giới hạn; notice = báo trước / thông báo;
+  required_content = nội dung hợp đồng phải ghi; payment = khoản tiền hoặc tỉ lệ tiền phải trả; penalty = phạt vi phạm;
+  leave_entitlement = số ngày nghỉ; count_limit = giới hạn số lần;
+  prohibited_practice, void_term, termination = điều khoản có thể trái luật, slot bool là true khi hợp đồng CÓ điều
+  khoản đúng như slot mô tả, false khi hợp đồng nói ngược lại (vd. loại trừ trách nhiệm, bên bán được đổi giá, bên
+  cho thuê được vào nhà không báo trước).
 "not_about" của một khái niệm liệt kê những nội dung KHÔNG thuộc khái niệm đó (kèm khái niệm đúng sau "→"):
 đơn vị chỉ nói tới nội dung như vậy thì không gán khái niệm đó.
 
 Trả về {"items": [{"concept": <id>, "uid": <uid của đơn vị>, "quote": <câu chép NGUYÊN VĂN từ đơn vị>,
 "slots": {<tên slot>: <giá trị>}}]}.
 - "quote": chép đúng từng chữ, không sửa, không tóm tắt; đủ dài để thấy nội dung khái niệm.
-- slot kiểu duration / percent / money: chép NGUYÊN cụm chứa con số trong quote (vd. "08 ngày", "150%",
-  "15.000.000 đồng"). Không đổi đơn vị, không tính toán.
+- slot kiểu duration / percent / money: {"text": <cụm chứa con số, chép NGUYÊN VĂN trong quote>, "norm": <giá trị đọc
+  ra>}. "norm" ghi đúng từng con số như điều khoản viết (bằng chữ số hay bằng chữ đều đọc ra số), KHÔNG cộng, KHÔNG
+  đổi đơn vị:
+  duration: {"parts": [{"n": <số>, "unit": "hour|day|workday|week|month|year"}, ...]} ("2 năm 6 tháng" -> hai phần;
+    "ngày làm việc" -> workday); money: {"amount": <số đồng>, "currency": "VND|USD"};
+  percent: {"value": <số>, "per": "day|month|year" hoặc null nếu không ghi kỳ}.
 - slot kiểu bool: true hoặc false theo đúng điều khoản nói. slot kiểu enum: một giá trị trong "options".
 - Chỉ điền slot khi điều khoản nói rõ; không có thì bỏ.
 - Không đánh giá điều khoản đúng hay sai luật.
 - Không có khái niệm nào thì trả {"items": []}."""
+
+
+def tag_prompt(ctx=None) -> str:
+    """Prompt cho loại văn bản của gói đang dùng (`ctx.document_label`); None -> hợp đồng lao động."""
+    return _TAG_PROMPT_TEMPLATE.replace("<<DOCUMENT>>", getattr(ctx, "document_label", None) or "hợp đồng lao động")
+
+
+TAG_PROMPT = tag_prompt()          # bản cho gói labor (tên công khai cũ, giữ tương thích)
 
 
 @dataclass
@@ -51,6 +70,8 @@ def catalog_payload(catalog: Catalog, ids: list[str] | None = None) -> list[dict
         if ids is not None and cid not in ids:
             continue
         d: dict[str, Any] = {"id": cid, "label": c.label, "describe": c.describe, "phrasing": list(c.phrasing)}
+        if c.kind:
+            d["kind"] = c.kind                  # loại khái niệm chung các miền (kinds.yaml): khái niệm cùng loại có slot cùng kiểu
         if c.not_about:
             d["not_about"] = [f"{x['text']} → {x['see']}" for x in c.not_about]
         if c.slots:
@@ -86,9 +107,10 @@ def check_item(contract: Contract, batch_uids: list[str], item: Any, catalog: Ca
     slots, bad = {}, []
     for name, raw in raw_slots.items():
         slot = concept.slots[name]
-        if slot.kind in _TEXT_SLOTS and _norm(str(raw)) not in _norm(quote):
+        text = str(raw.get("text") or "") if isinstance(raw, dict) else str(raw)
+        if slot.kind in _TEXT_SLOTS and (not _norm(text) or _norm(text) not in _norm(quote)):
             return None, "slot_not_in_quote"
-        f = normalize_slot(slot, raw)
+        f = normalize_slot(slot, raw, catalog.context, quote=quote)
         if f is None:
             bad.append(name)
         else:
@@ -100,7 +122,8 @@ def check_item(contract: Contract, batch_uids: list[str], item: Any, catalog: Ca
 def assert_op(contract: Contract, checked: dict, catalog: Catalog, *, at: datetime, found_by: str,
               model: str | None, prompt_version: str) -> GraphOperation:
     content = {"kind": "concept", "concept_id": checked["concept_id"], "slots_raw": checked["slots_raw"],
-               "slots": checked["slots"], "catalog_version": catalog.version, "found_by": found_by}
+               "slots": checked["slots"], "catalog_version": catalog.version, "found_by": found_by,
+               "holder": catalog.concepts[checked["concept_id"]].holder}     # đồ thị nối HOLDER không cần nạp lại gói
     if checked.get("dropped_slots"):
         content["dropped_slots"] = checked["dropped_slots"]
     bad = checked["bad_slots"]
@@ -122,7 +145,7 @@ def tag_contract(llm, contract: Contract, catalog: Catalog, *, at: datetime, mod
                    "references": list(batch.references), "concepts": concepts}
         if on_event:
             on_event({"type": "tag_batch", "status": "start", "batch": batch.index, "uids": batch.uids})
-        data = ask_json(llm, TAG_PROMPT, payload, contract.mask_state)
+        data = ask_json(llm, tag_prompt(catalog.context), payload, contract.mask_state)
         if on_event:
             for item in data.get("items", []) if isinstance(data.get("items"), list) else []:
                 checked, reason = check_item(contract, batch.uids, item, catalog)

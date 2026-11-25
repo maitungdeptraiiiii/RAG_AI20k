@@ -18,7 +18,7 @@ from rag.contracts.graph.view import ContractGraphView
 from rag.contracts.llm_json import ContractAIError, _parse
 from rag.quality.pii import MaskState, mask_text
 
-AGENT_PROMPT = """Bạn là trợ lý trả lời câu hỏi về MỘT hợp đồng lao động bằng cách đi trên đồ thị của hợp đồng.
+_AGENT_PROMPT_TEMPLATE = """Bạn là trợ lý trả lời câu hỏi về MỘT <<DOCUMENT>> bằng cách đi trên đồ thị của hợp đồng.
 Đồ thị: Contract -HAS_PART-> Part -HAS_UNIT-> Unit (Điều, khoản); Unit -REFERS_TO-> Unit (dẫn chiếu);
 Unit -AMENDS-> Unit (phụ lục sửa điều khoản, có valid_from); Unit -HAS_VALUE-> Value; ConceptInstance -ABOUT-> Unit;
 Contract -HAS_FACT-> ContractFact -EVIDENCE-> Unit. Luật đọc qua công cụ law_* với pid trong neo của khái niệm.
@@ -41,6 +41,14 @@ Quy tắc:
 - "history" (nếu có): các lượt hỏi đáp trước, dùng để hiểu câu hỏi nối tiếp.
 - Ký hiệu dạng [HD_...] là thông tin cá nhân đã ẩn: giữ nguyên, không đoán.
 - Khi payload có "force_final": true, phải trả "final" ngay từ những gì đã biết."""
+
+
+def agent_prompt(ctx=None) -> str:
+    """Prompt cho loại văn bản của gói đang dùng (`ctx.document_label`); None -> hợp đồng lao động."""
+    return _AGENT_PROMPT_TEMPLATE.replace("<<DOCUMENT>>", getattr(ctx, "document_label", None) or "hợp đồng lao động")
+
+
+AGENT_PROMPT = agent_prompt()          # bản cho gói labor (tên công khai cũ, giữ tương thích)
 
 _LEGAL_CLAIM = re.compile(r"đúng luật|trái luật|trái pháp luật|vi phạm|hợp pháp|đúng quy định", re.IGNORECASE)
 Confidence = Literal["answer", "partial", "cannot"]
@@ -70,7 +78,8 @@ def agent_context(view: ContractGraphView, catalog: Catalog, *, sign_date: date 
         concept = catalog.concepts.get(ci["concept_id"])
         concepts.append({"concept_id": ci["concept_id"], "label": concept.label if concept else None,
                          "node_id": ci["node_id"], "about": about[0]["node"]["node_id"] if about else None})
-    return {"contract_id": view.contract_id, "sign_date": sign_date.isoformat() if sign_date else None,
+    return {"contract_id": view.contract_id, "document_label": catalog.context.document_label,
+            "sign_date": sign_date.isoformat() if sign_date else None,
             "parts": parts, "articles": articles, "concepts": concepts,
             "catalog": [{"concept_id": c.id, "label": c.label} for c in catalog.concepts.values()]}
 
@@ -103,7 +112,8 @@ class GraphAgent:
         self.check_references = True       # tắt để đo đối chứng
 
     def _ask_llm(self, payload: dict) -> str:
-        return self.llm.complete(AGENT_PROMPT, json.dumps(payload, ensure_ascii=False, default=str))
+        prompt = _AGENT_PROMPT_TEMPLATE.replace("<<DOCUMENT>>", self.context.get("document_label") or "hợp đồng lao động")
+        return self.llm.complete(prompt, json.dumps(payload, ensure_ascii=False, default=str))
 
     def _history(self, history) -> list[dict]:
         """3 lượt cuối, mỗi chuỗi ≤500 ký tự, đã che PII; phần tử không phải dict bị bỏ."""
@@ -274,20 +284,28 @@ class GraphAgent:
 
 def ask_contract_graph(llm, contract, question: str, *, at, catalog: Catalog | None = None, graph=None, legal=None,
                        agent_llm=None, tag_llm=None, model: str | None = None, max_steps: int = 8,
-                       user_facts: dict | None = None):
+                       user_facts: dict | None = None, packs=None, document_kind: str | None = None):
     """Soát hợp đồng (ghi oplog, dựng/công bố đồ thị) rồi để agent trả lời trên đồ thị vừa dựng.
     Trả (GraphAnswer, CheckReport). agent_llm None -> dùng `llm`."""
     from rag.bridge.basis import AnchorLawBasis
-    from rag.bridge.catalog import load_catalog
+    from rag.bridge.catalog import resolve_catalog
     from rag.bridge.check import check_contract, contract_view, user_fact_set
     from rag.contracts.graph.build import graph_mask_state
     from rag.contracts.graph.tools import make_tools
-    catalog = catalog or load_catalog()
+    if document_kind is not None and catalog is None and packs is None:
+        from rag.contracts.classify import AUTO_KIND, classify_contract
+        from rag.rules.loader import packs_for_kind
+        if document_kind == AUTO_KIND:          # E5: nhận diện loại; unknown -> không có gói -> từ chối như loại lạ
+            document_kind = classify_contract(llm, contract)["kind"]
+        packs = packs_for_kind(document_kind) or None
+        if packs is None:
+            raise ValueError(f"Loại hợp đồng {document_kind!r} không có gói luật")
+    catalog = resolve_catalog(catalog, packs)
     report = check_contract(llm, contract, catalog=catalog, basis=AnchorLawBasis(catalog, legal), at=at, model=model,
                             tag_llm=tag_llm, user_facts=user_facts, graph=graph)
-    view, _, warnings, doc = contract_view(contract, graph, at)
+    view, _, warnings, doc = contract_view(contract, graph, at, catalog)
     tools = make_tools(view, catalog=catalog, day=report.day, sign_date=contract.sign_date, legal=legal,
-                       user_facts=user_fact_set(user_facts))
+                       user_facts=user_fact_set(user_facts, catalog.context))
     agent = GraphAgent(agent_llm or llm, tools, view, mask=graph_mask_state(doc),
                        context=agent_context(view, catalog, sign_date=contract.sign_date), max_steps=max_steps)
     answer = agent.ask(question)

@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from datetime import date
-from typing import Any
+from typing import Any, Sequence
 
 from rag.contracts.batches import Batch, make_batches, run_batches
 from rag.contracts.llm_json import ContractAIError, ask_json, quote_ok
@@ -26,10 +26,15 @@ Trả JSON:
  "parties": [{"name": "tên đầy đủ của bên", "role": "vai trò trong hợp đồng, vd. Bên cho thuê", "unit": "uid", "quote": "trích nguyên văn"}],
  "sign_date": {"value": "YYYY-MM-DD", "unit": "uid", "quote": "trích nguyên văn"}, hoặc danh sách [{...}, {...}] khi
    hợp đồng ghi nhiều ngày ký khác nhau, hoặc null,
- "effective_date": {...} hoặc null, "value": {"value": "...", "unit": "uid", "quote": "..."} hoặc null,
+ "effective_date": {...} hoặc null, "end_date": {...} hoặc null (ngày hết hạn ghi rõ của CHÍNH hợp đồng), "value": {"value": "...", "unit": "uid", "quote": "..."} hoặc null,
  "term": {...} hoặc null,
  "other_dates": [{"label": "...", "value": "YYYY-MM-DD", "unit": "uid", "quote": "..."}],
  "fields": {"<key trong fields_wanted>": {"value": "...", "unit": "uid", "quote": "trích nguyên văn"}}}
+Giá trị là con số (tiền, thời hạn, tỉ lệ — vd. "value", "term", tiền thuê, lương, lãi suất): thêm "norm" là giá trị
+đọc ra, ghi đúng từng con số như văn bản viết (bằng chữ số hay bằng chữ đều đọc ra số), KHÔNG cộng, KHÔNG đổi đơn vị:
+ thời hạn {"parts": [{"n": <số>, "unit": "hour|day|workday|week|month|year"}, ...]} ("2 năm 6 tháng" -> hai phần);
+ tiền {"amount": <số đồng>, "currency": "VND|USD"}; tỉ lệ {"value": <số>, "per": "day|month|year" hoặc null}.
+ Có nhiều con số khác loại (lương và phụ cấp) thì "norm" chỉ là giá trị của đúng trường được hỏi.
 Quy tắc: "quote" phải là đoạn chép NGUYÊN VĂN từ đơn vị "unit"; "unit" phải là một uid trong "units".
 Không tìm thấy thì để null / bỏ khóa, không suy đoán. Ngày dạng YYYY-MM-DD. Trường có "options": "value" phải là
 đúng một lựa chọn trong đó.
@@ -44,7 +49,7 @@ Không tìm thấy thì để null / bỏ khóa, không suy đoán. Ngày dạng
 - term: thời hạn của CHÍNH hợp đồng (từ khi có hiệu lực tới khi hết hạn), không phải thời hạn của một nghĩa vụ, bảo
   hành, giấy phép, thử việc hay cam kết không cạnh tranh."""
 
-_SCALARS = ("sign_date", "effective_date", "value", "term")
+_SCALARS = ("sign_date", "effective_date", "end_date", "value", "term")
 _BRACKETS = re.compile(r"\([^)]*\)")
 _QUOTED = re.compile(r"[\"“”'‘’]")
 _ROLE_SPLIT = re.compile(r"[/;,()]|\s[-–—]\s")
@@ -141,7 +146,7 @@ def _checked(contract: Contract, item: Any, batch: Batch) -> dict | None:
         if home is None:
             return None
         item = item | {"unit": home}
-    return {k: item.get(k) for k in ("value", "label", "name", "role", "unit", "quote") if item.get(k) is not None}
+    return {k: item.get(k) for k in ("value", "norm", "label", "name", "role", "unit", "quote") if item.get(k) is not None}
 
 
 def _iso(value: Any) -> date | None:
@@ -151,16 +156,16 @@ def _iso(value: Any) -> date | None:
         return None
 
 
-def _wanted() -> list[dict]:
+def _wanted(specs: Sequence[dict]) -> list[dict]:
     return [{"key": s["key"], "label": s["label"], "hint": s.get("hint", ""),
              **({"options": s["options"]} if isinstance(s.get("options"), list) else {})}
-            for s in all_specs() if s["key"] not in ("party", "sign_date", "type", *_SCALARS)]
+            for s in specs if s["key"] not in ("party", "sign_date", "type", *_SCALARS)]
 
 
-def _payload(batch: Batch, known: list[dict]) -> dict:
+def _payload(batch: Batch, known: list[dict], specs: Sequence[dict]) -> dict:
     return {"units": batch.payload_units(), "context": list(batch.context), "references": list(batch.references),
             "known_parties": [{"name": p.get("name"), "role": p.get("role")} for p in known],
-            "fields_wanted": _wanted()}
+            "fields_wanted": _wanted(specs)}
 
 
 def _add(cands: dict[str, list[dict]], key: str, item: dict | None) -> None:
@@ -168,7 +173,7 @@ def _add(cands: dict[str, list[dict]], key: str, item: dict | None) -> None:
         return
     bucket = cands.setdefault(key, [])
     if not any(_norm(c["value"]) == _norm(item["value"]) for c in bucket):
-        bucket.append({k: item[k] for k in ("value", "unit", "quote") if k in item})
+        bucket.append({k: item[k] for k in ("value", "norm", "unit", "quote") if k in item})
 
 
 def _items(raw: Any) -> list:
@@ -176,14 +181,66 @@ def _items(raw: Any) -> list:
     return raw if isinstance(raw, list) else [raw]
 
 
-def extract_facts(llm, contract: Contract, *, on_event=None) -> dict:
+def _field_candidates(contract: Contract, batch: Batch, data: dict, specs: dict[str, dict],
+                      cands: dict[str, list[dict]]) -> None:
+    """Ứng viên của các trường trong `specs` mà lô trả ở `fields` (trích dẫn phải có thật trong lô)."""
+    fields = data.get("fields") if isinstance(data.get("fields"), dict) else {}
+    for key, raw in fields.items():
+        item = _checked(contract, raw, batch) if key in specs else None
+        if item is not None:
+            value = normalize_value(specs[key], item.get("value"), contract)
+            _add(cands, key, item | {"value": value} if value is not None else None)
+
+
+def tried_fields(facts: dict | None) -> set[str]:
+    """Trường đã hỏi LLM; dữ kiện cũ chưa ghi `fields_tried` coi như đã hỏi danh mục chung."""
+    tried = (facts or {}).get("fields_tried")
+    return set(tried) if tried is not None else {s["key"] for s in all_specs()}
+
+
+def extract_more_fields(llm, contract: Contract, fields: Sequence[dict], *, on_event=None) -> list[str]:
+    """Trích bổ sung các trường `fields` (thường là `extract_fields` của gói, khi loại hợp đồng mới biết sau lần trích
+    đầu): chỉ hỏi những trường này, gộp ứng viên vào `facts["candidates"]`, không đụng bên / ngày ký / trường đã có.
+    Trả về khóa đã hỏi (ghi vào `fields_tried`). Không lô nào đọc được -> ContractAIError, không ghi gì."""
+    specs = {f["key"]: dict(f) for f in fields}
+    if not specs:
+        return []
+    facts = dict(contract.facts or {})
+    known = list(facts.get("parties") or [])
+
+    def read(batch: Batch) -> dict:
+        if on_event:
+            on_event({"type": "fact_batch", "status": "start", "uids": batch.uids, "batch": batch.index})
+        data = ask_json(llm, FACTS_PROMPT, _payload(batch, known, list(specs.values())), contract.mask_state)
+        if on_event:
+            on_event({"type": "fact_batch", "status": "done", "uids": batch.uids, "batch": batch.index})
+        return data
+
+    run = run_batches(make_batches(contract), read, workers=1)
+    if not run.results:
+        raise ContractAIError()
+    cands = {k: list(v) for k, v in (facts.get("candidates") or {}).items()}
+    for batch, data in run.results:
+        _field_candidates(contract, batch, data, specs, cands)
+    facts["candidates"] = cands
+    facts["fields_tried"] = list(dict.fromkeys([*tried_fields(facts), *specs]))
+    facts["warnings"] = [*(facts.get("warnings") or []), *run.warnings()]
+    contract.facts = facts
+    return list(specs)
+
+
+def extract_facts(llm, contract: Contract, *, on_event=None, extra_fields: Sequence[dict] = ()) -> dict:
+    """`extra_fields`: trường các gói đang dùng khai thêm (`pack.yaml` extract_fields), trích cùng danh mục chung."""
     specs = {s["key"]: s for s in all_specs()}
+    for f in extra_fields:
+        specs.setdefault(f["key"], dict(f))
+    spec_list = list(specs.values())
     parties: list[dict] = []
 
     def read(batch: Batch) -> dict:
         if on_event:
             on_event({"type": "fact_batch", "status": "start", "uids": batch.uids, "batch": batch.index})
-        data = ask_json(llm, FACTS_PROMPT, _payload(batch, parties), contract.mask_state)
+        data = ask_json(llm, FACTS_PROMPT, _payload(batch, parties, spec_list), contract.mask_state)
         for p in (_checked(contract, x, batch) for x in data.get("parties") or []):
             if p and p.get("role"):
                 found = _text_aliases(contract, p)
@@ -208,16 +265,11 @@ def extract_facts(llm, contract: Contract, *, on_event=None) -> dict:
         for key in _SCALARS:
             for raw in _items(data.get(key)):
                 item = _checked(contract, raw, batch)
-                if item and key in ("sign_date", "effective_date"):
+                if item and key in ("sign_date", "effective_date", "end_date"):
                     item = item | {"value": _iso(item.get("value")).isoformat()} if _iso(item.get("value")) else None
                 _add(cands, key, item)
         other += [d for d in (_checked(contract, x, batch) for x in data.get("other_dates") or []) if d]
-        fields = data.get("fields") if isinstance(data.get("fields"), dict) else {}
-        for key, raw in fields.items():
-            item = _checked(contract, raw, batch) if key in specs else None
-            if item is not None:
-                value = normalize_value(specs[key], item.get("value"), contract)
-                _add(cands, key, item | {"value": value} if value is not None else None)
+        _field_candidates(contract, batch, data, specs, cands)
 
     facts: dict[str, Any] = {"type": types[0] if types else "chưa rõ", "parties": parties, "other_dates": other}
     for key in _SCALARS:                                   # dạng cũ: giá trị duy nhất, nhiều giá trị -> ứng viên đầu
@@ -226,8 +278,10 @@ def extract_facts(llm, contract: Contract, *, on_event=None) -> dict:
         # mỗi lô tự đoán loại từ đoạn nó đọc: lấy loại của lô đầu tiên (có phần mở đầu), không coi là mâu thuẫn
         cands["type"] = [{"value": types[0]}]
     facts["candidates"] = cands
-    facts["questions"] = list(contract.facts.get("questions") or [])
+    facts["fields_tried"] = list(specs)                    # trường đã hỏi: trích bổ sung sau chỉ hỏi trường khác (R.6)
     facts["coverage"] = {"read": len(run.read_uids), "total": len(contract.units)}
+    if (contract.facts or {}).get("document_kind"):            # loại đã nhận diện (classify_contract) giữ qua lần trích
+        facts["document_kind"] = contract.facts["document_kind"]
     facts["warnings"] = run.warnings()
     signed = cands.get("sign_date") or []
     if len(signed) == 1 and contract.sign_date_source != "user":
@@ -238,4 +292,6 @@ def extract_facts(llm, contract: Contract, *, on_event=None) -> dict:
     return facts
 
 
-__all__ = ["FACTS_PROMPT", "extract_facts"]
+INTERNAL_FACT_KEYS = frozenset({"document_kind", "fields_tried"})   # sổ sách của luồng soát, không phải dữ kiện hợp đồng
+
+__all__ = ["FACTS_PROMPT", "INTERNAL_FACT_KEYS", "extract_facts", "extract_more_fields", "tried_fields"]

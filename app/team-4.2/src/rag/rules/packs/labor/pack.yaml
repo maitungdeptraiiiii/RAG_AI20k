@@ -1,0 +1,188 @@
+# Gói luật lao động: những gì lõi rule engine cần biết về lĩnh vực này.
+# Khái niệm và rule nằm ở concepts.yaml cùng thư mục. Thiết kế: docs/superpowers/specs/2026-11-22-rete-rule-engine-design.md §5.5.
+id: labor
+version: "0.1"
+extends: []
+document_kinds: [labor_contract]
+document_labels: {labor_contract: "hợp đồng lao động"}   # tên loại văn bản trong prompt
+
+units: [day, workday, week, month, hour, minute, percent, vnd, count]
+# Quy đổi về đơn vị gốc: giá trị * factor. workday không quy đổi được (số ngày làm việc phụ thuộc lịch).
+conversions:
+  day:    {base: hour, factor: 24}
+  week:   {base: hour, factor: 168}
+  month:  {base: hour, factor: 720}
+  hour:   {base: hour, factor: 1}
+  minute: {base: hour, factor: 0.016666666666666666}
+
+# Dữ kiện cấp hợp đồng (do facts.py trích và kiểm trích dẫn) -> đơn vị. Rule chỉ dùng các dữ kiện này được xét
+# ngay cả khi LLM không gắn khái niệm cho điều khoản nào.
+# Mỗi dữ kiện khai trường trích (`from`, khóa trong contracts/fact_catalog.json) và bộ đọc (`parse`).
+document_facts:
+  contract_kind:
+    unit: null
+    from: labor_kind
+    parse: contains                       # thứ tự quan trọng: "không xác định" phải thắng "xác định"
+    contains: [["không xác định", khong_xac_dinh_thoi_han], ["xác định", xac_dinh_thoi_han]]
+  term_months: {unit: month, from: term, parse: duration_to_unit}
+  base_salary_vnd: {unit: vnd, from: salary, parse: money}
+  has_probation: {unit: null, from: probation_period, parse: flag}
+  probation_length: {unit: day, from: probation_period, parse: duration}
+  probation_pay_pct: {unit: percent, from: probation_salary, parse: percent}
+  job_level:
+    unit: null
+    from: job_level
+    parse: enum                           # nhãn trùng contracts/fact_catalog.json "job_levels"
+    values:
+      "Người quản lý doanh nghiệp": quan_ly_doanh_nghiep
+      "Công việc cần trình độ cao đẳng trở lên": cao_dang_tro_len
+      "Công việc cần trình độ trung cấp, công nhân kỹ thuật, nhân viên nghiệp vụ": trung_cap_ky_thuat
+      "Công việc khác": cong_viec_khac
+  job_title: {unit: null, from: job_title, parse: text}    # chức danh nguyên văn (chuẩn hóa hoa thường, khoảng trắng)
+  sign_date: null                         # lấy từ ngày ký của hợp đồng, không qua bộ đọc
+
+# Dữ kiện người dùng xác nhận.
+user_facts: [work_condition, pregnant, pregnancy_month, child_under_12_months, employee_consent,
+             medical_certificate, wage_region, employee_is_female,
+             # Điều 20.2 BLLĐ: hợp đồng xác định thời hạn hết hạn mà người lao động vẫn làm việc
+             worked_after_expiry_days,        # số ngày làm việc tiếp kể từ ngày hợp đồng hết hạn (đơn vị day)
+             new_contract_signed,             # hai bên đã ký hợp đồng lao động mới chưa (bool)
+             fixed_term_contract_count,       # số HĐ xác định thời hạn đã ký liên tiếp với người lao động, kể cả HĐ đang soát
+             # ngoại lệ của giới hạn số lần ký HĐ xác định thời hạn (Đ20.2.c)
+             is_state_enterprise_director,    # được thuê làm giám đốc trong doanh nghiệp có vốn nhà nước
+             is_elderly_employee,             # người lao động cao tuổi (Đ149.1)
+             is_foreign_employee,             # người lao động nước ngoài làm việc tại Việt Nam (Đ151.2)
+             is_union_leader_in_term]         # thành viên ban lãnh đạo tổ chức đại diện NLĐ tại cơ sở đang trong nhiệm kỳ (Đ177.4)
+
+# Đơn vị mặc định khi người dùng trả lời một con số (không kèm đơn vị).
+user_fact_units:
+  worked_after_expiry_days: day
+
+# Câu hỏi gợi ý cho người dùng (spec §8): `values` là miền giá trị để next_questions thử; dữ kiện người dùng không khai ở đây
+# thì không được gợi ý. Dữ kiện số khai giá trị đại diện cho từng khoảng quanh ngưỡng luật.
+user_fact_questions:
+  pregnant: {question: "Người lao động có đang mang thai không?", values: [true, false]}
+  employee_is_female: {question: "Người lao động có phải là nữ không?", values: [true, false]}
+  child_under_12_months: {question: "Người lao động có đang nuôi con dưới 12 tháng tuổi không?", values: [true, false]}
+  employee_consent: {question: "Người lao động có đồng ý không?", values: [true, false]}
+  medical_certificate: {question: "Có giấy xác nhận của cơ sở y tế không?", values: [true, false]}
+  worked_after_expiry_days:
+    question: "Hợp đồng đã hết hạn mà người lao động vẫn làm việc tiếp được bao nhiêu ngày?"
+    values: [10, 45]
+    unit: day
+  new_contract_signed: {question: "Hai bên đã ký hợp đồng lao động mới chưa?", values: [true, false]}
+  fixed_term_contract_count:
+    question: "Người lao động đã ký liên tiếp bao nhiêu hợp đồng xác định thời hạn (kể cả hợp đồng này)?"
+    values: [1, 3]
+  is_state_enterprise_director: {question: "Người lao động được thuê làm giám đốc doanh nghiệp có vốn nhà nước?", values: [true, false]}
+  is_elderly_employee: {question: "Người lao động là người lao động cao tuổi?", values: [true, false]}
+  is_foreign_employee: {question: "Người lao động là người nước ngoài làm việc tại Việt Nam?", values: [true, false]}
+  is_union_leader_in_term: {question: "Người lao động là thành viên ban lãnh đạo tổ chức đại diện người lao động tại cơ sở, đang trong nhiệm kỳ?", values: [true, false]}
+  # Các dữ kiện còn lại của người lao động: giá trị là mã mà concepts.yaml so (work_condition, wage_region) hoặc đại diện
+  # cho từng khoảng quanh ngưỡng luật (pregnancy_month: ngưỡng gte 7, Đ137 BLLĐ).
+  work_condition:
+    question: "Điều kiện làm việc của người lao động?"
+    values: [binh_thuong, nang_nhoc_doc_hai, dac_biet_nang_nhoc]
+    labels: {binh_thuong: "Bình thường", nang_nhoc_doc_hai: "Nặng nhọc, độc hại, nguy hiểm",
+             dac_biet_nang_nhoc: "Đặc biệt nặng nhọc, độc hại, nguy hiểm"}
+  wage_region:
+    question: "Nơi làm việc thuộc vùng lương tối thiểu nào?"
+    values: [I, II, III, IV]
+    labels: {I: "Vùng I", II: "Vùng II", III: "Vùng III", IV: "Vùng IV"}
+  pregnancy_month:
+    question: "Người lao động đang mang thai tháng thứ mấy?"
+    values: [3, 8]
+
+# Finding thêm ngoài tập chung của lõi (ok, violation, needs_facts, conflict, missing_content).
+findings: [hidden_right, possible_right]
+# on_silence ngoài `none` / `missing_content` (có sẵn trong lõi): quyền ẩn khi hợp đồng không nhắc.
+silences:
+  hidden_right:
+    applicable: [PASS, hidden_right]
+    unknown: [UNKNOWN, possible_right]
+
+# Dữ kiện suy ra (spec §5.3). Điều 20.2.b BLLĐ: hợp đồng xác định thời hạn hết hạn, người lao động vẫn làm việc, hết 30 ngày
+# kể từ ngày hết hạn mà hai bên không ký hợp đồng mới thì trở thành hợp đồng không xác định thời hạn.
+derived:
+  - fact: contract_kind_effective
+    unit: null
+    definitions:
+      - id: base
+        from: contract_kind
+      - id: d20k2b
+        exception_of: base
+        when:
+          all:
+            - {fact: contract_kind, op: eq, value: xac_dinh_thoi_han}
+            - {fact: worked_after_expiry_days, op: gt, value: 30, unit: day}
+            - {fact: new_contract_signed, op: eq, value: false}
+        value: khong_xac_dinh_thoi_han
+        anchors: [{pid: "bo-luat:45/2019/QH14#d20.k2.b", role: basis}]
+  # Cùng định nghĩa Đ20.2.b, tính riêng cho từng hợp đồng của hồ sơ (spec §5.6).
+  - fact: kind_effective
+    object_type: Contract
+    unit: null
+    definitions:
+      - id: base
+        from: kind
+      - id: d20k2b
+        exception_of: base
+        when:
+          all:
+            - {fact: kind, op: eq, value: xac_dinh_thoi_han}
+            - {fact: expired, op: eq, value: true}          # thuộc tính dựng sẵn: HĐ đã hết hạn trước ngày soát
+            # số ngày làm tiếp tính tới khi ký HĐ mới: > 30 ngày đã gồm "không ký HĐ mới trong 30 ngày" (Tùng duyệt 23/11)
+            - {fact: worked_after_expiry_days, op: gt, value: 30, unit: day}
+        value: khong_xac_dinh_thoi_han
+        anchors: [{pid: "bo-luat:45/2019/QH14#d20.k2.b", role: basis}]
+
+# Đối tượng của hồ sơ (spec §5.6): nhiều hợp đồng / phụ lục của một người lao động, do rag.contracts.dossier cấp.
+# Thuộc tính trùng ý nghĩa với dữ kiện phẳng cùng tên nhưng thuộc về từng hợp đồng.
+object_types:
+  Contract:
+    documents: [labor_contract]
+    attrs: [kind, worked_after_expiry_days, has_probation, job]
+    refs: [employee]
+    from_facts: {kind: contract_kind, has_probation: has_probation, job: job_title}
+    # số ngày từ hết hạn tới HĐ kế tiếp của cùng NLĐ; khoảng trống > 0 chỉ tính khi hồ sơ khai NLĐ làm việc liên tục
+    gap_after_end: {attr: worked_after_expiry_days, ref: employee}
+  Amendment:
+    documents: [amendment]
+    amends: contract
+    states_target: states_target_clause
+    states_valid_from: states_valid_from
+    modifies: {modifies_term: term}        # phụ lục sửa đúng điều khoản chứa "thời hạn" của hợp đồng
+    attrs: [modifies_term,          # phụ lục có sửa thời hạn của hợp đồng không (Đ22.2 câu 1)
+            states_target_clause,   # phụ lục có ghi rõ điều, khoản sửa đổi / bổ sung không (Đ22.2 câu 2)
+            states_valid_from]      # phụ lục có ghi thời điểm có hiệu lực không (Đ22.2 câu 2)
+    refs: [contract]
+
+# Nhãn hiển thị (D34): chữ người xem đọc; finding lõi và `sign_date` dùng nhãn trung tính chung.
+labels:
+  findings:
+    hidden_right: "Hợp đồng không nhắc, nhưng người lao động vẫn có quyền này theo luật"
+    possible_right: "Có thể có quyền này — cần thêm thông tin về người lao động"
+  facts:
+    contract_kind: "Loại hợp đồng"
+    term_months: "Thời hạn hợp đồng"
+    base_salary_vnd: "Mức lương"
+    has_probation: "Có thử việc"
+    probation_length: "Thời gian thử việc"
+    probation_pay_pct: "Lương thử việc (% lương chính thức)"
+    job_level: "Trình độ / tính chất công việc"
+    job_title: "Chức danh chuyên môn"
+    work_condition: "Điều kiện làm việc"
+    pregnant: "Đang mang thai"
+    pregnancy_month: "Tháng thai kỳ"
+    child_under_12_months: "Nuôi con dưới 12 tháng"
+    employee_consent: "Người lao động đồng ý"
+    medical_certificate: "Giấy xác nhận của cơ sở y tế"
+    wage_region: "Vùng lương tối thiểu"
+    employee_is_female: "Người lao động là nữ"
+    worked_after_expiry_days: "Số ngày làm việc tiếp sau khi hợp đồng hết hạn"
+    new_contract_signed: "Hai bên đã ký hợp đồng lao động mới"
+    fixed_term_contract_count: "Số hợp đồng xác định thời hạn đã ký liên tiếp (kể cả hợp đồng này)"
+    is_state_enterprise_director: "Được thuê làm giám đốc doanh nghiệp có vốn nhà nước"
+    is_elderly_employee: "Người lao động cao tuổi"
+    is_foreign_employee: "Người lao động nước ngoài"
+    is_union_leader_in_term: "Thành viên ban lãnh đạo tổ chức đại diện người lao động tại cơ sở, đang trong nhiệm kỳ"

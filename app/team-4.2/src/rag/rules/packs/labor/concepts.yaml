@@ -3,7 +3,7 @@
 # Đây là khóa chung giữa đồ thị hợp đồng và đồ thị luật: hai bên gặp nhau ở `id` của khái niệm.
 # Thiết kế: docs/superpowers/specs/2026-11-14-legal-graph-concept-layer-design.md (phía luật)
 #           docs/superpowers/specs/2026-11-14-contract-concept-check-design.md (phía hợp đồng)
-# Bộ nạp và kiểm: src/rag/bridge/catalog.py (sai định dạng thì dừng, báo hết lỗi).
+# Bộ nạp và kiểm: src/rag/rules/loader.py (sai định dạng thì dừng, báo hết lỗi).
 #
 # AI LÀM GÌ
 #   A  (Tùng): viết khái niệm, `describe`, `phrasing`, `slots`, `rules`. Phía hợp đồng và rule engine đọc các trường này.
@@ -50,10 +50,11 @@
 
 version: "0.2-draft"
 law_values_valid_from: "2021-01-01"   # ngày BLLĐ 45/2019 có hiệu lực; áp cho mọi giá trị không theo kỳ
+in_force: {earlier_contracts: apply}   # BLLĐ 45/2019 Đ220.2: HĐLĐ giao kết trước 2021 chỉ tiếp tục nếu không trái Bộ luật này
 
 roles:
   - {id: NLD,                     label: "Người lao động"}
-  - {id: NSDLD,                   label: "Người sử dụng lao động"}
+  - {id: NSDLD,                   label: "Người sử dụng lao động", aliases: ["công ty", "người sử dụng"]}   # aliases: chữ mô tả bên trong hợp đồng
   - {id: NLD_nu,                  label: "Lao động nữ",                          subtype_of: NLD}
   - {id: NLD_mang_thai,           label: "Lao động nữ mang thai",                subtype_of: NLD_nu}
   - {id: NLD_nuoi_con_duoi_12t,   label: "Người lao động nuôi con dưới 12 tháng tuổi", subtype_of: NLD}
@@ -64,6 +65,7 @@ concepts:
   # ───────────── 1. NỘI DUNG BẮT BUỘC CỦA HỢP ĐỒNG (Đ21 k1) ─────────────
 
   - id: content.party_info
+    kind: required_content
     label: Thông tin hai bên giao kết
     scope: core
     phase: P0
@@ -77,9 +79,10 @@ concepts:
       - {pid: "bo-luat:45/2019/QH14#d21.k1.b", role: basis}
     rules:
       - {id: r1, mode: required, derogation: mandatory, on_silence: missing_content,
-         outcome: {legality: illegal, employee_impact: neutral}}
+         outcome: {legality: illegal, party_impact: neutral}}
 
   - id: content.job_and_workplace
+    kind: required_content
     label: Công việc và địa điểm làm việc
     scope: core
     phase: P0
@@ -93,9 +96,10 @@ concepts:
       - {pid: "bo-luat:45/2019/QH14#d28", role: basis}
     rules:
       - {id: r1, mode: required, derogation: mandatory, on_silence: missing_content,
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   - id: content.term
+    kind: time_limit
     label: Loại và thời hạn hợp đồng
     scope: core
     phase: P0
@@ -107,10 +111,16 @@ concepts:
     anchors:
       - {pid: "bo-luat:45/2019/QH14#d21.k1.d", role: basis}
       - {pid: "bo-luat:45/2019/QH14#d20.k1", role: basis}
-      - {pid: "bo-luat:45/2019/QH14#d20.k2", role: basis, note: "số lần ký HĐ xác định thời hạn; chưa có rule"}
+      - {pid: "bo-luat:45/2019/QH14#d20.k2", role: basis, note: "hết hạn mà vẫn làm việc: ký mới trong 30 ngày, quá hạn thành HĐ không xác định thời hạn"}
+      - {pid: "bo-luat:45/2019/QH14#d20.k2.b", role: basis, note: "kết luận trung gian contract_kind_effective (pack.yaml, derived); rule r4"}
+      - {pid: "bo-luat:45/2019/QH14#d20.k2.c", role: basis, note: "chỉ được ký thêm 01 lần HĐ xác định thời hạn; rule r3"}
+      - {pid: "bo-luat:45/2019/QH14#d149.k1", role: exception, note: "người lao động cao tuổi: ký nhiều lần; rule r3_elderly"}
+      - {pid: "bo-luat:45/2019/QH14#d151.k2", role: exception, note: "người lao động nước ngoài: ký nhiều lần; rule r3_foreign"}
+      - {pid: "bo-luat:45/2019/QH14#d177.k4", role: exception, note: "ban lãnh đạo tổ chức đại diện NLĐ tại cơ sở: gia hạn đến hết nhiệm kỳ; rule r3_union_leader"}
+      - {pid: "bo-luat:45/2019/QH14#d22.k2", role: basis, note: "phụ lục không được sửa thời hạn HĐ; rule r7 (hồ sơ có đối tượng Amendment)"}
     rules:
       - {id: r1, mode: required, derogation: mandatory, on_silence: missing_content,
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
       - id: r2
         mode: threshold
         applicability: {fact: contract_kind, op: eq, value: xac_dinh_thoi_han}
@@ -118,9 +128,106 @@ concepts:
         check: {fact: term_months, op: lte, law: max_term}
         derogation: mandatory
         on_silence: none
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
+      # Điều 20.2.c: ngoài hợp đồng đầu, chỉ được ký thêm 01 lần hợp đồng xác định thời hạn (tối đa 2 hợp đồng liên tiếp).
+      # Nguồn của `fixed_term_contract_count` là người dùng; giai đoạn 7 thay bằng phép đếm đối tượng, không đổi rule.
+      - id: r3
+        standalone: true      # fixed_term_contract_count do người dùng cung cấp: xét kể cả khi điều khoản thời hạn không được nhận ra
+        mode: threshold
+        applicability: {fact: contract_kind, op: eq, value: xac_dinh_thoi_han}
+        law: {max_fixed_term_contracts: {value: 2, unit: null}}
+        check: {fact: fixed_term_contract_count, op: lte, law: max_fixed_term_contracts}
+        derogation: mandatory
+        on_silence: none
+        outcome: {legality: illegal, party_impact: unfavorable}
+      # Bốn ngoại lệ ghi tại cuối Điều 20.2.c; rule nào áp dụng thì r3 không áp dụng (spec §5.4).
+      - {id: r3_state_director, mode: required, derogation: mandatory, on_silence: none, exception_of: content.term/r3,
+         applicability: {fact: is_state_enterprise_director, op: eq, value: true},
+         outcome: {legality: illegal, party_impact: unfavorable}}
+      - {id: r3_elderly, mode: required, derogation: mandatory, on_silence: none, exception_of: content.term/r3,
+         applicability: {fact: is_elderly_employee, op: eq, value: true},
+         outcome: {legality: illegal, party_impact: unfavorable}}
+      - {id: r3_foreign, mode: required, derogation: mandatory, on_silence: none, exception_of: content.term/r3,
+         applicability: {fact: is_foreign_employee, op: eq, value: true},
+         outcome: {legality: illegal, party_impact: unfavorable}}
+      - {id: r3_union_leader, mode: required, derogation: mandatory, on_silence: none, exception_of: content.term/r3,
+         applicability: {fact: is_union_leader_in_term, op: eq, value: true},
+         outcome: {legality: illegal, party_impact: unfavorable}}
+      # Điều 20.2.b: hợp đồng đã trở thành không xác định thời hạn theo luật mà văn bản vẫn ghi loại khác thì cần soát lại
+      # (không phải hợp đồng trái luật: legality `unknown`, party_impact `neutral`).
+      - id: r4
+        mode: required
+        applicability: {fact: contract_kind_effective, op: eq, value: khong_xac_dinh_thoi_han}
+        check: {fact: contract_kind, op: eq, value: khong_xac_dinh_thoi_han}
+        derogation: mandatory
+        on_silence: none
+        outcome: {legality: unknown, party_impact: neutral}
+      # ── Rule xuyên văn bản (spec §5.6): cần hồ sơ có đối tượng; hợp đồng đơn lẻ -> NOT_APPLICABLE `no_objects`. ──
+      # Đ20.2.c trên hồ sơ: đếm HĐ xác định thời hạn (theo loại hiệu lực) đã ký với từng người lao động, kể cả HĐ đã hết
+      # hạn (history). Bốn ngoại lệ viết bằng applicability (rule xuyên đối tượng không dùng exception_of).
+      - id: r5
+        mode: threshold
+        applicability:
+          not: {any: [{fact: is_state_enterprise_director, op: eq, value: true}, {fact: is_elderly_employee, op: eq, value: true},
+                      {fact: is_foreign_employee, op: eq, value: true}, {fact: is_union_leader_in_term, op: eq, value: true}]}
+        law: {max_fixed_term_contracts: {value: 2, unit: null}}
+        over: {c: {type: Contract, where: {fact: kind_effective, op: eq, value: xac_dinh_thoi_han}, history: true}}
+        group_by: {employee: c.refs.employee}
+        check: {count: {of: c, op: lte, law: max_fixed_term_contracts}}
+        derogation: mandatory
+        on_silence: none
+        outcome: {legality: illegal, party_impact: unfavorable}
+      # Đ20.2.b trên hồ sơ: không còn hợp đồng nào ghi xác định thời hạn mà theo luật đã thành không xác định thời hạn.
+      - id: r6
+        mode: required
+        over:
+          c:
+            type: Contract
+            history: true
+            where: {all: [{fact: kind, op: eq, value: xac_dinh_thoi_han},
+                          {fact: kind_effective, op: eq, value: khong_xac_dinh_thoi_han}]}
+        group_by: {employee: c.refs.employee}
+        check: {not_exists: c}
+        derogation: mandatory
+        on_silence: none
+        outcome: {legality: unknown, party_impact: neutral}
+      # Đ22.2: phụ lục hợp đồng lao động không được sửa đổi thời hạn của hợp đồng lao động.
+      - id: r7
+        mode: prohibited
+        over: {a: {type: Amendment, where: {fact: modifies_term, op: eq, value: true}, history: true}}
+        group_by: {contract: a.refs.contract}
+        check: {not_exists: a}
+        derogation: mandatory
+        on_silence: none
+        outcome: {legality: illegal, party_impact: unfavorable}
+
+  - id: appendix.states_change
+    kind: required_content
+    label: Phụ lục ghi rõ điều khoản sửa đổi và thời điểm hiệu lực
+    scope: core
+    phase: P0
+    holder: NLD
+    counterparty: NSDLD
+    applies_to: [NLD]
+    describe: "Phụ lục hợp đồng sửa đổi, bổ sung điều khoản: có ghi rõ điều, khoản được sửa và ngày có hiệu lực không."
+    phrasing: ["Phụ lục hợp đồng lao động", "sửa đổi Khoản", "có hiệu lực kể từ ngày", "bổ sung Điều"]
+    anchors:
+      - {pid: "bo-luat:45/2019/QH14#d22.k2", role: basis}
+    rules:
+      # Đ22.2 câu 2: "Trường hợp phụ lục hợp đồng lao động sửa đổi, bổ sung một số điều, khoản của hợp đồng lao động thì
+      # phải ghi rõ nội dung điều, khoản sửa đổi, bổ sung và thời điểm có hiệu lực." Kiểm trên đối tượng phụ lục của hồ sơ.
+      - id: r1
+        mode: required
+        over: {a: {type: Amendment, where: {any: [{fact: states_target_clause, op: eq, value: false},
+                                                   {fact: states_valid_from, op: eq, value: false}]}, history: true}}
+        group_by: {contract: a.refs.contract}
+        check: {not_exists: a}
+        derogation: mandatory
+        on_silence: none
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   - id: content.wage_terms
+    kind: required_content
     label: Mức lương, hình thức trả, thời hạn trả, phụ cấp
     scope: core
     phase: P0
@@ -134,9 +241,10 @@ concepts:
       - {pid: "bo-luat:45/2019/QH14#d90.k1", role: basis}
     rules:
       - {id: r1, mode: required, derogation: mandatory, on_silence: missing_content,
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   - id: content.raise_policy
+    kind: required_content
     label: Chế độ nâng bậc, nâng lương
     scope: core
     phase: P0
@@ -150,9 +258,10 @@ concepts:
       - {pid: "bo-luat:45/2019/QH14#d103", role: basis}
     rules:
       - {id: r1, mode: required, derogation: mandatory, on_silence: missing_content,
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   - id: content.hours_rest
+    kind: required_content
     label: Thời giờ làm việc, thời giờ nghỉ ngơi
     scope: core
     phase: P0
@@ -165,9 +274,10 @@ concepts:
       - {pid: "bo-luat:45/2019/QH14#d21.k1.g", role: basis}
     rules:
       - {id: r1, mode: required, derogation: mandatory, on_silence: missing_content,
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   - id: content.protective_equipment
+    kind: required_content
     label: Trang bị bảo hộ lao động
     scope: core
     phase: P0
@@ -180,9 +290,10 @@ concepts:
       - {pid: "bo-luat:45/2019/QH14#d21.k1.h", role: basis}
     rules:
       - {id: r1, mode: required, derogation: mandatory, on_silence: missing_content,
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   - id: content.insurance
+    kind: prohibited_practice
     label: Bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp
     scope: core
     phase: P0
@@ -200,12 +311,13 @@ concepts:
       - {document_key: "luat:41/2024/QH15", note: "Luật BHXH 2024, từ 01/7/2025; trước đó là luat:58/2014/QH13"}
     rules:
       - {id: r1, mode: required, derogation: mandatory, on_silence: missing_content,
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
       - {id: r2, mode: prohibited, derogation: mandatory, on_silence: none,
          check: {fact: waives_compulsory_insurance, op: eq, value: false},
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   - id: content.training
+    kind: required_content
     label: Đào tạo, bồi dưỡng, nâng cao trình độ
     scope: core
     phase: P0
@@ -218,11 +330,12 @@ concepts:
       - {pid: "bo-luat:45/2019/QH14#d21.k1.k", role: basis}
     rules:
       - {id: r1, mode: required, derogation: mandatory, on_silence: missing_content,
-         outcome: {legality: illegal, employee_impact: neutral}}
+         outcome: {legality: illegal, party_impact: neutral}}
 
   # ───────────── 2. THỬ VIỆC (Đ24–27) ─────────────
 
   - id: probation.duration
+    kind: time_limit
     label: Thời gian thử việc tối đa
     scope: core
     phase: P0
@@ -246,9 +359,10 @@ concepts:
         check: {fact: probation_length, op: lte, law: max_probation}
         derogation: floor
         on_silence: none
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   - id: probation.once
+    kind: count_limit
     label: Chỉ thử việc một lần cho một công việc
     scope: core
     phase: P0
@@ -264,9 +378,21 @@ concepts:
     rules:
       - {id: r1, mode: prohibited, derogation: mandatory, on_silence: none,
          check: {fact: allows_probation_extension, op: eq, value: false},
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
+      # Đ25 trên hồ sơ: "chỉ được thử việc một lần đối với một công việc" — mỗi (người lao động, công việc) tối đa một HĐ
+      # có thử việc, kể cả HĐ đã hết hạn.
+      - id: r2
+        mode: threshold
+        law: {max_probations: {value: 1, unit: null}}
+        over: {c: {type: Contract, where: {fact: has_probation, op: eq, value: true}, history: true}}
+        group_by: {employee: c.refs.employee, job: c.job}
+        check: {count: {of: c, op: lte, law: max_probations}}
+        derogation: mandatory
+        on_silence: none
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   - id: probation.pay
+    kind: payment
     label: Tiền lương thử việc tối thiểu
     scope: core
     phase: P0
@@ -285,9 +411,10 @@ concepts:
         check: {fact: probation_pay_pct, op: gte, law: min_probation_pay}
         derogation: floor
         on_silence: hidden_right
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   - id: probation.cancel_no_notice
+    kind: notice
     label: Hủy bỏ thử việc không cần báo trước, không bồi thường
     scope: core
     phase: P0
@@ -304,11 +431,12 @@ concepts:
       - {id: r1, mode: default, derogation: mandatory, on_silence: hidden_right,
          applicability: {fact: has_probation, op: eq, value: true},
          check: {fact: probation_requires_notice_or_compensation, op: eq, value: false},
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   # ───────────── 3. TIỀN LƯƠNG (Đ90–102) ─────────────
 
   - id: wage.minimum_regional
+    kind: payment
     label: Mức lương không thấp hơn lương tối thiểu vùng
     scope: core
     phase: P0
@@ -329,7 +457,7 @@ concepts:
           min_wage:
             by: wage_region
             unit: vnd
-            periods:     # số do người viết nhớ; test đối chiếu lời văn nghị định khi kho luật được giải nén
+            periods:     # đối chiếu bảng Vùng I–IV của từng nghị định: tests/test_rules_labor_term.py
               - {valid_from: "2022-07-01", source: "nghi-dinh:38/2022/NĐ-CP",
                  values: {I: 4680000, II: 4160000, III: 3640000, IV: 3250000}}
               - {valid_from: "2024-07-01", source: "nghi-dinh:74/2024/NĐ-CP",
@@ -339,9 +467,10 @@ concepts:
         check: {fact: base_salary_vnd, op: gte, law: min_wage}
         derogation: floor
         on_silence: none
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   - id: wage.pay_period
+    kind: time_limit
     label: Kỳ hạn trả lương
     scope: core
     phase: P0
@@ -364,9 +493,10 @@ concepts:
         check: {fact: pay_frequency, op: in, law: allowed_pay_frequency}
         derogation: floor
         on_silence: none
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   - id: wage.overtime_pay
+    kind: payment
     label: Tiền lương làm thêm giờ
     scope: core
     phase: P0
@@ -396,9 +526,10 @@ concepts:
             - {fact: ot_holiday_pct,     op: gte, law: min_ot_holiday}
         derogation: floor
         on_silence: hidden_right
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   - id: wage.night_pay
+    kind: payment
     label: Tiền lương làm việc ban đêm
     scope: core
     phase: P0
@@ -419,9 +550,10 @@ concepts:
         check: {fact: night_extra_pct, op: gte, law: min_night_extra}
         derogation: floor
         on_silence: hidden_right
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   - id: wage.deduction_limit
+    kind: payment
     label: Giới hạn khấu trừ tiền lương
     scope: core
     phase: P0
@@ -443,14 +575,15 @@ concepts:
         check: {fact: deduction_pct, op: lte, law: max_deduction}
         derogation: floor
         on_silence: none
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
       - {id: r2, mode: prohibited, derogation: mandatory, on_silence: none,
          check: {fact: deducts_for_reason_other_than_damage, op: eq, value: false},
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   # ───────────── 4. THỜI GIỜ LÀM VIỆC, NGHỈ NGƠI (Đ105–115) ─────────────
 
   - id: hours.normal
+    kind: time_limit
     label: Thời giờ làm việc bình thường
     scope: core
     phase: P0
@@ -477,9 +610,10 @@ concepts:
             - {fact: hours_per_week, op: lte, law: max_hours_per_week}
         derogation: floor
         on_silence: none
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   - id: hours.overtime_limit
+    kind: time_limit
     label: Điều kiện và giới hạn làm thêm giờ
     scope: core
     phase: P0
@@ -508,12 +642,13 @@ concepts:
             - {fact: ot_hours_per_year,  op: lte, law: max_ot_hours_per_year}
         derogation: floor
         on_silence: none
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
       - {id: r2, mode: prohibited, derogation: mandatory, on_silence: none,
          check: {fact: overtime_without_consent, op: eq, value: false},
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   - id: rest.weekly
+    kind: time_limit
     label: Nghỉ hằng tuần
     scope: core
     phase: P0
@@ -533,9 +668,10 @@ concepts:
         check: {fact: weekly_rest, op: gte, law: min_weekly_rest}
         derogation: floor
         on_silence: hidden_right
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   - id: rest.holidays
+    kind: leave_entitlement
     label: Nghỉ lễ, tết hưởng nguyên lương
     scope: core
     phase: P0
@@ -555,9 +691,10 @@ concepts:
         check: {fact: paid_holidays, op: gte, law: min_paid_holidays}
         derogation: floor
         on_silence: hidden_right
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   - id: leave.annual
+    kind: leave_entitlement
     label: Nghỉ hằng năm hưởng nguyên lương
     scope: core
     phase: P0
@@ -583,9 +720,10 @@ concepts:
         check: {fact: annual_leave, op: gte, law: min_annual_leave}
         derogation: floor
         on_silence: hidden_right
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   - id: leave.personal_paid
+    kind: leave_entitlement
     label: Nghỉ việc riêng hưởng nguyên lương
     scope: core
     phase: P0
@@ -605,11 +743,12 @@ concepts:
         check: {fact: marriage_leave, op: gte, law: min_marriage_leave}
         derogation: floor
         on_silence: hidden_right
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   # ───────────── 5. CHẤM DỨT HỢP ĐỒNG (Đ35–48) ─────────────
 
   - id: termination.employee_unilateral
+    kind: notice
     label: NLĐ đơn phương chấm dứt hợp đồng
     scope: core
     phase: P0
@@ -638,9 +777,10 @@ concepts:
         check: {fact: employee_notice, op: lte, law: notice}   # HĐ đòi báo trước dài hơn luật là hạn chế quyền
         derogation: floor
         on_silence: hidden_right
-        outcome: {legality: unknown, employee_impact: unfavorable}   # cần người xem lại trước khi kết luận trái luật
+        outcome: {legality: unknown, party_impact: unfavorable}   # cần người xem lại trước khi kết luận trái luật
 
   - id: termination.employer_unilateral
+    kind: notice
     label: NSDLĐ đơn phương chấm dứt hợp đồng
     scope: core
     phase: P0
@@ -660,7 +800,7 @@ concepts:
     rules:
       - {id: r1, mode: prohibited, derogation: mandatory, on_silence: none,
          check: {fact: employer_termination_ground_outside_law, op: eq, value: false},
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
       - id: r2
         mode: threshold
         cases:
@@ -672,9 +812,10 @@ concepts:
         check: {fact: employer_notice, op: gte, law: notice}
         derogation: floor
         on_silence: hidden_right
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   - id: termination.severance
+    kind: prohibited_practice
     label: Trợ cấp thôi việc
     scope: core
     phase: P0
@@ -692,9 +833,10 @@ concepts:
     rules:
       - {id: r1, mode: default, derogation: floor, on_silence: hidden_right,
          check: {fact: waives_severance, op: eq, value: false},
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   - id: termination.settlement_deadline
+    kind: time_limit
     label: Thời hạn thanh toán khi chấm dứt hợp đồng
     scope: core
     phase: P0
@@ -714,11 +856,12 @@ concepts:
         check: {fact: settlement_period, op: lte, law: max_settlement}
         derogation: floor
         on_silence: hidden_right
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   # ───────────── 6. ĐIỀU KHOẢN BỊ CẤM VÀ ĐIỀU KIỆN HIỆU LỰC ─────────────
 
   - id: prohibit.keep_documents
+    kind: prohibited_practice
     label: Cấm giữ bản chính giấy tờ, văn bằng của NLĐ
     scope: core
     phase: P0
@@ -734,9 +877,10 @@ concepts:
     rules:
       - {id: r1, mode: prohibited, derogation: mandatory, on_silence: none,
          check: {fact: employer_keeps_original_documents, op: eq, value: false},
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   - id: prohibit.deposit
+    kind: prohibited_practice
     label: Cấm buộc đặt cọc, bảo đảm bằng tiền hoặc tài sản
     scope: core
     phase: P0
@@ -752,9 +896,10 @@ concepts:
     rules:
       - {id: r1, mode: prohibited, derogation: mandatory, on_silence: none,
          check: {fact: requires_deposit_or_security, op: eq, value: false},
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   - id: prohibit.fine_instead_of_discipline
+    kind: prohibited_practice
     label: Cấm phạt tiền, cắt lương thay xử lý kỷ luật
     scope: core
     phase: P0
@@ -770,9 +915,10 @@ concepts:
     rules:
       - {id: r1, mode: prohibited, derogation: mandatory, on_silence: none,
          check: {fact: fines_or_cuts_wage_as_discipline, op: eq, value: false},
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   - id: training.cost_repayment
+    kind: prohibited_practice
     label: Hoàn trả chi phí đào tạo
     scope: core
     phase: P0
@@ -788,7 +934,7 @@ concepts:
     rules:
       - {id: r1, mode: prohibited, derogation: mandatory, on_silence: none,
          check: {fact: has_separate_training_contract, op: eq, value: true},
-         outcome: {legality: unknown, employee_impact: unfavorable}}
+         outcome: {legality: unknown, party_impact: unfavorable}}
 
   # ───────────── 7. P1: LAO ĐỘNG NỮ, THAI SẢN (Đ137–140) ─────────────
   # Dữ kiện về tình trạng của NLĐ không có trong hợp đồng. Bản đầu: kết quả là "có thể có quyền", chưa hỏi người dùng.
@@ -814,7 +960,7 @@ concepts:
                      {fact: employee_consent, op: eq, value: false}]}
         derogation: mandatory
         on_silence: hidden_right
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   - id: maternity.lighter_work
     label: Chuyển việc nhẹ hơn hoặc giảm 01 giờ làm mỗi ngày khi mang thai
@@ -831,9 +977,10 @@ concepts:
       - {id: r1, mode: default, derogation: mandatory, on_silence: hidden_right,
          applicability: {all: [{fact: pregnant, op: eq, value: true},
                                {fact: work_condition, op: in, value: [nang_nhoc_doc_hai, dac_biet_nang_nhoc]}]},
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   - id: maternity.no_dismissal
+    kind: prohibited_practice
     label: Không bị sa thải, đơn phương chấm dứt vì kết hôn, mang thai, nghỉ thai sản, nuôi con nhỏ
     scope: core
     phase: P1
@@ -849,7 +996,7 @@ concepts:
     rules:
       - {id: r1, mode: prohibited, derogation: mandatory, on_silence: hidden_right,
          check: {fact: restricts_marriage_or_pregnancy, op: eq, value: false},
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   - id: maternity.breaks
     label: Nghỉ 30 phút mỗi ngày khi hành kinh, 60 phút mỗi ngày khi nuôi con dưới 12 tháng
@@ -867,7 +1014,7 @@ concepts:
          applicability: {any: [{fact: employee_is_female, op: eq, value: true},
                                {fact: child_under_12_months, op: eq, value: true}]},
          law: {menstruation_break: {value: 30, unit: minute}, nursing_break: {value: 60, unit: minute}},
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   - id: maternity.terminate_or_suspend
     label: Lao động nữ mang thai đơn phương chấm dứt hoặc tạm hoãn hợp đồng
@@ -886,9 +1033,10 @@ concepts:
       - {id: r1, mode: default, derogation: mandatory, on_silence: hidden_right,
          applicability: {all: [{fact: pregnant, op: eq, value: true},
                                {fact: medical_certificate, op: eq, value: true}]},
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
   - id: maternity.leave
+    kind: leave_entitlement
     label: Nghỉ thai sản 06 tháng
     scope: core
     phase: P1
@@ -912,7 +1060,7 @@ concepts:
         check: {fact: maternity_leave, op: gte, law: min_maternity_leave}
         derogation: floor
         on_silence: hidden_right
-        outcome: {legality: illegal, employee_impact: unfavorable}
+        outcome: {legality: illegal, party_impact: unfavorable}
 
   - id: maternity.job_guarantee
     label: Bảo đảm việc làm cũ sau khi nghỉ thai sản
@@ -928,7 +1076,7 @@ concepts:
     rules:
       - {id: r1, mode: default, derogation: mandatory, on_silence: hidden_right,
          applicability: {fact: pregnant, op: eq, value: true},
-         outcome: {legality: illegal, employee_impact: unfavorable}}
+         outcome: {legality: illegal, party_impact: unfavorable}}
 
 # ───────────── ĐỀ XUẤT (LU ghi thêm ở đây, A xét rồi đưa lên danh sách chính) ─────────────
 # Ứng viên A đã biết nhưng chưa đưa vào bản đầu:

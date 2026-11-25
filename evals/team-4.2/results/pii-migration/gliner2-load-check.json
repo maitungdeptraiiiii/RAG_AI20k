@@ -1,0 +1,10 @@
+{
+  "repo": "AITeamUIT/gliner2-pii500k-final-model",
+  "revision": "e15225965c361fc4ec6e5681eaec5312c63b71a8",
+  "runtime": {"gliner2": "2.1.0", "transformers": "4.57.6"},
+  "status": "rejected_at_load",
+  "reason": "Checkpoint state dict does not match the runtime architecture",
+  "unexpected_keys": ["span_scorer.null_bias", "span_scorer.u_null"],
+  "non_strict_loading_used": false,
+  "production_approved": false
+}

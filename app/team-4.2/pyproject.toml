@@ -19,17 +19,27 @@ dependencies = [
     "qdrant-client",
     "streamlit",
     "pandas",
+    "pyyaml",            # rag.legal: seeds.yaml
+    "filelock",          # rag.legal.snapshots: khoá ghi kho luật
     "ragas",
 ]
 
 [project.optional-dependencies]
 jev = ["typesafe-sdk"]                 # RERANK_BACKEND=jev
 neural = ["torch", "transformers"]    # ADVANCED=splade / colbert
-dev = ["pytest"]
+pii = ["torch>=2.10,<3", "transformers>=4.57,<5", "safetensors>=0.4,<1", "regex==2024.11.6"]
+pii-gliner = ["gliner2[local]==2.1.0", "transformers>=4.57,<5"]
+dev = ["pytest", "pytest-asyncio"]   # tests/test_stream.py dùng @pytest.mark.asyncio
+graph = ["neo4j>=5.28,<6"]            # CONTRACT_GRAPH=1: ghi đồ thị hợp đồng vào Neo4j
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.setuptools.package-data]
+"rag.contracts.graph" = ["schema.json"]
+"rag.legal.graph" = ["schema.json"]

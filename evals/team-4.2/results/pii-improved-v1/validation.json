@@ -1,0 +1,20 @@
+{
+  "all": {
+    "same_dataset_and_cohort": true,
+    "raw_model_scores_unchanged": true,
+    "source_code_hashes_match": true,
+    "dev_threshold_hash_matches": true,
+    "samples": 978,
+    "safe_errors": 32,
+    "availability": 0.967280163599182
+  },
+  "legal": {
+    "same_dataset_and_cohort": true,
+    "raw_model_scores_unchanged": true,
+    "source_code_hashes_match": true,
+    "dev_threshold_hash_matches": true,
+    "samples": 978,
+    "safe_errors": 31,
+    "availability": 0.9683026584867076
+  }
+}

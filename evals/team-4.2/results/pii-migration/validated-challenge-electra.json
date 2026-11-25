@@ -1,0 +1,248 @@
+{
+  "config": {
+    "backend": "hybrid",
+    "model_kind": "token-classification",
+    "model_dir": ".test-tmp/pii-models/electra",
+    "device": "cuda",
+    "dtype": "float16",
+    "threshold": 0.5,
+    "max_tokens": 256,
+    "overlap": 64,
+    "queue_timeout": 1.0,
+    "max_chars": 200000,
+    "cpu_threads": 4,
+    "inference_timeout": 30.0
+  },
+  "fingerprint": "07034f6c9e0197c24f0a2ae40bc5eddfc62433f687951a58fa416221bb515196",
+  "split": "test",
+  "policy_version": "vi-pii-hybrid-v2",
+  "ablation_disable_neural": false,
+  "code_checksums": {
+    "pii.py": "f4f0c61773759e5ead501b80b169b01d34c2a10aa2e9d2dacb1bb660a944ed6d",
+    "pii_detection.py": "f01e2f14466cebc0226cacdb05aa6c80b3e3f45385964924ebbe7307d8265e6b",
+    "pii_eval.py": "bc2b9df2e46febba75478cf10b2c9e6aac12474e82b7bf9c5f86f6eab84f121d"
+  },
+  "dataset_sha256": "f3af268f6bbb5a22ad092930da02b38c6491003a24b5413f963640fe5858c4b1",
+  "samples": 28,
+  "independent_review": false,
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "peak_allocated_mib": 269.49169921875,
+    "peak_reserved_mib": 276.0
+  },
+  "accuracy": {
+    "micro": {
+      "tp": 18,
+      "fp": 2,
+      "fn": 2,
+      "covered": 18,
+      "gold": 20,
+      "protected": 8,
+      "protected_masked": 0,
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1": 0.9,
+      "coverage": 0.9
+    },
+    "per_type": {
+      "address": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 1,
+        "covered": 1,
+        "gold": 2,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 0.3333333333333333,
+        "recall": 0.5,
+        "f1": 0.4,
+        "coverage": 0.5
+      },
+      "bank": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "covered": 1,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "cccd": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "covered": 2,
+        "gold": 2,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "cmnd": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "covered": 1,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "dob": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "covered": 1,
+        "gold": 2,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666,
+        "coverage": 0.5
+      },
+      "email": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "covered": 1,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "insurance": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "covered": 1,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "mst": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "covered": 1,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "name": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "covered": 6,
+        "gold": 6,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "national_id": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "covered": 0,
+        "gold": 0,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "coverage": null
+      },
+      "passport": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "covered": 1,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "phone": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "covered": 2,
+        "gold": 2,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      }
+    },
+    "macro_f1": 0.9151515151515152,
+    "documents_with_errors": 2,
+    "failures": [
+      {
+        "id": "challenge-07",
+        "tp": 0,
+        "fp": 2,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-18",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      }
+    ]
+  },
+  "cold_load_and_first_mask_s": 6.630172100034542,
+  "latency_ms": {
+    "kind": "short input + output PII",
+    "warmup": 20,
+    "n": 200,
+    "p50": 17.230299999937415,
+    "p95": 24.165500013623387,
+    "max": 27.213299996219575
+  },
+  "production_approved": false,
+  "release_note": "Only benchmark evidence; independent labels and ALL PRD gates are required.",
+  "runtime": {
+    "torch": "2.10.0+cu128",
+    "transformers": "4.57.6",
+    "tokenizers": "0.22.2"
+  }
+}

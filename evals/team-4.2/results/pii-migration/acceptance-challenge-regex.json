@@ -1,0 +1,340 @@
+{
+  "config": {
+    "backend": "regex",
+    "model_kind": "token-classification",
+    "model_dir": "",
+    "device": "cpu",
+    "dtype": "float32",
+    "threshold": 0.5,
+    "max_tokens": 256,
+    "overlap": 64,
+    "queue_timeout": 1.0,
+    "max_chars": 200000,
+    "cpu_threads": 4,
+    "inference_timeout": 30.0
+  },
+  "fingerprint": "regex-v1",
+  "split": "test",
+  "policy_version": "vi-pii-hybrid-v2",
+  "ablation_disable_neural": false,
+  "code_checksums": {
+    "pii.py": "a1511a4520898cc2968c49f8f34cda346c447695af6f12aaeffd5b501527e8f9",
+    "pii_detection.py": "53522a1995f940ac721ad31ad1f0ab62c02b50faeffd0e181fc381601859b6fc",
+    "pii_eval.py": "bc2b9df2e46febba75478cf10b2c9e6aac12474e82b7bf9c5f86f6eab84f121d"
+  },
+  "dataset_sha256": "f3af268f6bbb5a22ad092930da02b38c6491003a24b5413f963640fe5858c4b1",
+  "samples": 28,
+  "independent_review": false,
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel"
+  },
+  "accuracy": {
+    "micro": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 12,
+      "covered": 8,
+      "gold": 20,
+      "protected": 8,
+      "protected_masked": 0,
+      "precision": 1.0,
+      "recall": 0.4,
+      "f1": 0.5714285714285714,
+      "coverage": 0.4
+    },
+    "per_type": {
+      "address": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "covered": 0,
+        "gold": 2,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "coverage": 0.0
+      },
+      "bank": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "covered": 1,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "cccd": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "covered": 2,
+        "gold": 2,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "cmnd": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "covered": 1,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "dob": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "covered": 0,
+        "gold": 2,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "coverage": 0.0
+      },
+      "email": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "covered": 1,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "insurance": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "coverage": 0.0
+      },
+      "mst": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "covered": 1,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      },
+      "name": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 6,
+        "covered": 0,
+        "gold": 6,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "coverage": 0.0
+      },
+      "national_id": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "covered": 0,
+        "gold": 0,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "coverage": null
+      },
+      "passport": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "coverage": 0.0
+      },
+      "phone": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "covered": 2,
+        "gold": 2,
+        "protected": 0,
+        "protected_masked": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "coverage": 1.0
+      }
+    },
+    "macro_f1": 0.5454545454545454,
+    "documents_with_errors": 12,
+    "failures": [
+      {
+        "id": "challenge-01",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-02",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-03",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-04",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-05",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-06",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-07",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-08",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-17",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-18",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-19",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      },
+      {
+        "id": "challenge-20",
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "covered": 0,
+        "gold": 1,
+        "protected": 0,
+        "protected_masked": 0
+      }
+    ]
+  },
+  "cold_load_and_first_mask_s": 7.660000119358301e-05,
+  "latency_ms": {
+    "kind": "short input + output PII",
+    "warmup": 20,
+    "n": 200,
+    "p50": 0.10320002911612391,
+    "p95": 0.1115999766625464,
+    "max": 0.34229998709633946
+  },
+  "production_approved": false,
+  "release_note": "Only benchmark evidence; independent labels and ALL PRD gates are required."
+}

@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from rag.schema import nfc
+from rag.quality.pii_detection import cache_namespace, transport_text
 
 log = logging.getLogger(__name__)
 
@@ -80,7 +81,7 @@ class EmbeddingCache:
 
     @staticmethod
     def key(model_id: str, text: str) -> str:
-        return hashlib.sha256(f"{model_id}\x00{text}".encode("utf-8")).hexdigest()
+        return hashlib.sha256(f"{model_id}{cache_namespace()}\x00{text}".encode("utf-8")).hexdigest()
 
     def get_many(self, keys: Sequence[str]) -> dict[str, list[float]]:
         out: dict[str, list[float]] = {}
@@ -153,7 +154,10 @@ class OpenAIEmbedder:
         return self._client
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
-        texts = [nfc(t) for t in texts]
+        from rag.quality.pii_detection import transport_payload
+        from rag.quality.pii_detection import PIIConfig
+        texts = ([nfc(t) for t in transport_payload(list(texts))]
+                 if PIIConfig.from_env().enhancement != 'none' else [transport_text(nfc(t)) for t in texts])
         if any(not t.strip() for t in texts):
             raise ValueError("Không embed được text rỗng")
         if not texts:
@@ -230,6 +234,8 @@ class JinaEmbedder:
     PASSAGE_TASK = "retrieval.passage"
     QUERY_TASK = "retrieval.query"
     RETRY_STATUS = frozenset({429, 500, 502, 503, 504})
+    _rate_lock = threading.Lock()
+    _last_req_time: float = 0.0
 
     def __init__(
         self,
@@ -241,6 +247,7 @@ class JinaEmbedder:
         batch_size: int = 32,
         max_retries: int = 6,
         timeout: float = 120.0,
+        min_interval: float = 0.35,
         post: Callable[[str, dict[str, Any], str, float], dict[str, Any]] | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
@@ -252,6 +259,7 @@ class JinaEmbedder:
         self.batch_size = batch_size
         self.max_retries = max_retries
         self.timeout = timeout
+        self.min_interval = min_interval
         self._post = post or _jina_post
         self._sleep = sleep
 
@@ -270,7 +278,10 @@ class JinaEmbedder:
         return self._embed(texts, self.QUERY_TASK)
 
     def _embed(self, texts: Sequence[str], task: str) -> list[list[float]]:
-        texts = [nfc(t) for t in texts]
+        from rag.quality.pii_detection import transport_payload
+        from rag.quality.pii_detection import PIIConfig
+        texts = ([nfc(t) for t in transport_payload(list(texts))]
+                 if PIIConfig.from_env().enhancement != 'none' else [transport_text(nfc(t)) for t in texts])
         if any(not t.strip() for t in texts):
             raise ValueError("Không embed được text rỗng")
         if not texts:
@@ -290,7 +301,13 @@ class JinaEmbedder:
         payload = {"model": self.model_id, "task": task, "input": batch, "normalized": True}
         for attempt in range(self.max_retries + 1):
             try:
-                data = self._post(JINA_URL, payload, self._key(), self.timeout)
+                with JinaEmbedder._rate_lock:
+                    if self.min_interval > 0:
+                        elapsed = time.time() - JinaEmbedder._last_req_time
+                        if elapsed < self.min_interval:
+                            self._sleep(self.min_interval - elapsed)
+                    data = self._post(JINA_URL, payload, self._key(), self.timeout)
+                    JinaEmbedder._last_req_time = time.time()
                 break
             except JinaHTTPError as e:
                 if e.status not in self.RETRY_STATUS or attempt == self.max_retries:

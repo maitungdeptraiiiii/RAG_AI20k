@@ -40,3 +40,39 @@ Xem thêm: H.4–H.6, T.4, T.7, U.2, U.9, U.10, R.2.
 | 5 | Viết kịch bản cho một hồ sơ vay và một hồ sơ thuê; so dòng thời gian a1 với gold | 7 | — |
 | 6 | Khai cách tách đối tượng cho gói thuê / vay khi có rule xuyên văn bản có căn cứ | 4 | Phụ thuộc phần luật (Tuấn) |
 | 7 | Bảng đối chiếu kèm câu luật và các giá trị xung đột | 8 | — |
+
+# W04 — Tuấn: phân tích luật thành bản liệt kê rule, danh sách kind, nhãn gold
+
+Phân công gốc: `app/team-4.2/docs/phan_cong_w04/tuan.md` (T1–T6). 
+Chi tiết từng mục (mã trong ngoặc): `app/team-4.2/docs/superpowers/notes/w04-rule-engine/han_che_va_loi_ton_dong.md`, các mục 3, 5, V, L, M, N, O.
+
+## Đã làm
+
+- **Bản liệt kê rule** trong `app/team-4.2/docs/rule_inventory/`: mỗi mục chép nguyên văn câu luật kèm ngoại lệ, đặt cạnh ví dụ đạt / vi phạm / chưa đủ dữ kiện. Có cho lao động (Đ20, 22, 25 BLLĐ), BLDS phần chung, vay, thuê nhà (BLDS + Luật Nhà ở theo hai kỳ 2014 / 2023), BVQLNTD 2023, LTM 2005. Test kiểm mọi câu trích có thật trong kho và mọi ví dụ chạy đúng qua engine.
+- Điều đã đọc mà **không thành rule** được ghi lý do ở cuối từng bản liệt kê.
+- **Danh sách kind chung** cho mọi gói: 46/51 khái niệm có kind, 5 khái niệm thai sản "không vừa" có lý do, 4 kind dùng ở ≥ 2 miền.
+- **Nhãn gold** cho 11 thư mục hồ sơ: 166 nhãn, viết từ luật **trước** khi chạy engine. Đã duyệt ngày 24/11, kể cả các cách đọc gắn cờ (Đ428.2, Đ477/478 thuê, Đ25.12 tiêu dùng, lãi chậm trả thương mại, b4).
+
+## Hạn chế
+
+| # | Hạn chế | Hậu quả | Mã |
+|---|---|---|---|
+| 1 | Gold viết **song song** với engine mới, cùng một người viết rule và nhãn; engine khớp 166/166 ngay lần đầu | Không có góc nhìn độc lập: điểm 100% không chứng minh nhiều, lỗi đọc luật chung sẽ không lộ ra | Q.4, H.1 |
+| 2 | Gói vay (12 nhãn) và thương mại (10 nhãn) **mỏng**, thiếu ca khó | Chưa đủ để nói hai miền này đúng | Q.4 |
+| 3 | Một số kết luận là **cách đọc của người soạn** (luật không nói điều khoản trái là vô hiệu): Đ428.2, Đ477/478, Đ172.3 Luật Nhà ở, Đ25.12 BVQLNTD | Nếu cách đọc sai thì báo vi phạm thừa; đã duyệt nhưng chưa có người làm pháp lý thứ hai xem | 7.21, M.4, L.7, N.7 |
+| 4 | Đ470.2 (trả nợ trước hạn khoản vay có lãi) **chưa chọn cách đọc** nên chưa có rule | Thiếu một quy định chính của gói vay | M.3 |
+| 5 | Chưa thành rule: lãi chỉ khi có thỏa thuận (Đ463), lãi 50% trần khi không rõ (Đ468.2), phạt cùng lãi quá hạn; thuê nhà: báo trước 30 ngày, cho thuê lại, giá nhà ở xã hội; tiêu dùng: Đ25.15, hình thức chữ; thương mại: phạt trên toàn bộ giá trị / theo ngày | Các gói ngoài lao động phủ chưa hết điều kiểm được trên văn bản | V.6, L.9, L.14, N.5, O.4 |
+| 6 | Câu hỏi pháp lý chưa đóng: "liên tiếp" ở Đ20.2.c; ca biên đúng 30 ngày; rule thời hạn dùng loại ghi trong HĐ thay vì loại thực tế; Đ177.4 mới mô hình hóa thành ngoại lệ | Ca biên có thể ra kết luận sai | 7.8, 3.12, 3.18, 3.14, 3.15 |
+| 7 | **NĐ 145/2020** có trong kho nhưng chưa đọc phần liên quan Đ20, 22, 25; thiếu QĐ 2868 (lãi cơ bản trước 2017), Luật BVQLNTD 2010, danh mục QĐ 07/2024 | Có thể sót hướng dẫn làm rõ / sửa các rule lao động; vay trước 12/2010 và HĐ tiêu dùng trước 07/2024 chưa soát được | K.3, V.3, N.6, K.2 (mục K) |
+| 8 | Nhiều kind có **slot rỗng** | Kiểm khái niệm theo kind chỉ có ý nghĩa với 4 kind | L.6 |
+
+## Định hướng khắc phục
+
+| Ưu tiên | Việc | Sửa # | Cần quyết |
+|---|---|---|---|
+| 1 | Nhờ một người khác trong nhóm (hoặc người có chuyên môn luật) gắn nhãn độc lập một mẫu, ví dụ 30 nhãn trải đủ miền, rồi so với gold hiện có | 1, 3 | Ai làm |
+| 2 | Chọn cách đọc Đ470.2, viết rule | 4 | Tùng |
+| 3 | Đọc NĐ 145/2020 phần Đ20, 22, 25; trả lời "liên tiếp" và ca biên 30 ngày | 6, 7 | — |
+| 4 | Thêm ca khó cho vay và thương mại (lãi theo tháng, phạt theo ngày, hợp đồng lai) | 2 | — |
+| 5 | Lần lượt thành rule các mục ở dòng 5, theo thứ tự lao động → vay → thuê | 5 | — |
+| 6 | Tải QĐ 2868, Luật BVQLNTD 59/2010, phụ lục QĐ 07/2024 | 7 | Cho phép crawl |

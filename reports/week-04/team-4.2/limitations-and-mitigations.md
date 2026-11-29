@@ -76,3 +76,38 @@ Chi tiết từng mục (mã trong ngoặc): `app/team-4.2/docs/superpowers/note
 | 4 | Thêm ca khó cho vay và thương mại (lãi theo tháng, phạt theo ngày, hợp đồng lai) | 2 | — |
 | 5 | Lần lượt thành rule các mục ở dòng 5, theo thứ tự lao động → vay → thuê | 5 | — |
 | 6 | Tải QĐ 2868, Luật BVQLNTD 59/2010, phụ lục QĐ 07/2024 | 7 | Cho phép crawl |
+
+# W04 — Khánh: nạp luật mới · benchmark rule engine · eval · router chat
+
+Phân công gốc: `app/team-4.2/docs/phan_cong_w04/khanh.md` (K1–K4). Người làm: Nguyễn Gia Khánh (nhận lại phần này ngày 23/11, kế hoạch `app/team-4.2/docs/superpowers/plans/2026-11-23-khanh-ingest-bench-eval.md`).
+Chi tiết từng mục (mã trong ngoặc): `app/team-4.2/docs/superpowers/notes/w04-rule-engine/han_che_va_loi_ton_dong.md`, các mục K (tải luật), Q, S.16–S.23.
+
+## Đã làm
+
+- **K1, nạp luật**: 11/11 văn bản có trong kho có phiên bản, ngày hiệu lực khớp (`evals/team-4.2/results/w04-rule-engine/legal_ingest.md`). Sửa discovery để bắt được nghị định sửa nghị định và văn bản sửa nhiều luật. Đã kiểm: LTM Đ301, 306, 315 mà gói thương mại dùng **không bị sửa**. Snapshot hiện hành `s20261123194403-83cf3b`, Neo4j đã dựng lại.
+- **K2, benchmark** (`evals/team-4.2/results/w04-rule-engine/bench/summary.md`): hai trục (số rule tới 10.000; số đối tượng mỗi hồ sơ), 6 kịch bản, 0 ca lệch giữa hai engine. Kết quả, báo đúng cả chỗ mạng không thắng:
+  - mạng tăng dần nhanh khoảng 100× khi cập nhật 1 dữ kiện ở 10.000 rule, khoảng 20× với câu hỏi gợi ý;
+  - ngang engine tham chiếu ở lần đánh giá đầu;
+  - tốn 140–160 ms biên dịch ở 10.000 rule.
+- **K3, eval** (`evals/team-4.2/results/w04-rule-engine/eval/summary.md`): 11 thư mục hồ sơ, 166 nhãn. Engine mới (cả hai cách chạy) đúng 166/166. Engine cũ thiếu 18 nhãn, đều là rule xuyên văn bản; đúng thiết kế vì engine cũ không nhận hồ sơ nhiều văn bản.
+
+## Hạn chế
+
+| # | Hạn chế | Hậu quả | Mã |
+|---|---|---|---|
+| 1 | **K4 (router + guardrail chat cho luật mới) chưa làm** | Chat hỏi đáp có thể chặn nhầm câu hỏi về BLDS / thương mại / tiêu dùng / nhà ở; chưa có bộ ≥20 câu trong / ngoài phạm vi | Q |
+| 2 | Benchmark **chạy một lần, trên một máy**; tính lặp lại mới kiểm trong cùng tiến trình | Chưa có dao động giữa các lần chạy | Q.6 |
+| 3 | Lỗi nhỏ của benchmark: kịch bản "100 hồ sơ" của gói labor lặp lại ~15 hồ sơ mẫu; số "tính lại" gồm cả lần khởi động; cột tỉ lệ kịch bản 1 vô nghĩa khi engine tham chiếu ≈ 0 ms | Vài con số trong bảng dễ đọc sai | Q.6 |
+| 4 | Eval 166/166 dựa trên gold viết song song với engine; **chưa đếm vi phạm báo ngoài gold**; gold trỏ sai tên bị bỏ mà không báo | Điểm eval có thể đẹp hơn thực tế | Q.4, Q.6 |
+| 5 | Bảng chọn gói chỉ xét hợp đồng chính đầu tiên của hồ sơ; chưa có văn bản lai; đệm kết quả nhận diện không gắn phiên bản prompt | Đổi prompt mà quên xóa đệm thì số cũ | Q.5, Q.6 |
+| 6 | Kho luật: QĐ 07/2024 thiếu phụ lục danh mục; Luật 44/2019 sửa LTM chưa vào kho; lỗi kiểm đồ thị trong báo cáo K1 chỉ in ra màn hình, không vào báo cáo | Thiếu danh mục hợp đồng mẫu phải đăng ký; lỗi kiểm có thể bị bỏ qua | K.2 (mục K), S.17, S.11 |
+
+## Định hướng khắc phục
+
+| Ưu tiên | Việc | Sửa # | Cần quyết |
+|---|---|---|---|
+| 1 | Làm K4: mở phạm vi router cho 4 luật mới, thêm ≥20 câu có nhãn, báo tỉ lệ chặn nhầm; kiểm điểm chat cũ không giảm | 1 | — |
+| 2 | Eval đếm vi phạm báo ngoài gold; báo gold trỏ sai thay vì bỏ im lặng | 4 | — |
+| 3 | Chạy benchmark 3 lần (3 seed, máy rảnh), báo dao động; kịch bản 4 sinh đủ 100 hồ sơ khác nhau; tách lần khởi động khỏi "tính lại" | 2, 3 | — |
+| 4 | Gắn phiên bản prompt vào khóa đệm nhận diện; bảng chọn gói xét mọi văn bản chính | 5 | — |
+| 5 | Ghi lỗi kiểm đồ thị vào báo cáo K1 và mã thoát; tìm nguồn phụ lục QĐ 07/2024 | 6 | Cho phép crawl |

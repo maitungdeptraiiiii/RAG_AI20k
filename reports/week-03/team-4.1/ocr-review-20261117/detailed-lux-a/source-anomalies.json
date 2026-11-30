@@ -1,0 +1,110 @@
+{
+  "status": "requires_source_owner_verification",
+  "items": [
+    {
+      "pdf_page": 4,
+      "source_text": "Các điều kiện kiện xung quanh như nhiệt độ.",
+      "decision": "Nguồn lặp kiện; giữ nguyên."
+    },
+    {
+      "pdf_page": 20,
+      "source_text": "Gương ... mở ra ... khoảng 20 km/h. / ... khoảng 40 km/h.",
+      "decision": "Cùng trang nguồn ghi hai ngưỡng khác nhau. Không chọn một ngưỡng để tư vấn tự động."
+    },
+    {
+      "pdf_page": 25,
+      "source_text": "Bitrax Baby Safe Plus / Britax Baby Safe Plus",
+      "decision": "Nguồn có cả hai cách viết; giữ nguyên, không chuẩn hóa tên thương hiệu bằng suy đoán."
+    },
+    {
+      "pdf_page": 39,
+      "source_text": "Cài đặt định dạng thời gian / Định dạng ngày tháng",
+      "decision": "Heading và mục chọn nguồn khác nhau; không tự sửa tên menu."
+    },
+    {
+      "pdf_page": 43,
+      "source_text": "Trong trường lỗi hệ thống túi khí và sau khi túi khí đã bung:",
+      "decision": "Nguồn thiếu chữ hợp; giữ nguyên."
+    },
+    {
+      "pdf_page": 44,
+      "source_text": "có thể dẫn đến đến tai nạn nghiêm trọng.",
+      "decision": "Nguồn lặp đến; giữ nguyên."
+    },
+    {
+      "pdf_page": 48,
+      "source_text": "khoảng cách lái xe nhất định (10 km/h).",
+      "decision": "Nguồn dùng đơn vị tốc độ cho khoảng cách. Không suy khoảng cách hay đổi đơn vị."
+    },
+    {
+      "pdf_page": 48,
+      "source_text": "h (đầu cột trang in95)",
+      "decision": "Nguồn chỉ còn chữ h ở đầu mục; không tự đặt tên Màn hình."
+    },
+    {
+      "pdf_page": 53,
+      "source_text": "giảm nhiệt độ bên lái xuống “0,5” °C.",
+      "decision": "Giữ cách diễn đạt nguồn, không suy là giảm một lượng hay đặt nhiệt độ tuyệt đối."
+    },
+    {
+      "pdf_page": 66,
+      "source_text": "Tổng trọng lượng đó có thể vượt quá tải trọng cho phép ... Bước 4.",
+      "decision": "Câu nguồn không biểu đạt giới hạn an toàn rõ ràng; ví dụ450kg là ví dụ minh họa, không phải tải trọng mẫu xe."
+    },
+    {
+      "pdf_page": 68,
+      "source_text": "cũng có thể giúp bạn tiếp kiệm nhiên liệu.",
+      "decision": "Nguồn viết tiếp kiệm; không đổi thành tiết kiệm trong transcript."
+    },
+    {
+      "pdf_page": 73,
+      "source_text": "được kiểm tra trong trong phòng thí nghiệm.",
+      "decision": "Crop nguồn xác nhận lặp trong; giữ nguyên."
+    },
+    {
+      "pdf_page": 77,
+      "source_text": "đổ thêm dầu trong vòng 200 km tiếp theo / Ngay lập tức bổ sung thêm dầu",
+      "decision": "Nguồn có hai cách nêu thời điểm cùng mục; không suy thành hướng dẫn chờ200km."
+    },
+    {
+      "pdf_page": 78,
+      "source_text": "Mức dầu ... cho biết mức dầu trên vạch cao nhất của que thăm dầu.",
+      "decision": "Giữ nguyên văn dù cạnh đó có cảnh báo không đổ quá nhiều; không suy mức châm thêm."
+    },
+    {
+      "pdf_page": 85,
+      "source_text": "hãy để lại vật thể lạ trong lốp / Dùng dụng cụ để rút vật gây xì hơi ra khỏi lốp",
+      "decision": "Hai chỉ dẫn đều có trong nguồn; cần xác minh trước khi hướng dẫn sửa chữa."
+    },
+    {
+      "pdf_page": 94,
+      "source_text": "Loại1: Bánh trước/Bánh sau; Loại2: Bánh trước; header Bánh mùa hè - loại cao cấp gộp hai cột sau",
+      "decision": "Giữ thứ tự/ô gộp bản gốc dù quan hệ loại xe/vị trí bánh không nhất quán. Không suy phiên bản hay đảo cột."
+    },
+    {
+      "pdf_page": 98,
+      "source_text": "tiếng Anh hoặc tiếng Việt cũng như tiếng Anh hoặc tiếng Nga",
+      "decision": "Nguồn lặp tiếng Anh; giữ nguyên, không suy tập ngôn ngữ mới."
+    },
+    {
+      "pdf_page": 103,
+      "source_text": "như chỉ phí, thời gian đến",
+      "decision": "Nguồn viết chỉ phí; giữ nguyên."
+    },
+    {
+      "pdf_page": 105,
+      "source_text": "Đồng hồ táp lô —81",
+      "decision": "Mục lục nguồn ghi81; không tự sửa thành68."
+    },
+    {
+      "pdf_page": 106,
+      "source_text": "Phân bố lực phanh điện tử (ESD) —90",
+      "decision": "Mục lục dùng ESD còn phần thân dùng EBD. Giữ cả hai, không coi là hai hệ thống khác nhau."
+    },
+    {
+      "pdf_page": 107,
+      "source_text": "Thay vành và lốp xe —174",
+      "decision": "Giữ tham chiếu mục lục dù mục thân ở trang khác; toàn PDF107 vẫn loại do sơ đồ chưa xác minh."
+    }
+  ]
+}

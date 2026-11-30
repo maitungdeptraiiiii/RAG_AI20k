@@ -1,0 +1,5556 @@
+{
+  "availability": 0.918200408997955,
+  "baseline": {
+    "coverage": 0.5191256830601093,
+    "covered": 570,
+    "f1": 0.6275862068965518,
+    "fn": 552,
+    "fp": 96,
+    "gold": 1098,
+    "precision": 0.8504672897196262,
+    "recall": 0.4972677595628415,
+    "tp": 546
+  },
+  "code_checksums": {
+    "app\\team-4.2\\src\\rag\\quality\\pii_candidates.py": "d5700d66eda638f5bc8bb0076a35aeacb9b01bf81d7135bd50ad047c01e95d2b",
+    "app\\team-4.2\\src\\rag\\quality\\pii_detection.py": "ebdc1d5d8eb8c610326c5d4f3ecf182b7b355d314cca9b417aebe211397b2221",
+    "app\\team-4.2\\src\\rag\\quality\\pii_recognizers.py": "bbc132f38a4b40db3371dcbf8cfa9f6caa5f3268c7282c9a84acf3456c9c50ae",
+    "app\\team-4.2\\src\\rag\\quality\\pii_resolver.py": "4f34ec6d98c2025a1e76ee44d8f5e556ea404bf98d6affb21a7b84d7fa6758a1",
+    "app\\team-4.2\\src\\rag\\quality\\pii_thresholds.py": "0faba9d54fdf2ea77cd4c53e38f89897dbeac147b30736bd20bf0699d0ddf104",
+    "app\\team-4.2\\src\\rag\\quality\\pii_views.py": "88a585cfcb27457a7a6d5d2e96d46b8863d756f85101ff4f8d0d3bb9976a3d26",
+    "evals\\team-4.2\\runners\\calibrate_pii_thresholds.py": "3894a29e6d4939ce2ff043dedaa12d6b3be3f9824a2646e0f3c0ad47330497c5"
+  },
+  "config": {
+    "backend": "hybrid",
+    "cpu_threads": 4,
+    "device": "cuda",
+    "dtype": "float16",
+    "enhancement": "none",
+    "entity_policy": "all",
+    "inference_timeout": 30.0,
+    "max_chars": 200000,
+    "max_tokens": 256,
+    "model_dir": "F:/RAG_AI20k/.test-tmp/pii-models/bigmed-278m",
+    "model_kind": "token-classification",
+    "overlap": 64,
+    "queue_timeout": 1.0,
+    "threshold": 0.5,
+    "thresholds_file": "",
+    "thresholds_sha256": ""
+  },
+  "dataset_sha256": "1fe9cd32b319b3a1a047f3b97f755b5ced8e6ff681d3d7214845556e1328314e",
+  "elapsed_seconds": 44.55903150001541,
+  "errors": [
+    {
+      "id": "v2-dev-00009",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00073",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00089",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00105",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00256",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00259",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00262",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00264",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00265",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00266",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00267",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00268",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00281",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00297",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00313",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00368",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00371",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00374",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00376",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00377",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00378",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00379",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00380",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00441",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00489",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00505",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00521",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00528",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00531",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00534",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00536",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00537",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00538",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00539",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00540",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00553",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00617",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00633",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00672",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00675",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00678",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00680",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00681",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00682",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00683",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00684",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00809",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00825",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00857",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00870",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00880",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00887",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00889",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00897",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00906",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00917",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00918",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00919",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00920",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00921",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00922",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00923",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00924",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00925",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00926",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00927",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00928",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00929",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00930",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00931",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00932",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00933",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00934",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00935",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00936",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00937",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00938",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00939",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00940",
+      "status": "safe_error"
+    },
+    {
+      "id": "v2-dev-00941",
+      "status": "safe_error"
+    }
+  ],
+  "external_network_blocked": true,
+  "grid": [
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9
+  ],
+  "independently_reviewed": false,
+  "min_support": 10,
+  "model_identity": {
+    "files": {
+      "config.json": "a8b2a8be024fd5c1e333730903121403a51fbc510971ffda6150c94380b52a61",
+      "model.safetensors": "8ac3d4c22144c9de5eda6258241f698c11a73c6a7d5ee0378863055f6db4513c",
+      "tokenizer.json": "d1065c14bf5f3d26a369bb348eae791e137f4b69cc85f846cc14bde0e6c49aca",
+      "tokenizer_config.json": "5d84c938d902dbd684af806ccc920e4c99812d897b0f271eebf856361a4337f6"
+    },
+    "repo": "OpenMed/OpenMed-PII-Vietnamese-BigMed-Large-278M-v1",
+    "revision": "f253fd932f0508be1eac3d1323e41bc3efe2ef70"
+  },
+  "model_preparation_attempts": 978,
+  "note": "Synthetic dev selection only; exposed v2 test is regression, not an independent holdout.",
+  "production_approved": false,
+  "production_targets": {
+    "f1": 0.985,
+    "precision": 0.98,
+    "recall": 0.995
+  },
+  "raw_reference_threshold": 0.5,
+  "safe_errors": 80,
+  "scheduled_rows": 978,
+  "selected": {
+    "coverage": 0.5318761384335154,
+    "covered": 584,
+    "f1": 0.6654867256637168,
+    "fn": 534,
+    "fp": 33,
+    "gold": 1098,
+    "precision": 0.9447236180904522,
+    "recall": 0.5136612021857924,
+    "tp": 564
+  },
+  "selection": "one ordered raw-label coordinate pass; strict F1 gain; precision/coverage/protected nonregression vs enhanced .5 baseline; ties keep current",
+  "split": "dev",
+  "support": {
+    "ACCOUNTNAME": {
+      "gold": 17,
+      "model_candidates": 3,
+      "reason": "insufficient_support",
+      "rows_affected": 3
+    },
+    "AGE": {
+      "gold": 17,
+      "model_candidates": 19,
+      "reason": "evaluated",
+      "rows_affected": 17
+    },
+    "AMOUNT": {
+      "gold": 41,
+      "model_candidates": 35,
+      "reason": "evaluated",
+      "rows_affected": 34
+    },
+    "BANKACCOUNT": {
+      "gold": 17,
+      "model_candidates": 29,
+      "reason": "evaluated",
+      "rows_affected": 27
+    },
+    "BIC": {
+      "gold": 17,
+      "model_candidates": 26,
+      "reason": "evaluated",
+      "rows_affected": 20
+    },
+    "BITCOINADDRESS": {
+      "gold": 17,
+      "model_candidates": 53,
+      "reason": "evaluated",
+      "rows_affected": 39
+    },
+    "BUILDINGNUMBER": {
+      "gold": 41,
+      "model_candidates": 13,
+      "reason": "evaluated",
+      "rows_affected": 11
+    },
+    "CITY": {
+      "gold": 41,
+      "model_candidates": 10,
+      "reason": "evaluated",
+      "rows_affected": 9
+    },
+    "COUNTY": {
+      "gold": 17,
+      "model_candidates": 24,
+      "reason": "evaluated",
+      "rows_affected": 23
+    },
+    "CREDITCARD": {
+      "gold": 17,
+      "model_candidates": 129,
+      "reason": "evaluated",
+      "rows_affected": 23
+    },
+    "CREDITCARDISSUER": {
+      "gold": 17,
+      "model_candidates": 39,
+      "reason": "evaluated",
+      "rows_affected": 33
+    },
+    "CURRENCY": {
+      "gold": 17,
+      "model_candidates": 74,
+      "reason": "evaluated",
+      "rows_affected": 48
+    },
+    "CURRENCYCODE": {
+      "gold": 41,
+      "model_candidates": 41,
+      "reason": "evaluated",
+      "rows_affected": 40
+    },
+    "CURRENCYNAME": {
+      "gold": 17,
+      "model_candidates": 41,
+      "reason": "evaluated",
+      "rows_affected": 27
+    },
+    "CURRENCYSYMBOL": {
+      "gold": 17,
+      "model_candidates": 1,
+      "reason": "insufficient_support",
+      "rows_affected": 1
+    },
+    "CVV": {
+      "gold": 17,
+      "model_candidates": 54,
+      "reason": "evaluated",
+      "rows_affected": 45
+    },
+    "DATE": {
+      "gold": 41,
+      "model_candidates": 33,
+      "reason": "evaluated",
+      "rows_affected": 33
+    },
+    "DATEOFBIRTH": {
+      "gold": 17,
+      "model_candidates": 20,
+      "reason": "evaluated",
+      "rows_affected": 19
+    },
+    "EMAIL": {
+      "gold": 53,
+      "model_candidates": 77,
+      "reason": "evaluated",
+      "rows_affected": 40
+    },
+    "ETHEREUMADDRESS": {
+      "gold": 17,
+      "model_candidates": 0,
+      "reason": "insufficient_support",
+      "rows_affected": 0
+    },
+    "EYECOLOR": {
+      "gold": 17,
+      "model_candidates": 16,
+      "reason": "evaluated",
+      "rows_affected": 15
+    },
+    "FIRSTNAME": {
+      "gold": 41,
+      "model_candidates": 61,
+      "reason": "evaluated",
+      "rows_affected": 45
+    },
+    "GENDER": {
+      "gold": 17,
+      "model_candidates": 28,
+      "reason": "evaluated",
+      "rows_affected": 23
+    },
+    "GPSCOORDINATES": {
+      "gold": 17,
+      "model_candidates": 60,
+      "reason": "evaluated",
+      "rows_affected": 28
+    },
+    "HEIGHT": {
+      "gold": 17,
+      "model_candidates": 34,
+      "reason": "evaluated",
+      "rows_affected": 16
+    },
+    "IBAN": {
+      "gold": 17,
+      "model_candidates": 73,
+      "reason": "evaluated",
+      "rows_affected": 33
+    },
+    "IMEI": {
+      "gold": 17,
+      "model_candidates": 27,
+      "reason": "evaluated",
+      "rows_affected": 21
+    },
+    "IPADDRESS": {
+      "gold": 17,
+      "model_candidates": 24,
+      "reason": "evaluated",
+      "rows_affected": 18
+    },
+    "JOBDEPARTMENT": {
+      "gold": 17,
+      "model_candidates": 37,
+      "reason": "evaluated",
+      "rows_affected": 16
+    },
+    "JOBTITLE": {
+      "gold": 17,
+      "model_candidates": 39,
+      "reason": "evaluated",
+      "rows_affected": 35
+    },
+    "LASTNAME": {
+      "gold": 41,
+      "model_candidates": 14,
+      "reason": "evaluated",
+      "rows_affected": 10
+    },
+    "LITECOINADDRESS": {
+      "gold": 17,
+      "model_candidates": 0,
+      "reason": "insufficient_support",
+      "rows_affected": 0
+    },
+    "MACADDRESS": {
+      "gold": 17,
+      "model_candidates": 27,
+      "reason": "evaluated",
+      "rows_affected": 21
+    },
+    "MASKEDNUMBER": {
+      "gold": 17,
+      "model_candidates": 7,
+      "reason": "insufficient_support",
+      "rows_affected": 6
+    },
+    "MIDDLENAME": {
+      "gold": 41,
+      "model_candidates": 3,
+      "reason": "insufficient_support",
+      "rows_affected": 3
+    },
+    "OCCUPATION": {
+      "gold": 17,
+      "model_candidates": 35,
+      "reason": "evaluated",
+      "rows_affected": 27
+    },
+    "ORDINALDIRECTION": {
+      "gold": 17,
+      "model_candidates": 4,
+      "reason": "insufficient_support",
+      "rows_affected": 4
+    },
+    "ORGANIZATION": {
+      "gold": 17,
+      "model_candidates": 22,
+      "reason": "evaluated",
+      "rows_affected": 19
+    },
+    "PASSWORD": {
+      "gold": 17,
+      "model_candidates": 133,
+      "reason": "evaluated",
+      "rows_affected": 111
+    },
+    "PHONE": {
+      "gold": 41,
+      "model_candidates": 18,
+      "reason": "evaluated",
+      "rows_affected": 15
+    },
+    "PIN": {
+      "gold": 17,
+      "model_candidates": 20,
+      "reason": "evaluated",
+      "rows_affected": 18
+    },
+    "PREFIX": {
+      "gold": 17,
+      "model_candidates": 9,
+      "reason": "insufficient_support",
+      "rows_affected": 8
+    },
+    "SECONDARYADDRESS": {
+      "gold": 17,
+      "model_candidates": 16,
+      "reason": "evaluated",
+      "rows_affected": 15
+    },
+    "SEX": {
+      "gold": 17,
+      "model_candidates": 0,
+      "reason": "insufficient_support",
+      "rows_affected": 0
+    },
+    "SSN": {
+      "gold": 17,
+      "model_candidates": 13,
+      "reason": "evaluated",
+      "rows_affected": 12
+    },
+    "STATE": {
+      "gold": 17,
+      "model_candidates": 46,
+      "reason": "evaluated",
+      "rows_affected": 40
+    },
+    "STREET": {
+      "gold": 41,
+      "model_candidates": 5,
+      "reason": "insufficient_support",
+      "rows_affected": 5
+    },
+    "TIME": {
+      "gold": 17,
+      "model_candidates": 16,
+      "reason": "evaluated",
+      "rows_affected": 15
+    },
+    "URL": {
+      "gold": 17,
+      "model_candidates": 30,
+      "reason": "evaluated",
+      "rows_affected": 16
+    },
+    "USERAGENT": {
+      "gold": 17,
+      "model_candidates": 0,
+      "reason": "insufficient_support",
+      "rows_affected": 0
+    },
+    "USERNAME": {
+      "gold": 17,
+      "model_candidates": 57,
+      "reason": "evaluated",
+      "rows_affected": 40
+    },
+    "VIN": {
+      "gold": 17,
+      "model_candidates": 88,
+      "reason": "evaluated",
+      "rows_affected": 37
+    },
+    "VRM": {
+      "gold": 17,
+      "model_candidates": 43,
+      "reason": "evaluated",
+      "rows_affected": 34
+    },
+    "ZIPCODE": {
+      "gold": 17,
+      "model_candidates": 10,
+      "reason": "evaluated",
+      "rows_affected": 9
+    }
+  },
+  "thresholds_sha256": "4fa5e1af00900c5b60e2b9b060d2e42e5e8a136e98ea75bcce1bf00ccd33c535",
+  "trials": [
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6264367816091954,
+        "fn": 553,
+        "fp": 97,
+        "gold": 1098,
+        "precision": 0.8489096573208723,
+        "recall": 0.49635701275045535,
+        "tp": 545
+      },
+      "raw_label": "AGE",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6275862068965518,
+        "fn": 552,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8504672897196262,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "AGE",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6275862068965518,
+        "fn": 552,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8504672897196262,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "AGE",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6275862068965518,
+        "fn": 552,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8504672897196262,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "AGE",
+      "threshold": 0.6
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5163934426229508,
+        "covered": 567,
+        "f1": 0.6263672999424295,
+        "fn": 554,
+        "fp": 95,
+        "gold": 1098,
+        "precision": 0.8513302034428795,
+        "recall": 0.49544626593806923,
+        "tp": 544
+      },
+      "raw_label": "AGE",
+      "threshold": 0.7
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5163934426229508,
+        "covered": 567,
+        "f1": 0.6263672999424295,
+        "fn": 554,
+        "fp": 95,
+        "gold": 1098,
+        "precision": 0.8513302034428795,
+        "recall": 0.49544626593806923,
+        "tp": 544
+      },
+      "raw_label": "AGE",
+      "threshold": 0.8
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5136612021857924,
+        "covered": 564,
+        "f1": 0.6255049047893826,
+        "fn": 556,
+        "fp": 93,
+        "gold": 1098,
+        "precision": 0.8535433070866142,
+        "recall": 0.4936247723132969,
+        "tp": 542
+      },
+      "raw_label": "AGE",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6275862068965518,
+        "fn": 552,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8504672897196262,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "AMOUNT",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6275862068965518,
+        "fn": 552,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8504672897196262,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "AMOUNT",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6275862068965518,
+        "fn": 552,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8504672897196262,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "AMOUNT",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6275862068965518,
+        "fn": 552,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8504672897196262,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "AMOUNT",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6275862068965518,
+        "fn": 552,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8504672897196262,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "AMOUNT",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6275862068965518,
+        "fn": 552,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8504672897196262,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "AMOUNT",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6275862068965518,
+        "fn": 552,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8504672897196262,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "AMOUNT",
+      "threshold": 0.9
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5200364298724954,
+        "covered": 571,
+        "f1": 0.6260769672601952,
+        "fn": 553,
+        "fp": 98,
+        "gold": 1098,
+        "precision": 0.8475894245723172,
+        "recall": 0.49635701275045535,
+        "tp": 545
+      },
+      "raw_label": "BANKACCOUNT",
+      "threshold": 0.3
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5200364298724954,
+        "covered": 571,
+        "f1": 0.6272257323377369,
+        "fn": 552,
+        "fp": 97,
+        "gold": 1098,
+        "precision": 0.8491446345256609,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "BANKACCOUNT",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6275862068965518,
+        "fn": 552,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8504672897196262,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "BANKACCOUNT",
+      "threshold": 0.5
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.517304189435337,
+        "covered": 568,
+        "f1": 0.6294591484464902,
+        "fn": 551,
+        "fp": 93,
+        "gold": 1098,
+        "precision": 0.8546875,
+        "recall": 0.4981785063752277,
+        "tp": 547
+      },
+      "raw_label": "BANKACCOUNT",
+      "threshold": 0.6
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5163934426229508,
+        "covered": 567,
+        "f1": 0.6286701208981001,
+        "fn": 552,
+        "fp": 93,
+        "gold": 1098,
+        "precision": 0.8544600938967136,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "BANKACCOUNT",
+      "threshold": 0.7
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5163934426229508,
+        "covered": 567,
+        "f1": 0.6286701208981001,
+        "fn": 552,
+        "fp": 93,
+        "gold": 1098,
+        "precision": 0.8544600938967136,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "BANKACCOUNT",
+      "threshold": 0.8
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5154826958105647,
+        "covered": 566,
+        "f1": 0.6290322580645161,
+        "fn": 552,
+        "fp": 92,
+        "gold": 1098,
+        "precision": 0.8557993730407524,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "BANKACCOUNT",
+      "threshold": 0.9
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5200364298724954,
+        "covered": 571,
+        "f1": 0.6268656716417911,
+        "fn": 552,
+        "fp": 98,
+        "gold": 1098,
+        "precision": 0.8478260869565217,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "BIC",
+      "threshold": 0.3
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6264367816091954,
+        "fn": 553,
+        "fp": 97,
+        "gold": 1098,
+        "precision": 0.8489096573208723,
+        "recall": 0.49635701275045535,
+        "tp": 545
+      },
+      "raw_label": "BIC",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6275862068965518,
+        "fn": 552,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8504672897196262,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "BIC",
+      "threshold": 0.5
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.517304189435337,
+        "covered": 568,
+        "f1": 0.6260069044879172,
+        "fn": 554,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.85,
+        "recall": 0.49544626593806923,
+        "tp": 544
+      },
+      "raw_label": "BIC",
+      "threshold": 0.6
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.517304189435337,
+        "covered": 568,
+        "f1": 0.6260069044879172,
+        "fn": 554,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.85,
+        "recall": 0.49544626593806923,
+        "tp": 544
+      },
+      "raw_label": "BIC",
+      "threshold": 0.7
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.517304189435337,
+        "covered": 568,
+        "f1": 0.6260069044879172,
+        "fn": 554,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.85,
+        "recall": 0.49544626593806923,
+        "tp": 544
+      },
+      "raw_label": "BIC",
+      "threshold": 0.8
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.517304189435337,
+        "covered": 568,
+        "f1": 0.6260069044879172,
+        "fn": 554,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.85,
+        "recall": 0.49544626593806923,
+        "tp": 544
+      },
+      "raw_label": "BIC",
+      "threshold": 0.9
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6257175660160735,
+        "fn": 553,
+        "fp": 99,
+        "gold": 1098,
+        "precision": 0.8462732919254659,
+        "recall": 0.49635701275045535,
+        "tp": 545
+      },
+      "raw_label": "BITCOINADDRESS",
+      "threshold": 0.3
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6257175660160735,
+        "fn": 553,
+        "fp": 99,
+        "gold": 1098,
+        "precision": 0.8462732919254659,
+        "recall": 0.49635701275045535,
+        "tp": 545
+      },
+      "raw_label": "BITCOINADDRESS",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6275862068965518,
+        "fn": 552,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8504672897196262,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "BITCOINADDRESS",
+      "threshold": 0.5
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5163934426229508,
+        "covered": 567,
+        "f1": 0.6252158894645942,
+        "fn": 555,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8497652582159625,
+        "recall": 0.49453551912568305,
+        "tp": 543
+      },
+      "raw_label": "BITCOINADDRESS",
+      "threshold": 0.6
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5154826958105647,
+        "covered": 566,
+        "f1": 0.6255760368663594,
+        "fn": 555,
+        "fp": 95,
+        "gold": 1098,
+        "precision": 0.8510971786833855,
+        "recall": 0.49453551912568305,
+        "tp": 543
+      },
+      "raw_label": "BITCOINADDRESS",
+      "threshold": 0.7
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5154826958105647,
+        "covered": 566,
+        "f1": 0.6255760368663594,
+        "fn": 555,
+        "fp": 95,
+        "gold": 1098,
+        "precision": 0.8510971786833855,
+        "recall": 0.49453551912568305,
+        "tp": 543
+      },
+      "raw_label": "BITCOINADDRESS",
+      "threshold": 0.8
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5154826958105647,
+        "covered": 566,
+        "f1": 0.6255760368663594,
+        "fn": 555,
+        "fp": 95,
+        "gold": 1098,
+        "precision": 0.8510971786833855,
+        "recall": 0.49453551912568305,
+        "tp": 543
+      },
+      "raw_label": "BITCOINADDRESS",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6275862068965518,
+        "fn": 552,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8504672897196262,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "BUILDINGNUMBER",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6275862068965518,
+        "fn": 552,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8504672897196262,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "BUILDINGNUMBER",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6275862068965518,
+        "fn": 552,
+        "fp": 96,
+        "gold": 1098,
+        "precision": 0.8504672897196262,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "BUILDINGNUMBER",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6279470960322024,
+        "fn": 552,
+        "fp": 95,
+        "gold": 1098,
+        "precision": 0.8517940717628705,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "BUILDINGNUMBER",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6283084004602992,
+        "fn": 552,
+        "fp": 94,
+        "gold": 1098,
+        "precision": 0.853125,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "BUILDINGNUMBER",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6286701208981001,
+        "fn": 552,
+        "fp": 93,
+        "gold": 1098,
+        "precision": 0.8544600938967136,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "BUILDINGNUMBER",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6290322580645161,
+        "fn": 552,
+        "fp": 92,
+        "gold": 1098,
+        "precision": 0.8557993730407524,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "BUILDINGNUMBER",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CITY",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CITY",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6290322580645161,
+        "fn": 552,
+        "fp": 92,
+        "gold": 1098,
+        "precision": 0.8557993730407524,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "CITY",
+      "threshold": 0.5
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5182149362477231,
+        "covered": 569,
+        "f1": 0.6278801843317973,
+        "fn": 553,
+        "fp": 93,
+        "gold": 1098,
+        "precision": 0.85423197492163,
+        "recall": 0.49635701275045535,
+        "tp": 545
+      },
+      "raw_label": "CITY",
+      "threshold": 0.6
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5182149362477231,
+        "covered": 569,
+        "f1": 0.6278801843317973,
+        "fn": 553,
+        "fp": 93,
+        "gold": 1098,
+        "precision": 0.85423197492163,
+        "recall": 0.49635701275045535,
+        "tp": 545
+      },
+      "raw_label": "CITY",
+      "threshold": 0.7
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5182149362477231,
+        "covered": 569,
+        "f1": 0.6278801843317973,
+        "fn": 553,
+        "fp": 93,
+        "gold": 1098,
+        "precision": 0.85423197492163,
+        "recall": 0.49635701275045535,
+        "tp": 545
+      },
+      "raw_label": "CITY",
+      "threshold": 0.8
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.517304189435337,
+        "covered": 568,
+        "f1": 0.6270893371757925,
+        "fn": 554,
+        "fp": 93,
+        "gold": 1098,
+        "precision": 0.8540031397174255,
+        "recall": 0.49544626593806923,
+        "tp": 544
+      },
+      "raw_label": "CITY",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5218579234972678,
+        "covered": 573,
+        "f1": 0.6302472685451409,
+        "fn": 550,
+        "fp": 93,
+        "gold": 1098,
+        "precision": 0.8549141965678627,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "COUNTY",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "COUNTY",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "COUNTY",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "COUNTY",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "COUNTY",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "COUNTY",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "COUNTY",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CREDITCARD",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CREDITCARD",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CREDITCARD",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CREDITCARD",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CREDITCARD",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CREDITCARD",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CREDITCARD",
+      "threshold": 0.9
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5218579234972678,
+        "covered": 573,
+        "f1": 0.6295871559633027,
+        "fn": 549,
+        "fp": 97,
+        "gold": 1098,
+        "precision": 0.8498452012383901,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "CREDITCARDISSUER",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5218579234972678,
+        "covered": 573,
+        "f1": 0.6303099885189437,
+        "fn": 549,
+        "fp": 95,
+        "gold": 1098,
+        "precision": 0.8524844720496895,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "CREDITCARDISSUER",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CREDITCARDISSUER",
+      "threshold": 0.5
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.517304189435337,
+        "covered": 568,
+        "f1": 0.6292654713707345,
+        "fn": 554,
+        "fp": 87,
+        "gold": 1098,
+        "precision": 0.8621236133122029,
+        "recall": 0.49544626593806923,
+        "tp": 544
+      },
+      "raw_label": "CREDITCARDISSUER",
+      "threshold": 0.6
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5127504553734062,
+        "covered": 563,
+        "f1": 0.6252900232018561,
+        "fn": 559,
+        "fp": 87,
+        "gold": 1098,
+        "precision": 0.8610223642172524,
+        "recall": 0.49089253187613846,
+        "tp": 539
+      },
+      "raw_label": "CREDITCARDISSUER",
+      "threshold": 0.7
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5127504553734062,
+        "covered": 563,
+        "f1": 0.6252900232018561,
+        "fn": 559,
+        "fp": 87,
+        "gold": 1098,
+        "precision": 0.8610223642172524,
+        "recall": 0.49089253187613846,
+        "tp": 539
+      },
+      "raw_label": "CREDITCARDISSUER",
+      "threshold": 0.8
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5127504553734062,
+        "covered": 563,
+        "f1": 0.6252900232018561,
+        "fn": 559,
+        "fp": 87,
+        "gold": 1098,
+        "precision": 0.8610223642172524,
+        "recall": 0.49089253187613846,
+        "tp": 539
+      },
+      "raw_label": "CREDITCARDISSUER",
+      "threshold": 0.9
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5500910746812386,
+        "covered": 604,
+        "f1": 0.6195590729225551,
+        "fn": 550,
+        "fp": 123,
+        "gold": 1098,
+        "precision": 0.8166915052160953,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCY",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5227686703096539,
+        "covered": 574,
+        "f1": 0.6302472685451409,
+        "fn": 550,
+        "fp": 93,
+        "gold": 1098,
+        "precision": 0.8549141965678627,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCY",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCY",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCY",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCY",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCY",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCY",
+      "threshold": 0.9
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6223736513344691,
+        "fn": 550,
+        "fp": 115,
+        "gold": 1098,
+        "precision": 0.8265460030165912,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCYCODE",
+      "threshold": 0.3
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6234357224118316,
+        "fn": 550,
+        "fp": 112,
+        "gold": 1098,
+        "precision": 0.8303030303030303,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCYCODE",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCYCODE",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCYCODE",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCYCODE",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCYCODE",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCYCODE",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCYNAME",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCYNAME",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCYNAME",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCYNAME",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCYNAME",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCYNAME",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CURRENCYNAME",
+      "threshold": 0.9
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.52367941712204,
+        "covered": 575,
+        "f1": 0.6280137772675086,
+        "fn": 551,
+        "fp": 97,
+        "gold": 1098,
+        "precision": 0.8493788819875776,
+        "recall": 0.4981785063752277,
+        "tp": 547
+      },
+      "raw_label": "CVV",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.52367941712204,
+        "covered": 575,
+        "f1": 0.6295232624928202,
+        "fn": 550,
+        "fp": 95,
+        "gold": 1098,
+        "precision": 0.8522550544323484,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CVV",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CVV",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CVV",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CVV",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CVV",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "CVV",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5218579234972678,
+        "covered": 573,
+        "f1": 0.6290971822886716,
+        "fn": 551,
+        "fp": 94,
+        "gold": 1098,
+        "precision": 0.8533541341653667,
+        "recall": 0.4981785063752277,
+        "tp": 547
+      },
+      "raw_label": "DATE",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5218579234972678,
+        "covered": 573,
+        "f1": 0.6302472685451409,
+        "fn": 550,
+        "fp": 93,
+        "gold": 1098,
+        "precision": 0.8549141965678627,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "DATE",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6309729418537708,
+        "fn": 550,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8575899843505478,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "DATE",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.631700288184438,
+        "fn": 550,
+        "fp": 89,
+        "gold": 1098,
+        "precision": 0.8602825745682888,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "DATE",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.631700288184438,
+        "fn": 550,
+        "fp": 89,
+        "gold": 1098,
+        "precision": 0.8602825745682888,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "DATE",
+      "threshold": 0.7
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5100182149362478,
+        "covered": 560,
+        "f1": 0.623768115942029,
+        "fn": 560,
+        "fp": 89,
+        "gold": 1098,
+        "precision": 0.8580542264752791,
+        "recall": 0.4899817850637523,
+        "tp": 538
+      },
+      "raw_label": "DATE",
+      "threshold": 0.8
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.49544626593806923,
+        "covered": 544,
+        "f1": 0.6108835576360445,
+        "fn": 576,
+        "fp": 89,
+        "gold": 1098,
+        "precision": 0.8543371522094927,
+        "recall": 0.47540983606557374,
+        "tp": 522
+      },
+      "raw_label": "DATE",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.631336405529954,
+        "fn": 550,
+        "fp": 90,
+        "gold": 1098,
+        "precision": 0.8589341692789969,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "DATEOFBIRTH",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.631336405529954,
+        "fn": 550,
+        "fp": 90,
+        "gold": 1098,
+        "precision": 0.8589341692789969,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "DATEOFBIRTH",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.631700288184438,
+        "fn": 550,
+        "fp": 89,
+        "gold": 1098,
+        "precision": 0.8602825745682888,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "DATEOFBIRTH",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6332179930795848,
+        "fn": 549,
+        "fp": 87,
+        "gold": 1098,
+        "precision": 0.8632075471698113,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "DATEOFBIRTH",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "DATEOFBIRTH",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "DATEOFBIRTH",
+      "threshold": 0.8
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.517304189435337,
+        "covered": 568,
+        "f1": 0.63316002310803,
+        "fn": 550,
+        "fp": 85,
+        "gold": 1098,
+        "precision": 0.8657187993680885,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "DATEOFBIRTH",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "EMAIL",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "EMAIL",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "EMAIL",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "EMAIL",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "EMAIL",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "EMAIL",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "EMAIL",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "EYECOLOR",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "EYECOLOR",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "EYECOLOR",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "EYECOLOR",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "EYECOLOR",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "EYECOLOR",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "EYECOLOR",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.635632183908046,
+        "fn": 545,
+        "fp": 89,
+        "gold": 1098,
+        "precision": 0.8613707165109035,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "FIRSTNAME",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6340057636887608,
+        "fn": 548,
+        "fp": 87,
+        "gold": 1098,
+        "precision": 0.8634222919937206,
+        "recall": 0.5009107468123861,
+        "tp": 550
+      },
+      "raw_label": "FIRSTNAME",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5191256830601093,
+        "covered": 570,
+        "f1": 0.6335833814195038,
+        "fn": 549,
+        "fp": 86,
+        "gold": 1098,
+        "precision": 0.8645669291338582,
+        "recall": 0.5,
+        "tp": 549
+      },
+      "raw_label": "FIRSTNAME",
+      "threshold": 0.5
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5182149362477231,
+        "covered": 569,
+        "f1": 0.63316002310803,
+        "fn": 550,
+        "fp": 85,
+        "gold": 1098,
+        "precision": 0.8657187993680885,
+        "recall": 0.4990892531876138,
+        "tp": 548
+      },
+      "raw_label": "FIRSTNAME",
+      "threshold": 0.6
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.517304189435337,
+        "covered": 568,
+        "f1": 0.6331018518518519,
+        "fn": 551,
+        "fp": 83,
+        "gold": 1098,
+        "precision": 0.8682539682539683,
+        "recall": 0.4981785063752277,
+        "tp": 547
+      },
+      "raw_label": "FIRSTNAME",
+      "threshold": 0.7
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5163934426229508,
+        "covered": 567,
+        "f1": 0.6323103647944412,
+        "fn": 552,
+        "fp": 83,
+        "gold": 1098,
+        "precision": 0.8680445151033387,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "FIRSTNAME",
+      "threshold": 0.8
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5163934426229508,
+        "covered": 567,
+        "f1": 0.6323103647944412,
+        "fn": 552,
+        "fp": 83,
+        "gold": 1098,
+        "precision": 0.8680445151033387,
+        "recall": 0.4972677595628415,
+        "tp": 546
+      },
+      "raw_label": "FIRSTNAME",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.6352670878805284,
+        "fn": 545,
+        "fp": 90,
+        "gold": 1098,
+        "precision": 0.8600311041990669,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "GENDER",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.635632183908046,
+        "fn": 545,
+        "fp": 89,
+        "gold": 1098,
+        "precision": 0.8613707165109035,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "GENDER",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.635632183908046,
+        "fn": 545,
+        "fp": 89,
+        "gold": 1098,
+        "precision": 0.8613707165109035,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "GENDER",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.635632183908046,
+        "fn": 545,
+        "fp": 89,
+        "gold": 1098,
+        "precision": 0.8613707165109035,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "GENDER",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.635632183908046,
+        "fn": 545,
+        "fp": 89,
+        "gold": 1098,
+        "precision": 0.8613707165109035,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "GENDER",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.635632183908046,
+        "fn": 545,
+        "fp": 89,
+        "gold": 1098,
+        "precision": 0.8613707165109035,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "GENDER",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.635632183908046,
+        "fn": 545,
+        "fp": 89,
+        "gold": 1098,
+        "precision": 0.8613707165109035,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "GENDER",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6330275229357798,
+        "fn": 546,
+        "fp": 94,
+        "gold": 1098,
+        "precision": 0.8544891640866873,
+        "recall": 0.5027322404371585,
+        "tp": 552
+      },
+      "raw_label": "GPSCOORDINATES",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6341183228029867,
+        "fn": 546,
+        "fp": 91,
+        "gold": 1098,
+        "precision": 0.8584758942457231,
+        "recall": 0.5027322404371585,
+        "tp": 552
+      },
+      "raw_label": "GPSCOORDINATES",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.635632183908046,
+        "fn": 545,
+        "fp": 89,
+        "gold": 1098,
+        "precision": 0.8613707165109035,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "GPSCOORDINATES",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6359976998274871,
+        "fn": 545,
+        "fp": 88,
+        "gold": 1098,
+        "precision": 0.8627145085803433,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "GPSCOORDINATES",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6363636363636364,
+        "fn": 545,
+        "fp": 87,
+        "gold": 1098,
+        "precision": 0.8640625,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "GPSCOORDINATES",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6363636363636364,
+        "fn": 545,
+        "fp": 87,
+        "gold": 1098,
+        "precision": 0.8640625,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "GPSCOORDINATES",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6363636363636364,
+        "fn": 545,
+        "fp": 87,
+        "gold": 1098,
+        "precision": 0.8640625,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "GPSCOORDINATES",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.635632183908046,
+        "fn": 545,
+        "fp": 89,
+        "gold": 1098,
+        "precision": 0.8613707165109035,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "HEIGHT",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.635632183908046,
+        "fn": 545,
+        "fp": 89,
+        "gold": 1098,
+        "precision": 0.8613707165109035,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "HEIGHT",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6363636363636364,
+        "fn": 545,
+        "fp": 87,
+        "gold": 1098,
+        "precision": 0.8640625,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "HEIGHT",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6415313225058005,
+        "fn": 545,
+        "fp": 73,
+        "gold": 1098,
+        "precision": 0.8833865814696485,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "HEIGHT",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6415313225058005,
+        "fn": 545,
+        "fp": 73,
+        "gold": 1098,
+        "precision": 0.8833865814696485,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "HEIGHT",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6415313225058005,
+        "fn": 545,
+        "fp": 73,
+        "gold": 1098,
+        "precision": 0.8833865814696485,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "HEIGHT",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6415313225058005,
+        "fn": 545,
+        "fp": 73,
+        "gold": 1098,
+        "precision": 0.8833865814696485,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "HEIGHT",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6392111368909513,
+        "fn": 547,
+        "fp": 75,
+        "gold": 1098,
+        "precision": 0.8801916932907349,
+        "recall": 0.5018214936247724,
+        "tp": 551
+      },
+      "raw_label": "IBAN",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6415313225058005,
+        "fn": 545,
+        "fp": 73,
+        "gold": 1098,
+        "precision": 0.8833865814696485,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "IBAN",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6415313225058005,
+        "fn": 545,
+        "fp": 73,
+        "gold": 1098,
+        "precision": 0.8833865814696485,
+        "recall": 0.5036429872495446,
+        "tp": 553
+      },
+      "raw_label": "IBAN",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.642691415313225,
+        "fn": 544,
+        "fp": 72,
+        "gold": 1098,
+        "precision": 0.8849840255591054,
+        "recall": 0.5045537340619308,
+        "tp": 554
+      },
+      "raw_label": "IBAN",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.642691415313225,
+        "fn": 544,
+        "fp": 72,
+        "gold": 1098,
+        "precision": 0.8849840255591054,
+        "recall": 0.5045537340619308,
+        "tp": 554
+      },
+      "raw_label": "IBAN",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.642691415313225,
+        "fn": 544,
+        "fp": 72,
+        "gold": 1098,
+        "precision": 0.8849840255591054,
+        "recall": 0.5045537340619308,
+        "tp": 554
+      },
+      "raw_label": "IBAN",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6438515081206496,
+        "fn": 543,
+        "fp": 71,
+        "gold": 1098,
+        "precision": 0.8865814696485623,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "IBAN",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6438515081206496,
+        "fn": 543,
+        "fp": 71,
+        "gold": 1098,
+        "precision": 0.8865814696485623,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "IMEI",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6438515081206496,
+        "fn": 543,
+        "fp": 71,
+        "gold": 1098,
+        "precision": 0.8865814696485623,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "IMEI",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6438515081206496,
+        "fn": 543,
+        "fp": 71,
+        "gold": 1098,
+        "precision": 0.8865814696485623,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "IMEI",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6438515081206496,
+        "fn": 543,
+        "fp": 71,
+        "gold": 1098,
+        "precision": 0.8865814696485623,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "IMEI",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6438515081206496,
+        "fn": 543,
+        "fp": 71,
+        "gold": 1098,
+        "precision": 0.8865814696485623,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "IMEI",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6438515081206496,
+        "fn": 543,
+        "fp": 71,
+        "gold": 1098,
+        "precision": 0.8865814696485623,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "IMEI",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6438515081206496,
+        "fn": 543,
+        "fp": 71,
+        "gold": 1098,
+        "precision": 0.8865814696485623,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "IMEI",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6434782608695652,
+        "fn": 543,
+        "fp": 72,
+        "gold": 1098,
+        "precision": 0.8851674641148325,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "IPADDRESS",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6438515081206496,
+        "fn": 543,
+        "fp": 71,
+        "gold": 1098,
+        "precision": 0.8865814696485623,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "IPADDRESS",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6438515081206496,
+        "fn": 543,
+        "fp": 71,
+        "gold": 1098,
+        "precision": 0.8865814696485623,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "IPADDRESS",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6438515081206496,
+        "fn": 543,
+        "fp": 71,
+        "gold": 1098,
+        "precision": 0.8865814696485623,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "IPADDRESS",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.52367941712204,
+        "covered": 575,
+        "f1": 0.6430644225188624,
+        "fn": 544,
+        "fp": 71,
+        "gold": 1098,
+        "precision": 0.8864,
+        "recall": 0.5045537340619308,
+        "tp": 554
+      },
+      "raw_label": "IPADDRESS",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.52367941712204,
+        "covered": 575,
+        "f1": 0.6430644225188624,
+        "fn": 544,
+        "fp": 71,
+        "gold": 1098,
+        "precision": 0.8864,
+        "recall": 0.5045537340619308,
+        "tp": 554
+      },
+      "raw_label": "IPADDRESS",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.52367941712204,
+        "covered": 575,
+        "f1": 0.6430644225188624,
+        "fn": 544,
+        "fp": 71,
+        "gold": 1098,
+        "precision": 0.8864,
+        "recall": 0.5045537340619308,
+        "tp": 554
+      },
+      "raw_label": "IPADDRESS",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6416184971098265,
+        "fn": 543,
+        "fp": 77,
+        "gold": 1098,
+        "precision": 0.8781645569620253,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "JOBDEPARTMENT",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6416184971098265,
+        "fn": 543,
+        "fp": 77,
+        "gold": 1098,
+        "precision": 0.8781645569620253,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "JOBDEPARTMENT",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6438515081206496,
+        "fn": 543,
+        "fp": 71,
+        "gold": 1098,
+        "precision": 0.8865814696485623,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "JOBDEPARTMENT",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6442251886244922,
+        "fn": 543,
+        "fp": 70,
+        "gold": 1098,
+        "precision": 0.888,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "JOBDEPARTMENT",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6457242582897034,
+        "fn": 543,
+        "fp": 66,
+        "gold": 1098,
+        "precision": 0.893719806763285,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "JOBDEPARTMENT",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6468531468531469,
+        "fn": 543,
+        "fp": 63,
+        "gold": 1098,
+        "precision": 0.8980582524271845,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "JOBDEPARTMENT",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6540954625810254,
+        "fn": 543,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9265442404006677,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "JOBDEPARTMENT",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5437158469945356,
+        "covered": 597,
+        "f1": 0.6519465427077281,
+        "fn": 537,
+        "fp": 62,
+        "gold": 1098,
+        "precision": 0.9004815409309791,
+        "recall": 0.5109289617486339,
+        "tp": 561
+      },
+      "raw_label": "JOBTITLE",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5382513661202186,
+        "covered": 591,
+        "f1": 0.6538237011091652,
+        "fn": 538,
+        "fp": 55,
+        "gold": 1098,
+        "precision": 0.9105691056910569,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "JOBTITLE",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6540954625810254,
+        "fn": 543,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9265442404006677,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "JOBTITLE",
+      "threshold": 0.5
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5163934426229508,
+        "covered": 567,
+        "f1": 0.6481042654028436,
+        "fn": 551,
+        "fp": 43,
+        "gold": 1098,
+        "precision": 0.9271186440677966,
+        "recall": 0.4981785063752277,
+        "tp": 547
+      },
+      "raw_label": "JOBTITLE",
+      "threshold": 0.6
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5163934426229508,
+        "covered": 567,
+        "f1": 0.6481042654028436,
+        "fn": 551,
+        "fp": 43,
+        "gold": 1098,
+        "precision": 0.9271186440677966,
+        "recall": 0.4981785063752277,
+        "tp": 547
+      },
+      "raw_label": "JOBTITLE",
+      "threshold": 0.7
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5163934426229508,
+        "covered": 567,
+        "f1": 0.6481042654028436,
+        "fn": 551,
+        "fp": 43,
+        "gold": 1098,
+        "precision": 0.9271186440677966,
+        "recall": 0.4981785063752277,
+        "tp": 547
+      },
+      "raw_label": "JOBTITLE",
+      "threshold": 0.8
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5163934426229508,
+        "covered": 567,
+        "f1": 0.6481042654028436,
+        "fn": 551,
+        "fp": 43,
+        "gold": 1098,
+        "precision": 0.9271186440677966,
+        "recall": 0.4981785063752277,
+        "tp": 547
+      },
+      "raw_label": "JOBTITLE",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "LASTNAME",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "LASTNAME",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6540954625810254,
+        "fn": 543,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9265442404006677,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "LASTNAME",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6540954625810254,
+        "fn": 543,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9265442404006677,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "LASTNAME",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6540954625810254,
+        "fn": 543,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9265442404006677,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "LASTNAME",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6540954625810254,
+        "fn": 543,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9265442404006677,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "LASTNAME",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6540954625810254,
+        "fn": 543,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9265442404006677,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "LASTNAME",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "MACADDRESS",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "MACADDRESS",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "MACADDRESS",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "MACADDRESS",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "MACADDRESS",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "MACADDRESS",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "MACADDRESS",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "OCCUPATION",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "OCCUPATION",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "OCCUPATION",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "OCCUPATION",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "OCCUPATION",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "OCCUPATION",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "OCCUPATION",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.529143897996357,
+        "covered": 581,
+        "f1": 0.6521994134897361,
+        "fn": 542,
+        "fp": 51,
+        "gold": 1098,
+        "precision": 0.9159802306425041,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "ORGANIZATION",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.529143897996357,
+        "covered": 581,
+        "f1": 0.6529653552554316,
+        "fn": 542,
+        "fp": 49,
+        "gold": 1098,
+        "precision": 0.9190082644628099,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "ORGANIZATION",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6548881036513545,
+        "fn": 542,
+        "fp": 44,
+        "gold": 1098,
+        "precision": 0.9266666666666666,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "ORGANIZATION",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6568222090962788,
+        "fn": 542,
+        "fp": 39,
+        "gold": 1098,
+        "precision": 0.934453781512605,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "ORGANIZATION",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.657599053814311,
+        "fn": 542,
+        "fp": 37,
+        "gold": 1098,
+        "precision": 0.9376053962900506,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "ORGANIZATION",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6591582691167753,
+        "fn": 542,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9439728353140917,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "ORGANIZATION",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6591582691167753,
+        "fn": 542,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9439728353140917,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "ORGANIZATION",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.529143897996357,
+        "covered": 581,
+        "f1": 0.6591848789131719,
+        "fn": 540,
+        "fp": 37,
+        "gold": 1098,
+        "precision": 0.9378151260504202,
+        "recall": 0.5081967213114754,
+        "tp": 558
+      },
+      "raw_label": "PASSWORD",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6587817859254879,
+        "fn": 541,
+        "fp": 36,
+        "gold": 1098,
+        "precision": 0.93929173693086,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "PASSWORD",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5264116575591985,
+        "covered": 578,
+        "f1": 0.6591582691167753,
+        "fn": 542,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9439728353140917,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "PASSWORD",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.6595492289442467,
+        "fn": 542,
+        "fp": 32,
+        "gold": 1098,
+        "precision": 0.9455782312925171,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "PASSWORD",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.6595492289442467,
+        "fn": 542,
+        "fp": 32,
+        "gold": 1098,
+        "precision": 0.9455782312925171,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "PASSWORD",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.6595492289442467,
+        "fn": 542,
+        "fp": 32,
+        "gold": 1098,
+        "precision": 0.9455782312925171,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "PASSWORD",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.6595492289442467,
+        "fn": 542,
+        "fp": 32,
+        "gold": 1098,
+        "precision": 0.9455782312925171,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "PASSWORD",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.6591582691167753,
+        "fn": 542,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9439728353140917,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "PHONE",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.6595492289442467,
+        "fn": 542,
+        "fp": 32,
+        "gold": 1098,
+        "precision": 0.9455782312925171,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "PHONE",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.6595492289442467,
+        "fn": 542,
+        "fp": 32,
+        "gold": 1098,
+        "precision": 0.9455782312925171,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "PHONE",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.6595492289442467,
+        "fn": 542,
+        "fp": 32,
+        "gold": 1098,
+        "precision": 0.9455782312925171,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "PHONE",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.6595492289442467,
+        "fn": 542,
+        "fp": 32,
+        "gold": 1098,
+        "precision": 0.9455782312925171,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "PHONE",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "PHONE",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "PHONE",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.6587677725118484,
+        "fn": 542,
+        "fp": 34,
+        "gold": 1098,
+        "precision": 0.9423728813559322,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "PIN",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "PIN",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "PIN",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "PIN",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "PIN",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "PIN",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "PIN",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "SECONDARYADDRESS",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "SECONDARYADDRESS",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "SECONDARYADDRESS",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "SECONDARYADDRESS",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "SECONDARYADDRESS",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "SECONDARYADDRESS",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "SECONDARYADDRESS",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "SSN",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "SSN",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "SSN",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "SSN",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "SSN",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "SSN",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "SSN",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "STATE",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5273224043715847,
+        "covered": 579,
+        "f1": 0.6619301361752516,
+        "fn": 539,
+        "fp": 32,
+        "gold": 1098,
+        "precision": 0.9458544839255499,
+        "recall": 0.5091074681238615,
+        "tp": 559
+      },
+      "raw_label": "STATE",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5255009107468124,
+        "covered": 577,
+        "f1": 0.66073546856465,
+        "fn": 541,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.9472789115646258,
+        "recall": 0.5072859744990893,
+        "tp": 557
+      },
+      "raw_label": "STATE",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5245901639344263,
+        "covered": 576,
+        "f1": 0.6595492289442467,
+        "fn": 542,
+        "fp": 32,
+        "gold": 1098,
+        "precision": 0.9455782312925171,
+        "recall": 0.5063752276867031,
+        "tp": 556
+      },
+      "raw_label": "STATE",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.52367941712204,
+        "covered": 575,
+        "f1": 0.6583629893238434,
+        "fn": 543,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9438775510204082,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "STATE",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.52367941712204,
+        "covered": 575,
+        "f1": 0.6583629893238434,
+        "fn": 543,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9438775510204082,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "STATE",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.52367941712204,
+        "covered": 575,
+        "f1": 0.6583629893238434,
+        "fn": 543,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9438775510204082,
+        "recall": 0.505464480874317,
+        "tp": 555
+      },
+      "raw_label": "STATE",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "TIME",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "TIME",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "TIME",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5273224043715847,
+        "covered": 579,
+        "f1": 0.6615384615384615,
+        "fn": 539,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9442567567567568,
+        "recall": 0.5091074681238615,
+        "tp": 559
+      },
+      "raw_label": "TIME",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5273224043715847,
+        "covered": 579,
+        "f1": 0.6615384615384615,
+        "fn": 539,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9442567567567568,
+        "recall": 0.5091074681238615,
+        "tp": 559
+      },
+      "raw_label": "TIME",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5273224043715847,
+        "covered": 579,
+        "f1": 0.6615384615384615,
+        "fn": 539,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9442567567567568,
+        "recall": 0.5091074681238615,
+        "tp": 559
+      },
+      "raw_label": "TIME",
+      "threshold": 0.8
+    },
+    {
+      "feasible": false,
+      "metrics": {
+        "coverage": 0.5163934426229508,
+        "covered": 567,
+        "f1": 0.6519666269368296,
+        "fn": 551,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9431034482758621,
+        "recall": 0.4981785063752277,
+        "tp": 547
+      },
+      "raw_label": "TIME",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "URL",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "URL",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "URL",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "URL",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "URL",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "URL",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "URL",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6611570247933884,
+        "fn": 538,
+        "fp": 36,
+        "gold": 1098,
+        "precision": 0.9395973154362416,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "USERNAME",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "USERNAME",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "USERNAME",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "USERNAME",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "USERNAME",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "USERNAME",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "USERNAME",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5309653916211293,
+        "covered": 583,
+        "f1": 0.6631268436578172,
+        "fn": 536,
+        "fp": 35,
+        "gold": 1098,
+        "precision": 0.9413735343383585,
+        "recall": 0.51183970856102,
+        "tp": 562
+      },
+      "raw_label": "VIN",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5309653916211293,
+        "covered": 583,
+        "f1": 0.6646989374262101,
+        "fn": 535,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9446308724832215,
+        "recall": 0.5127504553734062,
+        "tp": 563
+      },
+      "raw_label": "VIN",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "VIN",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "VIN",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "VIN",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "VIN",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "VIN",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5327868852459017,
+        "covered": 585,
+        "f1": 0.6647024160282852,
+        "fn": 534,
+        "fp": 35,
+        "gold": 1098,
+        "precision": 0.9415692821368948,
+        "recall": 0.5136612021857924,
+        "tp": 564
+      },
+      "raw_label": "VRM",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5318761384335154,
+        "covered": 584,
+        "f1": 0.6654867256637168,
+        "fn": 534,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9447236180904522,
+        "recall": 0.5136612021857924,
+        "tp": 564
+      },
+      "raw_label": "VRM",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5309653916211293,
+        "covered": 583,
+        "f1": 0.6646989374262101,
+        "fn": 535,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9446308724832215,
+        "recall": 0.5127504553734062,
+        "tp": 563
+      },
+      "raw_label": "VRM",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5282331511839709,
+        "covered": 580,
+        "f1": 0.6623299822590183,
+        "fn": 538,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9443507588532883,
+        "recall": 0.5100182149362478,
+        "tp": 560
+      },
+      "raw_label": "VRM",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6583481877599525,
+        "fn": 544,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.947008547008547,
+        "recall": 0.5045537340619308,
+        "tp": 554
+      },
+      "raw_label": "VRM",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6583481877599525,
+        "fn": 544,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.947008547008547,
+        "recall": 0.5045537340619308,
+        "tp": 554
+      },
+      "raw_label": "VRM",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5209471766848816,
+        "covered": 572,
+        "f1": 0.6583481877599525,
+        "fn": 544,
+        "fp": 31,
+        "gold": 1098,
+        "precision": 0.947008547008547,
+        "recall": 0.5045537340619308,
+        "tp": 554
+      },
+      "raw_label": "VRM",
+      "threshold": 0.9
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5318761384335154,
+        "covered": 584,
+        "f1": 0.6654867256637168,
+        "fn": 534,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9447236180904522,
+        "recall": 0.5136612021857924,
+        "tp": 564
+      },
+      "raw_label": "ZIPCODE",
+      "threshold": 0.3
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5318761384335154,
+        "covered": 584,
+        "f1": 0.6654867256637168,
+        "fn": 534,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9447236180904522,
+        "recall": 0.5136612021857924,
+        "tp": 564
+      },
+      "raw_label": "ZIPCODE",
+      "threshold": 0.4
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5318761384335154,
+        "covered": 584,
+        "f1": 0.6654867256637168,
+        "fn": 534,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9447236180904522,
+        "recall": 0.5136612021857924,
+        "tp": 564
+      },
+      "raw_label": "ZIPCODE",
+      "threshold": 0.5
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5309653916211293,
+        "covered": 583,
+        "f1": 0.6646989374262101,
+        "fn": 535,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9446308724832215,
+        "recall": 0.5127504553734062,
+        "tp": 563
+      },
+      "raw_label": "ZIPCODE",
+      "threshold": 0.6
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5309653916211293,
+        "covered": 583,
+        "f1": 0.6646989374262101,
+        "fn": 535,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9446308724832215,
+        "recall": 0.5127504553734062,
+        "tp": 563
+      },
+      "raw_label": "ZIPCODE",
+      "threshold": 0.7
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5309653916211293,
+        "covered": 583,
+        "f1": 0.6646989374262101,
+        "fn": 535,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9446308724832215,
+        "recall": 0.5127504553734062,
+        "tp": 563
+      },
+      "raw_label": "ZIPCODE",
+      "threshold": 0.8
+    },
+    {
+      "feasible": true,
+      "metrics": {
+        "coverage": 0.5309653916211293,
+        "covered": 583,
+        "f1": 0.6646989374262101,
+        "fn": 535,
+        "fp": 33,
+        "gold": 1098,
+        "precision": 0.9446308724832215,
+        "recall": 0.5127504553734062,
+        "tp": 563
+      },
+      "raw_label": "ZIPCODE",
+      "threshold": 0.9
+    }
+  ]
+}

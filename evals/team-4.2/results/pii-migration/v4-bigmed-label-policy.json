@@ -1,0 +1,332 @@
+{
+  "repo": "OpenMed/OpenMed-PII-Vietnamese-BigMed-Large-278M-v1",
+  "revision": "f253fd932f0508be1eac3d1323e41bc3efe2ef70",
+  "entity_types": 54,
+  "bio_tags": 76,
+  "labels": [
+    {
+      "label": "ACCOUNTNAME",
+      "kind": "account_name",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "AGE",
+      "kind": "age",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "AMOUNT",
+      "kind": "amount",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "BANKACCOUNT",
+      "kind": "bank",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "BIC",
+      "kind": "bic",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "BITCOINADDRESS",
+      "kind": "bitcoin_address",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "BUILDINGNUMBER",
+      "kind": "address",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "CITY",
+      "kind": "address",
+      "all": "mask",
+      "legal": "address_context"
+    },
+    {
+      "label": "COUNTY",
+      "kind": "address",
+      "all": "mask",
+      "legal": "address_context"
+    },
+    {
+      "label": "CREDITCARD",
+      "kind": "credit_card",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "CREDITCARDISSUER",
+      "kind": "credit_card_issuer",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "CURRENCY",
+      "kind": "currency",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "CURRENCYCODE",
+      "kind": "currency_code",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "CURRENCYNAME",
+      "kind": "currency_name",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "CURRENCYSYMBOL",
+      "kind": "currency_symbol",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "CVV",
+      "kind": "cvv",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "DATE",
+      "kind": "date",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "DATEOFBIRTH",
+      "kind": "dob",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "EMAIL",
+      "kind": "email",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "ETHEREUMADDRESS",
+      "kind": "ethereum_address",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "EYECOLOR",
+      "kind": "eye_color",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "FIRSTNAME",
+      "kind": "name",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "GENDER",
+      "kind": "gender",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "GPSCOORDINATES",
+      "kind": "gps_coordinates",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "HEIGHT",
+      "kind": "height",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "IBAN",
+      "kind": "bank",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "IMEI",
+      "kind": "imei",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "IPADDRESS",
+      "kind": "ip_address",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "JOBDEPARTMENT",
+      "kind": "job_department",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "JOBTITLE",
+      "kind": "job_title",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "LASTNAME",
+      "kind": "name",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "LITECOINADDRESS",
+      "kind": "litecoin_address",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "MACADDRESS",
+      "kind": "mac_address",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "MASKEDNUMBER",
+      "kind": "masked_number",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "MIDDLENAME",
+      "kind": "name",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "OCCUPATION",
+      "kind": "occupation",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "ORDINALDIRECTION",
+      "kind": "ordinal_direction",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "ORGANIZATION",
+      "kind": "organization",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "PASSWORD",
+      "kind": "password",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "PHONE",
+      "kind": "phone",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "PIN",
+      "kind": "pin",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "PREFIX",
+      "kind": "prefix",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "SECONDARYADDRESS",
+      "kind": "address",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "SEX",
+      "kind": "sex",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "SSN",
+      "kind": "national_id",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "STATE",
+      "kind": "address",
+      "all": "mask",
+      "legal": "address_context"
+    },
+    {
+      "label": "STREET",
+      "kind": "address",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "TIME",
+      "kind": "time",
+      "all": "mask",
+      "legal": "preserve"
+    },
+    {
+      "label": "URL",
+      "kind": "url",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "USERAGENT",
+      "kind": "user_agent",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "USERNAME",
+      "kind": "username",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "VIN",
+      "kind": "vin",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "VRM",
+      "kind": "vrm",
+      "all": "mask",
+      "legal": "mask"
+    },
+    {
+      "label": "ZIPCODE",
+      "kind": "address",
+      "all": "mask",
+      "legal": "address_context"
+    }
+  ]
+}

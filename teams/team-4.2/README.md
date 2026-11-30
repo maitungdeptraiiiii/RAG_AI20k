@@ -6,13 +6,13 @@ Team gồm **5 thành viên**, tự xây một sản phẩm xuyên suốt 5 tu�
 
 ## Thành viên
 
-| Ký hiệu trong team | Họ tên |
-|---|---|
-| A | Mai Phan Anh Tùng |
-| B | Nguyễn Gia Khánh |
-| C | Lương Quang Huy |
-| D | Nguyễn Quốc Tuấn |
-| E | Nguyễn Anh Tú |
+| Ký hiệu trong team | Tên GitHub | Họ tên | Mã học viên |
+|---|---|---|---|
+| A | maitungdeptraiiiii | Mai Phan Anh Tùng | 2A202602980 |
+| B | Khanh-AI-Developer | Nguyễn Gia Khánh | 2A202602851 |
+| C | huyluong1910 | Lương Quang Huy | 2A202602698 |
+| D | quoctuan2005 | Nguyễn Quốc Tuấn | 2A202602910 |
+| E | nguyenanhtu205 | Nguyễn Anh Tú | 2A202602881 |
 
 Mentor: chưa điền. Lĩnh vực: chưa chọn. Lịch: chưa chốt.
 

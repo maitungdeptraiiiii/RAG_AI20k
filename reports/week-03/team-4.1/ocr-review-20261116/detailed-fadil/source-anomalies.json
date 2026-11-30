@@ -1,0 +1,67 @@
+{
+  "status": "requires_source_owner_verification",
+  "items": [
+    {
+      "pdf_page": 31,
+      "printed_page": 29,
+      "source_text": "Duo Plus với ISOFIX và đai giữ trên, cho trẻ đạt từ 9 tới 8 kg.",
+      "decision": "Preserved exactly as printed; high-resolution source crop confirms 8, not 18. Do not treat as a verified child-seat weight range or silently infer 18.",
+      "source_crop": "shared-v1/pages/pdf-031/single.png, relative rectangle x=.37–.64, y=.50–.62"
+    },
+    {
+      "pdf_page": 75,
+      "printed_page": 73,
+      "source_text": "Đầu phát âm thanh — 84 (second occurrence in the contents)",
+      "decision": "Preserved exactly as printed. The following entries refer to 109 onward; do not silently correct the heading page reference or treat it as verified navigation."
+    },
+    {
+      "pdf_page": 106,
+      "printed_page": 104,
+      "source_text": "Next-track button description under ⏭ says Bấm để tới nội dung trước đó.",
+      "decision": "Preserved as printed; do not infer that this contradictory direction is verified operating guidance."
+    },
+    {
+      "pdf_page": 107,
+      "printed_page": 105,
+      "source_text": "để điều khiển hệ thống tin tin giải trí",
+      "decision": "Repeated tin retained, not silently rewritten as thông tin."
+    },
+    {
+      "pdf_page": 113,
+      "printed_page": 111,
+      "source_text": "Chạm vào vào tên nghệ sỹ",
+      "decision": "Repeated vào retained as printed."
+    },
+    {
+      "pdf_page": 180,
+      "printed_page": 178,
+      "source_text": "Nên lắp lốp mới theo cặp vào phía trước. / ... ưu tiên 2 lốp mới lắp ở cầu sau.",
+      "decision": "Both source statements retained. Source owner must resolve placement conflict before deriving tyre-replacement advice."
+    },
+    {
+      "pdf_page": 196,
+      "also_pdf_page": 197,
+      "printed_page": 194,
+      "source_text": "Kilomet (dặm) hoặc thời gian theo tháng ... / Năm (1): 1, 2, 3, 4",
+      "decision": "Source column header says months but subheader says years. Both retained; do not silently convert or derive a unique schedule unit."
+    },
+    {
+      "pdf_page": 198,
+      "printed_page": 196,
+      "source_text": "30 °C (90 °F)",
+      "decision": "Temperature pair retained exactly; do not convert or silently reconcile the inconsistent units."
+    },
+    {
+      "pdf_page": 212,
+      "printed_page": 210,
+      "source_text": "không liên quan đến đến một",
+      "decision": "High-resolution source crop confirms duplicated đến đến. Preserved exactly rather than editorially removing the repeated word."
+    },
+    {
+      "pdf_page": 171,
+      "printed_page": 169,
+      "source_text": "Heading: Kìm nhổ cầu chì; body: Kim nhổ cầu chì được đặt ...",
+      "decision": "High-resolution crop confirms the body omits the grave accent on Kim; both printed spellings preserved."
+    }
+  ]
+}

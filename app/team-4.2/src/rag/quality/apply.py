@@ -19,6 +19,7 @@ from rag.quality.numeric import CSV_MACHINE, NumericNormalizationConfig
 from rag.quality.pii import MaskState, SafePIIFinding, mask_text
 from rag.quality.validate import TableFact, detect_conflicts, extract_facts, validate_table
 from rag.schema import Page
+from rag.quality.pii_detection import cache_namespace
 
 
 def mask_pages(pages: Sequence[Page]) -> tuple[list[Page], list[SafePIIFinding]]:
@@ -39,7 +40,10 @@ def mask_pages(pages: Sequence[Page]) -> tuple[list[Page], list[SafePIIFinding]]
         text, _ = state.mask_known(result.masked_text)
         out[i] = replace(page, text=text)
         findings.extend(result.safe_findings)
-    return [p for p in out if p is not None], findings
+    result_pages = [p for p in out if p is not None]
+    if cache_namespace():
+        result_pages = [replace(p, source=mask_text(p.source, state=state).masked_text) for p in result_pages]
+    return result_pages, findings
 
 
 def assess_tables(

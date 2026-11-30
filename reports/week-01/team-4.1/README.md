@@ -6,9 +6,9 @@ Copy [mẫu báo cáo](../../../templates/WEEKLY-REPORT.md) thành `report.md` t
 
 | Artifact | Đường dẫn | Commit/snapshot |
 |---|---|---|
-| Báo cáo | Chưa có | — |
-| Evaluation/config | Chưa có | — |
-| Slides | Chưa có | — |
+| Báo cáo | [report.md](report.md) | `8e57d0b` |
+| Evaluation/config | [Evaluation phần D](evaluation.md) — đã review bởi Nguyễn Quang Huy | snap-20261102-e41ee057 / b78f0058 |
+| Slides | [PDF](slides.pdf), [HTML](slides.html), [bản gốc](https://claude.ai/artifact/58KH26iLuZfTNmiimWoWRZ) | version 1793850891-b018 |
 | Demo/video | Chưa có | — |
 
 Mọi kết quả phải có bằng chứng chạy; không điền số giả để hoàn thiện mẫu.

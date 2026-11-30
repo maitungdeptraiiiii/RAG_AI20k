@@ -1,0 +1,246 @@
+{
+  "all": {
+    "before": {
+      "tp": 722,
+      "fp": 63,
+      "fn": 376,
+      "covered": 771,
+      "gold": 1098,
+      "protected": 0,
+      "protected_masked": 0,
+      "precision": 0.9197452229299363,
+      "recall": 0.6575591985428051,
+      "f1": 0.7668613913967074,
+      "coverage": 0.7021857923497268
+    },
+    "after": {
+      "tp": 731,
+      "fp": 50,
+      "fn": 367,
+      "covered": 766,
+      "gold": 1098,
+      "protected": 0,
+      "protected_masked": 0,
+      "precision": 0.9359795134443022,
+      "recall": 0.6657559198542805,
+      "f1": 0.7780734433209153,
+      "coverage": 0.697632058287796
+    },
+    "safe_errors_after": 3,
+    "gained_tp_by_kind": {
+      "account_name": 3,
+      "bank": 2,
+      "address": 4,
+      "imei": 1,
+      "ip_address": 1,
+      "masked_number": 1,
+      "url": 3,
+      "username": 3,
+      "dob": 1
+    },
+    "lost_tp_by_kind": {
+      "bic": 1,
+      "gps_coordinates": 1,
+      "litecoin_address": 1,
+      "masked_number": 1,
+      "pin": 1,
+      "address": 2,
+      "national_id": 1,
+      "vin": 1,
+      "vrm": 1
+    },
+    "regression_ids": [
+      {
+        "id": "v2-test-01050",
+        "kind": "bic",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01354",
+        "kind": "gps_coordinates",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01482",
+        "kind": "litecoin_address",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01514",
+        "kind": "masked_number",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01626",
+        "kind": "pin",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01658",
+        "kind": "address",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01690",
+        "kind": "national_id",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01802",
+        "kind": "vin",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01818",
+        "kind": "vrm",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01834",
+        "kind": "address",
+        "scenario": "repeated"
+      }
+    ],
+    "validation": {
+      "same_cohort_gold_config_thresholds": true,
+      "raw_model_unchanged": true,
+      "candidate_source_hashes_valid": true
+    }
+  },
+  "legal": {
+    "before": {
+      "tp": 597,
+      "fp": 22,
+      "fn": 106,
+      "covered": 617,
+      "gold": 703,
+      "protected": 395,
+      "protected_masked": 0,
+      "precision": 0.9644588045234249,
+      "recall": 0.8492176386913229,
+      "f1": 0.903177004538578,
+      "coverage": 0.8776671408250356
+    },
+    "after": {
+      "tp": 608,
+      "fp": 10,
+      "fn": 95,
+      "covered": 615,
+      "gold": 703,
+      "protected": 395,
+      "protected_masked": 0,
+      "precision": 0.9838187702265372,
+      "recall": 0.8648648648648649,
+      "f1": 0.9205147615442847,
+      "coverage": 0.8748221906116643
+    },
+    "safe_errors_after": 1,
+    "gained_tp_by_kind": {
+      "account_name": 3,
+      "bank": 2,
+      "address": 6,
+      "imei": 1,
+      "ip_address": 1,
+      "masked_number": 1,
+      "url": 3,
+      "username": 3,
+      "dob": 1
+    },
+    "lost_tp_by_kind": {
+      "bic": 1,
+      "gps_coordinates": 1,
+      "litecoin_address": 1,
+      "masked_number": 1,
+      "pin": 1,
+      "address": 2,
+      "national_id": 1,
+      "vin": 1,
+      "vrm": 1
+    },
+    "regression_ids": [
+      {
+        "id": "v2-test-01050",
+        "kind": "bic",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01354",
+        "kind": "gps_coordinates",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01482",
+        "kind": "litecoin_address",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01514",
+        "kind": "masked_number",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01626",
+        "kind": "pin",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01658",
+        "kind": "address",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01690",
+        "kind": "national_id",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01802",
+        "kind": "vin",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01818",
+        "kind": "vrm",
+        "scenario": "repeated"
+      },
+      {
+        "id": "v2-test-01834",
+        "kind": "address",
+        "scenario": "repeated"
+      }
+    ],
+    "validation": {
+      "same_cohort_gold_config_thresholds": true,
+      "raw_model_unchanged": true,
+      "candidate_source_hashes_valid": true
+    }
+  },
+  "dev_legal": {
+    "before": {
+      "tp": 620,
+      "fp": 22,
+      "fn": 83,
+      "covered": 638,
+      "gold": 703,
+      "protected": 395,
+      "protected_masked": 1,
+      "precision": 0.9657320872274143,
+      "recall": 0.8819345661450925,
+      "f1": 0.9219330855018587,
+      "coverage": 0.9075391180654339
+    },
+    "after": {
+      "tp": 636,
+      "fp": 12,
+      "fn": 67,
+      "covered": 644,
+      "gold": 703,
+      "protected": 395,
+      "protected_masked": 1,
+      "precision": 0.9814814814814815,
+      "recall": 0.9046941678520626,
+      "f1": 0.9415247964470762,
+      "coverage": 0.9160739687055477
+    }
+  }
+}

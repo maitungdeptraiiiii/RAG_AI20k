@@ -1,0 +1,46 @@
+{
+  "external_network_blocked": true,
+  "configured_before": {
+    "enhancement": "structured-v1",
+    "configured": true,
+    "activated": true,
+    "policy": "12189a354298d864f2331d54b9d2dd1b4beda35692db02372697dfbe55ba9b62",
+    "entity_policy": "legal",
+    "threshold_digest": "a4aaccde954c9842f72b11feebffe9550c6993934c11b807fc49f070678ecd1f",
+    "limits_version": "pii-limits-v1",
+    "worker": {
+      "ready": false,
+      "active": false,
+      "queued": 0,
+      "loaded": false
+    }
+  },
+  "cold_load_seconds": 13.70758659997955,
+  "operator_after": {
+    "enhancement": "structured-v1",
+    "configured": true,
+    "activated": true,
+    "policy": "12189a354298d864f2331d54b9d2dd1b4beda35692db02372697dfbe55ba9b62",
+    "entity_policy": "legal",
+    "threshold_digest": "a4aaccde954c9842f72b11feebffe9550c6993934c11b807fc49f070678ecd1f",
+    "limits_version": "pii-limits-v1",
+    "worker": {
+      "ready": true,
+      "active": false,
+      "queued": 0,
+      "loaded": true
+    }
+  },
+  "elapsed_seconds": 1.5098397000110708,
+  "synthetic_only": true,
+  "state_counts": {
+    "email": 1,
+    "phone": 1,
+    "password": 2
+  },
+  "same_model_worker": true,
+  "own_secret_restore_exact": true,
+  "json_trust_rescan_unchanged": true,
+  "fingerprint": "12189a354298d864f2331d54b9d2dd1b4beda35692db02372697dfbe55ba9b62",
+  "baseline_fingerprint": "85e76993670958be13aefbc42187391e3f2714634bbe835438ea52225f1e1e5d"
+}

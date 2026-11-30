@@ -1,0 +1,9 @@
+{
+  "http_status": 200,
+  "total_chunks": 0,
+  "model": "OpenMed/OpenMed-PII-Vietnamese-BigMed-Large-278M-v1",
+  "revision": "f253fd932f0508be1eac3d1323e41bc3efe2ef70",
+  "policy": "legal",
+  "source_unchanged": true,
+  "external_network_blocked": true
+}

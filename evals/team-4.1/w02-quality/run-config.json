@@ -1,0 +1,16 @@
+{
+  "commit": "fb3f762",
+  "chunk_config_hash": "03375488",
+  "describe_figures": false,
+  "pre_existing_figure_flags": {
+    "q10": [
+      "om-1341369-02: figure.legend_mismatch",
+      "om-1341369-04: figure.legend_mismatch",
+      "om-1341369-05: figure.legend_mismatch"
+    ],
+    "q13": [
+      "om-1272217-02: figure.legend_mismatch",
+      "om-1272238-06: figure.legend_mismatch"
+    ]
+  }
+}

@@ -2,137 +2,133 @@
 
 ## Scope and version
 
-- **Team:** 4.2 — chuyển trọng tâm từ hỏi đáp luật chung sang **soát hợp đồng lao động (HĐLĐ) bằng đồ thị hợp đồng + đồ thị luật**.
-- **Thành viên và đóng góp** (vai trò theo `app/team-4.2/docs/phan_cong_w03_hop_dong_luat.md`; vai trò mang tính danh nghĩa, **cần team xác nhận phần đã làm**):
+- **Team:** 4.2 — truy xuất và kiểm tra căn cứ cho hợp đồng lao động Việt Nam; đồng thời hoàn thiện lớp bảo vệ PII trước khi dữ liệu được đưa vào các bước xử lý sau.
+- **Mục tiêu tuần:** nối loại câu hỏi/điều khoản với cách lấy bằng chứng phù hợp (điều kiện, ngoại lệ, nhiều điều, nhiều văn bản, mốc hiệu lực và ngoài phạm vi); xây graph có provenance; đóng băng corpus và benchmark; so sánh chunking; cải thiện nhận diện và che PII.
+- **Thành viên và đóng góp** (chỉ tính commit không phải merge):
 
-| Ký hiệu | Họ tên | Vai trò tuần 3 |
-|---|---|---|
-| A | Mai Phan Anh Tùng | HĐ (dữ kiện + đồ thị hợp đồng, tích hợp) và EV (gold set, harness, ablation) |
-| C | Lương Quang Huy | LU: đồ thị luật (cấu trúc, dẫn chiếu, hướng dẫn, phiên bản theo ngày), Legal Graph HĐLĐ |
-| E | Nguyễn Anh Tú | CN: danh mục khái niệm, gán điều khoản → khái niệm → điều luật |
-| D | Nguyễn Quốc Tuấn | RU: rule ngưỡng, ứng viên xung đột, quyền ↔ nghĩa vụ, báo cáo soát |
-| B | Nguyễn Gia Khánh | TR: nhánh hybrid clause → luật (baseline), router và guardrail |
+| Ký hiệu | Họ tên | Đóng góp chính | Commit |
+|---|---|---|---|
+| A | Nguyễn Quốc Tuấn | Catalog khái niệm hợp đồng lao động, rule engine, gắn nhãn LLM và lớp ánh xạ fact–concept–căn cứ. | `53bab7c` |
+| B | Mai Phan Anh Tùng | Graph hợp đồng, truy vấn căn cứ bằng graph/Cypher, benchmark fact và trace pipeline hợp đồng. | `70fba9e` |
+| C | Nguyễn Anh Tú | Fact/parts/xrefs cho hợp đồng, graph model, concept-check bridge, CLI, dữ liệu demo và tài liệu workflow. | `d59aec3`, `5012b48`, `bf498b4`, `532f172` |
+| D | Nguyễn Gia Khánh | Detector/resolver/masking PII, calibration ngưỡng và benchmark 54 nhãn. | `40b48cd` |
+| E | Lương Quang Huy | Snapshot kho luật, corpus lao động, trích xuất/kiểm tra fact hợp đồng, Legal/Contract Graph Neo4j, tối ưu pipeline temporal, benchmark và runner offline. | `c0b0680`, `b9a6718`, `19482e6`, `438c2ae`, `8331b52`, `d5472c6`, `495208f`, `e83839e`, `440731b` |
 
-- **Phương pháp chuyên sâu (chọn theo lỗi tuần 2):** quan hệ → **graph**. Hypothesis đặt trước khi code: mỗi điều khoản hợp đồng cần được nối với điều luật *đúng phiên bản tại ngày ký* và với điều khoản khác trong hợp đồng (dẫn chiếu, phụ lục sửa đổi); chunk-level hybrid không làm được hai việc này. Hybrid RAG (BM25 + Dense + RRF) giữ làm baseline.
 - **Đã hoàn thành:**
-  - **Đồ thị luật** (Neo4j): 114 văn bản, 56.792 điều khoản, 72.088 phiên bản điều khoản, 39 phụ lục; truy vấn theo ngày (`text_at`, `applicable`, `guidance`, `changes`, `appendices`).
-  - **Đồ thị hợp đồng**: cây điều khoản → dữ kiện (lương, thử việc, thời hạn, phép, vùng…) → nút/cạnh dẫn chiếu, phụ lục sửa đổi (`AMENDS`).
-  - **Lớp cầu nối**: danh mục 39 khái niệm (`0.2-draft`), gán điều khoản → khái niệm → điều luật, rule engine ngưỡng, báo cáo soát có trích dẫn.
-  - **Agent hỏi đáp trên đồ thị hợp đồng** (công cụ `find_concept`, `expand`, `check_concept`, `cypher_query`, có hậu kiểm).
-  - Contract Studio: trang demo, SSE streaming, hai đồ thị song song, report canvas, Think chat.
-  - Corpus luật lao động: 69 tài liệu chốt cho profile HĐLĐ (43 có sẵn + 26 bổ sung), gói bundle có manifest.
-- **Chưa hoàn thành:**
-  - **Chưa có ablation Hybrid vs Hybrid + graph trên ≥40 câu cùng điều kiện** (yêu cầu của tuần); chưa có latency/chi phí theo loại câu hỏi.
-  - Đồ thị luật chưa có phiên bản sửa đổi cho Luật BHXH 41/2024; danh mục địa bàn vùng lương NĐ 74/2024, NĐ 293/2025 không có trong nội dung vbpl.
-  - Router và guardrail cho chat luật thường; bộ hợp đồng có nhãn 5–10 hợp đồng.
-- **Commit / snapshot / cấu hình:**
-  - Nhánh `feat/team-4.2/w03-labor-contract-kg-v2`, HEAD `2ec031a`.
-  - Legal Graph: snapshot `s20261117024643-c06f0c`, build `12622da3d53bc9ed`, Neo4j 5.26 (Docker `rag-legal-graph-dev`, `bolt://127.0.0.1:17687`). Hợp đồng demo: `data/team-4.2/contracts_demo/hdld_tvpl_2025_filled.pdf` (PII giả).
-  - Model: gán khái niệm `anthropic/claude-haiku-5.5` (`CONCEPT_TAG_MODEL`); trích dữ kiện, kiểm lại, agent `gpt-6-luna`; embedding Jina v5; rerank Jev.
+  - Đóng gói corpus pháp luật lao động có manifest/checksum và snapshot bất biến; luồng upload giữ raw file, metadata, diff và draft để review trước khi publish.
+  - Trích xuất fact, cấu trúc điều khoản, bằng chứng, tham chiếu chéo và kiểm tra hợp đồng; catalog concept và bridge kiểm tra concept tạo liên kết từ điều khoản đến căn cứ luật.
+  - Xây Legal Graph và Contract Graph có provenance, version/effectivity và Neo4j; graph truy xuất theo concept/anchor, quan hệ tham chiếu và mốc thời gian.
+  - Tạo benchmark truy xuất căn cứ hợp đồng 74 tình huống/34 family, tách dev/test, có kiểm tra ngân sách bằng chứng, version hiệu lực, câu thiếu bối cảnh và ngoài phạm vi.
+  - Chạy benchmark graph, benchmark Legal Graph, ablation chunk cố định/structural, và benchmark PII 54 nhãn. Hoàn thiện resolver PII theo trường/ngữ cảnh và giá trị lặp.
+- **Chưa hoàn thành / chưa thể kết luận:**
+  - Chưa có baseline Dense, Hybrid RRF và Hybrid + graph chạy cùng benchmark hợp đồng; vì vậy chưa thể kết luận graph thắng retrieval semantic/hybrid.
+  - Gold benchmark hợp đồng mới là `source_checked_draft`, chưa được chuyên gia độc lập duyệt; điểm graph chỉ là provisional, không phải xác nhận pháp lý hay chất lượng trên hợp đồng thật.
+  - Benchmark hợp đồng chỉ chấm truy xuất căn cứ khi concept đã được cung cấp; chưa chấm phát hiện concept, rule engine, kết luận vi phạm hoặc câu trả lời sinh.
+  - PII benchmark vẫn là dữ liệu tổng hợp đã lộ kết quả; cần holdout thực đã được phép dùng và có reviewer độc lập trước khi dùng làm bằng chứng production.
+- **Commit/snapshot/cấu hình:** chỉ tổng hợp các commit chức năng/tài liệu không phải merge. Contract-evidence benchmark pin manifest `ea8a…24621e`, Legal Graph snapshot `s20261117024643-c06f0c`, build `12622da3d53bc9ed`. PII dùng dataset v2 SHA-256 `1fe9…8314e` (978 dev, 978 test), checkpoint BigMed chạy offline CUDA FP16; ngưỡng recall-v2 được chọn trên dev trước khi chạy test.
 - **Chạy lại:**
 
-  ```bash
-  cd app/team-4.2
-  uv run python scripts/check_contract_concepts.py ../../data/team-4.2/contracts_demo/hdld_tvpl_2025_filled.pdf <out>
-  uv run python scripts/score_concept_check.py <out> tests/fixtures/bridge/demo_gold.yaml
-  uv run python scripts/ask_contract_graph.py ../../data/team-4.2/contracts_demo/hdld_tvpl_2025_filled.txt "<câu hỏi>" --trace --out <out>
-  python scripts/team-4.2/eval_legal_graph.py --publish    # cần Neo4j, xem legal_graph_labor_v1.README.md
+  ```powershell
+  python scripts/team-4.2/legal_corpus.py unpack
+  python evals/team-4.2/contract_graph_benchmark/benchmark.py prepare
+  python evals/team-4.2/contract_graph_benchmark/benchmark.py verify
+  python evals/team-4.2/contract_graph_benchmark/benchmark.py lexical --out .test-tmp/contract-lexical
+  python evals/team-4.2/contract_graph_benchmark/benchmark.py score --run .test-tmp/contract-lexical/run.json --split test --out .test-tmp/contract-lexical/test.json
+  python evals/team-4.2/runners/run_chunk_compare.py
   ```
 
-  Demo/video và slides: chưa có.
+  Hướng dẫn đầy đủ và checksum nằm trong [contract graph benchmark](../../../evals/team-4.2/contract_graph_benchmark/README.md), [Legal Graph acceptance run](../../../evals/team-4.2/results/legal-graph-labor-v1/README.md), [PII benchmark v2](../../../evals/team-4.2/results/pii-benchmark-v2/SUMMARY.md) và [PII completion v3](../../../evals/team-4.2/results/pii-completion-v3-final/SUMMARY.md). Slides: `slide.pdf`; video demo: N/A.
 
 ## Design decisions
 
-### Bảng ánh xạ loại câu hỏi → phương pháp → bằng chứng
-
-| Loại câu hỏi | Ví dụ | Phương pháp | Bằng chứng trả về |
-|---|---|---|---|
-| Trực tiếp | "Lúc thử việc tôi được trả bao nhiêu?" | `find_concept` → `expand` trên đồ thị hợp đồng | Câu trích + nút `Value` + đường đi Điều 6 → Điều 2 |
-| Metadata / thời điểm | "Điều 25 BLLĐ tại 01/03/2025 quy định gì?" | Đồ thị luật `text_at`, `applicable` (phiên bản theo ngày) | `pid` + phiên bản + ngày hiệu lực + nguồn |
-| Tính toán / ngưỡng | "Lương thử việc có đạt 85% không?" | Rule engine trên dữ kiện hợp đồng + giá trị luật tại ngày ký | Dữ kiện nguồn, ngưỡng, điều luật, kết luận |
-| Nhiều bước / quan hệ | Điều khoản dẫn chiếu, phụ lục sửa đổi lương | Duyệt cạnh `REFERS_TO`, `AMENDS`, `GUIDES` | Đường đi cạnh, `valid_from` của phụ lục |
-| Không đủ dữ liệu | Thiếu ngày ký, vùng lương | Trả `cannot_conclude` / "cần thêm dữ kiện" | Danh sách dữ kiện thiếu |
-
-### Quyết định
-
 | Bài toán | Lựa chọn | Phương án đã cân nhắc | Trade-off |
 |---|---|---|---|
-| Nối hợp đồng với luật | Hai đồ thị riêng, cạnh nối lưu bên hợp đồng, tham chiếu luật bằng `pid` | Một đồ thị chung | Không cạnh vật lý chéo DB; truy vấn hai bước nhưng luật dùng lại cho nhiều hợp đồng |
-| Gán điều khoản → khái niệm | Danh mục khái niệm có slot + LLM gán, kiểm lại khái niệm vắng mặt | Regex/từ khoá; hybrid clause → luật thuần | Tổng quát hơn từ khoá nhưng phụ thuộc LLM |
-| Mâu thuẫn | LLM chỉ đề xuất, trạng thái `candidate`, người duyệt | Tự kết luận | Chậm hơn; không có kết luận pháp lý do LLM tự tạo |
-| Model gán khái niệm | Claude Haiku 5.5 (0,10 / 0,50 USD mỗi triệu token) | gpt-6-luna, Sonnet 5.5, DeepSeek, Gemini, Qwen | Cùng giá gpt-6-luna nhưng slot 5/5; chỉ đo trên 1 hợp đồng, 1 lần |
-| Ngôn ngữ ngày | Tính theo ngày ký; mỗi `ProvisionVersion` có khoảng hiệu lực | Dùng phiên bản hiện hành | Cần ngày ký đúng; khi sai, chọn sai giá trị luật |
-| Phụ lục luật chưa duyệt | Giữ trạng thái `needs_review`, không coi retrieval pass là phê duyệt | Tự duyệt | Báo cáo kèm cảnh báo; an toàn pháp lý hơn |
+| Corpus pháp luật | Bundle có manifest, checksum, raw attachment và snapshot pin được | Đọc kho luật hiện hành trực tiếp | Có thể tái lập đúng corpus/bằng chứng; đổi lại cần unpack và quản lý snapshot. |
+| Căn cứ cho hợp đồng | Graph structural: concept/anchor → provision version → passage; đi theo replacement chain, guidance và reference một hop | Chỉ BM25/Dense trên chunk | Giữ provenance, mốc hiệu lực và quan hệ nhiều điều; phụ thuộc catalog/anchor, cần đánh giá công bằng với dense/hybrid. |
+| Bằng chứng nhiều điều | Chấm đủ mọi nhóm evidence, đúng version, không kèm văn bản hết hiệu lực, tối đa 20 passage/16.000 byte | Chỉ Recall@k cấp chunk | Phản ánh bài toán cần đủ căn cứ hơn; strict nên một thiếu sót làm cả case fail. |
+| Thiếu dữ kiện / ngoài phạm vi | Trả `insufficient_context` hoặc `out_of_scope`, không tự suy diễn ngày áp dụng | Luôn truy xuất rồi kết luận | An toàn hơn với mốc thời gian chưa biết; cần benchmark riêng decision/abstention. |
+| Chunking luật | Giữ chunk theo cấu trúc Điều làm mặc định | Fixed 300 âm tiết, overlap 50 | Citation sạch và hợp với versioning; BM25 đơn lẻ bất lợi vì fixed chunk dài hơn, phủ nhiều từ khóa hơn. |
+| PII | Resolver kết hợp detector/model, trường có schema, ngưỡng dev-calibrated và exact-value lặp | Mask chỉ theo regex hoặc chỉ model | Recall/precision tăng đáng kể; còn phụ thuộc taxonomy, policy và có giới hạn lan truyền để tránh che quá mức. |
 
 ## Evaluation
 
-**Dataset.** Mọi số dưới đây đo trên bộ nhỏ, chưa đạt yêu cầu "≥40 câu tổng" cho so sánh baseline/graph:
+### Ánh xạ loại câu hỏi → retrieval → bằng chứng
 
-- Legal Graph: `legal_graph_labor_v1.jsonl`, 28 ca soạn tay (độc lập với đầu ra hệ thống), gồm phiên bản/ranh giới ngày, dẫn chiếu, phạm vi hướng dẫn, phụ lục.
-- Concept check: 1 hợp đồng demo, 18 khái niệm có mặt, 3 khái niệm mơ hồ không tính (`demo_gold.yaml`); nhãn do người lập kế hoạch gán, chưa rà lại.
-- Agent: 4 câu × 5 lần chạy, trước/sau khi sửa đường đi.
-- Trích dữ kiện: CUAD v1, 30 hợp đồng tiếng Anh (hạt giống 20261113).
+| Loại | Cách xử lý | Bằng chứng/đầu ra cần có |
+|---|---|---|
+| Quy tắc đơn, điều kiện, ngoại lệ | Concept/anchor đến provision version; kèm guidance khi cần | Passage căn cứ đúng version tại `assessment_date` |
+| Nhiều điều / nhiều văn bản | Graph traversal theo reference và value source | Đủ tất cả evidence group bắt buộc, theo thứ tự ưu tiên |
+| Mốc thời gian | Lọc interval hiệu lực `[from,to)` và replacement chain | Không trả version hết hiệu lực; ghi source warning nếu có |
+| Thiếu ngày/bối cảnh | Abstain có cấu trúc | `insufficient_context` và đúng trường còn thiếu |
+| Ngoài quan hệ lao động | Abstain | `out_of_scope`, không kèm căn cứ lao động |
+| Văn bản luật thường | BM25/Dense/Hybrid + rerank, ablation chunk | Top-k passage cùng snapshot; citation theo Điều |
 
-| Cấu hình | Nhóm / số câu | Recall@5 | MRR@5 | Độ đúng/citation | Latency | Chi phí |
-|---|---|---|---|---|---|---|
-| BM25 / Dense / Hybrid RRF (baseline) | HĐLĐ | N/A | N/A | N/A | N/A | N/A |
-| Hybrid + graph | HĐLĐ | N/A | N/A | N/A | N/A | N/A |
-| Legal Graph API (Neo4j thật) | Cấu trúc + thời gian / 28 | N/A (không chấm chunk) | N/A | 28/28 ca đạt | p50 ≈ 16,6 ms, p95 ≈ 199,2 ms | 0 (không LLM) |
-| Gán khái niệm (Haiku 5.5) | Hợp đồng demo / 18 khái niệm | N/A | N/A | P 1,0 / R 1,0; slot 5/5 | 37 s cả lần soát | ≈ giá gpt-6-luna |
-| Gán khái niệm (gpt-6-luna, lần đầu) | Hợp đồng demo / 18 | N/A | N/A | P 0,944 / R 0,944 (17/18); slot 4/5; 0 báo nhầm "không nhắc tới" | 55,6 s; 11 lời gọi LLM | N/A |
-| Agent, before | Hợp đồng demo / 4 câu × 5 | N/A | N/A | đúng 18/20; `answer` 10/20 | bước TB 1,4–3,4 | N/A |
-| Agent, after | Hợp đồng demo / 4 câu × 5 | N/A | N/A | đúng 17/20; `answer` 18/20 | bước TB 1,0–2,4 | N/A |
-| Trích các bên (gpt-6-luna) | CUAD / 30 hợp đồng | N/A | N/A | P 0,953 / R 0,783 / F1 0,860 | 834 s cộng dồn (4 luồng) | 137 lời gọi LLM |
+### Contract-evidence benchmark
 
-Nguồn: [`legal-graph-labor-v1`](../../../evals/team-4.2/results/legal-graph-labor-v1/README.md), [`tag-model-compare`](../../../app/team-4.2/docs/superpowers/notes/2026-11-14-tag-model-compare.md), [`concept-check-first-run`](../../../app/team-4.2/docs/superpowers/notes/2026-11-14-concept-check-first-run.md), [`contract-agent-bench-2026-11-16`](../../../app/team-4.2/docs/superpowers/notes/contract-agent-bench-2026-11-16/summary.md), [`cuad-facts-benchmark`](../../../app/team-4.2/docs/superpowers/notes/2026-11-13-cuad-facts-benchmark.md).
+Dataset có 74 tình huống tổng hợp thuộc 34 family (22 dev, 52 test), trên 6 văn bản lao động và 1.115 passage cố định. Test có các nhóm single-rule, condition, exception, cross-article, cross-document, multiple-evidence, temporal-boundary và out-of-scope. Một case `ready` chỉ pass khi tìm đủ evidence group, đúng version hiệu lực, không vượt 20 passage/16.000 byte và khai báo đúng warning; do đó metric chính là **complete-evidence pass rate**, không ép về Recall@5/MRR@5.
 
-**Đồ thị luật, kiểm tra snapshot trước đó** (`s20261112174549-ca73d5`, 92 văn bản): 9.784 dẫn chiếu được phân tích, **92,3% đích giải được** (14.187 / 15.375), 814 `provision_not_found`, 374 `doc_not_in_store`.
+| Cấu hình | Nhóm / số câu test | Complete-evidence pass | Evidence-group recall | Temporal error | Latency p50 / p95 | Ghi chú |
+|---|---:|---:|---:|---:|---:|---|
+| TF-IDF lexical | 52 / 23 family | 43/52 (82,69%) | 93,67% | 0 | 5,62 / 7,55 ms | Baseline tạm thời |
+| Structural anchors v1 | 52 / 23 family | 38/52 (73,08%) | 82,67% | 0 | 1,70 / 125,14 ms | Thiếu anchor cho một số căn cứ nhiều bước |
+| Structural anchors v2 | 52 / 23 family | 52/52 (100%)* | 100% | 0 | 9,90 / 186,30 ms | Catalog/anchor v2, cache chia sẻ tuần tự |
 
-Điều kiện: một hợp đồng demo, Neo4j local, một lần chạy; latency là đo local một luồng, không phải tải đồng thời.
+Nguồn: [lexical](../../../evals/team-4.2/contract_graph_benchmark/validation/lexical-test.json), [structural v1](../../../evals/team-4.2/contract_graph_benchmark/validation/structural-test.json), [structural v2](../../../evals/team-4.2/contract_graph_benchmark/validation/structural-v2-test.json). *Mọi gold hiện chưa được reviewer pháp lý độc lập duyệt và structural v2 dùng catalog anchor đã đóng băng, nên đây là điểm provisional; không diễn giải là 100% chất lượng thực tế hay ưu thế so với hybrid/dense chưa chạy.
+
+### Legal Graph acceptance run
+
+Legal Graph phát hành 114 văn bản, 56.792 provision, 72.088 provision version và 39 appendix. Chạy API Neo4j thực trên 28 tình huống curated đạt 28/28, p50 16,59 ms và p95 199,22 ms; đây là đo tuần tự tại máy local, không phải tải đồng thời. Có 12 nguồn `verified`, 6 kết quả `needs_review`; pass truy xuất không đồng nghĩa phê duyệt văn bản pháp luật. Nguồn: [evaluation](../../../evals/team-4.2/results/legal-graph-labor-v1/evaluation.json).
+
+### Chunking ablation
+
+Trên 64 câu đời thường (test 36), cùng corpus, Jina v5, HyDE, Jev và `MAX_SYLLABLES=300`: structural có 3.422 chunk (163 âm tiết TB), fixed có 2.125 chunk (300 âm tiết TB). Kết quả test:
+
+| Cấu hình | Fixed R@5 / MRR@5 | Structural R@5 / MRR@5 | Kết luận |
+|---|---:|---:|---|
+| BM25 | 0,250 / 0,199 | 0,125 / 0,089 | Fixed tốt hơn, chủ yếu do passage dài và phủ nhiều Điều. |
+| Dense | 0,718 / 0,668 | 0,708 / 0,665 | Gần hòa. |
+| Hybrid RRF | 0,519 / 0,537 | 0,565 / 0,472 | Structural tăng R@5, fixed nhỉnh MRR. |
+| Hybrid + rerank | 0,745 / 0,773 | **0,806 / 0,817** | Giữ structural làm mặc định. |
+
+Nguồn: [W02 chunk compare](../../../evals/team-4.2/results/w02-chunk-compare/summary.md). So sánh không cân bằng ngân sách văn bản; chỉ 36 test nên chưa có kết luận ý nghĩa thống kê.
+
+### PII benchmark
+
+Benchmark PII v2 có 1.956 câu tổng hợp (978 dev/978 test), 54 nhãn gốc và 19 nhóm tình huống. Completion v3 giữ nguyên weights, gold, policy và ngưỡng recall-v2; chỉ cải thiện resolver vùng che/kind theo schema và giá trị lặp. Kết quả strict trên test:
+
+| Policy | Phiên bản | Precision | Recall | F1 | TP / FP / FN | Phủ kín gold |
+|---|---|---:|---:|---:|---:|---:|
+| all | Recall v2 | 91,97% | 65,76% | 76,69% | 722 / 63 / 376 | 70,22% |
+| all | Completion v3 | **93,60%** | **66,58%** | **77,81%** | 731 / 50 / 367 | 69,76% |
+| legal | Recall v2 | 96,45% | 84,92% | 90,32% | 597 / 22 / 106 | 87,77% |
+| legal | Completion v3 | **98,38%** | **86,49%** | **92,05%** | 608 / 10 / 95 | 87,48% |
+
+Legal Completion v3 có 1 câu bị chặn và che nhầm 0/395 span policy yêu cầu giữ lại; vẫn có 10 gold từng đúng nay không khớp và 21 gold mới khớp, nên không chỉ dựa vào F1. 505 regression tests đã qua. Nguồn: [summary](../../../evals/team-4.2/results/pii-completion-v3-final/SUMMARY.md).
 
 ## Failure analysis
 
 | Case | Kỳ vọng / thực tế | Bằng chứng | Bước gây lỗi | Cách sửa / kết quả chạy lại |
 |---|---|---|---|---|
-| Ngày ký trống trên hợp đồng demo | Ngày ký 02/01/2025; thực tế `sign_date` trống, báo cáo dùng 01/01/2021 | `contract-graph-agent-first-run`, phát hiện 1 | Trích dữ kiện: chỉ đặt `sign_date` khi có đúng 1 ứng viên, demo có 2 (hợp đồng + phụ lục) | Chưa sửa; đề xuất ưu tiên ứng viên ở hợp đồng chính. Kết luận ngưỡng 85% vẫn đúng nhưng ngày soát sai |
-| Thử việc bị loại do slot bịa | Giữ khái niệm thử việc; LLM trả `probation.duration` cho khái niệm không có slot, item bị loại `unknown_slot` | `concept-check-first-run`, lỗi 1 | Gán khái niệm (prompt) | Bỏ slot lạ, giữ khái niệm, ghi `tag_rejected` (prompt `concept-tag-2`); sau sửa mọi model gán 18/18 |
-| Gán nhầm chấm dứt thay vì đào tạo | Câu "hoàn trả 100% phí đào tạo" chỉ thuộc `training.cost_repayment`; bị gán thêm `termination.employee_unilateral` | `concept-check-first-run`, lỗi 2 | Gán khái niệm | Thêm `not_about`/ví dụ âm cho khái niệm chấm dứt; sau sửa 18/18 ở cả 7 model |
-| Agent Q3 kết luận thiếu | Phải đọc đủ phụ lục; Q3 #0 chỉ `expand` Phụ lục 1, kết luận "chưa đủ dữ liệu" | `contract-agent-bench`, "After Q3 #0 sai thật" | Agent: không gọi `find_units`/`cypher_query` | Chưa sửa; kết quả vẫn trung thực (`partial`). Q3: 5/5 → 4/5 |
-| Q4 mơ hồ về thời điểm | "Lương căn bản của tôi?" trả 17 triệu từ 01/07/2025, thiếu mức 15 triệu ban đầu | `contract-agent-bench` | Đánh giá: tiêu chí chấm quá chặt | Chấm lại "có 17 triệu kèm ngày 01/07/2025" → 5/5 ở cả hai cấu hình |
-| Danh sách các bên lặp | Mỗi bên một mục; thực tế 88/166 mục (53%) trùng tên ở hợp đồng nhiều lô | `cuad-facts-benchmark`, phát hiện 1 | Trích dữ kiện: gộp chỉ loại trùng theo chuỗi vai trò | Đã ghi nhận; F1 không bắt được lỗi này vì mục lặp vẫn khớp đáp án |
-| Danh mục địa bàn vùng lương | Dùng được để biết vùng của hợp đồng; NĐ 74/2024, NĐ 293/2025 không có danh mục trong nội dung vbpl | `legal-corpus-graph-check`, mục "Không đạt" | Ingest nguồn: raw text vbpl thiếu | Chưa sửa; cần nguồn khác hoặc nhập tay có nhãn nguồn |
-| Số hiệu trong Điều 29 Luật Dân số 113/2025/QH15 | Số hiệu luật nhất quán trong một điều; thực tế không nhất quán cả ở HTML công khai và PDF Công báo | `legal-graph-labor-v1/README.md` | Nguồn gốc | Giữ nguyên, gắn cờ khi hợp nhất; cần người có chuyên môn pháp lý quyết định |
+| `ce1-012-01/02` | Quy tắc đơn cần căn cứ đầy đủ; structural v1 coverage 0,00 | `structural-test.json` | Thiếu anchor/căn cứ trong structural v1 | Bổ sung catalog/anchor v2; v2 đạt coverage 1,00. |
+| `ce1-014-01/02` | Case nhiều căn cứ; lexical và structural v1 chỉ coverage 0,67 | Báo cáo lexical/structural v1 | Thiếu một evidence group bắt buộc | Structural v2 đạt pass; vẫn cần review độc lập để tránh anchor phù hợp quá sát draft gold. |
+| `ce1-019-01/02` | Case nhiều căn cứ; structural v1 coverage 0,00 | `structural-test.json` | Traversal/anchor chưa đi tới đủ provision liên quan | v2 đạt pass; cần ablation graph traversal trước khi khẳng định nguyên nhân. |
+| `ce1-021/022/028` | Quan hệ xuyên văn bản phải đủ căn cứ; structural v1 coverage 0,50 | `structural-test.json` | Thiếu liên kết/reference cần thiết | Mở rộng reference/guidance trong v2; cần kiểm tra trên corpus và hợp đồng chưa thấy. |
+| `ce1-024/025` | Exception/cross-article cần toàn bộ nhóm; lexical chỉ 0,33–0,67 | `lexical-test.json` | Top lexical không bao phủ hết các Điều | Dùng graph structural cho loại quan hệ; chưa có Hybrid + graph đối chứng. |
+| `ce1-034-01/02` | Out-of-scope phải abstain, không trả căn cứ lao động | `lexical-test.json` | Baseline lexical không có decision gate | Structural v2 pass nhóm out-of-scope; cần đánh giá thêm với câu thật. |
+| PII completion v3 | F1 tăng nhưng 10 gold từng đúng thành không khớp | `comparison.json` trong completion v3 | Hoàn thiện vùng/value lặp làm thay đổi match của một số gold | Giữ regression từng gold và không thay threshold; cần phân tích dev trước thay đổi tiếp theo. |
 
 ## Findings and limitations
 
-**Được dữ liệu hỗ trợ**
+**Kết quả được dữ liệu hỗ trợ:** graph structural v2 đáp ứng toàn bộ 52 case test của benchmark draft, bao gồm temporal và abstention, dưới ngân sách evidence đã định; Legal Graph có provenance/version và acceptance run 28/28. Với retrieval chunk, structural chỉ thắng rõ ở cấu hình chạy thật Hybrid + rerank (R@5 0,806 so với 0,745). Với PII, Completion v3 cải thiện F1 strict legal từ 90,32% lên 92,05% mà không đổi ngưỡng/model và không che nhầm span policy giữ lại trên test này.
 
-- Đồ thị luật trả đúng phiên bản theo ngày và quan hệ hướng dẫn: 28/28 ca soạn tay đạt, p95 ≈ 199 ms trên Neo4j local.
-- Gán khái niệm đúng 18/18 ở 7 model sau khi sửa slot lạ và `not_about`; model rẻ nhất vẫn đạt, nên chọn theo slot đúng và giá, không theo độ lớn.
-- Sửa đường đi của agent không đổi độ đúng đáng kể (18/20 → 17/20, mẫu quá nhỏ) nhưng tăng câu qua hậu kiểm `answer` 10/20 → 18/20 và giảm số bước (Q1 3,2 → 1,8).
-
-**Không được hỗ trợ / chưa kiểm chứng**
-
-- **Giả thuyết "graph tốt hơn hybrid chunk" chưa được kiểm**: chưa có ablation BM25 / Dense / Hybrid / Hybrid + graph trên cùng bộ câu và cùng generation. Không nên coi 28/28 hay P/R 1,0 là bằng chứng graph vượt baseline.
-- Tuần 2 đã khuyến nghị đo độ đúng/citation, latency, chi phí; các cột này vẫn N/A cho so sánh baseline.
-- Chưa đo việc router/guardrail.
-
-**Giới hạn**
-
-- **Một hợp đồng demo, một lần chạy**; nhãn do người lập kế hoạch gán, chưa rà lại; PII giả. Model không nhận temperature nên mỗi lần chạy có thể khác.
-- 28 ca Legal Graph không đo độ phủ pháp lý đầy đủ và không đo precision/recall dẫn chiếu; báo cáo còn dẫn chiếu chưa giải được; 6 kết quả `needs_review`.
-- Phụ lục đã trích vẫn `needs_review`; chưa có chuyên gia pháp lý duyệt.
-- Trích dữ kiện đo trên hợp đồng tiếng Anh (CUAD), không phải HĐLĐ tiếng Việt; recall các bên bị đánh giá thấp do nhiễu đáp án.
-- Hợp đồng demo gửi qua OpenRouter tới nhiều nhà cung cấp; hợp đồng thật cần che tên người trước.
-- Chưa chạy toàn bộ legal test suite (một lần chạy rộng bị treo và dừng); chỉ 125 test nhắm mục tiêu và 8 test tích hợp Neo4j đạt.
+**Giới hạn và rủi ro:** benchmark contract dùng tình huống tổng hợp, test đã nằm trong repo và nhãn chưa duyệt độc lập; structural v2 là hệ thống anchor có catalog dự án, chưa có dense/hybrid/graph ablation ngang hàng; cache được chia sẻ khi đo nên p50/p95 không phải latency người dùng thực. Legal Graph vẫn có nguồn `needs_review` và tham chiếu chưa giải quyết. PII data là synthetic đã được xem kết quả; F1 cao không đủ chứng minh an toàn trên tài liệu thật, và chỉ số phủ kín legal giảm nhẹ 87,77% xuống 87,48%.
 
 **Hành động tiếp theo**
 
 | Việc | Owner |
 |---|---|
-| Dựng bộ ≥40 câu HĐLĐ có gold, đủ 5 loại câu; chạy BM25 / Dense / Hybrid / Hybrid + graph cùng snapshot, đo latency và chi phí theo loại | A — Mai Phan Anh Tùng |
-| Sửa lỗi ngày ký (ưu tiên ứng viên ở hợp đồng chính) | A — Mai Phan Anh Tùng |
-| Bộ 5–10 hợp đồng có nhãn, chạy lặp, rà lại nhãn bằng người thứ hai | E — Nguyễn Anh Tú |
-| Bổ sung phiên bản sửa đổi Luật BHXH 41/2024; nguồn danh mục vùng lương | C — Lương Quang Huy |
-| Router và guardrail cho chat luật thường | B — Nguyễn Gia Khánh |
-| Quay demo, làm slides, cập nhật tracker | D — Nguyễn Quốc Tuấn |
+| Bổ sung baseline Dense, Hybrid RRF và Hybrid + graph trên cùng manifest; tune dev, đóng băng config rồi mới chạy test | Lương Quang Huy + Mai Phan Anh Tùng |
+| Độc lập duyệt gold/evidence benchmark, bổ sung hợp đồng đã ẩn danh và holdout mới | Nguyễn Anh Tú + Nguyễn Quốc Tuấn |
+| Rà soát các anchor/reference v2 bằng ablation và kiểm tra không neo theo test | Nguyễn Quốc Tuấn + Nguyễn Anh Tú |
+| Xử lý nguồn Legal Graph `needs_review`, tham chiếu chưa giải quyết và kiểm tra lại corpus/version | Lương Quang Huy |
+| Phân tích 10 regression PII, bổ sung holdout thật có reviewer và chỉ quyết định production sau đánh giá mới | Nguyễn Gia Khánh |

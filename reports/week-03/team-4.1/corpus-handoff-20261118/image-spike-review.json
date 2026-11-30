@@ -1,0 +1,72 @@
+{
+  "method": "Purposive six-case source inspection; not a quality evaluation or accuracy estimate",
+  "not_merged_into_retrieval_snapshot": true,
+  "samples": [
+    {
+      "pdf_page": 16,
+      "figure_id": "vinfast-president-2020-manual-vi#fig-016-01",
+      "status": "partial_legend_and_wrong_context",
+      "note": "Hình có nhãn1–11, candidate chỉ có1–10; nguồn PDF17 có11 Còi. Header bị lấy nhầm đoạn mô tả cần gạt.",
+      "candidate_text": "Cần gạt bên trái Đèn báo rẽ và đèn báo chuyển làn -> T. 63 Đèn pha, nháy đèn pha -> T. 63 Hiển thị trong màn hình thông tin -> T. <OV> Đèn báo đỗ bên đường -> T. 80\nChú giải hình:\n1. Công tắc an toàn cửa kính sau -> T. 56\n2. Công tắc cửa sổ điện -> T. 31\n3. Vận hành gương chiếu hậu bên ngoài -> T. 43\n4. Điều khiển chiếu sáng -> T. 79\n5. Mở nắp ca pô\n6. Cần gạt bên trái\n7. Cụm nút bấm trên vô lăng, bên trái\n8. Cụm đồng hồ -> T.72\n9. Cụm nút bấm trên vô lăng, bên phải\n10. Cần gạt, bên phải -> T. 64",
+      "callout_issues": [
+        "callouts_from_page_legend"
+      ],
+      "facts_eligible": false
+    },
+    {
+      "pdf_page": 35,
+      "figure_id": "vinfast-president-2020-manual-vi#fig-035-01",
+      "status": "local_step_match_partial_text",
+      "note": "Hình chỉnh đệm lưng khớp bước5; mô tả chỉ lấy một dòng và mất đoạn tiếp. Không coi là hướng dẫn đầy đủ.",
+      "candidate_text": "ĐIỀU CHỈNH\nHình minh họa bước 5: Đệm đỡ lưng\nCó thể điều chỉnh độ cong tựa lưng ghế sao cho phù hợp với",
+      "callout_issues": [
+        "step_caption"
+      ],
+      "facts_eligible": false
+    },
+    {
+      "pdf_page": 56,
+      "figure_id": "vinfast-president-2020-manual-vi#fig-056-01",
+      "status": "labels_match_but_wrong_title",
+      "note": "Hình có1–6, nhãn khớp; title bị ghép thành xảy ra. từ cảnh báo bên cạnh. Loại title trước khi đưa ra sản phẩm.",
+      "candidate_text": "Dây giữ\nHình: xảy ra.\nChú giải hình:\n1. Hướng di chuyển\n2. Tựa đầu\n3. Móc cài dây giữ phía trên\n4. Điểm/mắt cài\n5. Tựa lưng ghế\n6. Dây giữ phía trên",
+      "callout_issues": [
+        "callouts_from_page_legend"
+      ],
+      "facts_eligible": false
+    },
+    {
+      "pdf_page": 109,
+      "figure_id": "vinfast-president-2020-manual-vi#fig-109-01",
+      "status": "procedure_not_numbered_image_legend",
+      "note": "Hình hộp găng tay không có nhãn1–3; candidate dùng ba bước mở hộp làm chú giải số. Chỉ có thể dùng dưới loại hướng dẫn bước, không ánh xạ số trong hình.",
+      "candidate_text": "Không để đồ vật lỏng lẻo trong khoang chứa đồ\nHình: Khoang chứa đồ 109\nChú giải hình:\n1. Kéo tay nắm để nhả ra\n2. Kéo mở nắp\n3. Đèn sáng lên",
+      "callout_issues": [
+        "callouts_from_page_legend"
+      ],
+      "facts_eligible": false
+    },
+    {
+      "pdf_page": 147,
+      "figure_id": "vinfast-president-2020-manual-vi#fig-147-02",
+      "status": "step_matches_region",
+      "note": "Hình cần gạt khớp bước2 Nhấc cần gạt ra khỏi kính chắn gió; không chứng nhận toàn bộ thao tác.",
+      "candidate_text": "Để bật chế độ thay lưỡi gạt, tắt khóa khởi động và kéo cần gạt xuống một lần.\nHình minh họa bước 2: Nhấc cần gạt ra khỏi kính chắn gió.",
+      "callout_issues": [
+        "step_caption"
+      ],
+      "facts_eligible": false
+    },
+    {
+      "pdf_page": 159,
+      "figure_id": "vinfast-president-2020-manual-vi#fig-159-01",
+      "status": "reject_false_legend",
+      "note": "Ảnh chỉ có mũi tên +/−, candidate ghép nhầm các bước khởi động1–5 thành nhãn hình và bị cắt câu. Không được dùng làm lời hướng dẫn.",
+      "candidate_text": "Hỗ trợ trong trường hợp gặp sự cố\nChú giải hình:\n1. Khởi động động cơ xe hỗ trợ và để chạy trong vài phút\n2. Khởi động động cơ của xe nhận hỗ trợ theo cách thông\n3. Gắn kẹp đầu nối còn lại của dây sạc vào cực dương ắc\n4. Gắn một kẹp đầu nối dây mồi âm vào cực âm ắc quy,\n5. Gắn kẹp đầu nối thứ hai vào cực âm ắc quy, hoặc điểm",
+      "callout_issues": [
+        "callouts_from_page_legend"
+      ],
+      "facts_eligible": false
+    }
+  ]
+}

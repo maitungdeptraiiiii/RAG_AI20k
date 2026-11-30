@@ -1,0 +1,90 @@
+{
+  "date": "2026-11-18",
+  "manual_pages_transcripts_and_pins_verified": 540,
+  "manual_review_log_records_verified": 540,
+  "native_source_checksums_verified": 36,
+  "ocr_rebuild_byte_identical": true,
+  "zip_crc_and_sha256_verified": true,
+  "clean_zip_restore_chunk_equality": true,
+  "documents": 39,
+  "chunks": 16128,
+  "unverified_diagrams_excluded": true,
+  "all_provenance_pending_and_not_facts": true,
+  "candidate_image_chunks_not_in_chat_trial": true,
+  "selected_visual_checks": [
+    {
+      "doc_id": "fadil-2019-caec6dfd",
+      "pdf_page": 196,
+      "source_sha256": "e7ac8170742df7a1ec48d9d1c8721d0ec631da25502d747f46b64ae52d569b94",
+      "render_scale": 2.1,
+      "render_sha256": "7f9d0f48581bc3e49346e57fe48415b6975e89f3861dc625f2e4f474772e1569",
+      "result": "assistant_direct_source_spotcheck_passed_pending_human_review",
+      "note": "Maintenance markers match; contradictory month/year source headers preserved and flagged."
+    },
+    {
+      "doc_id": "fadil-2019-caec6dfd",
+      "pdf_page": 204,
+      "source_sha256": "e7ac8170742df7a1ec48d9d1c8721d0ec631da25502d747f46b64ae52d569b94",
+      "render_scale": 2.1,
+      "render_sha256": "2528544744c2c47ec97ada4cdb0899de8c4c97f44cb8362c11533ba496ea194b",
+      "result": "assistant_direct_source_spotcheck_passed_pending_human_review",
+      "note": "Engine displacement, power and MT/CVT torque values and units match."
+    },
+    {
+      "doc_id": "lux-sa2-0-2019-459e41a8",
+      "pdf_page": 149,
+      "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+      "render_scale": 2.1,
+      "render_sha256": "041db999ec46e242268e800323eaccb5278507bd191a79270122b276c3203451",
+      "result": "assistant_direct_source_spotcheck_passed_pending_human_review",
+      "note": "Separate AWD/RWD tables and 2.4/240 versus 2.5/250 cells match; blank cells preserved."
+    },
+    {
+      "doc_id": "lux-sa2-0-2019-459e41a8",
+      "pdf_page": 163,
+      "source_sha256": "87e06729b75fa3db3c464e6ea203d61eefd81d2ce190facc6003595b5c4b643c",
+      "render_scale": 2.1,
+      "render_sha256": "c972c885f5ff9ffae265b82db78c037c7e8723349983ccf266bc0ef7f10e2a37",
+      "result": "assistant_direct_source_spotcheck_passed_pending_human_review",
+      "note": "Maintenance markers, merged cells and 36-month interval match."
+    },
+    {
+      "doc_id": "lux-a2-0-2019-f7c8429f",
+      "pdf_page": 25,
+      "source_sha256": "efa0d5f4629810fc376571c66e45ae6357e0f8ab4f58997344cae2182439487d",
+      "render_scale": 2.1,
+      "render_sha256": "529bdca91eadbe6cccd57e3aff9389c4957c653cbdeb0c2e80f364652301a314",
+      "result": "assistant_direct_source_spotcheck_passed_pending_human_review",
+      "note": "Source seat ranges and approval codes match; Bitrax/Britax source spellings preserved."
+    },
+    {
+      "doc_id": "lux-a2-0-2019-f7c8429f",
+      "pdf_page": 94,
+      "source_sha256": "efa0d5f4629810fc376571c66e45ae6357e0f8ab4f58997344cae2182439487d",
+      "render_scale": 2.1,
+      "render_sha256": "d6e2a6abe3254585076a600586e04970d663fa19a058693aec923d9527327202",
+      "result": "assistant_direct_source_spotcheck_passed_pending_human_review",
+      "note": "Engine values, units and wheel offset columns match; ambiguous source headers remain unchanged."
+    }
+  ],
+  "independent_human_approval": "pending",
+  "not_full_character_accuracy_measurement": true,
+  "postgresql_integration": {
+    "passed": 4,
+    "bundle": "data/team-4.1/processed/corpus-trial/v3",
+    "documents": 39,
+    "chunks": 16128,
+    "search_cases": 18,
+    "provenance_exact_match": true,
+    "test_code_sha256": "5125df859d8a321a6d3ade7a9358c2813d7856d0222dd59dc3cb94406faff9f0",
+    "pytest_summary": "4 passed, 1 existing Starlette/AnyIO deprecation warning in 79.75s"
+  },
+  "http_smoke": {
+    "passed": 18,
+    "total": 18,
+    "explicit_document_filter": true
+  },
+  "unit_tests_after_cleanup": 160,
+  "runtime_code_changed_in_final_review": false,
+  "local_markdown_links_verified": 42
+}

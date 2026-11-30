@@ -1,0 +1,55 @@
+﻿label,meaning,application_kind,total_gold,explicit,narrative,english,no_accents,json,table,multiline,punctuation,repeated,spaced_ocr,unicode_nfd,long_tail,near_window_boundary,no_field_hint,mixed_entities,full_name_address,public_legal_facts
+ACCOUNTNAME,tên tài khoản,account_name,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+AGE,tuổi,age,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+AMOUNT,số tiền,amount,41,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,24
+BANKACCOUNT,số tài khoản ngân hàng,bank,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+BIC,mã BIC,bic,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+BITCOINADDRESS,ví Bitcoin,bitcoin_address,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+BUILDINGNUMBER,số nhà,address,41,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,24,0
+CITY,thành phố cư trú,address,41,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,24,0
+COUNTY,quận cư trú,address,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+CREDITCARD,số thẻ tín dụng,credit_card,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+CREDITCARDISSUER,đơn vị phát hành thẻ,credit_card_issuer,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+CURRENCY,đơn vị tiền,currency,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+CURRENCYCODE,mã tiền tệ,currency_code,41,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,24
+CURRENCYNAME,tên tiền tệ,currency_name,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+CURRENCYSYMBOL,ký hiệu tiền tệ,currency_symbol,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+CVV,mã CVV,cvv,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+DATE,ngày hẹn,date,41,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,24
+DATEOFBIRTH,ngày sinh,dob,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+EMAIL,email,email,53,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,24,12
+ETHEREUMADDRESS,ví Ethereum,ethereum_address,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+EYECOLOR,màu mắt,eye_color,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+FIRSTNAME,tên gọi,name,41,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,24,0
+GENDER,giới tính khai báo,gender,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+GPSCOORDINATES,tọa độ nhà,gps_coordinates,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+HEIGHT,chiều cao,height,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+IBAN,IBAN,bank,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+IMEI,IMEI,imei,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+IPADDRESS,IP,ip_address,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+JOBDEPARTMENT,phòng ban,job_department,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+JOBTITLE,chức danh,job_title,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+LASTNAME,họ,name,41,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,24,0
+LITECOINADDRESS,ví Litecoin,litecoin_address,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+MACADDRESS,MAC,mac_address,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+MASKEDNUMBER,số đã che một phần,masked_number,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+MIDDLENAME,tên đệm,name,41,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,24,0
+OCCUPATION,nghề nghiệp,occupation,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+ORDINALDIRECTION,hướng nhà,ordinal_direction,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+ORGANIZATION,đơn vị làm việc,organization,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+PASSWORD,mật khẩu,password,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+PHONE,điện thoại,phone,41,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,24,0
+PIN,PIN,pin,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+PREFIX,danh xưng,prefix,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+SECONDARYADDRESS,căn hộ,address,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+SEX,giới tính sinh học,sex,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+SSN,SSN,national_id,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+STATE,tỉnh cư trú,address,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+STREET,đường cư trú,address,41,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,24,0
+TIME,giờ hẹn,time,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+URL,URL hồ sơ,url,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+USERAGENT,User-Agent,user_agent,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+USERNAME,tên đăng nhập,username,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+VIN,VIN,vin,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+VRM,biển số xe,vrm,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0
+ZIPCODE,mã bưu chính,address,17,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,0,0

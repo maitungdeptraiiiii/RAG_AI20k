@@ -1,0 +1,502 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>RAG Baseline Tuần 1 — Team 4.1</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;display=swap"><style>
+*{box-sizing:border-box;margin:0}
+html,body{padding:0;background:#222}
+section{position:relative;width:1920px;height:1080px;overflow:hidden;display:flex;flex-direction:column;break-after:page;font-family:'Be Vietnam Pro',Arial,sans-serif}
+section:last-of-type{break-after:auto}
+h1{font-size:96px;font-weight:600;line-height:1.1}h2{font-size:64px;font-weight:600;line-height:1.15}
+h3{font-size:44px;font-weight:600;line-height:1.2}p{font-size:32px;line-height:1.4}
+ul,ol{padding-left:1.3em}aside{display:none}
+div{display:flex;flex-direction:column}
+div[style*="display:flex"],div[style*="display: flex"]{flex-direction:row}
+div[style*="flex-direction:column"],div[style*="flex-direction: column"]{flex-direction:column}
+div[style*="display:grid"],div[style*="display: grid"]{display:grid}
+table{border-collapse:collapse;width:100%}th,td{padding:.35em .6em;border-bottom:1px solid #ddd8cc;text-align:left}
+x-connector{display:block;flex:none;height:14px;position:relative}
+x-connector::before{content:"";position:absolute;left:0;right:8px;top:6px;border-top:2px solid currentColor}
+x-connector::after{content:"";position:absolute;right:0;top:1px;border-left:12px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+@page{size:1920px 1080px;margin:0}
+@media screen{section{margin:0 auto 24px}}
+</style></head><body><section id="cover" data-transition="fade" style="background:#14213D;color:#F6F4EE;font-family:'Be Vietnam Pro', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;justify-content:space-between;gap:48px">
+<div style="display:flex;flex-direction:column;gap:32px">
+<p style="font-size:32px;font-weight:600;color:#F2A65A">Team 4.1 · Tuần 1</p>
+<h1 style="font-size:96px;font-weight:700;line-height:1.1">Pipeline RAG: mỗi thành viên tạo ra gì và fail ở đâu</h1>
+<p style="font-size:36px;line-height:1.4;color:#C9D3E3">Từ file tài liệu đến câu trả lời có nguồn</p>
+</div>
+<p style="font-size:32px;font-weight:500">Cuong · Dung · Duong · Huy · Minh</p>
+<aside>Mở đầu cả nhóm, 1 phút. Bài này không đọc lại số liệu mà đi theo đường đi của dữ liệu: mỗi người nhận gì, tạo ra gì, phần đó ảnh hưởng thế nào đến câu trả lời cuối và có thể fail ra sao.</aside>
+</section>
+
+<section id="scope" data-transition="fade" style="background:#F6F4EE;color:#1B2433;font-family:'Be Vietnam Pro', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:44px">
+<h2 style="font-size:56px;font-weight:700;line-height:1.15;color:#14213D">Scope tuần 1: một RAG baseline chạy từ đầu đến cuối</h2>
+<div style="display:flex;align-items:center;gap:16px;background:#14213D;color:#F6F4EE;padding:28px 36px;border-radius:12px">
+<p style="font-size:32px;font-weight:600;line-height:1.3">Upload → Ingest → Tìm kiếm → Trả lời có citation</p>
+</div>
+<div style="display:flex;gap:56px">
+<div style="flex:3;display:flex;flex-direction:column;gap:12px">
+<h3 style="font-size:28px;font-weight:600;color:#B4481A">Trong scope</h3>
+<ul style="font-size:26px;line-height:1.45">
+<li>Ingest PDF có text và Markdown</li>
+<li>BM25, Dense, RRF chạy độc lập</li>
+<li>Câu trả lời có citation, biết báo thiếu bằng chứng</li>
+<li>Bộ câu hỏi có nhãn, Recall@5, MRR@5, phân tích lỗi</li>
+</ul>
+</div>
+<div style="flex:2;display:flex;flex-direction:column;gap:12px">
+<h3 style="font-size:28px;font-weight:600;color:#B4481A">Chưa làm</h3>
+<ul style="font-size:26px;line-height:1.45">
+<li>Agent tự quyết định vòng lặp</li>
+<li>PDF scan, OCR</li>
+<li>Bảng, hình, nhiều nguồn dữ liệu</li>
+</ul>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#4E5A6B">2 · Dữ liệu tuần 1: sách hướng dẫn xe máy điện VinFast Theon, 78 trang</p>
+<aside>Người trình bày: Dung. Tuần 1 trả lời một câu hỏi: hệ thống có trả lời từ tài liệu và chỉ ra bằng chứng được không. Chat có retrieval chưa phải Agent. Dữ liệu chỉ dùng một tài liệu để tập trung dựng pipeline trước; dữ liệu phức tạp hơn thuộc tuần 2.</aside>
+</section>
+
+<section id="architecture" data-transition="fade" style="display:flex; flex-direction:column; gap:40px; padding:128px 128px 160px; background:#f6f4ee">
+  <h2 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:56px; font-weight:700; line-height:1.15; color:#14213d">Mỗi thành viên sở hữu một mắt xích của pipeline</h2>
+  <div style="display:flex; flex-direction:row; gap:10px">
+    <div style="display:flex; flex-direction:column; gap:10px; flex:1; padding:26px; background:#fffdf8; border:1px solid #ddd8cc; border-radius:12px">
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-weight:600; color:#b4481a">Ingestion</p>
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:36px; font-weight:700; color:#1b2433">Cuong</h3>
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.35; color:#1b2433">Biến file thành chunk có nguồn</p>
+    </div>
+    <x-connector style="width:36px; align-self:center; color:#b4481a"></x-connector>
+    <div style="display:flex; flex-direction:column; gap:10px; flex:1; padding:26px; background:#fffdf8; border:1px solid #ddd8cc; border-radius:12px">
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-weight:600; color:#b4481a">Retrieval</p>
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:36px; font-weight:700; color:#1b2433">Dung</h3>
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.35; color:#1b2433">Tìm chunk liên quan đến câu hỏi</p>
+    </div>
+    <x-connector style="width:36px; align-self:center; color:#b4481a"></x-connector>
+    <div style="display:flex; flex-direction:column; gap:10px; flex:1; padding:26px; background:#fffdf8; border:1px solid #ddd8cc; border-radius:12px">
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-weight:600; color:#b4481a">Generation</p>
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:36px; font-weight:700; color:#1b2433">Duong</h3>
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.35; color:#1b2433">Sinh câu trả lời kèm citation</p>
+    </div>
+    <x-connector style="width:36px; align-self:center; color:#b4481a"></x-connector>
+    <div style="display:flex; flex-direction:column; gap:10px; flex:1; padding:26px; background:#fffdf8; border:1px solid #ddd8cc; border-radius:12px">
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-weight:600; color:#b4481a">UI / tích hợp</p>
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:36px; font-weight:700; color:#1b2433">Minh</h3>
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.35; color:#1b2433">Nối module thành app dùng được</p>
+    </div>
+  </div>
+  <div style="display:flex; flex-direction:row; gap:32px; align-items:center; padding:26px 32px; background:#14213d; border-radius:12px">
+    <div style="display:flex; flex-direction:column; gap:4px; flex:0 0 auto">
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-weight:600; color:#f2a65a">Evaluation</p>
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:36px; font-weight:700; color:#f6f4ee">Huy</h3>
+    </div>
+    <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:26px; line-height:1.35; color:#f6f4ee">Đo từng bước và chỉ ra pipeline sai ở đâu, xuyên suốt cả bốn mắt xích</p>
+  </div>
+  <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:28px; line-height:1.4; color:#1b2433"></p>
+  <p style="position:absolute; bottom:64px; left:128px; width:1664px; font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; color:#4e5a6b">3 · Output của người trước là input của người sau</p>
+  <aside>Người trình bày: Dung. Đi từ trái sang phải theo đường đi của dữ liệu. Lỗi ở bước đầu truyền xuống mọi bước sau, nên mỗi slide tiếp theo đều trả lời cùng một bộ câu hỏi: tác động, input, cách làm, output và các trường hợp fail. Data contract và fixture cho phép 5 người làm song song; UI còn dùng được service giả với USE_FAKES=1.</aside>
+</section>
+
+<section id="ingestion" data-transition="fade" style="display:flex; flex-direction:column; gap:26px; padding:112px 128px 150px; background:#f6f4ee">
+  <div style="display:flex; flex-direction:column; gap:8px">
+    <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:28px; font-weight:600; color:#b4481a">Cuong · Ingestion</p>
+    <h2 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:48px; font-weight:700; line-height:1.15; color:#14213d">Mọi bước sau chỉ thấy chunk: chữ mất ở đây thì không bước nào lấy lại được</h2>
+  </div>
+  <div style="display:flex; flex-direction:row; gap:10px">
+    <div style="width:350px; display:flex; flex-direction:column; gap:8px; flex:0 0 auto; padding:26px; background:#fffdf8; border:1px solid #ddd8cc; border-radius:12px">
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:28px; font-weight:600; color:#1b2433">Input</h3>
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.35; color:#1b2433">File PDF hoặc Markdown, kèm metadata tài liệu</p>
+    </div>
+    <x-connector style="width:36px; align-self:center; color:#b4481a"></x-connector>
+    <div style="display:flex; flex-direction:column; gap:8px; flex:1; padding:26px; background:#fffdf8; border:1px solid #ddd8cc; border-radius:12px">
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:28px; font-weight:600; color:#1b2433">Cách làm</h3>
+      <ol style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.35; color:#1b2433">
+        <li>Kiểm tra định dạng và checksum</li>
+        <li>Parse theo trang, chuẩn hóa Unicode NFC</li>
+        <li>Chia chunk 800 ký tự, overlap 100</li>
+        <li>Lưu PostgreSQL, xuất snapshot</li>
+      </ol>
+    </div>
+    <x-connector style="width:36px; align-self:center; color:#b4481a"></x-connector>
+    <div style="width:350px; display:flex; flex-direction:column; gap:8px; flex:0 0 auto; padding:26px; background:#14213d; border-radius:12px">
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:28px; font-weight:600; color:#f2a65a">Output</h3>
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.35; color:#f6f4ee">Chunk gắn tài liệu và số trang, cùng snapshot có ID</p>
+    </div>
+  </div>
+  <div style="display:flex; flex-direction:row; gap:48px">
+    <div style="display:flex; flex-direction:column; gap:6px; flex:1">
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:28px; font-weight:600; color:#1b2433">Fail có báo lỗi</h3>
+      <ul style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.35; color:#1b2433">
+        <li>PDF scan không có text: từ chối</li>
+        <li>Sai checksum hoặc file rỗng: dừng</li>
+        <li>Trùng doc_id, khác nội dung: báo xung đột</li>
+      </ul>
+    </div>
+  </div>
+  <p style="position:absolute; bottom:64px; left:128px; width:1664px; font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; color:#4e5a6b">4 · Lỗi âm thầm vẫn tạo chunk hợp lệ, chỉ lộ ra khi retrieval xếp hạng kém</p>
+  <aside>Người trình bày: Cuong. Tác động: đây là nguồn dữ liệu duy nhất của cả pipeline. Số trang giữ theo thứ tự vật lý trong PDF để citation mở đúng chỗ; sách Theon lệch 6 trang so với số in. Fail có báo lỗi thì dễ xử lý. Nguy hiểm hơn là fail âm thầm: chunk vẫn được tạo nhưng chất lượng kém. Trùng checksum không phải lỗi: hệ thống giữ nguyên bản đã lưu, không index lại.</aside>
+</section>
+
+<section id="retrieval" data-transition="fade" style="background:#f6f4ee">
+  <div id="pace2a25e6388r0-65b012cc" style="position:absolute; top:72px; left:128px; width:1664px; height:101px; display:flex; flex-direction:column; gap:6px">
+    <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:28px; font-weight:600; color:#b4481a">Dung · Retrieval</p>
+    <h2 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:48px; font-weight:700; line-height:1.15; color:#14213d">BM25 tìm theo chữ, Dense tìm theo nghĩa, RRF gộp cả hai</h2>
+  </div>
+  <div id="pace2a25e6388r1-65b012cc" style="position:absolute; top:188px; left:128px; width:1664px; height:132px; display:flex; flex-direction:row; gap:10px">
+    <div style="width:330px; display:flex; flex-direction:column; gap:6px; flex:0 0 auto; padding:14px 24px; background:#fffdf8; border:1px solid #ddd8cc; border-radius:12px">
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:28px; font-weight:600; color:#1b2433">Input</h3>
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#1b2433">Câu hỏi và chunk của snapshot</p>
+    </div>
+    <x-connector style="width:36px; align-self:center; color:#b4481a"></x-connector>
+    <div style="display:flex; flex-direction:column; gap:6px; flex:1; padding:14px 24px; background:#fffdf8; border:1px solid #ddd8cc; border-radius:12px">
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:28px; font-weight:600; color:#1b2433">Cách làm</h3>
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#1b2433">BM25 khớp từ khóa, Dense tìm cosine trong pgvector, RRF gộp theo hạng: Σ 1 / (60 + rank)</p>
+    </div>
+    <x-connector style="width:36px; align-self:center; color:#b4481a"></x-connector>
+    <div style="width:330px; display:flex; flex-direction:column; gap:6px; flex:0 0 auto; padding:14px 24px; background:#14213d; border-radius:12px">
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:28px; font-weight:600; color:#f2a65a">Output</h3>
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#f6f4ee">Top 5 chunk có rank, score, method</p>
+    </div>
+  </div>
+  <div id="pace2a25e6388r2-65b012cc" style="position:absolute; top:336px; left:128px; width:1664px; height:524px; display:grid; gap:24px; grid-template-columns:1fr 1fr">
+    <div style="display:flex; flex-direction:column; gap:6px; padding:14px 28px; background:#fffdf8; border:1px solid #ddd8cc; border-radius:12px">
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:32px; font-weight:700; color:#14213d">BM25: so từng từ</h3>
+      <div style="display:flex; flex-direction:column; gap:2px; padding:0 0 8px; border-bottom:1px solid #ddd8cc">
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#1b2433"><b>Điểm mạnh:</b> câu hỏi dùng đúng từ trong sách</p>
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#b4481a"><b>Điểm yếu:</b> khác chữ là không khớp, từ phổ biến ít giá trị</p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:2px">
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-weight:600; line-height:1.3; color:#1b2433">“smartkey có mấy chiếc?”</p>
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#1b2433">BM25 #32, Dense #1: gõ liền, sách ghi “Smart Key”</p>
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-style:italic; line-height:1.3; color:#1f4e79"><b>Dense p21:</b> “Mỗi xe được trang bị 2 khóa Smart Key”</p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:2px">
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-weight:600; line-height:1.3; color:#1b2433">“What is the maximum payload?”</p>
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#1b2433">BM25 không có kết quả, Dense #1: tài liệu tiếng Việt, không khớp từ nào</p>
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-style:italic; line-height:1.3; color:#1f4e79"><b>Dense p76:</b> “Khối lượng cho phép chở (…) 130 kg”</p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:2px">
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-weight:600; line-height:1.3; color:#1b2433">“Phanh trước của xe là loại gì?”</p>
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#1b2433">BM25 #27, Dense #2: “phanh”, “xe” quá phổ biến, đoạn văn về phanh lấn dòng thông số</p>
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-style:italic; line-height:1.3; color:#1f4e79"><b>Dense p75:</b> “Phanh trước Đĩa - Có ABS”</p>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:6px; padding:14px 28px; background:#fffdf8; border:1px solid #ddd8cc; border-radius:12px">
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:32px; font-weight:700; color:#14213d">Dense: so ý nghĩa</h3>
+      <div style="display:flex; flex-direction:column; gap:2px; padding:0 0 8px; border-bottom:1px solid #ddd8cc">
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#1b2433"><b>Điểm mạnh:</b> hiểu ý dù câu hỏi khác chữ</p>
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#b4481a"><b>Điểm yếu:</b> ý nhỏ bị loãng, nghĩa quá xa thì không nối được</p>
+      </div>
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-weight:600; line-height:1.3; color:#1b2433">“Quên chỗ để xe trong bãi gửi thì tìm bằng cách nào?”</p>
+      <div style="display:flex; flex-direction:column; gap:2px">
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#1b2433">BM25 #2, Dense #30: câu về phím Tìm xe bị loãng trong chunk nhiều ý</p>
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-style:italic; line-height:1.3; color:#1f4e79"><b>BM25 p22:</b> “nhấn phím một lần để tìm xe”</p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:2px">
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-weight:600; line-height:1.3; color:#1b2433">“Kích cỡ lốp trước là bao nhiêu?”</p>
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#1b2433">BM25 #1, Dense #9: chunk bảng chủ yếu là khối lượng, đoạn văn về lốp xếp trên</p>
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-style:italic; line-height:1.3; color:#1f4e79"><b>BM25 p76:</b> “Bánh trước (…) 100/80-16; 50P; 190 kPa”</p>
+      </div>
+    </div>
+  </div>
+  <div id="retrieval-all-fail" style="position:absolute; top:870px; left:128px; width:1664px; height:96px; display:flex; flex-direction:column; gap:2px; padding:12px 28px; background:#e9e4d8; border-radius:12px">
+    <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-weight:600; line-height:1.3; color:#1b2433"><span style="color:#b4481a">Cả ba cùng hỏng:</span> “Làm sao biết xe sắp hết điện?” · BM25 #53, Dense #34, Hybrid #57</p>
+    <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#1b2433">Tài liệu ghi nội dung kỹ thuật “SOC &lt; 20%”, khác xa cách hỏi khiến cả hai cách đều không truy suất được.&nbsp;</p>
+  </div>
+  <aside>Người trình bày: Dung. Mở đầu bằng pipeline: nhận câu hỏi và chunk, chạy BM25 và Dense, gộp bằng RRF, trả top 5 cho Generation. BM25 chấm theo từ trùng giữa câu hỏi và chunk, từ càng hiếm càng được điểm cao. Vì vậy nó mạnh khi người dùng nói đúng từ trong sách, nhưng khác chữ, gõ liền hay hỏi tiếng Anh là không khớp, còn từ quá phổ biến thì gần như không giúp phân biệt. Ba case bên trái đều do Dense tìm được. Dense đổi câu hỏi và chunk thành vector rồi so độ gần về nghĩa, nên hiểu cách nói khác chữ. Nhưng mỗi chunk 800 ký tự chỉ có một vector, nên ý nhỏ dễ bị loãng. Case 1: chunk có cosine 0,436, tách riêng câu về phím Tìm xe được 0,527 và sẽ đứng hạng 1. Case 2 về bảng thông số mới là giả thuyết. Hai case bên phải đều do BM25 tìm được. Kết luận: hai bên hỏng ở những câu khác nhau, vì vậy phải kết hợp. RRF cộng 1/(60 + hạng) của mỗi bên, chỉ dùng thứ hạng nên gộp được hai thang điểm khác nhau. Khối dưới cùng là giới hạn: với “Làm sao biết xe sắp hết điện?”, đáp án nằm ở chunk 00031 trang 20: “nhấp nháy khi SOC &lt; 20%”. Chunk này đứng BM25 #53, Dense #34, Hybrid #57, nên kết hợp cũng không cứu được khi cách hỏi quá khác tài liệu. BM25 có chunk 00030 cùng trang ở #2, nhưng chunk đó bị cắt trước câu SOC nên không có đáp án; nếu chỉ chấm theo trang sẽ tưởng là tìm đúng. Câu tách riêng còn có cosine thấp hơn chunk, nên đây không phải lỗi chunk loãng. Đây là bộ câu khó để chẩn đoán, không phải baseline của team.</aside>
+</section>
+
+<section id="generation" data-transition="fade" style="background:#F6F4EE;color:#1B2433;font-family:'Be Vietnam Pro', Arial, sans-serif;padding:112px 128px 150px;display:flex;flex-direction:column;gap:26px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<p style="font-size:28px;font-weight:600;color:#B4481A">Duong · Generation</p>
+<h2 style="font-size:48px;font-weight:700;line-height:1.15;color:#14213D">Chốt cuối quyết định hệ thống trả lời, hỏi lại hay từ chối</h2>
+</div>
+<div style="display:flex;align-items:stretch;gap:10px">
+<div style="flex:none;width:350px;display:flex;flex-direction:column;gap:8px;background:#FFFDF8;padding:26px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:28px;font-weight:600">Input</h3><p style="font-size:24px;line-height:1.35">Câu hỏi, tối đa 5 chunk và prompt answer.v2</p></div>
+<x-connector style="width:36px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;background:#FFFDF8;padding:26px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:28px;font-weight:600">Cách làm</h3><ol style="font-size:24px;line-height:1.35"><li>Đánh số context thành [1], [2], …</li><li>Gọi LLM, yêu cầu mỗi phát biểu có marker</li><li>Parse marker thành citation về chunk gốc</li><li>Xác định behavior từ phản hồi</li></ol></div>
+<x-connector style="width:36px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:none;width:350px;display:flex;flex-direction:column;gap:8px;background:#14213D;color:#F6F4EE;padding:26px;border-radius:12px"><h3 style="font-size:28px;font-weight:600;color:#F2A65A">Output</h3><p style="font-size:24px;line-height:1.35">Answer gồm nội dung, citation và answer / clarify / abstain</p></div>
+</div>
+<div style="display:flex;gap:48px">
+<div style="flex:1;display:flex;flex-direction:column;gap:6px"><h3 style="font-size:28px;font-weight:600">Fail có kiểm soát</h3><ul style="font-size:24px;line-height:1.35"><li>Context rỗng: abstain, không gọi LLM</li><li>Không có marker hợp lệ: abstain</li><li>LLM lỗi hoặc chạm max_tokens: LLMError</li></ul></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px"><h3 style="font-size:28px;font-weight:600;color:#B4481A">Fail âm thầm</h3><ul style="font-size:24px;line-height:1.35"><li>Có citation nhưng không hỗ trợ phát biểu</li><li>Context đủ mà LLM vẫn trả ABSTAIN</li><li>Thiếu bằng chứng nhưng LLM vẫn đoán</li></ul></div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#4E5A6B">10 · Code kiểm tra được marker có tồn tại, không kiểm tra được marker có đúng nghĩa</p>
+<aside>Người trình bày: Duong. Tác động: đây là bước người dùng cảm nhận trực tiếp và là chốt chống trả lời không có nguồn. Quote trong citation lấy từ chunk chứ không lấy từ LLM. Marker ngoài danh sách bị xóa. Ví dụ q-multi_hop-003: thiếu trang 73 nhưng LLM vẫn trả 15 ký tự, đúng là 12, và cite trang mục lục. Ví dụ q-manual-005 và q-manual-012: context đủ nhưng LLM trả ABSTAIN vì nhầm việc cấm làm với thiếu dữ liệu.</aside>
+</section>
+
+<section id="ui" data-transition="fade" style="background:#F6F4EE;color:#1B2433;font-family:'Be Vietnam Pro', Arial, sans-serif;padding:112px 128px 150px;display:flex;flex-direction:column;gap:26px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<p style="font-size:28px;font-weight:600;color:#B4481A">Minh · UI và tích hợp</p>
+<h2 style="font-size:48px;font-weight:700;line-height:1.15;color:#14213D">Nối các module thành sản phẩm và làm bằng chứng nhìn thấy được</h2>
+</div>
+<div style="display:flex;align-items:stretch;gap:10px">
+<div style="flex:none;width:350px;display:flex;flex-direction:column;gap:8px;background:#FFFDF8;padding:26px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:28px;font-weight:600">Input</h3><p style="font-size:24px;line-height:1.35">File và câu hỏi của người dùng, service của các module</p></div>
+<x-connector style="width:36px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;background:#FFFDF8;padding:26px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:28px;font-weight:600">Cách làm</h3><ol style="font-size:24px;line-height:1.35"><li>FastAPI: /ingest, /search, /chat</li><li>Streamlit gọi API, không import module</li><li>Ba tab: Tài liệu, Hỏi đáp, So sánh truy xuất</li><li>Ánh xạ lỗi về mã và thông báo rõ ràng</li></ol></div>
+<x-connector style="width:36px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:none;width:350px;display:flex;flex-direction:column;gap:8px;background:#14213D;color:#F6F4EE;padding:26px;border-radius:12px"><h3 style="font-size:28px;font-weight:600;color:#F2A65A">Output</h3><p style="font-size:24px;line-height:1.35">App chạy end-to-end, hiện citation, raw chunk, thứ hạng</p></div>
+</div>
+<div style="display:flex;gap:48px">
+<div style="flex:1;display:flex;flex-direction:column;gap:6px"><h3 style="font-size:28px;font-weight:600">Fail có báo lỗi</h3><ul style="font-size:24px;line-height:1.35"><li>Sai định dạng: 415; rỗng, quá lớn: 422</li><li>Retrieval hoặc LLM lỗi: 502, báo đang bận</li><li>API không chạy: báo chưa kết nối</li></ul></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px"><h3 style="font-size:28px;font-weight:600;color:#B4481A">Fail cần người đọc nhận ra</h3><ul style="font-size:24px;line-height:1.35"><li>Trả lời không nguồn: hiện cảnh báo</li><li>Upload trùng: báo không thêm đoạn mới</li><li>Dense yếu: cảnh báo trên tab So sánh</li></ul></div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#4E5A6B">11 · Service giả (USE_FAKES=1) giúp UI phát triển trước khi các module hoàn thành</p>
+<aside>Người trình bày: Minh. Tác động: pipeline chỉ có giá trị khi người dùng kiểm tra được câu trả lời. UI cho xem citation, đoạn tài liệu đã dùng và kết quả riêng của từng method. UI chỉ nói chuyện với API qua client, nên có thể thay service thật bằng service giả. Mỗi loại lỗi có mã riêng và được đổi thành thông báo thân thiện. Chọn Streamlit vì toàn stack là Python và dựng nhanh, xem ADR 0002.</aside>
+</section>
+
+<section id="evaluation" data-transition="fade" style="background:#F6F4EE;color:#1B2433;font-family:'Be Vietnam Pro', Arial, sans-serif;padding:112px 128px 150px;display:flex;flex-direction:column;gap:26px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<p style="font-size:28px;font-weight:600;color:#B4481A">Huy · Evaluation</p>
+<h2 style="font-size:48px;font-weight:700;line-height:1.15;color:#14213D">Chỉ ra pipeline sai ở bước nào để sửa theo bằng chứng</h2>
+</div>
+<div style="display:flex;align-items:stretch;gap:10px">
+<div style="flex:none;width:350px;display:flex;flex-direction:column;gap:8px;background:#FFFDF8;padding:26px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:28px;font-weight:600">Input</h3><p style="font-size:24px;line-height:1.35">Câu hỏi có nhãn, run file retrieval, output generation</p></div>
+<x-connector style="width:36px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;background:#FFFDF8;padding:26px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:28px;font-weight:600">Cách làm</h3><ol style="font-size:24px;line-height:1.35"><li>Gán nhãn bằng chứng theo trang và hành vi</li><li>Tính Recall@5 và MRR@5 cho từng method</li><li>Chấm riêng nội dung, citation, hành vi</li><li>Phân loại lỗi theo bước gây ra</li></ol></div>
+<x-connector style="width:36px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:none;width:350px;display:flex;flex-direction:column;gap:8px;background:#14213D;color:#F6F4EE;padding:26px;border-radius:12px"><h3 style="font-size:28px;font-weight:600;color:#F2A65A">Output</h3><p style="font-size:24px;line-height:1.35">Baseline metric và failure analysis cho từng bước</p></div>
+</div>
+<div style="display:flex;gap:48px">
+<div style="flex:1;display:flex;flex-direction:column;gap:6px"><h3 style="font-size:28px;font-weight:600">Fail có báo lỗi</h3><ul style="font-size:24px;line-height:1.35"><li>Run partial hoặc thiếu câu: không chấm</li><li>Snapshot, config không khớp: không chấm</li><li>Câu answer thiếu evidence: không chấm</li></ul></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px"><h3 style="font-size:28px;font-weight:600;color:#B4481A">Fail âm thầm</h3><ul style="font-size:24px;line-height:1.35"><li>Đúng trang chưa chắc đúng đoạn</li><li>Tập câu nhỏ, chênh 1–2 câu đã đổi kết quả</li><li>Chấm bằng đọc, chưa tự động tái lập được</li></ul></div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#4E5A6B">12 · Nhãn theo trang nên đổi chunk size không làm hỏng ground truth</p>
+<aside>Người trình bày: Huy. Tác động: không có eval thì team không biết thay đổi tốt lên hay xấu đi, cũng không biết lỗi thuộc retrieval hay generation. Runner từ chối chấm khi dữ liệu không nhất quán để tránh số sai. Câu lỗi API không được tính là miss. Câu abstain và clarify không tính vào Recall mà chấm hành vi riêng. Ground truth không đưa vào prompt generation. Giới hạn: metric chỉ nói về trang, nên vẫn phải đọc lại cited chunk.</aside>
+</section>
+
+<section id="eval-results" data-transition="fade" style="background:#F6F4EE;color:#1B2433;font-family:'Be Vietnam Pro', Arial, sans-serif;padding:112px 128px 150px;display:flex;flex-direction:column;gap:30px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<p style="font-size:28px;font-weight:600;color:#B4481A">Huy · Kết quả Evaluation</p>
+<h2 style="font-size:48px;font-weight:700;line-height:1.15;color:#14213D">Hybrid xếp hạng tốt nhất, BM25 tìm đủ bằng chứng tốt nhất</h2>
+</div>
+<div style="display:flex;gap:56px">
+<div style="flex:1;display:flex;flex-direction:column;gap:16px">
+<h3 style="font-size:28px;font-weight:600">Recall@5 · cao nhất: BM25</h3>
+<div style="display:flex;align-items:center;gap:16px"><p style="flex:none;width:130px;font-size:26px;font-weight:600">BM25</p><div style="flex:none;width:464px;height:32px;background:#E9E4D8;border-radius:4px"><div style="width:431px;height:32px;background:#B4481A;border-radius:4px"></div></div><p style="flex:none;width:112px;font-size:26px;font-weight:600">0,9286</p></div>
+<div style="display:flex;align-items:center;gap:16px"><p style="flex:none;width:130px;font-size:26px">Dense</p><div style="flex:none;width:464px;height:32px;background:#E9E4D8;border-radius:4px"><div style="width:402px;height:32px;background:#7C8799;border-radius:4px"></div></div><p style="flex:none;width:112px;font-size:26px">0,8651</p></div>
+<div style="display:flex;align-items:center;gap:16px"><p style="flex:none;width:130px;font-size:26px">Hybrid</p><div style="flex:none;width:464px;height:32px;background:#E9E4D8;border-radius:4px"><div style="width:416px;height:32px;background:#7C8799;border-radius:4px"></div></div><p style="flex:none;width:112px;font-size:26px">0,8968</p></div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px">
+<h3 style="font-size:28px;font-weight:600">MRR@5 · cao nhất: Hybrid</h3>
+<div style="display:flex;align-items:center;gap:16px"><p style="flex:none;width:130px;font-size:26px">BM25</p><div style="flex:none;width:464px;height:32px;background:#E9E4D8;border-radius:4px"><div style="width:330px;height:32px;background:#7C8799;border-radius:4px"></div></div><p style="flex:none;width:112px;font-size:26px">0,7103</p></div>
+<div style="display:flex;align-items:center;gap:16px"><p style="flex:none;width:130px;font-size:26px">Dense</p><div style="flex:none;width:464px;height:32px;background:#E9E4D8;border-radius:4px"><div style="width:302px;height:32px;background:#7C8799;border-radius:4px"></div></div><p style="flex:none;width:112px;font-size:26px">0,6500</p></div>
+<div style="display:flex;align-items:center;gap:16px"><p style="flex:none;width:130px;font-size:26px;font-weight:600">Hybrid</p><div style="flex:none;width:464px;height:32px;background:#E9E4D8;border-radius:4px"><div style="width:358px;height:32px;background:#B4481A;border-radius:4px"></div></div><p style="flex:none;width:112px;font-size:26px;font-weight:600">0,7714</p></div>
+</div>
+</div>
+<div style="display:flex;gap:40px">
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><p style="font-size:56px;font-weight:700;line-height:1.1;color:#14213D">16/21</p><p style="font-size:24px">nội dung đạt, 1 một phần, 4 không đạt</p></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><p style="font-size:56px;font-weight:700;line-height:1.1;color:#14213D">19/24</p><p style="font-size:24px">hành vi khớp kỳ vọng</p></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><p style="font-size:56px;font-weight:700;line-height:1.1;color:#14213D">17/20</p><p style="font-size:24px">groundedness và citation đạt</p></div>
+</div>
+<p style="font-size:26px;line-height:1.35">Đủ evidence: BM25 19/21, Hybrid 18/21, Dense 17/21. Chênh 1–2 câu chưa đủ để kết luận.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#4E5A6B">13 · 24 câu dev, 1 PDF · Retrieval 21 câu, chấm theo trang · Generation trên Hybrid · Chi phí USD: N/A</p>
+<aside>Người trình bày: Huy. Bộ dev có 24 câu trên một PDF: 21 answer, 2 abstain, 1 clarify; nhãn đã được Huy duyệt. Retrieval tính trên 21 câu có evidence, 3 câu còn lại chấm hành vi riêng. Recall là trung bình theo câu; MRR dùng hạng của kết quả đúng đầu tiên. Đọc kết quả: Hybrid đưa trang đúng lên cao nhất nên MRR tốt nhất, nhưng BM25 có Recall và số câu đủ evidence cao nhất, nên chưa thể coi Hybrid là phương án thắng tuyệt đối. Generation chạy trên top 5 của Hybrid với gpt-4o-mini, prompt answer.v2, temperature 0; ground truth không đưa vào prompt. Ba chỉ số này chấm riêng, không gộp thành một điểm. Giới hạn: tập nhỏ nên chênh 1–2 câu chưa có ý nghĩa; chấm theo trang chưa chứng minh đúng đoạn; latency không dùng so sánh vì cache và mạng chưa kiểm soát; chưa có test mù. Không kết luận hệ thống không hallucinate.</aside>
+</section>
+
+<section id="roadmap" data-transition="fade" style="background:#f6f4ee">
+  <p id="e1-14vsxu3" style="position:absolute; bottom:64px; left:128px; width:1664px; font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; color:#4e5a6b">14 · Hướng phát triển dựa trên đề xuất trong SPEC, chưa triển khai</p>
+  <h2 id="paba94c35ec6er0-9826f91c" style="position:absolute; top:112px; left:128px; width:1664px; font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:56px; font-weight:700; line-height:1.15; color:#14213d">Hạn chế hiện tại và hướng phát triển</h2>
+  <div id="paba94c35ec6er1-9826f91c" style="position:absolute; top:208px; left:128px; width:1664px; height:482px; display:flex; flex-direction:row; gap:32px">
+    <div style="width:1040px; display:flex; flex-direction:column; gap:20px; flex:0 0 auto; padding:30px 34px; background:#fffdf8; border:1px solid #ddd8cc; border-radius:12px">
+      <div style="display:flex; flex-direction:column; gap:8px">
+        <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:32px; font-weight:700; color:#b4481a">Hạn chế của Ingest</h3>
+        <ul style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.4; color:#1b2433">
+          <li>Mới lấy được text từ PDF và Markdown</li>
+          <li>Chưa tối ưu phần bảng và hình ảnh</li>
+          <li>Chunk cố định 800 ký tự, overlap 100, chưa chia theo ý</li>
+        </ul>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px">
+        <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:32px; font-weight:700; color:#b4481a">Hạn chế của Retrieval</h3>
+        <ul style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.4; color:#1b2433">
+          <li><b>BM25:</b> khác chữ là không khớp, từ phổ biến ít giá trị</li>
+          <li><b>Dense:</b> ý nhỏ bị loãng trong chunk dài, nghĩa quá xa không nối được</li>
+          <li><b>Hybrid RRF:</b> chỉ dùng hạng nên có thể đẩy chunk đúng ra khỏi top 5</li>
+          <li><b>Xếp hạng:</b> chưa có reranker để chấm lại ứng viên</li>
+        </ul>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:18px; flex:1; padding:30px 34px; background:#14213d; border-radius:12px">
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:32px; font-weight:700; color:#f2a65a">Hướng phát triển</h3>
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:28px; font-weight:600; line-height:1.35; color:#f6f4ee">Chatbot Agent cho khách hàng mua xe và sử dụng xe</p>
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.4; color:#f6f4ee"><b>Khi mua xe:</b> tư vấn, so sánh mẫu xe, giá và chi phí</p>
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.4; color:#f6f4ee"><b>Khi sử dụng xe:</b> hướng dẫn tính năng, đèn cảnh báo, bảo dưỡng, bảo hành</p>
+      <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.4; color:#f6f4ee"><b>Luôn kèm nguồn:</b> câu trả lời có citation về tài liệu gốc</p>
+    </div>
+  </div>
+  <aside>Cả nhóm, sau đó vào Q&amp;A. Ingest: tuần 1 mới lấy được text từ PDF và Markdown, chưa tối ưu bảng và hình ảnh; chunk cố định 800 ký tự, overlap 100 nên bảng bị cắt mất tiêu đề và ý nhỏ bị loãng. Retrieval: BM25 phụ thuộc đúng chữ; Dense chỉ có một vector cho cả chunk; RRF chỉ dùng hạng nên hạng trung ở cả hai bên có thể thắng hạng cao ở một bên, và chỉnh rrf_k không làm tăng Recall@5 trên bộ chẩn đoán. Cả ba đều không tìm được chunk đáp án của câu “Làm sao biết xe sắp hết điện?”. Điểm cosine của câu có đáp án và không có đáp án chồng lên nhau nên không dùng được ngưỡng, việc từ chối thuộc về Generation. Reranker chưa có và chỉ sửa lỗi xếp hạng, không sửa lỗi dữ liệu hay lỗi không có trong ứng viên. Hướng phát triển: một dự án lớn về Chatbot Agent phục vụ khách hàng cả lúc mua xe và lúc sử dụng xe. Đây là đề xuất trong SPEC, chưa triển khai.</aside>
+</section>
+
+<section id="bm25-diagram" data-transition="fade" style="background:#F6F4EE;color:#1B2433;font-family:'Be Vietnam Pro', Arial, sans-serif;padding:88px 128px 130px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<p style="font-size:28px;font-weight:600;color:#B4481A">Dung · Retrieval · BM25</p>
+<h2 style="font-size:48px;font-weight:700;line-height:1.15;color:#14213D">BM25 chấm chunk bằng cách cộng điểm từng token của câu hỏi</h2>
+</div>
+<div style="display:flex;align-items:stretch;gap:8px">
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#FFFDF8;padding:16px 20px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:26px;font-weight:700;color:#14213D">1. Câu hỏi</h3><p style="font-size:24px;line-height:1.3">“Kích cỡ lốp trước là bao nhiêu?”</p></div>
+<x-connector style="width:40px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#FFFDF8;padding:16px 20px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:26px;font-weight:700;color:#14213D">2. Tách token</h3><p style="font-size:24px;line-height:1.3">kích · cỡ · lốp · trước · là · bao · nhiêu</p></div>
+<x-connector style="width:40px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#FFFDF8;padding:16px 20px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:26px;font-weight:700;color:#14213D">3. Lọc chunk</h3><p style="font-size:24px;line-height:1.3">62/127 chunk có token trùng</p></div>
+<x-connector style="width:40px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#FFFDF8;padding:16px 20px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:26px;font-weight:700;color:#14213D">4. Chấm điểm</h3><p style="font-size:24px;line-height:1.3">Cộng điểm các token trong chunk</p></div>
+<x-connector style="width:40px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#14213D;color:#F6F4EE;padding:16px 20px;border-radius:12px"><h3 style="font-size:26px;font-weight:700;color:#F2A65A">5. Xếp hạng</h3><p style="font-size:24px;line-height:1.3">#1 p76: 11,27<br>#2 p47: 7,31<br>#3 p58: 6,27</p></div>
+</div>
+<div style="display:flex;gap:32px;align-items:stretch">
+<div style="flex:none;width:740px;display:flex;flex-direction:column;gap:12px;background:#E9E4D8;padding:20px 24px;border-radius:12px">
+<h3 style="font-size:28px;font-weight:700;color:#14213D">Điểm của một token trong chunk</h3>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.35;color:#14213D">IDF × (tf × 2,5) / (tf + 1,5 × độ dài)</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.35;color:#14213D">độ dài = 0,25 + 0,75 × dl / avgdl</p>
+<p style="font-size:24px;line-height:1.3"><b>IDF:</b> token càng hiếm trong 127 chunk, điểm càng cao</p>
+<p style="font-size:24px;line-height:1.3"><b>tf:</b> số lần xuất hiện trong chunk, tăng dần rồi bão hòa</p>
+<p style="font-size:24px;line-height:1.3"><b>dl / avgdl:</b> chunk dài hơn trung bình bị giảm điểm</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px">
+<h3 style="font-size:28px;font-weight:700;color:#14213D">Ví dụ: chấm chunk p76 (dl 119, avgdl 120)</h3>
+<table style="font-size:24px;color:#1B2433">
+<tr><th style="width:32%;text-align:left">Token</th><th style="width:26%;text-align:left">Số chunk có</th><th style="width:16%;text-align:left">IDF</th><th style="width:10%;text-align:left">tf</th><th style="width:16%;text-align:left">Điểm</th></tr>
+<tr><td>kích</td><td>7</td><td>2,777</td><td>2</td><td>3,98</td></tr>
+<tr><td>cỡ</td><td>1</td><td>4,435</td><td>2</td><td>6,35</td></tr>
+<tr><td>trước</td><td>46</td><td>0,561</td><td>3</td><td>0,94</td></tr>
+<tr><td>lốp, là, bao, nhiêu</td><td>Không xét</td><td>Không xét</td><td>0</td><td>0</td></tr>
+<tr style="background:#E9E4D8"><td>Tổng</td><td></td><td></td><td></td><td>11,27</td></tr>
+</table>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#4E5A6B">6 · Tính bằng BM25Okapi trên snapshot: k1 1,5 · b 0,75 · Chunk p76 không chứa “lốp”, thắng nhờ “cỡ” rất hiếm</p>
+<aside>Người trình bày: Dung. Đi theo năm bước từ trái sang phải với câu “Kích cỡ lốp trước là bao nhiêu?”. Bước 2: câu hỏi được chuẩn hóa NFC, chữ thường và tách theo âm tiết, cùng cách đã dùng khi index chunk. Bước 3: chỉ giữ chunk có ít nhất một token trùng, ở đây 62 trên 127 chunk. Bước 4: mỗi token có trong chunk được tính điểm theo công thức, rồi cộng lại. 2,5 là k1 + 1 và 1,5 là k1; 0,25 và 0,75 đến từ b = 0,75. Ví dụ “cỡ” chỉ có trong 1 chunk nên IDF 4,435 và đem lại 6,35 điểm, còn “trước” có trong 46 chunk nên dù xuất hiện 3 lần chỉ được 0,94 điểm. Đây là lý do từ phổ biến ít giá trị. Chunk p76 đứng đầu với 11,27 điểm dù không chứa “lốp”, vì sách viết “Bánh trước (kích cỡ, tải trọng...)”. “nhiêu” không có trong corpus nên không đóng góp. Nếu mentor hỏi: rank_bm25 tính IDF = log((N - df + 0,5) / (df + 0,5)); token có IDF âm được thay bằng 25% IDF trung bình. BM25 khác TF-IDF ở chỗ tf bão hòa và có chuẩn hóa độ dài chunk.</aside>
+</section>
+
+<section id="dense-diagram" data-transition="fade" style="background:#F6F4EE;color:#1B2433;font-family:'Be Vietnam Pro', Arial, sans-serif;padding:88px 128px 130px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<p style="font-size:28px;font-weight:600;color:#B4481A">Dung · Retrieval · Dense</p>
+<h2 style="font-size:48px;font-weight:700;line-height:1.15;color:#14213D">Dense đổi câu hỏi thành vector rồi đo độ gần với từng chunk</h2>
+</div>
+<div style="display:flex;align-items:stretch;gap:8px">
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#FFFDF8;padding:16px 20px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:26px;font-weight:700;color:#14213D">1. Câu hỏi</h3><p style="font-size:24px;line-height:1.3">“Kích cỡ lốp trước là bao nhiêu?”</p></div>
+<x-connector style="width:40px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#FFFDF8;padding:16px 20px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:26px;font-weight:700;color:#14213D">2. Tạo vector</h3><p style="font-size:24px;line-height:1.3">Câu hỏi thành vector 1536 chiều</p></div>
+<x-connector style="width:40px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#FFFDF8;padding:16px 20px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:26px;font-weight:700;color:#14213D">3. So toàn bộ</h3><p style="font-size:24px;line-height:1.3">127/127 chunk, không lọc trước</p></div>
+<x-connector style="width:40px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#FFFDF8;padding:16px 20px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:26px;font-weight:700;color:#14213D">4. Chấm điểm</h3><p style="font-size:24px;line-height:1.3">Tính cosine trong pgvector</p></div>
+<x-connector style="width:40px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#14213D;color:#F6F4EE;padding:16px 20px;border-radius:12px"><h3 style="font-size:26px;font-weight:700;color:#F2A65A">5. Xếp hạng</h3><p style="font-size:24px;line-height:1.3">#1 p59: 0,505<br>#2 p59: 0,488<br>#3 p51: 0,475</p></div>
+</div>
+<div style="display:flex;gap:32px;align-items:stretch">
+<div style="flex:none;width:680px;display:flex;flex-direction:column;gap:12px;background:#E9E4D8;padding:20px 24px;border-radius:12px">
+<h3 style="font-size:28px;font-weight:700;color:#14213D">Điểm của một chunk</h3>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.35;color:#14213D">cosine = A · B / (|A| × |B|)</p>
+<p style="font-size:24px;line-height:1.3"><b>A, B:</b> vector câu hỏi và vector chunk</p>
+<p style="font-size:24px;line-height:1.3"><b>Càng gần 1:</b> hai vector càng cùng hướng, nghĩa càng gần</p>
+<p style="font-size:24px;line-height:1.3"><b>Cả chunk chỉ có một vector:</b> không có điểm riêng cho từng từ</p>
+<p style="font-size:24px;line-height:1.3"><b>Không đặt ngưỡng:</b> luôn trả đủ top_k</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px">
+<h3 style="font-size:28px;font-weight:700;color:#14213D">Ví dụ: Dense xếp hạng các chunk</h3>
+<table style="font-size:24px;color:#1B2433">
+<tr><th style="width:14%;text-align:left">Hạng</th><th style="width:14%;text-align:left">Trang</th><th style="width:52%;text-align:left">Nội dung chunk</th><th style="width:20%;text-align:left">Cosine</th></tr>
+<tr><td>#1</td><td>p59</td><td>Lái xe sau khi thay lốp</td><td>0,505</td></tr>
+<tr><td>#2</td><td>p59</td><td>Kiểm tra lốp xe</td><td>0,488</td></tr>
+<tr><td>#3</td><td>p51</td><td>Lịch bảo dưỡng</td><td>0,475</td></tr>
+<tr><td>#4</td><td>p57</td><td>Bánh trước</td><td>0,459</td></tr>
+<tr><td>#5</td><td>p75</td><td>Thông số kỹ thuật</td><td>0,458</td></tr>
+<tr style="background:#E9E4D8"><td>#9</td><td>p76</td><td>Có đáp án 100/80-16</td><td>Không lưu</td></tr>
+</table>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#4E5A6B">7 · Embedding text-embedding-3-small · Dense tìm đúng chủ đề “lốp” nhưng đáp án chỉ đứng #9, ngoài top 5</p>
+<aside>Người trình bày: Dung. Cùng câu hỏi với sơ đồ BM25 để so sánh. Khi ingest, mỗi chunk đã được đổi thành một vector và lưu trong pgvector. Khi có câu hỏi, Dense gọi model embedding để đổi câu hỏi thành vector cùng 1536 chiều, rồi tính cosine với toàn bộ 127 chunk. Khác BM25, Dense không lọc trước và không cần trùng từ, nên chunk nào cũng có điểm. Tuần 1 quét toàn bảng, chưa dùng index HNSW. Điểm cosine = 1 - cosine distance của pgvector. Kết quả: top 5 đều nói về lốp, bánh xe hoặc thông số, tức là Dense nắm đúng chủ đề, nhưng chunk có đáp án ở p76 chỉ đứng hạng 9. Lý do có thể là chunk p76 chủ yếu nói về khối lượng; đây là giả thuyết. Cosine của p76 không có trong run file vì run chỉ lưu top 5. Điểm yếu là một vector đại diện cho cả chunk, nên ý nhỏ có thể bị loãng; cũng vì không có ngưỡng nên hệ thống vẫn trả kết quả kể cả khi tài liệu không có đáp án.</aside>
+</section>
+
+<section id="hybrid-diagram" data-transition="fade" style="background:#F6F4EE;color:#1B2433;font-family:'Be Vietnam Pro', Arial, sans-serif;padding:88px 128px 130px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<p style="font-size:28px;font-weight:600;color:#B4481A">Dung · Retrieval · Hybrid RRF</p>
+<h2 style="font-size:48px;font-weight:700;line-height:1.15;color:#14213D">Hybrid gộp hai danh sách bằng thứ hạng, không dùng điểm gốc</h2>
+</div>
+<div style="display:flex;align-items:stretch;gap:8px">
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#FFFDF8;padding:16px 20px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:26px;font-weight:700;color:#14213D">1. Câu hỏi</h3><p style="font-size:24px;line-height:1.3">“Kích cỡ lốp trước là bao nhiêu?”</p></div>
+<x-connector style="width:40px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#FFFDF8;padding:16px 20px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:26px;font-weight:700;color:#14213D">2. Chạy hai bên</h3><p style="font-size:24px;line-height:1.3">BM25 và Dense, mỗi bên lấy top 50</p></div>
+<x-connector style="width:40px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#FFFDF8;padding:16px 20px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:26px;font-weight:700;color:#14213D">3. Đổi hạng ra điểm</h3><p style="font-size:24px;line-height:1.3">Mỗi bên: 1 / (60 + hạng)</p></div>
+<x-connector style="width:40px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#FFFDF8;padding:16px 20px;border:1px solid #DDD8CC;border-radius:12px"><h3 style="font-size:26px;font-weight:700;color:#14213D">4. Cộng điểm</h3><p style="font-size:24px;line-height:1.3">Có ở cả hai bên thì cộng hai lần</p></div>
+<x-connector style="width:40px;color:#B4481A;align-self:center"></x-connector>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#14213D;color:#F6F4EE;padding:16px 20px;border-radius:12px"><h3 style="font-size:26px;font-weight:700;color:#F2A65A">5. Xếp hạng</h3><p style="font-size:24px;line-height:1.3">#1 p59: 0,0311<br>#2 p58: 0,0310<br>#3 p76: 0,0309</p></div>
+</div>
+<div style="display:flex;gap:32px;align-items:stretch">
+<div style="flex:none;width:660px;display:flex;flex-direction:column;gap:12px;background:#E9E4D8;padding:20px 24px;border-radius:12px">
+<h3 style="font-size:28px;font-weight:700;color:#14213D">Điểm RRF của một chunk</h3>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.35;color:#14213D">1/(60 + hạng BM25)<br>+ 1/(60 + hạng Dense)</p>
+<p style="font-size:24px;line-height:1.3"><b>Chỉ dùng hạng:</b> BM25 và cosine khác thang đo nên không cộng trực tiếp được</p>
+<p style="font-size:24px;line-height:1.3"><b>Thiếu ở một bên:</b> bên đó không được cộng điểm</p>
+<p style="font-size:24px;line-height:1.3"><b>Hệ quả:</b> hạng khá ở cả hai bên có lợi thế</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px">
+<h3 style="font-size:28px;font-weight:700;color:#14213D">Ví dụ: tính top 5 của Hybrid</h3>
+<table style="font-size:24px;color:#1B2433">
+<tr><th style="width:14%;text-align:left">Trang</th><th style="width:15%;text-align:left">BM25</th><th style="width:15%;text-align:left">Dense</th><th style="width:34%;text-align:left">Phép tính</th><th style="width:22%;text-align:left">Tổng</th></tr>
+<tr><td>p59</td><td>#7</td><td>#2</td><td>1/67 + 1/62</td><td>0,0311</td></tr>
+<tr><td>p58</td><td>#3</td><td>#6</td><td>1/63 + 1/66</td><td>0,0310</td></tr>
+<tr style="background:#E9E4D8"><td>p76</td><td>#1</td><td>#9</td><td>1/61 + 1/69</td><td>0,0309</td></tr>
+<tr><td>p59</td><td>#13</td><td>#1</td><td>1/73 + 1/61</td><td>0,0301</td></tr>
+<tr><td>p32</td><td>#4</td><td>#13</td><td>1/64 + 1/73</td><td>0,0293</td></tr>
+</table>
+<p style="font-size:24px;line-height:1.3;font-weight:600;color:#B4481A">p76 có đáp án: tụt từ #1 của BM25 xuống #3 nhưng vẫn vào top 5</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#4E5A6B">8 · rrf_k 60 · 50 ứng viên · top_k 5 · Hạng ngoài top 5 tính lại từ chunk và điểm RRF trong run đã lưu</p>
+<aside>Người trình bày: Dung. Vẫn câu hỏi đó. Hybrid không tìm kiếm riêng mà chạy lại BM25 và Dense, mỗi bên lấy tối đa 50 ứng viên. Mỗi chunk được đổi hạng thành điểm 1/(60 + hạng), rồi cộng điểm từ hai bên. Dùng hạng vì điểm BM25 không giới hạn, còn cosine nằm trong khoảng -1 đến 1, nên không cộng trực tiếp được. Hằng số 60 làm chênh lệch giữa các hạng nhỏ lại, nên một bên hạng 1 không tự động thắng. Đọc bảng: p59 đứng đầu với hạng 7 và 2, trong khi p76 là hạng 1 của BM25 nhưng hạng 9 của Dense nên xuống hạng 3. Đây vừa là lợi ích vừa là rủi ro: trang đúng ở Dense hạng 9 được BM25 kéo vào top 5, nhưng nếu một bên xếp quá thấp thì trang đúng có thể bị đẩy ra ngoài. Hòa điểm thì sắp theo chunk_id. Hạng BM25 tính lại từ chunk, hạng Dense suy từ điểm RRF trong run đã lưu; kết quả đều ra số nguyên, khớp với công thức.</aside>
+</section>
+
+<section id="retrieval-how" data-transition="fade" style="background:#f6f4ee">
+  <p id="e1-1dhvdb0" style="position:absolute; bottom:64px; left:128px; width:1664px; font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; color:#4e5a6b">5 · Cấu hình: k1 1,5 · b 0,75 · text-embedding-3-small · rrf_k 60 · 50 ứng viên · top_k 5</p>
+  <div id="pbf5bd11bc0d7r0-e3ae304c" style="position:absolute; top:96px; left:128px; width:1664px; height:101px; display:flex; flex-direction:column; gap:6px">
+    <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:28px; font-weight:600; color:#b4481a">Dung · Retrieval</p>
+    <h2 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:48px; font-weight:700; line-height:1.15; color:#14213d">Cách thực hiện: hai cách tìm độc lập, RRF gộp thành top 5</h2>
+  </div>
+  <div id="pbf5bd11bc0d7r1-e3ae304c" style="position:absolute; top:218px; left:128px; width:1664px; height:413px; display:grid; gap:24px; grid-template-columns:1fr 1fr 1fr">
+    <div style="display:flex; flex-direction:column; gap:12px; padding:24px 26px; background:#fffdf8; border:1px solid #ddd8cc; border-radius:12px">
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:32px; font-weight:700; color:#14213d">BM25</h3>
+      <div style="display:flex; flex-direction:column; gap:4px">
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-weight:600; line-height:1.3; color:#b4481a">Khi có câu hỏi</p>
+        <ol style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#1b2433">
+          <li>Tách câu hỏi thành token</li>
+          <li>Giữ chunk có token trùng</li>
+          <li>Chấm điểm: từ càng hiếm càng cao</li>
+          <li>Sắp xếp, lấy chunk điểm cao nhất</li>
+        </ol>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px; padding:24px 26px; background:#fffdf8; border:1px solid #ddd8cc; border-radius:12px">
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:32px; font-weight:700; color:#14213d">Dense</h3>
+      <div style="display:flex; flex-direction:column; gap:4px">
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-weight:600; line-height:1.3; color:#b4481a">Khi có câu hỏi</p>
+        <ol style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#1b2433">
+          <li>Đổi câu hỏi thành vector</li>
+          <li>Tính cosine với mọi chunk</li>
+          <li>Sắp từ gần đến xa về nghĩa</li>
+          <li>Lấy chunk gần nhất, không đặt ngưỡng điểm</li>
+        </ol>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px; padding:24px 26px; background:#14213d; border-radius:12px">
+      <h3 style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:32px; font-weight:700; color:#f6f4ee">Hybrid RRF</h3>
+      <div style="display:flex; flex-direction:column; gap:4px; padding:0 0 10px; border-bottom:1px solid #4a5a7a">
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-weight:600; line-height:1.3; color:#f2a65a">Chuẩn bị</p>
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#f6f4ee">Không cần index riêng, dùng lại BM25 và Dense</p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:4px">
+        <p style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; font-weight:600; line-height:1.3; color:#f2a65a">Khi có câu hỏi</p>
+        <ol style="font-family:'Be Vietnam Pro', Arial, sans-serif; font-size:24px; line-height:1.3; color:#f6f4ee">
+          <li>Lấy top 50 của mỗi bên</li>
+          <li>Mỗi lần xuất hiện cộng 1 / (60 + hạng)</li>
+          <li>Có ở cả hai thì được cộng hai lần</li>
+          <li>Sắp theo tổng điểm, lấy top 5</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <aside>Người trình bày: Dung. Mỗi method có hai giai đoạn: chuẩn bị khi ingest và xử lý khi có câu hỏi. BM25: tokenizer chuẩn hóa NFC, chữ thường, tách theo âm tiết và giữ dấu, nên “tay ga” là hai token; dùng BM25Okapi. Điểm tăng khi từ khớp hiếm trong corpus và xuất hiện nhiều trong chunk, đồng thời được chuẩn hóa theo độ dài chunk, đó cũng là điểm khác TF-IDF: tần suất từ bão hòa dần, không tăng mãi. Dense: dùng text-embedding-3-small qua OpenRouter, vector lưu ở pgvector, tuần 1 quét toàn bảng theo cosine distance, chưa dùng index HNSW. Dense không đặt ngưỡng nên luôn trả đủ kết quả, kể cả khi không liên quan; quyết định từ chối thuộc về Generation. Hybrid: mỗi bên lấy 50 ứng viên, cộng 1/(60 + hạng), hòa điểm thì sắp theo chunk_id. RRF không dùng điểm gốc vì điểm BM25 không giới hạn, còn cosine nằm trong khoảng -1 đến 1. Ví dụ ở dưới cho thấy chunk có hạng khá ở cả hai bên có thể thắng chunk hạng 1 ở một bên; slide sau sẽ cho thấy khi nào mỗi method hỏng.</aside>
+</section>
+</body></html>

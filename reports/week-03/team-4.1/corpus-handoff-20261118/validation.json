@@ -1,0 +1,37 @@
+{
+  "review_date": "2026-11-18",
+  "unit_tests": {
+    "ocr_curation_corpus_figures": 130,
+    "manual_collection": 30,
+    "passed": 160
+  },
+  "postgresql_integration_tests_passed": 4,
+  "http_smoke": {
+    "passed": 18,
+    "total": 18,
+    "explicit_document_filter": true,
+    "quality_evaluation": false
+  },
+  "lux_a": {
+    "review_records": 108,
+    "replayed_edits": 719,
+    "hashes_verified": true,
+    "human_approval": "pending"
+  },
+  "archive": {
+    "deterministic_second_build": true,
+    "clean_directory_restore_verified": true
+  },
+  "ruff_check": "passed",
+  "ruff_format_check": "passed",
+  "not_measured": [
+    "answer quality",
+    "router accuracy",
+    "latency",
+    "cross-vehicle leakage",
+    "unlabelled image semantic retrieval"
+  ],
+  "production_index_changed": false,
+  "postgresql_integration_bundle": "data/team-4.1/processed/corpus-trial/v3",
+  "final_review_evidence": "final-review-checks.json"
+}

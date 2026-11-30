@@ -1,0 +1,179 @@
+{
+  "task": "P6",
+  "status": "implemented_pending_independent_spec_and_quality_reviews",
+  "scope": [
+    "app/team-4.2/src/rag/quality/pii.py",
+    "app/team-4.2/src/rag/quality/pii_detection.py",
+    "app/team-4.2/src/rag/quality/pii_runtime.py",
+    "app/team-4.2/src/rag/quality/pii_resolver.py",
+    "app/team-4.2/src/rag/quality/pii_recognizers.py",
+    "app/team-4.2/src/rag/contracts/llm_json.py",
+    "app/team-4.2/src/rag/generate/llm.py",
+    "app/team-4.2/src/rag/index/embedder.py",
+    "app/team-4.2/src/rag/retrieve/rerank.py",
+    "app/team-4.2/src/rag/agent/orchestrator.py",
+    "app/team-4.2/src/rag/pipeline.py",
+    "app/team-4.2/src/rag/ingest/tables.py",
+    "app/team-4.2/ui/server.py",
+    "app/team-4.2/.env.example",
+    "app/team-4.2/docs/PII_MODEL_RUNBOOK.md",
+    "app/team-4.2/tests/test_pii_runtime.py"
+  ],
+  "sha256": {
+    "app/team-4.2/src/rag/quality/pii.py": "1f95ed230d9306e69bc87a0e063841f94b9417fc3178cbcb23f5f7a5d8531af7",
+    "app/team-4.2/src/rag/quality/pii_detection.py": "ebdc1d5d8eb8c610326c5d4f3ecf182b7b355d314cca9b417aebe211397b2221",
+    "app/team-4.2/src/rag/quality/pii_runtime.py": "724d4cd7ea9eb105e89816418a47cfd9437c3331218b8f5a0a42390b296bd6b4",
+    "app/team-4.2/src/rag/quality/pii_resolver.py": "4f34ec6d98c2025a1e76ee44d8f5e556ea404bf98d6affb21a7b84d7fa6758a1",
+    "app/team-4.2/src/rag/quality/pii_recognizers.py": "af58a8c7a51944aa94b909be926d3e1162b6ff14f4e6437be7fcdf80b27639cc",
+    "app/team-4.2/src/rag/contracts/llm_json.py": "15b965f41af61635c99045a1bee02a714352098aaa6045377fd4349dd523f7d5",
+    "app/team-4.2/src/rag/generate/llm.py": "f597e0c4a15713ab01ad598087b479058e68feed5b554f4e323fefa5a1abc0b8",
+    "app/team-4.2/src/rag/index/embedder.py": "e144a8b1679ad84a036832112d7f100b0a1bbdbb5f5a1c428ced32702dfed14a",
+    "app/team-4.2/src/rag/retrieve/rerank.py": "124a40eaef156ce20de89707b2add45725bb7aa0cdbc6786fab1dc15fcc7d7a0",
+    "app/team-4.2/src/rag/agent/orchestrator.py": "0d74aae9f5eba0963469733b7943d8819d89d3b0366c3e3983dc632f93df8088",
+    "app/team-4.2/src/rag/pipeline.py": "dc3a6d4a0770e11798c40fc8d1fdbb277ed69b2f0e20016d4e85412150362ff3",
+    "app/team-4.2/src/rag/ingest/tables.py": "1c795f3ec3b31dc8070686fc00251d7860c1571dad432b638f3fda56a1d4c87d",
+    "app/team-4.2/ui/server.py": "d376d70d35265027667d09db5465f31596593b786d950ee2151925b15cfe4698",
+    "app/team-4.2/.env.example": "7961567219935e8d964e283e7c6f763e60261b190f5522429b7389a6a175c0aa",
+    "app/team-4.2/docs/PII_MODEL_RUNBOOK.md": "1e7b5260f74de8404e01296ff8a944c0ee7f604178ed818e7084dc7df6ed624c",
+    "app/team-4.2/tests/test_pii_runtime.py": "01f355437b9bd2552ed37f5b8a82cc3b479c5018cf6d8d6805a2a3f247e6089b"
+  },
+  "tdd": {
+    "initial_red": "5 failures and9 missing runtime setup errors",
+    "expanded_red": "Explicit JSON trust blanked PHONE value triggered compact(empty); added regression and untrusted whitespace counterexample",
+    "green": {
+      "passed": 410,
+      "failed": 0,
+      "skipped": 0,
+      "runtime_tests": 26,
+      "seconds": 20.23
+    },
+    "warning": "Starlette on_startup deprecation; no test failure"
+  },
+  "gpu_smoke": {
+    "external_network_blocked": true,
+    "configured_before": {
+      "enhancement": "structured-v1",
+      "configured": true,
+      "activated": true,
+      "policy": "12189a354298d864f2331d54b9d2dd1b4beda35692db02372697dfbe55ba9b62",
+      "entity_policy": "legal",
+      "threshold_digest": "a4aaccde954c9842f72b11feebffe9550c6993934c11b807fc49f070678ecd1f",
+      "limits_version": "pii-limits-v1",
+      "worker": {
+        "ready": false,
+        "active": false,
+        "queued": 0,
+        "loaded": false
+      }
+    },
+    "cold_load_seconds": 13.70758659997955,
+    "operator_after": {
+      "enhancement": "structured-v1",
+      "configured": true,
+      "activated": true,
+      "policy": "12189a354298d864f2331d54b9d2dd1b4beda35692db02372697dfbe55ba9b62",
+      "entity_policy": "legal",
+      "threshold_digest": "a4aaccde954c9842f72b11feebffe9550c6993934c11b807fc49f070678ecd1f",
+      "limits_version": "pii-limits-v1",
+      "worker": {
+        "ready": true,
+        "active": false,
+        "queued": 0,
+        "loaded": true
+      }
+    },
+    "elapsed_seconds": 1.5098397000110708,
+    "synthetic_only": true,
+    "state_counts": {
+      "email": 1,
+      "phone": 1,
+      "password": 2
+    },
+    "same_model_worker": true,
+    "own_secret_restore_exact": true,
+    "json_trust_rescan_unchanged": true,
+    "fingerprint": "12189a354298d864f2331d54b9d2dd1b4beda35692db02372697dfbe55ba9b62",
+    "baseline_fingerprint": "85e76993670958be13aefbc42187391e3f2714634bbe835438ea52225f1e1e5d"
+  },
+  "post_spec_case_collision_fix": {
+    "red": "2failed,1passed: SAFE_/safe_/SaFe_ scanner namespace must match case-insensitive restore semantics",
+    "green": {
+      "runtime_passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.21
+    },
+    "change": "Namespace collision checks use uppercase consistently with unmask; final combined410run includes this fix"
+  },
+  "post_spec_rerank_fix": {
+    "red": "2failed: aggregate instruction/state limits and shared deadline/fresh question",
+    "green": {
+      "runtime_and_boundaries_passed": 39,
+      "failed": 0
+    },
+    "change": "Enhanced rerank preflights complete pair before cache; masks instructions/state under one deadline and builds fresh safe Noul; legacy unchanged"
+  },
+  "cpu_deadline_exception_fix": {
+    "red": "1failed: resolver CPU timeout bypassed worker latch",
+    "change": "Expired PIIUnavailable on payload scope exit invokes shared deadline check/latch; nonexpired queue_busy preserved",
+    "green": "Final410tests includes regression"
+  },
+  "deterministic_deadline_test_fix": {
+    "date": "2026-11-17",
+    "red": "Reproduced 1failed,25deselected: Windows monotonic clock resolution can exceed the old5ms wall sleep, so the1ms deadline had not reliably expired",
+    "change": "Test-only: inject a clock into the runtime module and advance it2ms past a1ms deadline; do not alter the process-wide clock or runtime implementation",
+    "runtime_green": {
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.27
+    },
+    "combined_green": {
+      "passed": 410,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 20.23
+    },
+    "prior_run": "The earlier410pass/12.75s run used a flaky wall-clock test; it is superseded by the deterministic-clock run above",
+    "preserved": "All15 non-test files in scope retain their prior recorded SHA256; only test_pii_runtime.py changed"
+  },
+  "gpu_policy_binding_note": "Functional GPU smoke passed before final output-registry/rerank/deadline fixes; its policy hash is the earlier source identity. Final source hashes and410tests cover fixes. P8 measures final policy.",
+  "intermediate_failure": {
+    "status": "safe worker_unready before final signature verification",
+    "underlying_exception": "Sanitized and not retained; not classified as cold timeout",
+    "final_status": "Offline integrated GPU smoke passed with current deadline signatures"
+  },
+  "api": {
+    "configuration": [
+      "PII_ENHANCEMENT=none|structured-v1",
+      "PII_THRESHOLDS_FILE",
+      "PII_THRESHOLDS_SHA256"
+    ],
+    "structured_requires": "hybrid token-classification, pinned artifact, profile caps",
+    "policy": "effective_policy(config) -> whole policy digest, immutable ThresholdArtifact",
+    "worker": "single global active admission +2 pending; monotonic payload deadline; watchdog latches unready, no native preemption",
+    "state": "transaction rollback, full policy pin, exact password/username identities and restore,20k registry",
+    "trust": "TrustedText carries exact digest/issuer/policy/interval; renderer and mapped JSON serialization only; plain strings untrusted",
+    "payload": "preflight full system/user, embedding batch, query/history, JSON keys/values, table cells+metadata before egress/cache",
+    "errors": "controlled queue_busy vs worker_unready reason/messages; unknown SDK exceptions sanitized",
+    "output": "output scan uses separate registry; restore snapshots only preexisting own-state tokens, with namespace collision avoidance; newly detected output PII stays masked"
+  },
+  "calibrated_behavior_changes": [
+    "prepare_text preserves safe PIIUnavailable reasons; no candidate/threshold change",
+    "recognizer skips compact(empty) for whitespace-only fields, retains field for trust clipping; nonempty dev fields unchanged",
+    "Spec review found output scanner initially enrolled new output PII into own-state restore registry.2RED regressions reproduced this; fixed with separate scanner and preexisting registry snapshot; no calibrated detection change"
+  ],
+  "preserved": {
+    "legacy_fingerprint_algorithm": true,
+    "env_sha256_matches_P0": true,
+    "frozen_dataset_sha256_matches": true,
+    "threshold_artifact_unchanged": true,
+    "live_activation": false
+  },
+  "limitations": [
+    "No production quality/SLO qualification; P7/P8 remain required",
+    "Worker has no automatic reset; operator process restart after latch/hung CUDA",
+    "Plain concat/JSON decode loses internal trust and is rescanned; no global token spelling exemption",
+    "Independent reviewed holdout R2 still open"
+  ]
+}

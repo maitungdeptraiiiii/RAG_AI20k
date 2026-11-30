@@ -2,153 +2,116 @@
 
 ## Scope and version
 
-- **Team:** 4.2 — hỏi đáp văn bản luật Việt Nam (6 Bộ luật + kho luật có phiên bản, crawl từ vbpl.vn).
-- **Thành viên và đóng góp** (**cần team xác nhận**; phần của Tùng theo `PHAN-CONG.md`, các phần còn lại suy từ commit và ghi chú tuần 2):
+- **Team:** 4.2 — lĩnh vực: **hỏi đáp văn bản luật Việt Nam**; tuần 2 mở rộng pipeline theo hướng kiểm soát chất lượng dữ liệu, văn bản có phiên bản theo thời gian và câu hỏi nhiều bước.
+- **Thành viên và đóng góp** (theo commit trong `app/`, `evals/`, `data/`, `scripts/` team-4.2):
 
-| Ký hiệu | Họ tên | Đóng góp chính tuần 2 |
+| Ký hiệu | Họ tên | Đóng góp chính |
 |---|---|---|
-| A | Mai Phan Anh Tùng | Fixture + nhãn lỗi cài sẵn (30 file), OCR (benchmark 3 engine, wiring vào pipeline, trang `/upload`), kiểm tra chất lượng và báo cáo phát hiện/bỏ sót/báo nhầm |
-| B | Nguyễn Gia Khánh | Ingest bảng CSV/XLSX/DOCX, giữ header/đơn vị/kỳ, validate số liệu |
-| C | Lương Quang Huy | Kho luật có phiên bản (Legal Version Builder, `/review`), hỏi đáp theo mốc thời gian, multihop agent, so sánh chunking |
-| D | Nguyễn Quốc Tuấn | Schema, versioning + quy trình chất lượng dữ liệu, mask PII, near-duplicate, UI Starlette |
-| E | Nguyễn Anh Tú | UI chat (SSE streaming, citation drawer), dedup/review, slides |
+| A | Mai Phan Anh Tùng | OCR, kiểm tra chất lượng extraction và luồng upload hai pha (`0ed3a357`) |
+| B | Nguyễn Gia Khánh | Legal Version Builder, kho luật có phiên bản và workflow review (`4cfb5650`) |
+| C | Lương Quang Huy | Temporal Legal QA; agent multi-hop opt-in và đánh giá hard-25 (`ebbc41ab`, `a36935c9`, `3a974325`) |
+| D | Nguyễn Quốc Tuấn | Fixtures Data Quality, manifest, labels, data inventory và bộ câu hỏi kiểm thử (`f90c4eb9`) |
+| E | Nguyễn Anh Tú | Ingest bảng CSV/XLSX/DOCX; che PII; validation số/bảng; benchmark carry-over và runner đánh giá chất lượng (`99a6ae42`, `4d92bcb2`, `290cb619`, `bc820e4f`, `b913025b`) |
 
-- **Mục tiêu tuần:** data ingestion + data quality: không để "garbage in" vào index. Ba nhóm bắt buộc là văn bản, bảng/CSV, scan/OCR; thêm version theo ngày hiệu lực.
+- **Mục tiêu tuần:** xây dựng fixtures và nhãn lỗi; ingest OCR/bảng có cấu trúc, che PII và kiểm tra chất lượng; dựng kho luật có phiên bản, hỏi đáp theo mốc thời gian và agent multi-hop thử nghiệm.
 - **Đã hoàn thành:**
-  - 30 fixture có lỗi cài sẵn (duplicate, near duplicate, conflict, version cũ/mới, sai đơn vị, OCR kém, PII giả) + nhãn `labels.jsonl` tách dev/test; [data inventory](data_inventory.md).
-  - Ingest bảng CSV/XLSX/DOCX: mỗi chunk bảng lặp caption + đơn vị + header. Parser tuần 1 không đọc được CSV/XLSX; bảng DOCX 60 hàng chỉ 1/2 chunk có header, nay 3/3.
-  - OCR: benchmark Tesseract / Gemini 2.5 Flash / MinerU trên 159 + 80 trang; PDF scan/PNG đi qua OCR, giữ ảnh gốc và `origin="ocr"`.
-  - Mask PII trước embedding/BM25/log; exact dedup khi ingest lặp; near-duplicate có đường review; kho luật có phiên bản.
-  - So sánh chunk cố định vs theo cấu trúc: [chunking_fixed_vs_structural.md](chunking_fixed_vs_structural.md).
-  - Bonus: hỏi đáp theo mốc thời gian (18 câu bất động sản), multihop agent, trang `/upload` và `/review`.
-- **Chưa hoàn thành:** detector cho `dedup.near`, `version.ambiguous`, `flow.structure_loss` chưa nằm trong detector pipeline (xem bảng quality); HTML/PDF có text layer/slide/org chart/biểu đồ mới chỉ khảo sát, chưa có fixture; video demo.
+  - Tạo 30 fixtures có manifest/labels, gồm văn bản thường, bảng CSV/XLSX, DOCX và scan; có inventory, câu hỏi fixture và benchmark carry-over.
+  - Pipeline nhận CSV/XLSX/DOCX table, OCR, kiểm tra extraction, che PII trước khi indexing/logging; upload hai pha hiển thị kết quả kiểm tra trước khi hoàn tất nhập dữ liệu.
+  - Phát hiện PII, lỗi số/locale/tổng, thiếu đơn vị hoặc kỳ của bảng và trang OCR confidence thấp; kết quả chạy được lưu dưới `evals/team-4.2/results/w02-quality/`.
+  - Dựng kho luật bất động sản có phiên bản, crawler, parser thao tác sửa đổi/bãi bỏ, hàng đợi review và trang `/review`.
+  - Temporal QA lọc văn bản theo hiệu lực trước retrieval và chạy end-to-end trên bộ 18 câu bất động sản.
+  - Agent multi-hop có cơ chế opt-in, truy hồi/kiểm chứng theo vòng và trả trạng thái an toàn khi thiếu căn cứ.
+- **Chưa hoàn thành:** chưa có detector cho `dedup.near`, `version.ambiguous`, `flow.structure_loss`; OCR chưa có bộ trang luật tự tạo/chưa tối ưu prompt Gemini cho bảng và heading; kho luật còn thao tác `pending`/`needs_review`; agent multi-hop còn lỗi output/tool và chưa đưa đủ gold vào final context; chưa có slides hoặc video demo.
 - **Commit / snapshot / cấu hình:**
-  - Nhánh làm việc `feat/team-4.2/w03-labor-contract-kg-v2` (chứa toàn bộ commit tuần 2); các mốc: `f90c4eb` (fixture), `0ed3a35` (OCR), `4cfb565` (kho luật có phiên bản), `ebbc41a` (temporal QA), `e85894d` (slides W02).
-  - Dữ liệu: `data/team-4.2/fixtures/` (30 fixture), 6 Bộ luật 3.422 chunk (structural) và 2.125 chunk (fixed) khi so chunking.
-  - Model: embedding `jina-embeddings-v5-text-small`, rerank Jev (`RERANK_N=20`), LLM `gpt-6-luna`; OCR `google/gemini-2.5-flash`, Tesseract 5.5 `vie`, MinerU 4.1.7.
-- **Chạy lại:** README mỗi thư mục kết quả trong `evals/team-4.2/results/w02-*`, ví dụ:
+  - Commit chính: `f90c4eb9`, `0ed3a357`, `99a6ae42`, `4d92bcb2`, `290cb619`, `bc820e4f`, `b913025b`, `4cfb5650`, `ebbc41ab`, `a36935c9`, `3a974325`.
+  - Fixture và nhãn: [`data/team-4.2/fixtures/`](../../../data/team-4.2/fixtures/) và [`labels.jsonl`](../../../data/team-4.2/fixtures/labels.jsonl). Chi tiết inventory: [`data_inventory.md`](data_inventory.md).
+  - Cấu hình OCR: Tesseract 5.5 `vie`, Gemini 2.5 Flash và MinerU 4.1.7. Temporal retrieval dùng BM25 + Dense Jina v5 + HyDE + rerank trong cấu hình hybrid.
+- **Chạy lại:** hướng dẫn đầy đủ nằm trong [tổng hợp OCR](../../../evals/team-4.2/results/w02-ocr-summary/README.md) và [Temporal QA](../../../evals/team-4.2/results/w02-temporal-qa/README.md).
 
   ```bash
-  cd app/team-4.2
-  python -m scripts.eval_near_duplicate           # near-duplicate baseline vs v2
-  python -m rag.legal crawl && python -m rag.legal build && python -m rag.legal report
-  python evals/team-4.2/runners/run_temporal_eval.py
+  python evals/team-4.2/runners/score_w02_quality.py
+  python evals/team-4.2/runners/run_temporal_eval.py --fixture
+  # Chạy kho thật cần .env và --legal-dir; xem README Temporal QA.
   ```
-
-  Slides: [slide.pdf](slide.pdf). Demo/video: chưa có.
 
 ## Design decisions
 
 | Bài toán | Lựa chọn | Phương án đã cân nhắc | Trade-off |
 |---|---|---|---|
-| Biểu diễn bảng | `ParsedTable` → chunk Markdown, lặp caption + đơn vị + header ở mỗi chunk | Làm phẳng thành dòng `a \| b \| c` (tuần 1) | Tốn token hơn; chunk sau vẫn biết cột và đơn vị |
-| Nguồn vs mô tả sinh | `Block` giữ text nguồn, `GeneratedContext` ở lớp riêng, không ghi đè | Gộp mô tả LLM vào text | Phải qua thêm một lớp khi truy xuất; tránh LLM "sửa" nguồn |
-| OCR | Gemini 2.5 Flash cho trang scan/ảnh chụp; Tesseract/MinerU làm fallback local | Chỉ MinerU; chỉ Tesseract | Gemini CER thấp nhất (3.95% so với 5.79% / 7.09%) nhưng gửi ảnh ra ngoài, bị `RECITATION` ở 1 trang và mất bảng dày; MinerU tốt nhất cho bảng (TEDS 93.0) nhưng sai dấu "hợp lệ" |
-| PII | Mask trước mọi bước embed/log/index; raw PII không đi vào answer path | Mask lúc hiển thị | Mất thông tin gốc ở index; đổi lại không lộ qua embedding/log/Qdrant |
-| Dedup | Exact dedup tự động theo checksum; near duplicate/conflict vào hàng đợi review, không tự xoá | Tự xoá bản gần giống | Tốn công người duyệt; không mất bản khác biệt quan trọng (ví dụ khác phiên bản/phạm vi) |
-| Version | Văn bản luật lưu theo phiên bản + ngày hiệu lực; mỗi nhánh retrieval chỉ thấy chunk còn hiệu lực tại mốc (`ValidityFilteredArm`) | Lọc sau khi rerank | Dựng index lâu hơn (~8 phút lần đầu); chunk cũ không lọt vào truy vấn hiện hành |
-| Chunking | Giữ chunk theo cấu trúc (Điều/khoản/điểm, ≤300 âm tiết) | Cửa sổ cố định 300 âm tiết, overlap 50 | Chunk không đều độ dài; thắng ở hybrid + rerank (R@5 0,859 vs 0,826) |
+| Ingest tài liệu | Upload hai pha: phân tích/chấm chất lượng trước, rồi mới ingest | Ingest ngay khi upload | Người dùng thấy cờ rủi ro và có thể dừng trước khi dữ liệu đi vào index; luồng phức tạp hơn. |
+| PII | Mask trước indexing và logging | Chỉ che ở UI | Giảm rủi ro rò PII trong index/log, nhưng có thể giảm ngữ cảnh truy hồi. |
+| OCR | MinerU local mặc định; đối chiếu Gemini cho trang rủi ro/low confidence | Một engine duy nhất | MinerU giữ dữ liệu tại chỗ và tốt về cấu trúc; Gemini đọc tiếng Việt tốt hơn nhưng có chi phí, gửi dữ liệu ra ngoài và có thể bị RECITATION. |
+| Luật theo thời gian | Dựng timeline hiệu lực, lọc trước mọi nhánh retrieval/rerank | Tìm kiếm trước, lọc sau | Ngăn văn bản sai thời điểm vào context; cần parser phiên bản và review thao tác phức tạp. |
+| Multi-hop | Agent opt-in, có verifier và trả `partial`/`clarify` khi thiếu bằng chứng | Tự động trả lời mọi câu | An toàn hơn nhưng latency và số lần gọi model tăng; chất lượng hiện chưa đủ để làm nguồn chân lý. |
 
 ## Evaluation
 
-**Dataset**
+### Data quality
 
-- Fixture chất lượng: 30 file, chia `dev`/`test`, nhãn trong `data/team-4.2/fixtures/labels.jsonl` (detector không được đọc file này).
-- Near-duplicate: 12 cặp mỗi split, tổng hợp do người viết; cùng họ mẫu xuất hiện ở dev và test, đã được nhìn thấy khi cài đặt nên không phải kiểm chứng độc lập.
-- Chunking: `benchmark_doi_thuong_w02.jsonl` — 64 câu trong phạm vi (37 paraphrase, 27 multi), tập test 36 câu; 6 câu `out_of_scope` không có gold nên không tính.
-- Temporal QA: 18 câu bất động sản (Luật Nhà ở/KDBĐS/Đất đai 2013–2024), mốc chuyển giao 01/08/2024.
-- OCR: nrl-ai 159 trang, OmniDocBench 20 trang chung, MDPBench-VI 80 trang.
+Dataset gồm 30 fixtures có nhãn dev/test. Một match yêu cầu cùng `fixture_id` và cùng mã issue. Các số chính dùng split **test**.
 
-**Data quality: phát hiện / bỏ sót / báo nhầm** (split `test`, nguồn [`w02-quality/summary.md`](../../../evals/team-4.2/results/w02-quality/summary.md), commit `db7d3cf-dirty`)
+| Cấu hình | Nhóm / số mẫu | Precision | Recall | Kết quả |
+|---|---:|---:|---:|---|
+| Detector đang có trong pipeline (PII/numeric/table/OCR) | test / 8 nhãn dương | 1.00 | 1.00 | TP 8, FN 0, FP 0 |
+| Toàn bộ mã issue trong labels | test / 11 nhãn dương | 1.00 | 0.73 | TP 8, FN 3, FP 0 |
+| Detector đang có trong pipeline | dev / 3 nhãn dương | 1.00 | 1.00 | TP 3, FN 0, FP 0 |
+| Toàn bộ mã issue trong labels | dev / 6 nhãn dương | 1.00 | 0.50 | TP 3, FN 3, FP 0 |
 
-| Phạm vi | TP | FN (bỏ sót) | FP (báo nhầm) | Precision | Recall |
-|---|---:|---:|---:|---:|---:|
-| Detector có trong pipeline (pii/numeric/table/ocr) | 8 | 0 | 0 | 1.00 | 1.00 |
-| Toàn bộ mã lỗi trong nhãn | 8 | 3 | 0 | 1.00 | 0.73 |
-| Toàn bộ mã lỗi (dev) | 3 | 3 | 0 | 1.00 | 0.50 |
+Nguồn: [W02 quality summary](../../../evals/team-4.2/results/w02-quality/summary.md). Recall toàn bộ thấp vì ba loại lỗi chưa có detector, không phải detector hiện có bỏ sót trên split này.
 
-Bỏ sót: `dedup.near` (w02-05, 07, 08), `version.ambiguous` (w02-17, 18), `flow.structure_loss` (w02-23) — chưa có detector trong pipeline.
+### OCR
 
-**Near-duplicate** ([`w02-near-duplicate`](../../../evals/team-4.2/results/w02-near-duplicate/README.md), ngưỡng 0,85, 12 cặp/split)
+Benchmark dùng 159 trang OCR tiếng Việt, 20 trang cấu trúc chung và tập kiểm tra chéo MDPBench-VI. Kết quả tiêu biểu:
 
-| Policy | TP | FP | FN | TN | Precision | Recall |
-|---|---:|---:|---:|---:|---:|---:|
-| Baseline v1 | 6 | 4 | 1 | 1 | 0,600 | 0,857 |
-| V2 | 7 | 2 | 0 | 3 | 0,778 | 1,000 |
+| Cấu hình | Nhóm / số trang | Chỉ số | Kết quả | Chi phí / giới hạn |
+|---|---:|---|---:|---|
+| Gemini 2.5 Flash | OCR tiếng Việt / 159 | CER | **3.95%** | 0.247 USD/199 trang; ảnh rời máy |
+| Tesseract | OCR tiếng Việt / 159 | CER | 5.79% | Chạy CPU, miễn phí |
+| MinerU 4.1.7 | OCR tiếng Việt / 159 | CER | 7.09% | Chạy local, miễn phí |
+| MinerU 4.1.7 | OmniDocBench / 52 bảng | TEDS / TEDS-S | **93.0% / 96.6%** | Tốt nhất về cấu trúc trên tập này |
+| Gemini 2.5 Flash | MDPBench-VI / 20 trang chung | điểm script chính thức | **80.4** | Tốt nhất trên tập tiếng Việt chung |
 
-| Cấu hình | Nhóm / số câu | Recall@5 | MRR@5 | Độ đúng/citation | Latency | Chi phí |
-|---|---|---|---|---|---|---|
-| Hybrid, chunk cố định | 64 câu (tất cả) | 0,589 | 0,503 | N/A | N/A | N/A |
-| Hybrid, chunk theo cấu trúc | 64 | 0,677 | 0,515 | N/A | N/A | N/A |
-| Hybrid + rerank Jev, chunk cố định | 64 | 0,826 | 0,785 | N/A | N/A | N/A |
-| **Hybrid + rerank Jev, chunk theo cấu trúc** | 64 | **0,859** | **0,840** | N/A | N/A | N/A |
-| Hybrid + rerank, cố định / cấu trúc | test / 36 | 0,745 / **0,806** | 0,773 / **0,817** | N/A | N/A | N/A |
-| BM25, cố định / cấu trúc | 64 | **0,328** / 0,258 | **0,226** / 0,157 | N/A | N/A | N/A |
-| Dense, cố định / cấu trúc | 64 | **0,810** / 0,805 | 0,686 / **0,715** | N/A | N/A | N/A |
+Nguồn và điều kiện chạy: [W02 OCR summary](../../../evals/team-4.2/results/w02-ocr-summary/README.md). Mẫu OCR cấu trúc còn nhỏ; không suy rộng các số này thành chất lượng cho toàn bộ văn bản luật.
 
-Nguồn: [`w02-chunk-compare`](../../../evals/team-4.2/results/w02-chunk-compare/summary.md). Chấm theo vị trí văn bản (`span_match.py`) để công bằng với chunk không có `section`; khớp chấm theo `section` 256/256 lượt.
+### Legal Version Builder và Temporal QA
 
-**Hỏi đáp theo mốc thời gian** (18 câu, kho thật, nguồn [`w02-temporal-qa`](../../../evals/team-4.2/results/w02-temporal-qa/README.md))
+- Crawler kho bất động sản xác nhận thêm 9 văn bản, loại 42 ứng viên không xác nhận được quan hệ, 34 văn bản dưới luật và 15 văn bản thiếu nội dung.
+- Bản dựng có khoảng 16.900 phiên bản điều khoản `verified`; các thao tác chưa chắc chắn được đưa vào review thay vì tự áp dụng.
+- Temporal QA dùng 18 câu về các luật Đất đai, Nhà ở và Kinh doanh bất động sản qua mốc chuyển giao 01/08/2024.
 
-| Cấu hình | Độ đúng mốc | Độ đúng phiên bản (top-10) | `cannot_conclude` | Latency TB/câu |
-|---|---|---|---|---|
-| BM25 | 18/18 | 17/18 | 11 | không đo |
-| Hybrid + HyDE + rerank | 18/18 | **18/18** | 6 | 16,7 s |
+| Cấu hình | Nhóm / số câu | Độ đúng mốc | Độ đúng phiên bản | Khác |
+|---|---:|---:|---:|---|
+| Kho mẫu, test tự động | 18 | 18/18 (100%) | 18/18 (100%) | Không cần LLM |
+| Kho thật, BM25 | 18 | 18/18 (100%) | 17/18 (94.4%) | 11 `cannot_conclude` |
+| Kho thật, Hybrid + HyDE + rerank | 18 | 18/18 (100%) | **18/18 (100%)** | 6 `cannot_conclude`, 16.7 giây/câu trung bình |
 
-Không có lần nào văn bản hết/chưa hiệu lực lọt vào ngữ cảnh; số câu `firm` dựa trên căn cứ chưa xác minh: 0.
+Nguồn: [Legal Version Builder](../../../evals/team-4.2/results/w02-legal-builder/README.md) và [Temporal QA](../../../evals/team-4.2/results/w02-temporal-qa/README.md). Chỉ số phiên bản kiểm tra việc văn bản kỳ vọng có trong top-10 và không có văn bản sai hiệu lực; không thay thế đánh giá pháp lý của chuyên gia.
 
-**OCR** ([`w02-ocr-summary`](../../../evals/team-4.2/results/w02-ocr-summary/README.md), Tesseract / Gemini / MinerU)
+### Multi-hop agent
 
-| Chỉ số | Tesseract | Gemini 2.5 Flash | MinerU |
-|---|---|---|---|
-| CER toàn bộ (159 trang) | 5.79 % | **3.95 %** | 7.09 % |
-| TEDS bảng (OmniDocBench, 52 bảng) | N/A | 59.2 % | **93.0 %** |
-| Giây/trang (trung vị) | **1.2–3.7** | 3.3–8.2 | 3.8–8.9 |
-| Chi phí | 0 | 0.247 USD / 199 trang | 0 |
-
-Chỉ mục: 3.422 chunk (cấu trúc, ingest 386 s) so với 2.125 chunk (cố định, ingest 452 s); 83% chunk cố định (1.763) vắt qua ≥2 Điều, chunk cấu trúc 0.
+Đánh giá trên 10 câu hard-25 mà baseline thiếu một phần gold: candidate recall trung bình **0.667**, chỉ **2/10** câu có toàn bộ gold trong candidate pool và **0/10** câu có toàn bộ gold trong final context. Kết quả này là benchmark chẩn đoán, không phải bằng chứng agent trả lời đúng. Nguồn: [`summary.json`](../../../evals/team-4.2/results/multihop-agent-missing-gold-eval/summary.json).
 
 ## Failure analysis
 
-| Case | Kỳ vọng / thực tế | Bằng chứng | Bước gây lỗi | Cách sửa / kết quả chạy lại |
+| Case | Kỳ vọng / thực tế | Bằng chứng | Bước gây lỗi | Cách sửa / hành động tiếp theo |
 |---|---|---|---|---|
-| Parser tuần 1 với bảng | Giữ header/đơn vị; thực tế `.csv`/`.xlsx` báo `UnsupportedSourceError`, bảng DOCX 60 hàng chỉ 1/2 chunk có header, 1/2 có đơn vị | [`data_inventory.md`](data_inventory.md), mục "Thông tin bị mất" | Parse: làm phẳng bảng thành dòng, chunk sau mất ngữ cảnh | `ParsedTable` lặp caption + đơn vị + header: 3/3 chunk có cả hai |
-| Near-duplicate vẫn báo nhầm | Cặp khác phiên bản/phạm vi không được coi là trùng; v2 còn 2 FP trên 12 cặp | `w02-near-duplicate/evaluation.json` | Dedup: độ giống văn bản cao nhưng khác định danh/phạm vi | v2 giữ cả hai ở review khi thiếu bằng chứng định danh (bảo thủ); FP 4 → 2, FN 1 → 0 |
-| Detector còn thiếu | `dedup.near`, `version.ambiguous`, `flow.structure_loss` phải được phát hiện; thực tế bỏ sót 3/11 mã (test) | `w02-quality/summary.md` mục "Từng bỏ sót" | Validation: pipeline chưa có detector cho 3 mã này | Chưa sửa; recall tổng test 0,73 dù recall trên detector hiện có 1,00 |
-| Gemini bị `RECITATION` | Phải OCR đủ trang; `vi_textbook_38` chỉ trả ~1/3 trang, block_ned 0,76 | `w02-ocr-summary` mục Failure case 1 | OCR: nhà cung cấp dừng sinh với nội dung giống sách | Runner gắn cờ `truncated_or_recitation`; chuyển sang engine local |
-| OCR sai số "trông hợp lệ" | `Số: 115/NQ-CP` đọc thành `445`; `64/2025/QH15` → `64/2023`; `năm 2026` → `2096` (Tesseract, scan thật) | `w02-ocr-summary` Failure case 3 | OCR: lỗi số không bị bắt bởi kiểm tra định dạng | Số/ngày đúng tại vị trí trên scan thật: Tesseract 85,97% vs Gemini 94,60%; chuyển trang scan qua engine tốt hơn |
-| BM25 thắng chunk cố định | Kỳ vọng chunk cấu trúc ≥ cố định; thực tế BM25 R@5 0,258 < 0,328 (multi: 0,093 vs 0,259) | `w02-chunk-compare/summary.md` | Retrieval: chunk cố định dài gần gấp đôi (299,7 vs 163,0 âm tiết) nên chứa nhiều từ khoá hơn | Không sửa; kết luận lợi thế đến từ độ dài, vẫn giữ chunk cấu trúc vì thắng ở cấu hình chạy thật |
-| Temporal BM25 chọn sai phiên bản | Câu t17 phải trả văn bản đúng mốc; BM25 17/18 | `w02-temporal-qa/README.md` | Retrieval: BM25 không xếp được văn bản đúng hiệu lực vào top-10 | Chạy lại bằng Hybrid + HyDE + rerank: 18/18, `cannot_conclude` 11 → 6 |
+| `dedup.near`, `version.ambiguous`, `flow.structure_loss` | Có nhãn nhưng pipeline không phát hiện | 6 FN trên dev+test | Chưa có detector | Thêm detector và test regression; không diễn giải recall toàn bộ là chất lượng hoàn chỉnh. |
+| Gemini RECITATION | Trang `vi_textbook_38` chỉ trả khoảng 1/3 trang | `truncated_or_recitation` trong benchmark OCR | Ràng buộc từ engine API | Fallback sang MinerU local cho trang bị cờ. |
+| MinerU sai dấu hợp lệ bề mặt | Ví dụ `Tuyên bố` → `Tuyên bổ` | Phân tích lỗi OCR | OCR tiếng Việt có lỗi dấu khó bắt bằng rule | Đối chiếu Gemini cho trang có số/ngày/“Điều N” hoặc confidence thấp. |
+| Temporal t15 | Lấy đúng phiên bản nhưng citation không hợp lệ nên `cannot_conclude` | `answers.jsonl` trong W02 Temporal QA | Citation/generation | Sửa kiểm tra citation và mở rộng retrieval theo tên điều. |
+| Multi-hop hard-25 | 5 lỗi `OutputError`/`tool_failure`, final context thiếu gold ở mọi mẫu | `multihop-agent-missing-gold-eval/summary.json` | Điều phối agent, tool output và giới hạn vòng | Giữ opt-in; harden tool schema/parse, đo lại sau khi bổ sung candidate coverage. |
 
 ## Findings and limitations
 
-**Được dữ liệu hỗ trợ**
+**Dữ liệu hỗ trợ:** detector hiện có đạt 8/8 TP trên test, nhưng chỉ với các loại issue đã được cài đặt. Temporal filter loại được văn bản sai hiệu lực trước retrieval và hybrid cải thiện độ đúng phiên bản từ 17/18 lên 18/18. Trong OCR, Gemini tốt nhất về nhận chữ tiếng Việt, còn MinerU nổi trội về cấu trúc bảng trên OmniDocBench.
 
-- Chunk theo cấu trúc tốt hơn ở cấu hình chạy thật: R@5 0,859 vs 0,826, MRR@5 0,840 vs 0,785 trên 64 câu; trên test 0,806 vs 0,745. Mỗi chunk cấu trúc thuộc một Điều; 83% chunk cố định trộn ≥2 Điều làm rerank nhiễu.
-- Giữ header, đơn vị, kỳ ở mỗi chunk bảng khắc phục lỗi mất ngữ cảnh của parser tuần 1.
-- Lọc theo hiệu lực trước rerank đủ để chunk sai phiên bản không lọt vào ngữ cảnh (0/18 câu).
-- Không có engine OCR nào thắng toàn bộ: Gemini tốt nhất về chữ và ảnh chụp, MinerU tốt nhất về bảng và chạy cục bộ.
-
-**Không được hỗ trợ / chưa kiểm chứng**
-
-- Lợi thế BM25 của chunk cố định không phải do cách cắt mà do độ dài; chưa có thí nghiệm kiểm soát độ dài.
-- "Mask PII làm sạch log" mới kiểm bằng quét embedding/BM25/contextual LLM/log/`chunks.jsonl`/file Qdrant trên fixture giả lập (0 kết quả), chưa trên dữ liệu thật.
-
-**Giới hạn**
-
-- 30 fixture và 12 cặp near-duplicate do chính nhóm soạn; cùng họ mẫu giữa dev và test, precision/recall 1,00 có thể lạc quan. Kết quả near-duplicate đã được nhìn thấy khi cài đặt.
-- Mẫu nhỏ: temporal QA 18 câu, một lĩnh vực; 1 câu ≈ 5,6 điểm phần trăm.
-- OCR đo trên 20 trang chung giữa ba engine; Gemini gửi ảnh ra ngoài (OpenRouter), không dùng cho tài liệu nhạy cảm nếu chưa che.
-- Latency/chi phí đo cho OCR và temporal QA; chưa đo cho chunking và dedup.
-- HTML, PDF có text layer, slide, org chart, biểu đồ: mới khảo sát, chưa có fixture.
-- Nhất quán số học (tổng khớp) không chứng minh nguồn đúng; conflict chỉ là tín hiệu để review.
+**Giới hạn:** fixtures và benchmark OCR/temporal còn nhỏ; độ đúng temporal không đồng nghĩa câu trả lời pháp lý đúng; kho luật vẫn có mục chờ review; benchmark multi-hop cho thấy agent chưa đủ tin cậy để tự đưa kết luận; chưa có demo/slides.
 
 **Hành động tiếp theo**
 
 | Việc | Owner |
 |---|---|
-| Viết detector cho `dedup.near`, `version.ambiguous`, `flow.structure_loss` | A — Mai Phan Anh Tùng |
-| Thêm fixture HTML / PDF có text layer; tách dev/test theo họ mẫu để đo near-duplicate độc lập | D — Nguyễn Quốc Tuấn |
-| Chạy lại temporal QA trên lĩnh vực thứ hai; thêm câu ngoài phạm vi | C — Lương Quang Huy |
-| Thử chunk cố định có độ dài bằng chunk cấu trúc để tách hiệu ứng độ dài | C — Lương Quang Huy |
-| Quay demo ingest lặp + cập nhật phiên bản | E — Nguyễn Anh Tú |
+| Bổ sung detector near-duplicate, version ambiguity và structure loss; mở rộng fixtures | Nguyễn Quốc Tuấn + Nguyễn Anh Tú |
+| Hoàn thiện fallback/đối chiếu OCR và benchmark trang luật | Mai Phan Anh Tùng |
+| Harden multi-hop agent, sửa output/tool failure và đo lại hard-25 | Lương Quang Huy |
+| Xử lý hàng đợi review, tăng độ phủ sửa đổi luật và rà soát pháp lý | Nguyễn Gia Khánh |

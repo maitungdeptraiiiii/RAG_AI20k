@@ -1,0 +1,5040 @@
+{
+  "schema_version": 1,
+  "doc_id": "lux-a2-0-2019-f7c8429f",
+  "source_sha256": "efa0d5f4629810fc376571c66e45ae6357e0f8ab4f58997344cae2182439487d",
+  "replacements": [
+    {
+      "pdf_page": 2,
+      "old": "cuôn Hương dẫn này là mới nhât tại thời điểm an\nhành.",
+      "new": "cuốn Hướng dẫn này là mới nhất tại thời điểm ấn\nhành.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 2,
+      "old": "kết thúc ] mục",
+      "new": "kết thúc 1 mục",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 2,
+      "old": "Chỉ dẫn băng lời nói khi sử dụng hệ thông",
+      "new": "Chỉ dẫn bằng lời nói khi sử dụng hệ thống",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 2,
+      "old": "Cac trang tham khảo",
+      "new": "Các trang tham khảo",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 3,
+      "old": "thích nghỉ",
+      "new": "thích nghi",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 3,
+      "old": "đọc ki tài liệu",
+      "new": "đọc kĩ tài liệu",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 3,
+      "old": "Thông tin chỉ tiết",
+      "new": "Thông tin chi tiết",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 3,
+      "old": "Bô nhó dū liu",
+      "new": "Bộ nhớ dữ liệu",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 3,
+      "old": "ky thuật",
+      "new": "kỹ thuật",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 4,
+      "old": "ky thuật",
+      "new": "kỹ thuật",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "có sẵn trên trên xe",
+      "new": "có sẵn trên xe",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "cửa sé điện",
+      "new": "cửa sổ điện",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "nắp ca pd",
+      "new": "nắp ca pô",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "đèn báo chuyền làn",
+      "new": "đèn báo chuyển làn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "Hiên thị",
+      "new": "Hiển thị",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "Cum nút bâm trên vô lng, bên trái",
+      "new": "7\tCụm nút bấm trên vô lăng, bên trái",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "8\tcụm",
+      "new": "8\tCụm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "9\tcụm",
+      "new": "9\tCụm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "10\tcan gạt",
+      "new": "10\tCần gạt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "1\tcòi",
+      "new": "11\tCòi",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "việc đầy núm",
+      "new": "việc đẩy núm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 7,
+      "old": "0\tBật/Tắt đèn sương mù phía sau\n|\tBật/Tắt đèn cốt tự độn\n>T.79\n3.\tTắt đèn\nAr oo o m Đèn vị tri\nLAI\nBật đèn cốt >T.79\n\n6.\tĐiều chỉnh phạm vi chiếu sáng đèn\npha\n7.\tMở nắp cốp\n8\nCamera toàn cảnh\n9.\tSưởi vô lăng (tính năng này có thể\nkhông áp dụng cho một số thị trường)\nKhu vực trung tam\n[Chữ OCR trong hình được giữ riêng trong figure-candidates.json; xem ảnh nguồn, không coi là văn bản đã xác minh.]\n\nMànhinhđiềukhiển-Radio/CD/Đaphươngtiện.\n2.\tCần số\nBảng chức năng:\nCông tắc động cơ (Engine Start/Stop)\nENGINE\nSTART\nSTOP\t→T.53\nKhởi động/Dừng động cơ tự động\n(Auto Start/Stop) T.55\nPDC- Hệ thống hỗ trợ đỗ xe $T.93\nTC\tTC- Chế độ ưu tiên lực kéo\nPhanh tay >T.58\n4.\tCửa gió điều hòa >T.109\nHộp đựng găng tay T.118\n\nhkl\n3\n1\tBẬT/TẮT đèn đọc sách bên trai hoặc\nphải\n2\tBẬT/TẮT chức năng đèn sáng tự động\n(liên kết với cửa xe)\n3\n; BẬT/TẮT đèn trong xe\n[Chữ OCR trong hình được giữ riêng trong figure-candidates.json; xem ảnh nguồn, không coi là văn bản đã xác minh.]",
+      "new": "[Trang sách 12 — Khu vực khoang lái]\nHệ thống điều khiển chiếu sáng\n1. Bật/Tắt đèn sương mù phía sau\n2. Bật/Tắt đèn cốt tự động →T.79\n3. Tắt đèn\n4. Đèn vị trí\n5. Bật đèn cốt →T.79\n6. Điều chỉnh phạm vi chiếu sáng đèn pha\n7. Mở nắp cốp\n8. Camera toàn cảnh\n9. Sưởi vô lăng (tính năng này có thể không áp dụng cho một số thị trường)\nKhu vực trung tâm\n[Trang sách 13 — bảng chú giải khu vực trung tâm]\n1. Màn hình điều khiển - Radio/CD/Đa phương tiện\n2. Cần số\n3. Bảng chức năng:\nCông tắc động cơ (Engine Start/Stop) →T.53\nKhởi động/Dừng động cơ tự động (Auto Start/Stop) →T.55\nPDC- Hệ thống hỗ trợ đỗ xe →T.93\nTC- Chế độ ưu tiên lực kéo\nPhanh tay →T.58\n4. Cửa gió điều hòa →T.109\n5. Hộp đựng găng tay →T.118\nKhu vực trần xe\n1. BẬT/TẮT đèn đọc sách bên trái hoặc phải\n2. BẬT/TẮT chức năng đèn sáng tự động (liên kết với cửa xe)\n3. BẬT/TẮT đèn trong xe\n",
+      "expected_count": 1,
+      "reason": "Chép lại toàn bộ các bảng chú giải từ PDF12–13, phục hồi heading và số nhãn; không nhận dạng thêm chữ trong hình."
+    },
+    {
+      "pdf_page": 8,
+      "old": "Hộp dé kính",
+      "new": "Hộp để kính",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 10,
+      "old": "điều khiên từ xa tịch",
+      "new": "điều khiển từ xa tích",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 10,
+      "old": "Mở năp cốp",
+      "new": "Mở nắp cốp",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 10,
+      "old": "dùng đê mơ khóa",
+      "new": "dùng để mở khóa",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 10,
+      "old": "pin da sử dụng",
+      "new": "pin đã sử dụng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 10,
+      "old": "Nhà phân phôi có thê giúp bạn khóa điêu khiên",
+      "new": "Nhà phân phối có thể giúp bạn khóa điều khiển",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 10,
+      "old": "HB\t",
+      "new": "",
+      "expected_count": 2,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 10,
+      "old": "SN nút",
+      "new": "Nhấn nút",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 10,
+      "old": "3\tsn và giữ nút",
+      "new": "Nhấn và giữ nút",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 11,
+      "old": "chống trom",
+      "new": "chống trộm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 11,
+      "old": "Bat đèn",
+      "new": "Bật đèn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 11,
+      "old": "nan nút",
+      "new": "Nhấn nút",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 11,
+      "old": "Nhấn nut",
+      "new": "Nhấn nút",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 11,
+      "old": "nắp\nCốp",
+      "new": "nắp\ncốp",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 11,
+      "old": "Rút chia khóa",
+      "new": "Rút chìa khóa",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 11,
+      "old": "Ở vị trí số ]",
+      "new": "ở vị trí số 1",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 11,
+      "old": "bằng chia khóa",
+      "new": "bằng chìa khóa",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 11,
+      "old": "Đối với ] số",
+      "new": "Đối với 1 số",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 12,
+      "old": "Cúa",
+      "new": "Cửa",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 12,
+      "old": "thương tích.4",
+      "new": "thương tích.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 12,
+      "old": "Kich hoat phanh tay",
+      "new": "Kích hoạt phanh tay",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 12,
+      "old": "được cai tự động dé",
+      "new": "được cài tự động để",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 12,
+      "old": "%H\tMở",
+      "new": "Mở",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 12,
+      "old": ": . : Nhấn",
+      "new": "Nhấn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 12,
+      "old": "NFR Ñ cốp m6.",
+      "new": "Nắp cốp mở.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 12,
+      "old": "Nhấn nut",
+      "new": "Nhấn nút",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 12,
+      "old": "khoảng 1 giây. giay",
+      "new": "khoảng 1 giây.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 12,
+      "old": "v Khi khởi động",
+      "new": "Khi khởi động",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 12,
+      "old": "điều khiển đèn vvyy",
+      "new": "điều khiển đèn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 12,
+      "old": "mép xe.4",
+      "new": "mép xe.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 12,
+      "old": "Dóng",
+      "new": "Đóng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 13,
+      "old": "Không dé",
+      "new": "Không để",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 13,
+      "old": "Hướng dan",
+      "new": "Hướng dẫn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 13,
+      "old": "M8/khóa xe. v",
+      "new": "Mở/khóa xe.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 13,
+      "old": "Đóng thuận tiện. vy",
+      "new": "Đóng thuận tiện.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 13,
+      "old": "riêng rẽ. vy",
+      "new": "riêng rẽ.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 13,
+      "old": "động cơ. Vv",
+      "new": "động cơ.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 13,
+      "old": "lũ Mở khóa",
+      "new": "Mở khóa",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 13,
+      "old": "nút of trên",
+      "new": "nút [biểu tượng mở khóa] trên",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 13,
+      "old": "H\tThông tin",
+      "new": "Thông tin",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 13,
+      "old": ">» Đề khóa xe",
+      "new": "» Để khóa xe",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 13,
+      "old": "ngoài xe va",
+      "new": "ngoài xe và",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 14,
+      "old": "H thöng báo dông",
+      "new": "Hệ thống báo động",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 14,
+      "old": "hoạt động Khi:",
+      "new": "hoạt động khi:",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 14,
+      "old": "Mở] cửa, nắp ca pd hoặc nắp cop.",
+      "new": "Mở 1 cửa, nắp ca pô hoặc nắp cốp.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 14,
+      "old": "Gian đoạn",
+      "new": "Gián đoạn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 14,
+      "old": "một lần đề",
+      "new": "một lần để",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 14,
+      "old": "Cúa sô diên",
+      "new": "Cửa sổ điện",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 14,
+      "old": "AA\tCầm",
+      "new": "Cầm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 14,
+      "old": "El... công tắc đến điểm giới hạn hành\ntrình.",
+      "new": "Nhấn công tắc đến điểm giới hạn hành\ntrình.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 14,
+      "old": "El... công tắc qua điểm giới hạn hành\ntrình.",
+      "new": "Nhấn công tắc qua điểm giới hạn hành\ntrình.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 14,
+      "old": "Nhån lai nút dê ngùng chuyên dng.",
+      "new": "Nhấn lại nút để ngừng chuyển động.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 14,
+      "old": "s : Rn Rn Giữ",
+      "new": "Giữ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 14,
+      "old": "Đảm bảo răng _khoảng",
+      "new": "Đảm bảo rằng khoảng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 14,
+      "old": "El... công tắc đến điểm giới hạn hành trình.",
+      "new": "Kéo công tắc đến điểm giới hạn hành trình.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 14,
+      "old": "El... công tắc qua điểm giới hạn hành trình.",
+      "new": "Kéo công tắc qua điểm giới hạn hành trình.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 15,
+      "old": "chống kep.«",
+      "new": "chống kẹp.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 15,
+      "old": "thương.<",
+      "new": "thương.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 15,
+      "old": "éo rèm cho kính",
+      "new": "Kéo rèm cho kính",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 15,
+      "old": "Nhấn\tđề kéo rèm lên, nha ra đề dừng.",
+      "new": "Nhấn nút [biểu tượng lên] để kéo rèm lên, nhả ra để dừng.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 15,
+      "old": "Nhấn nút [El\tđề kéo rèm xuống",
+      "new": "Nhấn nút [biểu tượng xuống] để kéo rèm xuống",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 16,
+      "old": "Ghê ngôi",
+      "new": "Ghế ngồi",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 16,
+      "old": "tai nạn.4",
+      "new": "tai nạn.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 16,
+      "old": "nhẹ nhàng dé",
+      "new": "nhẹ nhàng để",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 16,
+      "old": "di chuyén ghế lên/<uống đến dé cao",
+      "new": "di chuyển ghế lên/xuống đến độ cao",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 16,
+      "old": "Kéo/Gat nút dé điều chỉnh tựa lưng ghế gap/nga.",
+      "new": "Kéo/Gạt nút để điều chỉnh tựa lưng ghế gập/ngả.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 16,
+      "old": "an , Ñ a Che điều chỉnh bang điện",
+      "new": "Ghế điều chỉnh bằng điện",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 16,
+      "old": "+ Tiến/lùi",
+      "new": "1. Tiến/lùi",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 16,
+      "old": "tựa lung",
+      "new": "tựa lưng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 17,
+      "old": "Điều chỉnh chỉ tiết",
+      "new": "Điều chỉnh chi tiết",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 17,
+      "old": "1. Độcao",
+      "new": "1. Độ cao",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 17,
+      "old": "của ghế...",
+      "new": "của ghế.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 17,
+      "old": "Gat nút",
+      "new": "Gạt nút",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 18,
+      "old": "w> Gợi ý",
+      "new": "Gợi ý",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 18,
+      "old": "khóa dây\ndai",
+      "new": "khóa dây\nđai",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 18,
+      "old": "hành khach.«",
+      "new": "hành khách.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 18,
+      "old": "Peo dây đai",
+      "new": "Đeo dây đai",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 18,
+      "old": "bị kep.«",
+      "new": "bị kẹp.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 18,
+      "old": "bị ket,",
+      "new": "bị kẹt,",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 18,
+      "old": "vị tri.",
+      "new": "vị trí.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 18,
+      "old": "vật thê trên ghê phu",
+      "new": "vật thể trên ghế phụ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 18,
+      "old": "trường hơp bi kéo căng do tai nan",
+      "new": "trường hợp bị kéo căng do tai nạn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 18,
+      "old": "Thay thê dây đai an toàn, bao gôm",
+      "new": "Thay thế dây đai an toàn, bao gồm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 18,
+      "old": "của nó.4",
+      "new": "của nó.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 19,
+      "old": "tựa dau",
+      "new": "tựa đầu",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 19,
+      "old": "WH Độ cao",
+      "new": "Độ cao",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 19,
+      "old": "1va đẩy",
+      "new": "1 và đẩy",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 19,
+      "old": "HB\tKhoảng cách",
+      "new": "Khoảng cách",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 19,
+      "old": "(nướng mũi tên",
+      "new": "(hướng mũi tên",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 19,
+      "old": "Hạxuống",
+      "new": "Hạ xuống",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 19,
+      "old": "và day tựa",
+      "new": "và đẩy tựa",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 19,
+      "old": "dé phát huy",
+      "new": "để phát huy",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 20,
+      "old": "QƯơng",
+      "new": "gương",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 20,
+      "old": "3. Gap gương",
+      "new": "3. Gập gương",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 20,
+      "old": "R\tB5m nút đề",
+      "new": "[biểu tượng L R]\tBấm nút để",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 20,
+      "old": "Vi trí gương",
+      "new": "Vị trí gương",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 20,
+      "old": "gƯơng",
+      "new": "gương",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 20,
+      "old": "1\tL\tRS TP Bấm",
+      "new": "1. Bấm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 20,
+      "old": "Gương sé",
+      "new": "Gương sẽ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 20,
+      "old": "của xe. 4",
+      "new": "của xe.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 20,
+      "old": "chức năng say",
+      "new": "chức năng sấy",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 21,
+      "old": "đang ơ chê độ chông chói mà vào sô lùi",
+      "new": "đang ở chế độ chống chói mà vào số lùi",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 21,
+      "old": "vô läng",
+      "new": "Vô lăng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 21,
+      "old": "tai nạn.4",
+      "new": "tai nạn.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 22,
+      "old": "giám sat;",
+      "new": "giám sát;",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 22,
+      "old": "có thé",
+      "new": "có thể",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 22,
+      "old": "TU VONG",
+      "new": "TỬ VONG",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 22,
+      "old": "w> Gợi ý",
+      "new": "Gợi ý",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 22,
+      "old": "của nha sản xuất",
+      "new": "của nhà sản xuất",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 22,
+      "old": "sản phẩm.4",
+      "new": "sản phẩm.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 25,
+      "old": "Mở khóa hệ thống ghế an toàn dành cho trẻ",
+      "new": "Mở khóa hệ thống ghế dành cho trẻ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 26,
+      "old": "hệ thống.<",
+      "new": "hệ thống.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 26,
+      "old": "Cac mat cai",
+      "new": "Các mắt cài",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 26,
+      "old": "Chi sử dụng các mắt cài day",
+      "new": "Chỉ sử dụng các mắt cài dây",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 26,
+      "old": "Day gil",
+      "new": "Dây giữ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 26,
+      "old": "xảy ra.4",
+      "new": "xảy ra.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 27,
+      "old": "—\tHướng di chuyển",
+      "new": "1.\tHướng di chuyển",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 27,
+      "old": "pwn\tMóc cài",
+      "new": "3.\tMóc cài",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 27,
+      "old": "\nĐiểm/mắt cài",
+      "new": "\n4. Điểm/mắt cài",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 27,
+      "old": "|\tKệ trên",
+      "new": "5.\tKệ trên",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 27,
+      "old": "\nDây giữ phía trên\nNối day",
+      "new": "\n7. Dây giữ phía trên\nNối dây",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 27,
+      "old": "đồng hồ tap lô",
+      "new": "đồng hồ táp lô",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 27,
+      "old": "hết điện, dé",
+      "new": "hết điện, để",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 28,
+      "old": "ở trang thái",
+      "new": "ở trạng thái",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 28,
+      "old": "w> Gợi ý",
+      "new": "Gợi ý",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 28,
+      "old": "hoạt động Khi",
+      "new": "hoạt động khi",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 28,
+      "old": "khí xả.4",
+      "new": "khí xả.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 28,
+      "old": "HB\tKhởi động",
+      "new": "Khởi động",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 28,
+      "old": "= Gợi ý",
+      "new": "Gợi ý",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 28,
+      "old": "dé tránh",
+      "new": "để tránh",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 28,
+      "old": "động cơ.4",
+      "new": "động cơ.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 28,
+      "old": "Cai phanh tay va",
+      "new": "Cài phanh tay và",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 28,
+      "old": "bánh xe.4",
+      "new": "bánh xe.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 28,
+      "old": "HB Trước khi",
+      "new": "Trước khi",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 28,
+      "old": ">TI178",
+      "new": "→T.178",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 28,
+      "old": "đèn dé...",
+      "new": "đèn đỏ...",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 28,
+      "old": "vị tríD",
+      "new": "vị trí D",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 29,
+      "old": "đồng hồ tap lô",
+      "new": "đồng hồ táp lô",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 29,
+      "old": "Ac quy",
+      "new": "Ắc quy",
+      "expected_count": 2,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 29,
+      "old": "Nắp ca pd",
+      "new": "Nắp ca pô",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 29,
+      "old": "An no",
+      "new": "Ấn nút [biểu tượng A OFF].",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 29,
+      "old": "Ở chế db",
+      "new": "Ở chế độ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 29,
+      "old": "có thé dừng",
+      "new": "có thể dừng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 30,
+      "old": "Khai niém",
+      "new": "Khái niệm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 30,
+      "old": "sử dụng dé ngăn",
+      "new": "sử dụng để ngăn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 30,
+      "old": "Kéo công tac.",
+      "new": "Kéo công tắc.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 30,
+      "old": "lề đường.4",
+      "new": "lề đường.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 30,
+      "old": "Để nha tự động",
+      "new": "Để nhả tự động",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 31,
+      "old": "dé tránh trẻ nhỏ có thé nha phanh tay.«",
+      "new": "để tránh trẻ nhỏ có thể nhả phanh tay.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 31,
+      "old": "nằm 3 vi trí",
+      "new": "nằm ở vị trí",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 31,
+      "old": "Gat cần",
+      "new": "Gạt cần",
+      "expected_count": 2,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 31,
+      "old": "chắn gió.4",
+      "new": "chắn gió.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 31,
+      "old": "Không gat nước",
+      "new": "Không gạt nước",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 31,
+      "old": "Bât",
+      "new": "Bật",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 31,
+      "old": "Kéo can gạt",
+      "new": "Kéo cần gạt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 32,
+      "old": "cần gat",
+      "new": "cần gạt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 32,
+      "old": "Gat nước nhanh",
+      "new": "Gạt nước nhanh",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 32,
+      "old": "Đềtắt",
+      "new": "Để tắt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 32,
+      "old": "một lần...",
+      "new": "một lần.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 32,
+      "old": "nước đề bật",
+      "new": "nước để bật",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 32,
+      "old": "Can gat",
+      "new": "Cần gạt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 32,
+      "old": "có thé gay",
+      "new": "có thể gây",
+      "expected_count": 2,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 32,
+      "old": "ý muốn.4",
+      "new": "ý muốn.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 32,
+      "old": "HM\tÑ . - Độ nhạy",
+      "new": "Độ nhạy",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 32,
+      "old": "Van núm",
+      "new": "Vặn núm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 32,
+      "old": "Vi vậy",
+      "new": "Vì vậy",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 32,
+      "old": "hỏng bơm.4",
+      "new": "hỏng bơm.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 32,
+      "old": "Phai gập can gạt nươc",
+      "new": "Phải gập cần gạt nước",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 33,
+      "old": "Vì vậy, dé",
+      "new": "Vì vậy, để",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 33,
+      "old": "các chỉ tiết nóng",
+      "new": "các chi tiết nóng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 33,
+      "old": "NƯỚC rửa",
+      "new": "Nước rửa",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 33,
+      "old": "nước tỉnh khiết",
+      "new": "nước tinh khiết",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 33,
+      "old": "Đồ vào bình chứa tối thiểu: lít.",
+      "new": "Đổ vào bình chứa tối thiểu: 1 lít.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 33,
+      "old": "MH D:",
+      "new": "D:",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 33,
+      "old": "W\tW R:",
+      "new": "R:",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 33,
+      "old": "HE N:",
+      "new": "N:",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 33,
+      "old": "vi tri P.",
+      "new": "vị trí P.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 33,
+      "old": "HW P:",
+      "new": "P:",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 33,
+      "old": "bánh xe sé",
+      "new": "bánh xe sẽ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 33,
+      "old": "dây dai",
+      "new": "dây đai",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 33,
+      "old": "vị tríD",
+      "new": "vị trí D",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 33,
+      "old": "HB\tChế độ",
+      "new": "Chế độ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 34,
+      "old": "D, RvàN",
+      "new": "D, R và N",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 34,
+      "old": "Đầy cần số",
+      "new": "Đẩy cần số",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 34,
+      "old": "đầy quá điểm",
+      "new": "đẩy quá điểm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 34,
+      "old": "CàisốR",
+      "new": "Cài số R",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 34,
+      "old": "khỏi sé P",
+      "new": "khỏi số P",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 34,
+      "old": "Cài sõ P",
+      "new": "Cài số P",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 34,
+      "old": "BH\tKích hoạt",
+      "new": "Kích hoạt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 34,
+      "old": "thấp: đầy cần số",
+      "new": "thấp: đẩy cần số",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 34,
+      "old": "Cụm động hồ",
+      "new": "Cụm đồng hồ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 34,
+      "old": "đồng hồ tap lô",
+      "new": "đồng hồ táp lô",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 35,
+      "old": "Điều này được áp dụng",
+      "new": "Điều này cũng được áp dụng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 36,
+      "old": "ABS\nphanh ABS",
+      "new": "phanh ABS",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 36,
+      "old": "4\tCảnh báo hệ thống",
+      "new": "Cảnh báo hệ thống",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 36,
+      "old": "EH\tBiểu tượng",
+      "new": "Biểu tượng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 36,
+      "old": "[T]“Hướng dan",
+      "new": "[biểu tượng sách] “Hướng dẫn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 36,
+      "old": "AẨNv“Yêu cầu",
+      "new": "[biểu tượng cảnh báo] “Yêu cầu",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 36,
+      "old": "@\"Hỗ trợ",
+      "new": "[biểu tượng hỗ trợ] “Hỗ trợ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 36,
+      "old": "Ấn thông báo Kiểm tra",
+      "new": "Ẩn thông báo Kiểm tra",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 36,
+      "old": "sẽ hiền thị",
+      "new": "sẽ hiển thị",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 37,
+      "old": "Nhit dô dung dich nuóc làm mát\nH",
+      "new": "Nhiệt độ dung dịch nước làm mát",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 37,
+      "old": "1tin nhắn nhắc nhở sẽ hiền thị.",
+      "new": "1 tin nhắn nhắc nhở sẽ hiển thị.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 38,
+      "old": "Hiền thị",
+      "new": "Hiển thị",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 38,
+      "old": "Khoang cách tới diem đến.",
+      "new": "Khoảng cách tới điểm đến.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 38,
+      "old": "Thông tin chi tiêt",
+      "new": "Thông tin chi tiết",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 38,
+      "old": "phạm vi. đi được",
+      "new": "phạm vi đi được",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 38,
+      "old": "nhấn nút OK 1. “Thông tin xe”",
+      "new": "nhấn nút OK",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 38,
+      "old": "Khoang cách còn lại tơi điệm dén chi được hiên thị",
+      "new": "Khoảng cách còn lại tới điểm đến chỉ được hiển thị",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 38,
+      "old": "màn hình hiển thị.\n2. “Thông tin tổng hợp”",
+      "new": "màn hình hiển thị.\n1. “Thông tin xe”\n2. “Thông tin tổng hợp”",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 38,
+      "old": "Cânh báo tôc dô",
+      "new": "Cảnh báo tốc độ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 39,
+      "old": "3. “Cảnh báo tại mức:\n",
+      "new": "3. “Cảnh báo tại mức:”\n",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 39,
+      "old": "3. “Thời gian:\n",
+      "new": "3. “Thời gian:”\n",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 39,
+      "old": "3. “Dinh dạng ngày tháng:\n",
+      "new": "3. “Định dạng ngày tháng:”\n",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 39,
+      "old": "Cai đặt",
+      "new": "Cài đặt",
+      "expected_count": 2,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 40,
+      "old": "1.\t0\tĐèn sương",
+      "new": "1. Đèn sương",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 40,
+      "old": "2.\tZA - ZA\tChế độ",
+      "new": "2. Chế độ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 40,
+      "old": "3.\t3. Tắt đèn",
+      "new": "3. Tắt đèn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 40,
+      "old": "4\t. ~ 2D0 Đèn",
+      "new": "4. Đèn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 40,
+      "old": "7\t: : Go Mở",
+      "new": "7. Mở",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 40,
+      "old": "công tắc D0E QZ:",
+      "new": "công tắc [biểu tượng đèn vị trí]:",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 40,
+      "old": "công tắc D và",
+      "new": "công tắc [biểu tượng đèn cốt] và",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 40,
+      "old": "vị trí Ấm hoặc #Ö :",
+      "new": "vị trí [biểu tượng đèn cốt] hoặc [biểu tượng đèn tự động]:",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 40,
+      "old": "BH\tKích hoạt",
+      "new": "Kích hoạt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 40,
+      "old": "HB\tCài đặt",
+      "new": "Cài đặt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 40,
+      "old": "“Cài đặt”\n. “Chiếu sáng” AWNH\n. “Chiếu sáng đường: AWNH\n- Đặt khoảng thời gian",
+      "new": "1. “Cài đặt”\n2. “Chiếu sáng”\n3. “Chiếu sáng đường:”\n4. Đặt khoảng thời gian",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 40,
+      "old": "cụm động hồ",
+      "new": "cụm đồng hồ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 40,
+      "old": "tay dé tránh",
+      "new": "tay để tránh",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 41,
+      "old": "sáng ởvị trí O,\n=D Qz hoặc #.",
+      "new": "sáng ở vị trí 0,\n[biểu tượng đèn vị trí] hoặc [biểu tượng đèn tự động].",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 41,
+      "old": "vị tri =D QZ",
+      "new": "vị trí [biểu tượng đèn vị trí]",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 41,
+      "old": "sẽ tat khi",
+      "new": "sẽ tắt khi",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 41,
+      "old": "Gat nhanh",
+      "new": "Gạt nhanh",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 41,
+      "old": "Dèn pha",
+      "new": "Đèn pha",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 41,
+      "old": "pha, gat theo",
+      "new": "pha, gạt theo",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 41,
+      "old": "Đèn chi báo",
+      "new": "Đèn chỉ báo",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 41,
+      "old": "Dèn táp lô",
+      "new": "Đèn táp lô",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 42,
+      "old": "_ . BẬT/TẮT đèn đọc sách bên trai",
+      "new": "1. BẬT/TẮT đèn đọc sách bên trái",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 42,
+      "old": "An nut.",
+      "new": "Ấn nút.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 42,
+      "old": "ấn va giữ",
+      "new": "ấn và giữ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 43,
+      "old": "La Ngồi",
+      "new": "Ngồi",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 43,
+      "old": "La Luôn",
+      "new": "Luôn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 43,
+      "old": "các chỉ tiết",
+      "new": "các chi tiết",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 43,
+      "old": "l\tLỗi hệ thống",
+      "new": "Lỗi hệ thống",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 43,
+      "old": "hệ thống túi khi",
+      "new": "hệ thống túi khí",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 43,
+      "old": "nghiêm trong.«",
+      "new": "nghiêm trọng.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 43,
+      "old": "đúng cách.4",
+      "new": "đúng cách.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 44,
+      "old": "Ấn “OK\" dé kết thúc.",
+      "new": "Ấn “OK” để kết thúc.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 44,
+      "old": "| (4)\tĐèn",
+      "new": "[biểu tượng cảnh báo áp suất lốp] Đèn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 44,
+      "old": "Màn hình hiển thi",
+      "new": "Màn hình hiển thị",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 44,
+      "old": "dẫn đến đến tai nạn nghiêm trọng.4",
+      "new": "dẫn đến đến tai nạn nghiêm trọng.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 45,
+      "old": "thé đánh lái",
+      "new": "thể đánh lái",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 45,
+      "old": "mạnh,hệ thống",
+      "new": "mạnh, hệ thống",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 45,
+      "old": "kề cả với ESC",
+      "new": "kể cả với ESC",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 45,
+      "old": "Ché dô uu tiên luc kéo",
+      "new": "Chế độ ưu tiên lực kéo",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 45,
+      "old": "uu tiên",
+      "new": "ưu tiên",
+      "expected_count": 2,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 45,
+      "old": "JC &.\n",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 45,
+      "old": "JTC\n",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 46,
+      "old": "tốc độ đã cai đặt",
+      "new": "tốc độ đã cài đặt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 46,
+      "old": "Nhấn công tac: Cài dat",
+      "new": "Nhấn công tắc: Cài đặt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 47,
+      "old": "nut trén vo lang",
+      "new": "Nhấn nút trên vô lăng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 47,
+      "old": "Sau khi bat",
+      "new": "Sau khi bật",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 47,
+      "old": "\nnút trên vô lang",
+      "new": "\nNhấn nút trên vô lăng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 47,
+      "old": "Gian đoạn",
+      "new": "Gián đoạn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 47,
+      "old": "Gat công tắc",
+      "new": "Gạt công tắc",
+      "expected_count": 2,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 47,
+      "old": "nhẹ dé giảm",
+      "new": "nhẹ để giảm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 47,
+      "old": "lâu dé tăng",
+      "new": "lâu để tăng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 47,
+      "old": "hiền thị trong cụm tap lô",
+      "new": "hiển thị trong cụm táp lô",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 47,
+      "old": "Biểu tượng hiển thi",
+      "new": "Biểu tượng hiển thị",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 47,
+      "old": "Màn hình trang thái",
+      "new": "Màn hình trạng thái",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 47,
+      "old": "PDC- H thōng hō trç dō xe",
+      "new": "PDC- Hệ thống hỗ trợ đỗ xe",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 47,
+      "old": "lyvào",
+      "new": "ly vào",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 48,
+      "old": "Vì lí do ky thuật",
+      "new": "Vì lí do kỹ thuật",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 48,
+      "old": "PJ gà\t—— - PDC",
+      "new": "[biểu tượng PDC] PDC",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 48,
+      "old": "Khi xe gần ]",
+      "new": "Khi xe gần 1",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 48,
+      "old": "Nêu nhưxedi chuyên",
+      "new": "Nếu như xe di chuyển",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 48,
+      "old": "xa khỏi vat thể",
+      "new": "xa khỏi vật thể",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 48,
+      "old": "có thể hiện thị",
+      "new": "có thể hiển thị",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 48,
+      "old": "màu do,",
+      "new": "màu đỏ,",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 48,
+      "old": "một sõ điều kiện",
+      "new": "một số điều kiện",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 48,
+      "old": "mũi nhọn. YvvYy Ý",
+      "new": "mũi nhọn.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 48,
+      "old": "di chuyển. YvvYy",
+      "new": "di chuyển.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 48,
+      "old": "vật thé có góc",
+      "new": "vật thể có góc",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 48,
+      "old": "Màn hình\nChuông tín hiệu",
+      "new": "[Đầu mục nguồn chỉ thấy chữ h]\nChuông tín hiệu",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 46,
+      "old": "kéo được kích hoạt\tEBD có thể phân phối lực phanh ít nhiều lên mỗi\nbánh để tối đa hóa khả năng dừng đồng thời duy\nESC-Off-LED sẽ phát tin hiệu khi phát hiện\ttrì kiểm soát xe.\ngiảm độ ổn định khi sử dụng chế độ kiểm soát\nlực kéo.\nHệ thống kiểm soát chống lật xe (ROM)\nCông nghệ kiểm soát chống lật xe ROM liên tục\ngiám sát cách xử lý xe của bạn bằng cảm biến.\nNếu phát hiện ra bất kỳ điều gì có thể gây lật xe,\nhệ thống sẽ kiểm soát lực phanh và lái trên từng\nbánh xe để kiểm soát tình hình và giúp xe ổn định.\nHệ thống cảnh báo phanh khẩn cấp (ESS)\nESS giúp cảnh báo các phương tiện xung quanh\nkhi phanh khẩn cấp. Hệ thống sẽ nhấp nháy đèn\nphanh sau trong khi phanh, và tự động kích hoạt\nđèn cảnh báo nguy hiểm khi xe đã dừng.\nHệ thống phân bổ lực phanh điện tử (EBD)\nHệ thống phân bổ lực phanh điện tử (EBD) là công\nnghệ phanh tự động phân phối lực lên mỗi bánh\nxe dựa trên điều kiện đường xá, tốc độ, tải trọng,\nv.v. Cùng với hệ thống chống bó cứng phanh ABS,\n\nTrang bị trên xe\nTất cả các trang bị tiêu chuẩn, đặc trưng của từng\nquốc gia và các trang bị tùy chọn có trong series\nxe đều được mô tả trong chương này. Do tính chất\ntùy chọn hoặc tùy theo quốc gia... mà một số trang\nbị được mô tả cũng có thể không có sẵn trên xe\ncủa bạn. Điều này cũng được áp dụng đối với các\nchức năng và hệ thống an toàn.\nHệ thống kiểm soát hành trình\nKhái niệm\nHệ thống này hoạt động khi tốc độ đạt từ 30 km/h\nđến 160 km/h.\nHệ thống duy trì tốc độ đã cài đặt bằng cách sử\ndụng các nút điều khiển trên vô lăng.\nĐiều kiện bất lợi\nKhông sử dụng hệ thống nếu gặp những\nđiều kiện bất lợi cản trở tốc độ lái xe, ví\ndụ như:\n» Trên đường cong.\n» Giao thông đông đúc.\n\n» Trên những đoạn đường trơn trượt, có\nsương mù, tuyết hoặc mưa hoặc trên\nmặt đường lầy lội.\nNếu không, bạn có thể mất kiểm soát\nxe và gây tai nạn.\nHướng dẫn\nTổng quan\nẤn nút\tChức năng\nBật/tắt hệ thống kiểm soát\nhành trình.\nKéo công tắc xuống: Lưu/giữ\ntốc độ.\nKéo công tắc lên: Khôi phục\nlại tốc độ.\nNhấn công tắc: Cài đặt hệ\nthống ở chế độ chờ.\nTùy theo trang bị của xe và đặc tính của từng quốc\ngia, vị trí các nút có thể khác nhau.",
+      "new": "kéo được kích hoạt\nESC-Off-LED sẽ phát tín hiệu khi phát hiện\ngiảm độ ổn định khi sử dụng chế độ kiểm soát\nlực kéo.\nHệ thống kiểm soát chống lật xe (ROM)\nCông nghệ kiểm soát chống lật xe ROM liên tục\ngiám sát cách xử lý xe của bạn bằng cảm biến.\nNếu phát hiện ra bất kỳ điều gì có thể gây lật xe,\nhệ thống sẽ kiểm soát lực phanh và lái trên từng\nbánh xe để kiểm soát tình hình và giúp xe ổn định.\nHệ thống cảnh báo phanh khẩn cấp (ESS)\nESS giúp cảnh báo các phương tiện xung quanh\nkhi phanh khẩn cấp. Hệ thống sẽ nhấp nháy đèn\nphanh sau trong khi phanh, và tự động kích hoạt\nđèn cảnh báo nguy hiểm khi xe đã dừng.\nHệ thống phân bổ lực phanh điện tử (EBD)\nHệ thống phân bổ lực phanh điện tử (EBD) là công\nnghệ phanh tự động phân phối lực lên mỗi bánh\nxe dựa trên điều kiện đường xá, tốc độ, tải trọng,\nv.v. Cùng với hệ thống chống bó cứng phanh ABS,\nEBD có thể phân phối lực phanh ít nhiều lên mỗi\nbánh để tối đa hóa khả năng dừng đồng thời duy\ntrì kiểm soát xe.\n\nTrang bị trên xe\nTất cả các trang bị tiêu chuẩn, đặc trưng của từng\nquốc gia và các trang bị tùy chọn có trong series\nxe đều được mô tả trong chương này. Do tính chất\ntùy chọn hoặc tùy theo quốc gia... mà một số trang\nbị được mô tả cũng có thể không có sẵn trên xe\ncủa bạn. Điều này cũng được áp dụng đối với các\nchức năng và hệ thống an toàn.\nHệ thống kiểm soát hành trình\nKhái niệm\nHệ thống này hoạt động khi tốc độ đạt từ 30 km/h\nđến 160 km/h.\nHệ thống duy trì tốc độ đã cài đặt bằng cách sử\ndụng các nút điều khiển trên vô lăng.\nĐiều kiện bất lợi\nKhông sử dụng hệ thống nếu gặp những\nđiều kiện bất lợi cản trở tốc độ lái xe, ví\ndụ như:\n» Trên đường cong.\n» Giao thông đông đúc.\n\n» Trên những đoạn đường trơn trượt, có\nsương mù, tuyết hoặc mưa hoặc trên\nmặt đường lầy lội.\nNếu không, bạn có thể mất kiểm soát\nxe và gây tai nạn.\nHướng dẫn\nTổng quan\nẤn nút\tChức năng\nBật/tắt hệ thống kiểm soát\nhành trình.\nKéo công tắc xuống: Lưu/giữ\ntốc độ.\nKéo công tắc lên: Khôi phục\nlại tốc độ.\nNhấn công tắc: Cài đặt hệ\nthống ở chế độ chờ.\nTùy theo trang bị của xe và đặc tính của từng quốc\ngia, vị trí các nút có thể khác nhau.",
+      "expected_count": 1,
+      "reason": "Sắp lại thứ tự đọc hai cột trang in90 theo PDF; giữ đoạn EBD liền sau heading EBD, không xen vào TC."
+    },
+    {
+      "pdf_page": 49,
+      "old": "bị đóng băng. VvYy",
+      "new": "bị đóng băng.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 49,
+      "old": "Ý\tKhi cảm biến",
+      "new": "Khi cảm biến",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 49,
+      "old": "Vv\tTrên bề mặt",
+      "new": "Trên bề mặt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 49,
+      "old": "nhấp nháy va",
+      "new": "nhấp nháy và",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 49,
+      "old": "H thōng quan sát",
+      "new": "Hệ thống quan sát",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 49,
+      "old": "= Gợi ý",
+      "new": "Gợi ý",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 49,
+      "old": "»T181.",
+      "new": "→T.181.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 50,
+      "old": "WH Thông tin",
+      "new": "Thông tin",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 50,
+      "old": "có thé dùng nút bấm dé",
+      "new": "có thể dùng nút bấm để",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 50,
+      "old": "»T181.",
+      "new": "→T.181.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 50,
+      "old": "HW\tBat/Tat",
+      "new": "Bật/Tắt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 50,
+      "old": "Bat tu dong",
+      "new": "Bật tự động",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 50,
+      "old": "cần số 8 vi trí",
+      "new": "cần số ở vị trí",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 50,
+      "old": "có thể hiện thị",
+      "new": "có thể hiển thị",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 50,
+      "old": "số không 3 vi trí",
+      "new": "số không ở vị trí",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 50,
+      "old": "Cham khu vực",
+      "new": "Chạm khu vực",
+      "expected_count": 4,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 50,
+      "old": "Hiển thi quan sát",
+      "new": "Hiển thị quan sát",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 50,
+      "old": "ngoài bi gập",
+      "new": "ngoài bị gập",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 51,
+      "old": "Khi có] phương tiện",
+      "new": "Khi có 1 phương tiện",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 51,
+      "old": "kmýh",
+      "new": "km/h",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 52,
+      "old": "Văn theo chiều",
+      "new": "Vặn theo chiều",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 52,
+      "old": "Van ngược chiều",
+      "new": "Vặn ngược chiều",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 52,
+      "old": "này hiền thị",
+      "new": "này hiển thị",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 52,
+      "old": "diéu hoa.",
+      "new": "điều hòa.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 52,
+      "old": "Đê đóng menu điều chinh điều hòa, cham “X\" ở",
+      "new": "Để đóng menu điều chỉnh điều hòa, chạm “X” ở",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 53,
+      "old": "máy nén điều hoa.",
+      "new": "máy nén điều hòa.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 53,
+      "old": "chế độ. “Tự động,",
+      "new": "chế độ “Tự động”,",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 53,
+      "old": "Chức năng “lon hóa”",
+      "new": "Chức năng “Ion hóa”",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 53,
+      "old": "Khai niém",
+      "new": "Khái niệm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 53,
+      "old": "0.D\nION",
+      "new": "[biểu tượng ion hóa]\nION",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 54,
+      "old": "“Thủ cond’.",
+      "new": "“Thủ công”.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 54,
+      "old": "Khai niém",
+      "new": "Khái niệm",
+      "expected_count": 2,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 54,
+      "old": "Chức năng “Cài\ngió & TAT quạt gió”",
+      "new": "Chức năng “Cài đặt quạt\ngió & TẮT quạt gió”",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 54,
+      "old": "Có thé điều chỉnh",
+      "new": "Có thể điều chỉnh",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 54,
+      "old": "“Đồng bd”",
+      "new": "“Đồng bộ”",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 52,
+      "old": "Màn hình điều khiển điều hòa không khí\nne\t11:33\tSUNDAY\n*\tMAX\nA\\C\tA/C\n0.0\nION\tRECIRC\nO\n88\nDRIVER\tPASS\n8\tAUTO\t| | SYNC | |\tAUTO\t8\nOFF\tOFF\n+\t+\n26:5\t26.5",
+      "new": "Màn hình điều khiển điều hòa không khí\n[Chữ đọc trực tiếp trong hình giao diện; các biểu tượng xem nguồn]\nLTE | 11:33 | SUNDAY\nA/C | MAX A/C | ION | RECIRC\nDRIVER | PASS\nOFF | AUTO | SYNC | AUTO | OFF\nBên DRIVER: 26.5 °C; bên PASS: 26.5 °C\nX\n",
+      "expected_count": 1,
+      "reason": "Bỏ rác OCR từ icon; chỉ chép nhãn và nhiệt độ đọc rõ trong ảnh UI gốc, không suy chức năng mới."
+    },
+    {
+      "pdf_page": 55,
+      "old": "Au gió đã lưu",
+      "new": "gió đã lưu",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 55,
+      "old": "Chế độ Đồng bộ”",
+      "new": "Chế độ “Đồng bộ”",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 55,
+      "old": "“Đồng bộ? tắt.",
+      "new": "“Đồng bộ” tắt.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 55,
+      "old": "an Trong chế độ “Đồng bd\",",
+      "new": "Trong chế độ “Đồng bộ”,",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 55,
+      "old": "Khi thay đồi",
+      "new": "Khi thay đổi",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 55,
+      "old": "Khái nim",
+      "new": "Khái niệm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 55,
+      "old": "Đề cài đặt",
+      "new": "Để cài đặt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 55,
+      "old": "“+/-* để thay đồi",
+      "new": "“+/-” để thay đổi",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 55,
+      "old": "Gat cần",
+      "new": "Gạt cần",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 56,
+      "old": "Gat cần",
+      "new": "Gạt cần",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 56,
+      "old": "thuốc dang",
+      "new": "thuốc đang",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 56,
+      "old": "đoản mạch.«",
+      "new": "đoản mạch.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 57,
+      "old": "Nguy cơ bi bỏng",
+      "new": "Nguy cơ bị bỏng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 57,
+      "old": "bị bỏng.<",
+      "new": "bị bỏng.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 57,
+      "old": "trong 6 cắm",
+      "new": "trong ổ cắm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 57,
+      "old": "đoản mạch.4",
+      "new": "đoản mạch.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 57,
+      "old": "trong xevì",
+      "new": "trong xe vì",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 57,
+      "old": "điện tăng.4",
+      "new": "điện tăng.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 57,
+      "old": "Pat nắp lai vi tri cũ sau khi sử dung",
+      "new": "Đặt nắp lại vị trí cũ sau khi sử dụng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 57,
+      "old": "nắp 6 cắm",
+      "new": "nắp ổ cắm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 57,
+      "old": "đoản mach.«",
+      "new": "đoản mạch.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 57,
+      "old": "Am nhạc",
+      "new": "Âm nhạc",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 57,
+      "old": "ky thuật",
+      "new": "kỹ thuật",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 57,
+      "old": "i¡Phone",
+      "new": "iPhone",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 58,
+      "old": "Ô cám 230 V và 5 v DC 8 ghé ngôi sau",
+      "new": "Ổ cắm 230 V và 5 v DC ở ghế ngồi sau",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 58,
+      "old": "Ô cám loai E",
+      "new": "Ổ cắm loại E",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 58,
+      "old": "Sac không dây",
+      "new": "Sạc không dây",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 58,
+      "old": "CL mm mg Với hốc sạc",
+      "new": "Với hốc sạc",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 58,
+      "old": "thiết bi sac. Hốc sạc sé",
+      "new": "thiết bị sạc. Hốc sạc sẽ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 58,
+      "old": "Mô rng khoang hành lý",
+      "new": "Mở rộng khoang hành lý",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 58,
+      "old": "Khái nim",
+      "new": "Khái niệm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 58,
+      "old": "Có thê mở rộng khu vực dé hành ly băng cách gap",
+      "new": "Có thể mở rộng khu vực để hành lý bằng cách gập",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 58,
+      "old": "tỉ\ne600",
+      "new": "tỉ\nlệ 60:40.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 58,
+      "old": "tựa lưng. )",
+      "new": "tựa lưng.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 58,
+      "old": "Nguy cơ bi kẹp",
+      "new": "Nguy cơ bị kẹp",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 58,
+      "old": "hu hỏng.+",
+      "new": "hư hỏng.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 59,
+      "old": "5. Day tựa",
+      "new": "5. Đẩy tựa",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 59,
+      "old": "Tâm chán náng",
+      "new": "Tấm chắn nắng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 59,
+      "old": "Tháo móc khôi giá dō và xoay sang mt bên.",
+      "new": "Tháo móc khỏi giá đỡ và xoay sang một bên.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 60,
+      "old": "phanh gấp.4",
+      "new": "phanh gấp.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 60,
+      "old": "Không dat thảm",
+      "new": "Không đặt thảm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 60,
+      "old": "tap lô.",
+      "new": "táp lô.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 60,
+      "old": "La Hộp",
+      "new": "Hộp",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 60,
+      "old": "La Khoang",
+      "new": "Khoang",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 60,
+      "old": "La Túi",
+      "new": "Túi",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 60,
+      "old": "Mở\tMở",
+      "new": "Mở",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 60,
+      "old": "3. Ben trong hộp sẽ sáng.",
+      "new": "3. Đèn trong hộp sẽ sáng.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 60,
+      "old": "Khoang chứa đồ nằm trong tựa tay giữa ở giữa các. Ấn nhẹ nắp xuống va ấn nút.\nghế trước.",
+      "new": "Khoang chứa đồ nằm trong tựa tay giữa ở giữa các\nghế trước.\nMở\nẤn nhẹ nắp xuống và ấn nút.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 61,
+      "old": "Ồ cắm",
+      "new": "Ổ cắm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 61,
+      "old": "bên dưới tua",
+      "new": "bên dưới tựa",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 61,
+      "old": "đọc ky thuật",
+      "new": "đọc kỹ thuật",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 61,
+      "old": "có thé sử",
+      "new": "có thể sử",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 61,
+      "old": "M8\nAn nút.",
+      "new": "Mở\nẤn nút.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 61,
+      "old": "chốt lại. n nộp lên phia trên cho tới khi chot fal",
+      "new": "chốt lại.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 61,
+      "old": "bình thủy\ntỉnh",
+      "new": "bình thủy\ntinh",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 61,
+      "old": "tai nạn.4",
+      "new": "tai nạn.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 61,
+      "old": "Giá dê côc",
+      "new": "Giá để cốc",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 61,
+      "old": "II Im X2 TU đx và x TU Đặt",
+      "new": "Đặt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 61,
+      "old": "; Sử dụng bình chống vỡ va không dùng",
+      "new": "Sử dụng bình chống vỡ và không dùng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 61,
+      "old": "dé đặt đồ uống",
+      "new": "để đặt đồ uống",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 62,
+      "old": "Phía truóc",
+      "new": "Phía trước",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 62,
+      "old": "Trong tua tay giūa hàng ghê sau.",
+      "new": "Trong tựa tay giữa hàng ghế sau.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 62,
+      "old": "Móc treo quân áo",
+      "new": "Móc treo quần áo",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 62,
+      "old": "lái xe.«",
+      "new": "lái xe.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 62,
+      "old": "phanh gấp.4",
+      "new": "phanh gấp.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 63,
+      "old": "Meo lái xe",
+      "new": "Mẹo lái xe",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 64,
+      "old": "HE 2000",
+      "new": "2000",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 64,
+      "old": "4500 vong/phut",
+      "new": "4500 vòng/phút",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 64,
+      "old": "dé đạt độ",
+      "new": "để đạt độ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 64,
+      "old": "tương tu.",
+      "new": "tương tự.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 64,
+      "old": "hành khách.4",
+      "new": "hành khách.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 65,
+      "old": "có thé làm",
+      "new": "có thể làm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 65,
+      "old": "của xe.4",
+      "new": "của xe.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 65,
+      "old": "nước tĩnh va",
+      "new": "nước tĩnh và",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 65,
+      "old": "ra dé vệ sinh",
+      "new": "ra để vệ sinh",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 65,
+      "old": "Về sô thập dé tăng hiệu qua phanh động cơ, cài sô\n1nếu",
+      "new": "Về số thấp để tăng hiệu quả phanh động cơ, cài số\n1 nếu",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 65,
+      "old": "động cơ tat",
+      "new": "động cơ tắt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 65,
+      "old": "động cơ dung.«",
+      "new": "động cơ dừng.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 65,
+      "old": "Gi đĩa phanh",
+      "new": "Gỉ đĩa phanh",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 65,
+      "old": "Quang đường",
+      "new": "Quãng đường",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 65,
+      "old": "Nêu đĩa phanh bị gI, hệ thông",
+      "new": "Nếu đĩa phanh bị gỉ, hệ thống",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 65,
+      "old": "thé điều chỉnh",
+      "new": "thể điều chỉnh",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 66,
+      "old": "w Gợi ý",
+      "new": "Gợi ý",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 66,
+      "old": "chat lỏng",
+      "new": "chất lỏng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 66,
+      "old": "vat nang",
+      "new": "vật nặng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 66,
+      "old": "Tài trong\n< Max. Load\n< Max. Load\nPOP\t*\t< Max. Load",
+      "new": "Tải trọng\n[Hình minh họa: ba trường hợp tổng người và hành lý ≤ Max. Load; xem PDF nguồn]",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 66,
+      "old": "rất nang:",
+      "new": "rất nặng:",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 66,
+      "old": "Gap tựa lưng",
+      "new": "Gập tựa lưng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 62,
+      "old": "Phía trước\nTrượt nắp đậy về phía trước.\nĐóng\nTrượt nắp đậy về phía sau.\nPhía sau\nTrong tựa tay giữa hàng ghế sau.\n\nMóc treo quần áo\nMóc treo quần áo nằm bên cạnh tay nắm trên trụ\ncửa phía sau.\nKhông cản trở tầm nhìn\nKhi treo quần áo trên móc, đảm bảo không\ncản trở tầm nhìn lái xe.\nKhông treo vật nặng\nKhông treo vật nặng lên móc; làm vậy có\nthể gây nguy hiểm cho hành khách khi\nphanh gấp.\nKhoang chứa đồ trong khoang hành lý\nLưới\nCó thể để các vật nhỏ vào trong lưới bên cạnh\nkhoang hành lý.\nLưới sẽ chùng xuống khi chứa vật nặng hơn.\n\nMóc treo đa năng\tMắt buộc\nĐể cố định hành lý, có các mắt buộc trong khoang\nMóc treo đa năng được gắn vào thành trái\thành lý.\nkhoang hành lý.\nChỉ chứa các vật nhẹ\nChỉ treo túi nhẹ hoặc đồ vật phù hợp vào\ngiá giữ. Nếu không, đồ vật có thể bay ra khi\nphanh gấp.\nChỉ để hành lý nặng trong cốp khi đã được\nbuộc chặt.\nKhoang chứa đồ dưới nắp sàn để hàng\nNâng pa nô sàn chứa đồ.\nKhoang chứa đồ bên cạnh\nKhoang chứa đồ nằm bên cạnh khoang hành lý.",
+      "new": "Phía trước\nTrượt nắp đậy về phía trước.\nĐóng\nTrượt nắp đậy về phía sau.\nPhía sau\nTrong tựa tay giữa hàng ghế sau.\n\nMóc treo quần áo\nMóc treo quần áo nằm bên cạnh tay nắm trên trụ\ncửa phía sau.\nKhông cản trở tầm nhìn\nKhi treo quần áo trên móc, đảm bảo không\ncản trở tầm nhìn lái xe.\nKhông treo vật nặng\nKhông treo vật nặng lên móc; làm vậy có\nthể gây nguy hiểm cho hành khách khi\nphanh gấp.\nKhoang chứa đồ trong khoang hành lý\nLưới\nCó thể để các vật nhỏ vào trong lưới bên cạnh\nkhoang hành lý.\nLưới sẽ chùng xuống khi chứa vật nặng hơn.\n\nMóc treo đa năng\nMóc treo đa năng được gắn vào thành trái\nkhoang hành lý.\nChỉ chứa các vật nhẹ\nChỉ treo túi nhẹ hoặc đồ vật phù hợp vào\ngiá giữ. Nếu không, đồ vật có thể bay ra khi\nphanh gấp.\nChỉ để hành lý nặng trong cốp khi đã được\nbuộc chặt.\nKhoang chứa đồ dưới nắp sàn để hàng\nNâng pa nô sàn chứa đồ.\nKhoang chứa đồ bên cạnh\nKhoang chứa đồ nằm bên cạnh khoang hành lý.\nMắt buộc\nĐể cố định hành lý, có các mắt buộc trong khoang\nhành lý.\n",
+      "expected_count": 1,
+      "reason": "Khôi phục thứ tự hai cột trang in123; đoạn Mắt buộc ở cột phải đứng riêng."
+    },
+    {
+      "pdf_page": 67,
+      "old": "dây chang",
+      "new": "dây chằng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 67,
+      "old": "Chúc nng kéo theo ro moóc",
+      "new": "Chức năng kéo theo rơ moóc",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 67,
+      "old": "Vi tri",
+      "new": "Vị trí",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 67,
+      "old": "Thiết bi ro moóc",
+      "new": "Thiết bị rơ moóc",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 67,
+      "old": "rd moóc",
+      "new": "rơ moóc",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 67,
+      "old": "rở moóc",
+      "new": "rơ moóc",
+      "expected_count": 3,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 67,
+      "old": "toàn bộ ro\nmoóc va xe Khi lái.",
+      "new": "toàn bộ rơ\nmoóc và xe khi lái.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 67,
+      "old": "của ré moóc va",
+      "new": "của rơ moóc và",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 67,
+      "old": "rg moóc",
+      "new": "rơ moóc",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 67,
+      "old": "khác.4",
+      "new": "khác.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 67,
+      "old": "có thé gây",
+      "new": "có thể gây",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 67,
+      "old": "lắc Iu",
+      "new": "lắc lư",
+      "expected_count": 2,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 68,
+      "old": "Dóng cùa sô",
+      "new": "Đóng cửa sổ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 68,
+      "old": "\nLop\n",
+      "new": "\nLốp\n",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 68,
+      "old": "áp suất ốp xe",
+      "new": "áp suất lốp xe",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 68,
+      "old": "và dé xe tự lăn",
+      "new": "và để xe tự lăn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 69,
+      "old": "đường\t8\n",
+      "new": "đường\tở\n",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 70,
+      "old": "wy Gợi ý",
+      "new": "Gợi ý",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 70,
+      "old": "hét nhién liệu",
+      "new": "hết nhiên liệu",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 70,
+      "old": "ngoài.4",
+      "new": "ngoài.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 70,
+      "old": "diêu sau dây",
+      "new": "điều sau đây",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 70,
+      "old": "miếng ống rót",
+      "new": "miệng ống rót",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 70,
+      "old": "hỏng xe.4",
+      "new": "hỏng xe.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 70,
+      "old": "xăng.4",
+      "new": "xăng.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 71,
+      "old": "hơn.4",
+      "new": "hơn.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 71,
+      "old": "Chi đổ nhiên liệu không chì va",
+      "new": "Chỉ đổ nhiên liệu không chì và",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 71,
+      "old": "khac.«",
+      "new": "khác.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 71,
+      "old": "không phải. lỗi",
+      "new": "không phải lỗi",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 71,
+      "old": "động ca.",
+      "new": "động cơ.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 72,
+      "old": "xe chạy va áp suất lốp sé",
+      "new": "xe chạy và áp suất lốp sẽ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 73,
+      "old": "tối da",
+      "new": "tối đa",
+      "expected_count": 3,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 73,
+      "old": "bám đường AAA BC",
+      "new": "bám đường AA A B C",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 73,
+      "old": "nhiệtABC",
+      "new": "nhiệt A B C",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 73,
+      "old": "chịu nhiệt va",
+      "new": "chịu nhiệt và",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 73,
+      "old": "kiểm tra trong\ntrong phòng",
+      "new": "kiểm tra trong\nphòng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 73,
+      "old": "Gai lop xe",
+      "new": "Gai lốp xe",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 73,
+      "old": "mm it phù hợp",
+      "new": "mm ít phù hợp",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 74,
+      "old": "TW/I",
+      "new": "TWI",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 74,
+      "old": "giao thông khác.4",
+      "new": "giao thông khác.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 74,
+      "old": "Vành va lốp",
+      "new": "Vành và lốp",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 74,
+      "old": "có thé hỏi nha",
+      "new": "có thể hỏi nhà",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 74,
+      "old": "nhưABShoặc",
+      "new": "như ABS hoặc",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 75,
+      "old": "giao thông.«",
+      "new": "giao thông.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 75,
+      "old": "tai nạn.4",
+      "new": "tai nạn.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 76,
+      "old": "Mã nhận dạng xe (VIN)",
+      "new": "1. Mã nhận dạng xe (VIN)",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 76,
+      "old": "\nHệ thống hỗ trợ khởi động, cực âm",
+      "new": "\n3. Hệ thống hỗ trợ khởi động, cực âm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 76,
+      "old": "Vị tri đổ dầu",
+      "new": "Vị trí đổ dầu",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 76,
+      "old": "\nBình dầu trợ lực lái",
+      "new": "\n7. Bình dầu trợ lực lái",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 76,
+      "old": "Náp ca pô",
+      "new": "Nắp ca pô",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 76,
+      "old": "Mô náp ca pô",
+      "new": "Mở nắp ca pô",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 76,
+      "old": "liên quan.4",
+      "new": "liên quan.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 76,
+      "old": "khoang động co.",
+      "new": "khoang động cơ.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 76,
+      "old": "1. Kéo cần gạt.\n",
+      "new": "1. Kéo cần gạt.\n2. Ấn tay nhả và mở nắp ca pô.\n",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 76,
+      "old": "nap ca Po.",
+      "new": "nắp ca pô.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 76,
+      "old": "__ R 3 —= Kéo",
+      "new": "Kéo",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 76,
+      "old": "chống khí đầy",
+      "new": "chống khí đẩy",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 77,
+      "old": "pd chắc chắn",
+      "new": "pô chắc chắn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 77,
+      "old": "điêu kiện lái",
+      "new": "điều kiện lái",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 77,
+      "old": "lương tiêu hao dầu đông",
+      "new": "lượng tiêu hao dầu động",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 77,
+      "old": "dé bổ sung",
+      "new": "đổ bổ sung",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 77,
+      "old": "Po dau",
+      "new": "Đo dầu",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 78,
+      "old": "mức dâu bằng tay, cân",
+      "new": "mức dầu bằng tay, cần",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 78,
+      "old": "Xephải",
+      "new": "Xe phải",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 78,
+      "old": "hành va đỗ trên bê mặt",
+      "new": "hành và đỗ trên bề mặt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 78,
+      "old": "băng phăng",
+      "new": "bằng phẳng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 78,
+      "old": "Md nap ca pd.",
+      "new": "Mở nắp ca pô.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 78,
+      "old": "khởi động va đỗ xe an toàn trước khi dé",
+      "new": "khởi động và đỗ xe an toàn trước khi đổ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 78,
+      "old": "hư hong.«",
+      "new": "hư hỏng.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 78,
+      "old": "CƠ.<",
+      "new": "cơ.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 78,
+      "old": "sức khỏe.<",
+      "new": "sức khỏe.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 78,
+      "old": "động cơƠ.4",
+      "new": "động cơ.",
+      "expected_count": 2,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 78,
+      "old": "loại dau này tai",
+      "new": "loại dầu này tại",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 70,
+      "old": "Trang bị trên xe\t1. Nhấn vào cạnh sau của nắp bình nhiên liệu.\nTất cả các trang bị tiêu chuẩn, đặc trưng của từng\nquốc gia và các trang bị tùy chọn có trong series\nxe đều được mô tả trong chương này. Do tính chất\ntùy chọn hoặc tùy theo quốc gia mà một số trang\nbị được mô tả cũng có thể không có sẵn. Điều này\ncũng được áp dụng đối với các chức năng và hệ\nthống an toàn.\nGợi ý\nĐổ nhiên liệu kịp thời\t2. Xoay np nhiên liu nguşc chiu kim dông hô.\nBổ sung nhiên liệu ngay khi cảnh báo sắp\nhết nhiên liệu xuất hiện với phạm vi đi\nđược còn lại (→T.72), nếu không sẽ không\nđảm bảo hoạt động của động cơ và có thể\nxảy ra hư hỏng.\nNắp nhiên liệu\nMở\n\n3. Đặt nắp nhiên liệu vào móc giữ được gắn với\nnắp bình nhiên liệu.\nĐóng\n1. Đậy nắp nhiên liệu và xoay theo chiều kim đồng\nhồ cho đến khi nghe rõ tiếng cách.\n2. Đóng nắp bình nhiên liệu.\nKhông kéo dây giữ\nKhông kéo dây giữ gắn với nắp nhiên liệu,\nnếu không nắp có thể không đóng kín và\nnhiên liệu có thể bay hơi ra ngoài.\nMở nắp bình nhiên liệu bằng tay\nVí dụ trong trường hợp có sự cố về điện.\n\nKéo núm màu xanh lá cây có biểu tượng bơm\nnhiên liệu để mở nắp bình nhiên liệu ra.\nKhi tiếp nhiên liệu cần tuân theo những\nđiều sau đây\nBình nhiên liệu đầy khi miệng ống rót nhiên liệu\nkêu tách.\nKhông đổ đầy tràn bình nhiên liệu\nKhông đổ đầy tràn bình, nếu không nhiên\nliệu có thể tràn ra ngoài, gây nguy hiểm\ncho môi trường và làm hỏng xe.\nXử lý nhiên liệu\nTuân thủ các quy định về an toàn ở trạm\nxăng.",
+      "new": "Trang bị trên xe\nTất cả các trang bị tiêu chuẩn, đặc trưng của từng\nquốc gia và các trang bị tùy chọn có trong series\nxe đều được mô tả trong chương này. Do tính chất\ntùy chọn hoặc tùy theo quốc gia mà một số trang\nbị được mô tả cũng có thể không có sẵn. Điều này\ncũng được áp dụng đối với các chức năng và hệ\nthống an toàn.\nGợi ý\nĐổ nhiên liệu kịp thời\nBổ sung nhiên liệu ngay khi cảnh báo sắp\nhết nhiên liệu xuất hiện với phạm vi đi\nđược còn lại (→T.72), nếu không sẽ không\nđảm bảo hoạt động của động cơ và có thể\nxảy ra hư hỏng.\nNắp nhiên liệu\nMở\n1. Nhấn vào cạnh sau của nắp bình nhiên liệu.\n2. Xoay nắp nhiên liệu ngược chiều kim đồng hồ.\n\n3. Đặt nắp nhiên liệu vào móc giữ được gắn với\nnắp bình nhiên liệu.\nĐóng\n1. Đậy nắp nhiên liệu và xoay theo chiều kim đồng\nhồ cho đến khi nghe rõ tiếng cách.\n2. Đóng nắp bình nhiên liệu.\nKhông kéo dây giữ\nKhông kéo dây giữ gắn với nắp nhiên liệu,\nnếu không nắp có thể không đóng kín và\nnhiên liệu có thể bay hơi ra ngoài.\nMở nắp bình nhiên liệu bằng tay\nVí dụ trong trường hợp có sự cố về điện.\n\nKéo núm màu xanh lá cây có biểu tượng bơm\nnhiên liệu để mở nắp bình nhiên liệu ra.\nKhi tiếp nhiên liệu cần tuân theo những\nđiều sau đây\nBình nhiên liệu đầy khi miệng ống rót nhiên liệu\nkêu tách.\nKhông đổ đầy tràn bình nhiên liệu\nKhông đổ đầy tràn bình, nếu không nhiên\nliệu có thể tràn ra ngoài, gây nguy hiểm\ncho môi trường và làm hỏng xe.\nXử lý nhiên liệu\nTuân thủ các quy định về an toàn ở trạm\nxăng.",
+      "expected_count": 1,
+      "reason": "Phục hồi hai bước mở nắp đúng cột của nguồn, không xen bước vào cảnh báo."
+    },
+    {
+      "pdf_page": 79,
+      "old": "w Gợi ý",
+      "new": "Gợi ý",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 79,
+      "old": "Các chat phụ gia",
+      "new": "Các chất phụ gia",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 79,
+      "old": "Dung dich nước làm mát bao gồm nước va",
+      "new": "Dung dịch nước làm mát bao gồm nước và",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 79,
+      "old": "phụ gia phụ hợp",
+      "new": "phụ gia phù hợp",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 79,
+      "old": "Văn nhẹ",
+      "new": "Vặn nhẹ",
+      "expected_count": 2,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 79,
+      "old": "bình dữ trữ",
+      "new": "bình dự trữ",
+      "expected_count": 2,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 79,
+      "old": "đồ thêm tới",
+      "new": "đổ thêm tới",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 79,
+      "old": "Văn nắp",
+      "new": "Vặn nắp",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 80,
+      "old": "tủy chon",
+      "new": "tùy chọn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 80,
+      "old": "một sô trang",
+      "new": "một số trang",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 80,
+      "old": "cho xe.«",
+      "new": "cho xe.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 80,
+      "old": "© cắm OBD",
+      "new": "Ổ cắm OBD",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 80,
+      "old": "Dung dich nước làm mát",
+      "new": "Dung dịch nước làm mát",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 80,
+      "old": "\nAc quy",
+      "new": "\nẮc quy",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 81,
+      "old": "thêm chỉ tiết",
+      "new": "thêm chi tiết",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 81,
+      "old": "chắn gió.«",
+      "new": "chắn gió.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 82,
+      "old": "Di-6t",
+      "new": "Đi-ốt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 82,
+      "old": "thao tác sai.4",
+      "new": "thao tác sai.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 82,
+      "old": "điều khiên, tấm hiến thị và cac",
+      "new": "điều khiển, tấm hiển thị và các",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 82,
+      "old": "LED loai 1",
+      "new": "LED loại 1",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 82,
+      "old": "võng mạc.4",
+      "new": "võng mạc.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 82,
+      "old": "Vo dén",
+      "new": "Vỏ đèn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 82,
+      "old": "hoặc âm ướt",
+      "new": "hoặc ẩm ướt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 82,
+      "old": "w Gợi ý",
+      "new": "Gợi ý",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 82,
+      "old": "nhà phan phối",
+      "new": "nhà phân phối",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 83,
+      "old": "1...\tĐènvịtrí",
+      "new": "1. Đèn vị trí",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 83,
+      "old": "Đèn trang tri",
+      "new": "Đèn trang trí",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 83,
+      "old": "trục\ntrac.",
+      "new": "trục\ntrặc.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 83,
+      "old": "thao tác sai.«",
+      "new": "thao tác sai.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 83,
+      "old": "thao tác sai.4",
+      "new": "thao tác sai.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 83,
+      "old": "\nĐèn phanh thứ ba",
+      "new": "\n1. Đèn phanh thứ ba",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 83,
+      "old": "5...\tĐèn",
+      "new": "5. Đèn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 83,
+      "old": "7.i\tĐèn",
+      "new": "7. Đèn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 83,
+      "old": "\n=\nw> Gợi ý",
+      "new": "\nThay bánh xe\nGợi ý",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 83,
+      "old": "tham khỏo",
+      "new": "tham khảo",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 83,
+      "old": "nằm 8 vi trí",
+      "new": "nằm ở vị trí",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 84,
+      "old": "DO xe tránh",
+      "new": "Đỗ xe tránh",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 84,
+      "old": "Chi thay bánh",
+      "new": "Chỉ thay bánh",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 84,
+      "old": "băng, gach",
+      "new": "băng, gạch",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 84,
+      "old": "chết người.4",
+      "new": "chết người.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 84,
+      "old": "thêm chỉ tiết",
+      "new": "thêm chi tiết",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 84,
+      "old": "1. Văn bu lông",
+      "new": "1. Vặn bu lông",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 84,
+      "old": "3. Văn các bu",
+      "new": "3. Vặn các bu",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 81,
+      "old": "KHUNG GẦM VÀ THÂN XE\nLọc gió điều hòa\t○\t●\t○\nBổ sung ga điều hòa\t○\t●\t○\nỐng xả và giá đỡ\t○\t○\t○\nNắp bình nhiên liệu, kết nối đường nhiên liệu\t○\t○\t○\nDầu phanh\tThay thế sau mỗi 24 tháng\nPhanh và đường ống nối (bao gồm trợ lực phanh)\t○\t○\t○\nMá phanh và đĩa phanh\t○\t○\t○\nBu lông/ đai ốc khung gầm, mỡ bôi trơn trục truyền động\t○\t○\t○\nKhớp cầu và cao su chắn bụi trục láp\t○\t○\t○\nGiảm xóc trước và sau\t○\t○\t○\nVô lăng và các đăng lái\t○\t○\t○\nDầu trợ lực lái\t○\t○\t○\nDầu hộp số tự động\tThay thế sau mỗi 100.000 km\nDầu vi sai trước\tThay thế sau mỗi 100.000 km\nDầu vi sai sau\tThay thế sau mỗi 100.000 km\nTình trạng lốp & Áp suất lốp\t○\t○\t○\nĐèn, còi, gạt nước kính chắn gió và nước rửa kính\t○\t○\t○\nDây an toàn, khóa cài & bộ neo\t○\t○\t○\n\nTrang bị trên xe\nTất cả các trang bị tiêu chuẩn, đặc trưng của từng\nquốc gia và các trang bị tùy chọn có trong series\nxe đều được mô tả trong chương này. Do tính chất\ntùy chọn hoặc tùy theo quốc gia mà một số trang\nbị được mô tả cũng có thể không có sẵn. Điều này\ncũng được áp dụng đối với các chức năng và hệ\nthống an toàn.\nBộ dụng cụ trên xe\n1. Nâng tấm lót sàn\n\n2. Lấy bộ dụng cụ kèm theo xe\nBộ dụng cụ được đặt trong cốp dưới nắp sàn hành lý.\nLưu ý\nMột số dụng cụ có thể không được trang bị trên xe\ncủa bạn, hãy liên hệ với các Trung tâm dịch vụ để\nbiết thêm chi tiết.\nThay thế lưỡi cần gạt nước\nThông tin chung\nKhông gập cần gạt nước khi không có lưỡi gạt.\nKhông gập cần gạt nước xuống nếu chưa\nlắp các lưỡi gạt, nếu không có thể làm\nhỏng kính chắn gió.",
+      "new": "[Bảng tiếp từ trang in159: ○ Kiểm tra; ● Thay thế; Kilomet hoặc thời gian theo tháng, tùy điều kiện nào đến trước]\nHạng mục bảo dưỡng | x1.000 km: 8 / Thời gian (tháng): 12 | x1.000 km: 16 / Thời gian (tháng): 24 | x1.000 km: 24 / Thời gian (tháng): 36\nKHUNG GẦM VÀ THÂN XE\nLọc gió điều hòa\t○\t●\t○\nBổ sung ga điều hòa\t○\t●\t○\nỐng xả và giá đỡ\t○\t○\t○\nNắp bình nhiên liệu, kết nối đường nhiên liệu\t○\t○\t○\nDầu phanh\tThay thế sau mỗi 24 tháng\nPhanh và đường ống nối (bao gồm trợ lực phanh)\t○\t○\t○\nMá phanh và đĩa phanh\t○\t○\t○\nBu lông/ đai ốc khung gầm, mỡ bôi trơn trục truyền động\t○\t○\t○\nKhớp cầu và cao su chắn bụi trục láp\t○\t○\t○\nGiảm xóc trước và sau\t○\t○\t○\nVô lăng và các đăng lái\t○\t○\t○\nDầu trợ lực lái\t○\t○\t○\nDầu hộp số tự động\tThay thế sau mỗi 100.000 km\nDầu vi sai trước\tThay thế sau mỗi 100.000 km\nDầu vi sai sau\tThay thế sau mỗi 100.000 km\nTình trạng lốp & Áp suất lốp\t○\t○\t○\nĐèn, còi, gạt nước kính chắn gió và nước rửa kính\t○\t○\t○\nDây an toàn, khóa cài & bộ neo\t○\t○\t○\n\nTrang bị trên xe\nTất cả các trang bị tiêu chuẩn, đặc trưng của từng\nquốc gia và các trang bị tùy chọn có trong series\nxe đều được mô tả trong chương này. Do tính chất\ntùy chọn hoặc tùy theo quốc gia mà một số trang\nbị được mô tả cũng có thể không có sẵn. Điều này\ncũng được áp dụng đối với các chức năng và hệ\nthống an toàn.\nBộ dụng cụ trên xe\n1. Nâng tấm lót sàn\n\n2. Lấy bộ dụng cụ kèm theo xe\nBộ dụng cụ được đặt trong cốp dưới nắp sàn hành lý.\nLưu ý\nMột số dụng cụ có thể không được trang bị trên xe\ncủa bạn, hãy liên hệ với các Trung tâm dịch vụ để\nbiết thêm chi tiết.\nThay thế lưỡi cần gạt nước\nThông tin chung\nKhông gập cần gạt nước khi không có lưỡi gạt.\nKhông gập cần gạt nước xuống nếu chưa\nlắp các lưỡi gạt, nếu không có thể làm\nhỏng kính chắn gió.",
+      "expected_count": 1,
+      "reason": "Lặp ngữ cảnh cột đúng từ bảng nguồn trang in159 cho bảng tiếp trang in160; đánh dấu đây là ngữ cảnh biên tập."
+    },
+    {
+      "pdf_page": 85,
+      "old": "sửa chữa va lắp",
+      "new": "sửa chữa và lắp",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 85,
+      "old": "Bât đèn cảnh báo nguy hiểm. vy",
+      "new": "Bật đèn cảnh báo nguy hiểm.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 85,
+      "old": "trôi đi. ÝY",
+      "new": "trôi đi.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 85,
+      "old": "phía trước. Y",
+      "new": "phía trước.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 85,
+      "old": "Y\tTất cả người",
+      "new": "Tất cả người",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 86,
+      "old": "Ác quy xe",
+      "new": "Ắc quy xe",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 86,
+      "old": "không đúng.4",
+      "new": "không đúng.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 86,
+      "old": "các tiện\nnghĩ xe",
+      "new": "các tiện\nnghi xe",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 86,
+      "old": "ổ cắm 12V - Gợi ý",
+      "new": "ổ cắm 12V",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 86,
+      "old": "ắc quyxe",
+      "new": "ắc quy xe",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 86,
+      "old": "sạc đầy dé có thé",
+      "new": "sạc đầy để có thể",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 86,
+      "old": "Nhíp nhua, thông tin loai cãu chì và các vi trí",
+      "new": "Nhíp nhựa, thông tin loại cầu chì và các vị trí",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 86,
+      "old": "Trang bi trên xe",
+      "new": "Trang bị trên xe",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 86,
+      "old": "Nút bấm nằm ở giữa",
+      "new": "Đèn nháy cảnh báo nguy hiểm\nNút bấm nằm ở giữa",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 87,
+      "old": "Tam giác cảnh báo\n",
+      "new": "Tam giác cảnh báo\nTam giác cảnh báo nằm trong thùng chứa bên\ntrong nắp cốp xe.\nVặn đai ốc để mở.\n",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 87,
+      "old": "Bô so cúu",
+      "new": "Bộ sơ cứu",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 87,
+      "old": "Mét số vật dụng",
+      "new": "Một số vật dụng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 87,
+      "old": "H tro khöi dng",
+      "new": "Hỗ trợ khởi động",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 87,
+      "old": "mồi\nlửa.4",
+      "new": "mồi\nlửa.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 88,
+      "old": "Nếu khơi động",
+      "new": "Nếu khởi động",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 88,
+      "old": "khi thu lại dé sac lal ắc quy đã hét điên.",
+      "new": "khi thử lại để sạc lại ắc quy đã hết điện.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 88,
+      "old": "khởi đông theo thứ tư ngược lai",
+      "new": "khởi động theo thứ tự ngược lại.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 88,
+      "old": "hư hại xe.4",
+      "new": "hư hại xe.",
+      "expected_count": 2,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 88,
+      "old": "Chi sử dụng khớp kéo đã van",
+      "new": "Chỉ sử dụng khớp kéo đã vặn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 88,
+      "old": "kiểm soát xe.4",
+      "new": "kiểm soát xe.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 88,
+      "old": "hỏng xe.«",
+      "new": "hỏng xe.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 88,
+      "old": "Gan dung day kéo",
+      "new": "Gắn đúng dây kéo",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 88,
+      "old": "hỏng Khi siết",
+      "new": "hỏng khi siết",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 88,
+      "old": "thêm chỉ tiết",
+      "new": "thêm chi tiết",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 89,
+      "old": "hại xe.4",
+      "new": "hại xe.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 89,
+      "old": "An canh trén dé kéo nap day ra.",
+      "new": "Ấn cạnh trên để kéo nắp đậy ra.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 89,
+      "old": "Rúa xe",
+      "new": "Rửa xe",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 89,
+      "old": "và đề nhiệt độ tối da",
+      "new": "và để nhiệt độ tối đa",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 89,
+      "old": "suất CaO.4",
+      "new": "suất cao.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 89,
+      "old": "làm hong sơn",
+      "new": "làm hỏng sơn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 89,
+      "old": "] Gap gương",
+      "new": "Gập gương",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 90,
+      "old": "Cài sốN.",
+      "new": "Cài số N.",
+      "expected_count": 2,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 90,
+      "old": "Start/Stop dé bật",
+      "new": "Start/Stop để bật",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 90,
+      "old": "Nhả phanh và bắt đầu chế độ rửa xe tự động œ",
+      "new": "8. Nhả phanh và bắt đầu chế độ rửa xe tự động",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 90,
+      "old": "vị tri “N”",
+      "new": "vị trí “N”",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 90,
+      "old": "sức khỏe.4",
+      "new": "sức khỏe.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 90,
+      "old": "Vé sinh bang 6-z6n",
+      "new": "Vệ sinh bằng ô-zôn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 86,
+      "old": "» Nếu không sử dụng xe trên một thang.\ntâm tái chế dé xử lý ắc quy cũ.\nLuôn để thẳng ắc quy khi di chuyển và cất trữ.\nGiữ chặt ắc quy để không bị lật trong quá trình di\nthay cầu chì hỏng bằng loại khác màu\nhoặc khác cường độ dòng điện; làm vậy có\nthể dẫn tới quá tải và gây cháy xe.\n",
+      "new": "» Nếu không sử dụng xe trên một tháng.\nCổng/chân hỗ trợ khởi động\nChỉ sạc ắc quy thông qua cổng/chân hỗ trợ khởi\nđộng trong khoang động cơ với động cơ tắt\n→T.55.\nThải loại ắc quy cũ\nMang ắc quy tới nhà phân phối hoặc trung\ntâm tái chế để xử lý ắc quy cũ.\nLuôn để thẳng ắc quy khi di chuyển và cất trữ.\nGiữ chặt ắc quy để không bị lật trong quá trình di\nchuyển.\nCầu chì\nGợi ý\nThay thế cầu chì\nKhông tự thay thế cầu chì bị đứt và không\nthay cầu chì hỏng bằng loại khác màu\nhoặc khác cường độ dòng điện; làm vậy có\nthể dẫn tới quá tải và gây cháy xe.\n",
+      "expected_count": 1,
+      "reason": "Phục hồi đoạn bị mất/cắt ghép ở cột phải trang in170 bằng đối chiếu PDF trực tiếp."
+    },
+    {
+      "pdf_page": 86,
+      "old": "Trong hộp đựng găng tay\nMở nắp",
+      "new": "Trong hộp đựng găng tay\nTrong khoang hành lý\nMở nắp",
+      "expected_count": 1,
+      "reason": "Giữ cả hai heading vị trí cầu chì đúng từ PDF171; chữ trong hình không được suy diễn."
+    },
+    {
+      "pdf_page": 91,
+      "old": "Bé mặt chrome",
+      "new": "Bề mặt chrome",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 91,
+      "old": "Dây dai an toàn",
+      "new": "Dây đai an toàn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 91,
+      "old": "làm vay",
+      "new": "làm vậy",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 91,
+      "old": "Có thé tháo",
+      "new": "Có thể tháo",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 91,
+      "old": "di chuyển dé tránh",
+      "new": "di chuyển để tránh",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 92,
+      "old": "hơi am.",
+      "new": "hơi ẩm.",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 92,
+      "old": "các chỉ tiết điện",
+      "new": "các chi tiết điện",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 92,
+      "old": "Thông tin chỉ tiết",
+      "new": "Thông tin chi tiết",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 92,
+      "old": "màn hình hiển thi",
+      "new": "màn hình hiển thị",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 92,
+      "old": "dung dich vệ sinh",
+      "new": "dung dịch vệ sinh",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 97,
+      "old": "Hình ảnh dưới đây mô tả màn hình chào mừng",
+      "new": "Hình ảnh dưới đây mô tả màn hình chào mừng\ntrên thiết bị đa phương tiện:",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 97,
+      "old": "có thé truy cập",
+      "new": "có thể truy cập",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 97,
+      "old": "ZA\tDẫn đường",
+      "new": "Dẫn đường",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 97,
+      "old": "Hình ảnh dưới đây cho biết cách truy cập chức",
+      "new": "Hình ảnh dưới đây cho biết cách truy cập chức\nnăng thứ 5, liên kết nhanh",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 97,
+      "old": "Cham phía trên màn hình va",
+      "new": "Chạm phía trên màn hình và",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 97,
+      "old": "ra. Cham",
+      "new": "ra. Chạm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 97,
+      "old": "fì phía trên",
+      "new": "[biểu tượng nhà] phía trên",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 97,
+      "old": "thông tin chỉ tiết",
+      "new": "thông tin chi tiết",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 97,
+      "old": "88.7\tLLy\tPair a phone\nFM",
+      "new": "[Ảnh giao diện liên kết nhanh: xem nguồn]",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 98,
+      "old": "Cham\tŠ",
+      "new": "Chạm [biểu tượng cài đặt]",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 98,
+      "old": "Ngôn ngû",
+      "new": "Ngôn ngữ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 98,
+      "old": "Cham biêu tượng quay lại dé",
+      "new": "Chạm biểu tượng quay lại để",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 98,
+      "old": "hiền thị thời gian",
+      "new": "hiển thị thời gian",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 98,
+      "old": "Màn hình hiên thi",
+      "new": "Màn hình hiển thị",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 98,
+      "old": "cài dat mặc định cho đô sang, cham",
+      "new": "cài đặt mặc định cho độ sáng, chạm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 98,
+      "old": "Cham và di chuyển",
+      "new": "Chạm và di chuyển",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 98,
+      "old": "TRE\t+ ¬",
+      "new": "TRE\t-1",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 98,
+      "old": "Có thé sử dụng",
+      "new": "Có thể sử dụng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 98,
+      "old": "Âm luong",
+      "new": "Âm lượng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 98,
+      "old": "có thé gây",
+      "new": "có thể gây",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 98,
+      "old": "đóng cài đặt nâng cao bằng\n",
+      "new": "đóng cài đặt nâng cao bằng [biểu tượng X].\n",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 99,
+      "old": "Bật giơi hạn",
+      "new": "Bật giới hạn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 99,
+      "old": "bấm mơ trên khóa cua. Chọn cửa bên lái để chi ma",
+      "new": "bấm mở trên khóa cửa. Chọn cửa bên lái để chỉ mở",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 99,
+      "old": "nội that",
+      "new": "nội thất",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 99,
+      "old": "chạm CÀ đề tìm kiếm",
+      "new": "chạm [biểu tượng tìm kiếm] để tìm kiếm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 100,
+      "old": "Cham\t& nếu",
+      "new": "Chạm [biểu tượng ẩn ký tự] nếu",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 100,
+      "old": "thủ công bang\tỒ .Có",
+      "new": "thủ công bằng [biểu tượng >>]. Có",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 100,
+      "old": "đơn vi 0.05",
+      "new": "đơn vị 0.05",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 100,
+      "old": "Cham PI để",
+      "new": "Chạm [biểu tượng tới kênh tiếp] để",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 100,
+      "old": "hiện tai. Cham\t\"ứs”\tvà toàn bộ tần số khả dụng\n\"ứs”",
+      "new": "hiện tại. Chạm STATION LIST và toàn bộ tần số khả dụng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 100,
+      "old": "chọn\tTử\tđể tìm\nTử",
+      "new": "chọn STATION LIST để tìm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 100,
+      "old": "ứng,vídụ",
+      "new": "ứng, ví dụ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 101,
+      "old": "thay thế, doi tên",
+      "new": "thay thế, đổi tên",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 101,
+      "old": "hủy. Cham",
+      "new": "hủy. Chạm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 101,
+      "old": "La Âm thanh",
+      "new": "Âm thanh",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 102,
+      "old": "một phần dia chỉ",
+      "new": "một phần địa chỉ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 102,
+      "old": "\n88\nAddress",
+      "new": "\nTìm kiếm - Menu chính\n[Chữ đọc trong ảnh menu]\nAddress",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 102,
+      "old": "88\t2 Hạng mục",
+      "new": "2 Hạng mục",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 100,
+      "old": "Có thể chuyển sang chế độ xem từng phần bằng\ncách chạm... 5Š . Khi muốn trở lại chế độ xem tiêu\n. chuẩn từ chế độ xem từng phần, cham * . Đề\nđóng chức năng radio và trở lại màn hình chính,\nchạm\t®\tphía bên cạnh, hoặc chạm li phía\ntrên cùng.",
+      "new": "Có thể chuyển sang chế độ xem từng phần bằng\ncách chạm [biểu tượng mở rộng]. Khi muốn trở lại chế độ xem tiêu\nchuẩn từ chế độ xem từng phần, chạm [biểu tượng thu gọn]. Để\nđóng chức năng radio và trở lại màn hình chính,\nchạm [biểu tượng X] phía bên cạnh, hoặc chạm [biểu tượng nhà] phía\ntrên cùng.",
+      "expected_count": 1,
+      "reason": "Chép lại đoạn radio đọc rõ từ PDF199; biểu tượng ghi trong ngoặc biên tập, không giữ rác OCR."
+    },
+    {
+      "pdf_page": 102,
+      "old": "Xem bản đồ\nRoute info\nSearch\tStopguidance Traffic info\tRoute info\n(9 Thanh chức năng\n@) Trường trang thái phía trên\n@) Trường trạng thái phía dưới\n@ Vi trí hiện tại\n@) Lộ trình kế hoạch\n[Chữ OCR trong hình được giữ riêng trong figure-candidates.json; xem ảnh nguồn, không coi là văn bản đã xác minh.]",
+      "new": "Xem bản đồ\nTổng quan màn hình hiển thị\n[Chữ đọc trong ảnh giao diện: Search | Stop guidance | Traffic info | Route info]\n1. Thanh chức năng\n2. Trường trạng thái phía trên\n3. Trường trạng thái phía dưới\n4. Vị trí hiện tại\n5. Lộ trình kế hoạch\n",
+      "expected_count": 1,
+      "reason": "Phục hồi heading và đủ năm nhãn chú giải bản đồ theo nguồn; bỏ OCR rời từ hình."
+    },
+    {
+      "pdf_page": 103,
+      "old": "S0\tnhư chỉ phí",
+      "new": "như chỉ phí",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 103,
+      "old": "Quay sô",
+      "new": "Quay số",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 103,
+      "old": "E\tDanh bạ",
+      "new": "Danh bạ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 103,
+      "old": "Cai dat Bluetooth",
+      "new": "Cài đặt Bluetooth",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 104,
+      "old": "Cham lại màn",
+      "new": "Chạm lại màn",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 104,
+      "old": "hình hiển thị\nNhấp vào\t",
+      "new": "hình hiển thị [biểu tượng X].\nNhấp vào [biểu tượng X] ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 104,
+      "old": "liên kết nhanh, cham\n",
+      "new": "liên kết nhanh, chạm [biểu tượng mũi tên lên].\n",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 104,
+      "old": "Chia khóa",
+      "new": "Chìa khóa",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 105,
+      "old": "\nb\n",
+      "new": "\nĐ\n",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 105,
+      "old": "mở nap cop",
+      "new": "mở nắp cốp",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 105,
+      "old": "sương mu",
+      "new": "sương mù",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 105,
+      "old": "Hôp đựng",
+      "new": "Hộp đựng",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 105,
+      "old": "trung tam",
+      "new": "trung tâm",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 106,
+      "old": "hôp giữa",
+      "new": "hộp giữa",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 106,
+      "old": "ở của khác",
+      "new": "ở cửa khác",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 106,
+      "old": "Những điều cần nhớ",
+      "new": "Những điều cần ghi nhớ",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 106,
+      "old": "\n(0)\n",
+      "new": "\nO\n",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 103,
+      "old": "Quay số\n4\t5\t6\n7\t8\t9\n*\t#\n9\tDial\nA\tE\tỠẼỡơ;.Ẽ—\tX\nRecents\tContacts\tBT settings\n",
+      "new": "Quay số\nHình dưới đây cho biết chế độ xem tiêu chuẩn của\nmục Quay số.\n[Hình bàn phím số và nhãn giao diện: Dial | Recents | Contacts | BT settings; xem PDF nguồn]\n",
+      "expected_count": 1,
+      "reason": "Phục hồi câu giới thiệu bị mất và bỏ ký tự OCR rời từ hình bàn phím; không suy số điện thoại thành dữ kiện."
+    },
+    {
+      "pdf_page": 14,
+      "old": "II\t",
+      "new": "",
+      "expected_count": 2,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 20,
+      "old": "II\t",
+      "new": "",
+      "expected_count": 2,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 20,
+      "old": "H\t",
+      "new": "",
+      "expected_count": 2,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 20,
+      "old": "I\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 26,
+      "old": "II\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 31,
+      "old": "HB\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 31,
+      "old": "Hl\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 39,
+      "old": "H\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 39,
+      "old": "HB\t",
+      "new": "",
+      "expected_count": 3,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 39,
+      "old": "I\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 39,
+      "old": "W\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 41,
+      "old": "WM\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 41,
+      "old": "W\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 45,
+      "old": "W\t",
+      "new": "",
+      "expected_count": 2,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 45,
+      "old": "HB\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 47,
+      "old": "W\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 47,
+      "old": "II\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 47,
+      "old": "HB\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 47,
+      "old": "B\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 48,
+      "old": "W\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 48,
+      "old": "HB\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 50,
+      "old": "H\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 51,
+      "old": "H\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 51,
+      "old": "HB\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 54,
+      "old": "HB\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 54,
+      "old": "H\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 59,
+      "old": "WH\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 67,
+      "old": "W\t",
+      "new": "",
+      "expected_count": 2,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 67,
+      "old": "Bm\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 67,
+      "old": "MH\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 67,
+      "old": "HB\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 80,
+      "old": "W\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 83,
+      "old": "HB\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 84,
+      "old": "Hl\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 84,
+      "old": "HE\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 85,
+      "old": "MH\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 88,
+      "old": "HE\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 88,
+      "old": "W\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 88,
+      "old": "Hl\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 88,
+      "old": "HB\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 91,
+      "old": "I\t",
+      "new": "",
+      "expected_count": 3,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 91,
+      "old": "HM\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 99,
+      "old": "Hl\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 99,
+      "old": "HB\t",
+      "new": "",
+      "expected_count": 3,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 99,
+      "old": "IW\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 99,
+      "old": "H\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 99,
+      "old": "I\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 103,
+      "old": "B\t",
+      "new": "",
+      "expected_count": 1,
+      "reason": "Bỏ ký tự OCR giả của ô vuông đầu mục đã đối chiếu trên nguồn; không phải chữ nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "Công tắc an toàn cửa kính sau",
+      "new": "1. Công tắc an toàn cửa kính sau",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "Công tắc vận hành cửa sổ điện",
+      "new": "2. Công tắc vận hành cửa sổ điện",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "Cụm công tắc điều chỉnh gương",
+      "new": "3. Cụm công tắc điều chỉnh gương",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "Cụm công tắc điều khiển hệ thống",
+      "new": "4. Cụm công tắc điều khiển hệ thống",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "Cần gạt mở nắp ca pô",
+      "new": "5. Cần gạt mở nắp ca pô",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 31,
+      "old": "bật báo rẽ. Gat",
+      "new": "bật báo rẽ. Gạt",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 98,
+      "old": "chạm 1Ï, Màn hình",
+      "new": "chạm [biểu tượng bộ chỉnh âm]. Màn hình",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 98,
+      "old": "MID\t+ 0",
+      "new": "MID\t0",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 98,
+      "old": "Bass\t+ 7",
+      "new": "Bass\t7",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 6,
+      "old": "Trang bị trên xe\n",
+      "new": "Khu vực khoang lái\nTrang bị trên xe\n",
+      "expected_count": 1,
+      "reason": "Đối chiếu trực tiếp trang PDF gốc; sửa nhận dạng OCR, không suy diễn nội dung."
+    },
+    {
+      "pdf_page": 73,
+      "old": "kiểm tra trong\nphòng thí nghiệm.",
+      "new": "kiểm tra trong\ntrong phòng thí nghiệm.",
+      "expected_count": 1,
+      "reason": "Crop trực tiếp PDF145 xác nhận bản gốc lặp trong; phục hồi nguyên văn, không tự biên tập bỏ từ."
+    }
+  ]
+}

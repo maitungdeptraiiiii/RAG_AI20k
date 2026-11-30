@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-18",
+  "removed_generated_outputs": [
+    {
+      "path": "data/team-4.1/processed/image-spike/structural-v1",
+      "files": 4323,
+      "bytes": 360280425,
+      "reason": "superseded intermediate output; final and historical measured snapshots retained"
+    },
+    {
+      "path": "data/team-4.1/processed/image-spike/structural-v2",
+      "files": 654,
+      "bytes": 23082145,
+      "reason": "superseded intermediate output; final and historical measured snapshots retained"
+    },
+    {
+      "path": "data/team-4.1/processed/corpus-trial/v2",
+      "files": 5,
+      "bytes": 43495478,
+      "reason": "superseded intermediate output; final and historical measured snapshots retained"
+    },
+    {
+      "path": "data/team-4.1/processed/ocr-handoff/trial-v5",
+      "files": 5,
+      "bytes": 4087352,
+      "reason": "superseded intermediate output; final and historical measured snapshots retained"
+    },
+    {
+      "path": "data/team-4.1/processed/ocr/lux-a2-0-2019-f7c8429f/source-review-v1",
+      "files": 326,
+      "bytes": 5874094,
+      "reason": "superseded intermediate output; final and historical measured snapshots retained"
+    }
+  ],
+  "removed_bytes": 436819494,
+  "final_archive_sha256_unchanged": "880233d1f2dd3089f1aad4a53e27c9c2fa2070b73a31cbb798ab236fec154615",
+  "existing_user_worktree_files": "checked separately against pre-cleanup hashes",
+  "backup_branch": "backup/team-4.1/w03-corpus-before-cleanup-20261118",
+  "remote_verification": "unavailable: GitHub authentication required; no push or force-push performed",
+  "ocr_rebuild_all_artifacts_byte_identical": true,
+  "ocr_documents": 3,
+  "ocr_chunks": 1310,
+  "final_corpus_documents": 39,
+  "final_corpus_chunks": 16128,
+  "final_corpus_eval_exact_match": true,
+  "unit_tests_passed_after_cleanup": 160,
+  "selected_baseline_imports_have_no_removed_dependencies": true,
+  "all_108_removed_notes_retained_in_review_log": true,
+  "existing_user_files_verified_unchanged": 17,
+  "history_original_commits": 25,
+  "history_final_commits": 3,
+  "history_scope": "only this branch after team4.1; backup retained; no remote updates"
+}

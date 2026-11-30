@@ -1,0 +1,65 @@
+﻿{
+    "phase":  "P4",
+    "status":  "implemented_pending_independent_spec_and_quality_reviews",
+    "scope":  [
+                  "app/team-4.2/src/rag/quality/pii_resolver.py",
+                  "app/team-4.2/src/rag/quality/pii_recognizers.py",
+                  "app/team-4.2/tests/test_pii_resolver.py"
+              ],
+    "tdd":  {
+                "initial_red":  "Prior implementation: missing resolver then 29 initial GREEN tests; expanded canonical join, trust fallback and missing-boundary regressions",
+                "finishing_red":  {
+                                      "failed":  9,
+                                      "passed":  40,
+                                      "cases":  [
+                                                    "Full valid PAN was released under AMOUNT/date/Gen. Gia tri in quoted/unquoted contexts (6 failures)",
+                                                    "Vietnamese hieu luc tu / ban hanh ordinary-date variants (2 failures)",
+                                                    "Repeated DOB/public date value must use only its own field cue (1 failure)"
+                                                ]
+                                  },
+                "green":  {
+                              "passed":  368,
+                              "failed":  0,
+                              "skipped":  0,
+                              "resolver_tests":  68,
+                              "duration_seconds":  14.13
+                          },
+                "command":  "$env:PYTHONPATH=\u0027F:/RAG_AI20k/app/team-4.2/src\u0027; $env:PII_BACKEND=\u0027regex\u0027; \u0026 .test-tmp/pii-venv/Scripts/python.exe -m pytest --import-mode=importlib --basetemp=.test-tmp/pii-a-p4-scope-final -o cache_dir=.test-tmp/pii-a-cache -q app/team-4.2/tests/test_pii_resolver.py app/team-4.2/tests/test_pii_model.py app/team-4.2/tests/test_pii_views.py app/team-4.2/tests/test_pii_candidates.py app/team-4.2/tests/test_pii_recognizers.py app/team-4.2/tests/test_pii.py",
+                "final_cue_red":  "2 failed, 49 deselected: update/candidate must not match date cue suffix",
+                "quality_date_fragment_red":  "5 failed, 2 passed, 51 deselected: public DATE field full/table and fragments; same payload true DOB/neighbor isolation",
+                "scope_red":  "9 failed, 1 passed, 58 deselected: 4 unquoted ordinary-date fragment anchors and 5 coarse-location legal guards"
+            },
+    "handoff":  {
+                    "pure_api":  "resolve(original, candidates, entity_policy=legal, fields=(), thresholds=None, default_threshold=.5) -\u003e Resolution(mask_spans: tuple[PIISpan,...], diagnostics: tuple[Decision,...])",
+                    "preparation_api":  "prepare_text(original, config, candidate_provider=None, trust_issuer=None, trust_claim=None, policy_fingerprint=None, deadline=None) -\u003e PreparedText",
+                    "prepared_contract":  "PreparedText holds RAM-only original (repr hidden), original-coordinate candidates/fields and verified trusted intervals; pure resolve may reuse it across threshold trials without model rerun",
+                    "driver":  "resolve_text delegates to prepare_text then resolve; default provider calls detect_entities on main NFC text exactly once, whose detector handles windows",
+                    "thresholds":  "Raw model label thresholds precede policy/canonical grouping. Rules are independent evidence ranks, never averaged with model probabilities",
+                    "overlap":  "Accepted private spans union in full; strongest typed evidence selects kind. Name/address canonical joining only crosses limited permissible gaps",
+                    "trust":  "Verified issuer/digest/policy/interval claims only; model/rules scan blanked verified intervals; both candidates and fallback fields clipped in original coordinates",
+                    "context":  "Full format+checksum PAN protects despite preserved amount/date context. Fragments rejected only for their own class. Generic Gia tri/value are not amount cues. Ordinary dates and DOB use local field cues",
+                    "safe_fail":  "Explicit sensitive field without trusted boundary, invalid mappings/budgets/provider/deadline errors produce PIIUnavailable with no raw exception text",
+                    "recognizer_helpers":  [
+                                               "explicit_field_cues(MappedView): safe cue/value-start offsets for unresolved boundary checks",
+                                               "valid_format(label,value): full-format predicate",
+                                               "valid_checksum(label,value): evidence only, false does not imply public"
+                                           ]
+                },
+    "guarantees":  [
+                       "Existing 19-label legal-preserved policy unchanged",
+                       "No default, ENV, runtime state or activation integration",
+                       "No benchmark runner imports or gold edits",
+                       "No raw values in Decision diagnostics"
+                   ],
+    "limitations":  [
+                        "Opt-in additive composition only; P6 owns state/namespace integration and worker lifecycle",
+                        "No calibration/quality population claim, model GPU latency or production activation evidence",
+                        "Native provider cannot be preempted; deadline rejects late results",
+                        "Recognizer scope remains documented P3 formats; semantic model limits remain"
+                    ],
+    "sha256":  {
+                   "app/team-4.2/src/rag/quality/pii_resolver.py":  "69744f614e2aeb983628af9bf14b80883180ff705e0658fa992e4fd87e7cb51b",
+                   "app/team-4.2/tests/test_pii_resolver.py":  "1add8368f0bb72361c94bb0323045886a70b5067c0a734ee2a16a1339d09f938",
+                   "app/team-4.2/src/rag/quality/pii_recognizers.py":  "07a760f25d87af333b2aa7e9183df18384b651b8249f6a3b17275a42a7214316"
+               }
+}

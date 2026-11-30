@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from rag.schema import nfc
+from rag.quality.pii_detection import cache_namespace, transport_text
 
 log = logging.getLogger(__name__)
 
@@ -80,7 +81,7 @@ class EmbeddingCache:
 
     @staticmethod
     def key(model_id: str, text: str) -> str:
-        return hashlib.sha256(f"{model_id}\x00{text}".encode("utf-8")).hexdigest()
+        return hashlib.sha256(f"{model_id}{cache_namespace()}\x00{text}".encode("utf-8")).hexdigest()
 
     def get_many(self, keys: Sequence[str]) -> dict[str, list[float]]:
         out: dict[str, list[float]] = {}
@@ -153,7 +154,10 @@ class OpenAIEmbedder:
         return self._client
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
-        texts = [nfc(t) for t in texts]
+        from rag.quality.pii_detection import transport_payload
+        from rag.quality.pii_detection import PIIConfig
+        texts = ([nfc(t) for t in transport_payload(list(texts))]
+                 if PIIConfig.from_env().enhancement != 'none' else [transport_text(nfc(t)) for t in texts])
         if any(not t.strip() for t in texts):
             raise ValueError("Không embed được text rỗng")
         if not texts:
@@ -274,7 +278,10 @@ class JinaEmbedder:
         return self._embed(texts, self.QUERY_TASK)
 
     def _embed(self, texts: Sequence[str], task: str) -> list[list[float]]:
-        texts = [nfc(t) for t in texts]
+        from rag.quality.pii_detection import transport_payload
+        from rag.quality.pii_detection import PIIConfig
+        texts = ([nfc(t) for t in transport_payload(list(texts))]
+                 if PIIConfig.from_env().enhancement != 'none' else [transport_text(nfc(t)) for t in texts])
         if any(not t.strip() for t in texts):
             raise ValueError("Không embed được text rỗng")
         if not texts:

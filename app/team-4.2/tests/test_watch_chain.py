@@ -137,3 +137,12 @@ def test_brief_has_old_and_new_law_quotes(ctx):
     old = point["law_quote_old"]
     assert old["pid"] == f"{K74}#d3" and "4.960.000" in old["text"]
     assert point["law_values_old"]["min_wage"]["value"] == 4960000
+
+
+def test_rollback_closes_open_alerts(ctx):
+    """K4: rollback gỡ luật mới -> cảnh báo của nó không còn đúng -> đóng (người đóng: system, có lý do)."""
+    _run_to_pack_approved(ctx)
+    assert ctx.ws.alerts()
+    rollback_and_verify(ctx, "r-0001", actor="tung", reason="diễn tập")
+    assert ctx.ws.alerts() == []
+    assert {a["closed_by"] for a in ctx.ws.alerts(open_only=False)} == {"system"}

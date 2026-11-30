@@ -53,7 +53,11 @@ def after_release(ctx: W05Context, old: Release, new: Release) -> dict:
             ctx.ws.transition(a.item_id, "rejected", actor="system", action="reject",
                               reason=f"Đã rollback về {new.rolled_back_to}: thay đổi luật gốc không còn hiệu lực")
             closed += 1
-        return {"stale": mark_stale(ctx.ws, new.release_id), "amendments_closed": closed}
+        alerts = ctx.ws.alerts()
+        for a in alerts:                        # luật gây cảnh báo đã bị gỡ: cảnh báo không còn đúng
+            ctx.ws.close_alert(a["alert_id"], "system")
+        return {"stale": mark_stale(ctx.ws, new.release_id), "amendments_closed": closed,
+                "alerts_closed": len(alerts)}
     out: dict = {"moved": recheck_all(ctx, old.release_id, move_to=new.release_id)}
     if old.legal_snapshot_id != new.legal_snapshot_id:
         impact = compute_impact(ctx, old, new)

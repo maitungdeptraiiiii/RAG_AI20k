@@ -1482,8 +1482,17 @@ middleware = [
 
 app = Starlette(debug=True, routes=routes, middleware=middleware)
 
+
+def bind_address(env) -> tuple[str, int]:
+    """Địa chỉ nghe: HOST / PORT (Docker đặt HOST=0.0.0.0); mặc định chỉ máy này, cổng 8501."""
+    return env.get("HOST") or "127.0.0.1", int(env.get("PORT") or 8501)
+
+
 if __name__ == "__main__":
+    import os
+
     import uvicorn
 
-    log.info("Chạy server tại http://127.0.0.1:8501 ...")
-    uvicorn.run(app, host="127.0.0.1", port=8501, log_level="info")
+    host, port = bind_address(os.environ)
+    log.info("Chạy server tại http://%s:%s ...", host, port)
+    uvicorn.run(app, host=host, port=port, log_level="info")

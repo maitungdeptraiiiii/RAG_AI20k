@@ -134,7 +134,7 @@ def propose_period(llm, *, concept_id: str, rule_id: str, law_value: str, curren
 
 
 def self_check(proposal: dict, *, current: dict, new_text: str, effective_from: date | None, pack_dir: Path,
-               pack_id: str, concept_id: str, rule_id: str, law_value: str) -> dict:
+               pack_id: str, concept_id: str, rule_id: str, law_value: str, engine: str = "network") -> dict:
     errors, warnings = [], []
     keys = list((current.get("values") or {}).keys())
     values, quotes = proposal.get("values") or {}, proposal.get("quotes") or {}
@@ -164,7 +164,7 @@ def self_check(proposal: dict, *, current: dict, new_text: str, effective_from: 
             errors.append(f"Kỳ mới ({start}) phải bắt đầu sau kỳ gần nhất ({current['valid_from']})")
         if effective_from is not None and start != effective_from:
             warnings.append(f"Ngày áp dụng {start} khác ngày hiệu lực của văn bản {effective_from.isoformat()}")
-    yaml_diff = ""
+    yaml_diff, gate_preview = "", None
     if not errors:
         with tempfile.TemporaryDirectory() as tmp:
             trial = Path(tmp) / "packs"
@@ -175,7 +175,16 @@ def self_check(proposal: dict, *, current: dict, new_text: str, effective_from: 
                 yaml_diff = _diff_files(Path(pack_dir), trial, [f"{pack_id}/concepts.yaml", f"{pack_id}/pack.yaml"])
             except (CatalogError, ValueError, KeyError, StopIteration) as e:
                 errors.append(f"YAML sau khi ghép không nạp được: {e}")
-    return {"errors": errors, "warnings": warnings, "yaml_diff": yaml_diff}
+            else:                               # chạy thử cổng rule (bộ mẫu + ca lịch sử) như lúc duyệt
+                allowed = effective_from or start
+                rules = rule_gate(Path(pack_dir), trial, {f"{concept_id}/{rule_id}": allowed}, engine)
+                gate_preview = {"passed": rules["passed"], "changed": len(rules["changed"]),
+                                "unexpected": rules["unexpected"][:20]}
+                if not rules["passed"]:
+                    cases = ", ".join(sorted({x["case"] for x in rules["unexpected"]})[:6])
+                    warnings.append(f"Dự báo: cổng rule sẽ chặn khi duyệt — kết quả ngày đã qua / rule khác bị đổi "
+                                    f"ở: {cases}")
+    return {"errors": errors, "warnings": warnings, "yaml_diff": yaml_diff, "gate_preview": gate_preview}
 
 
 def _diff_files(old_root: Path, new_root: Path, rels: Sequence[str]) -> str:
@@ -211,7 +220,8 @@ def _checked(ctx: W05Context, payload: dict, proposal: dict | None) -> dict:
     eff = date.fromisoformat(payload["effective_from"]) if payload.get("effective_from") else None
     res = self_check(proposal, current=payload["current"], new_text=_law_text(ctx, payload["doc_key"]),
                      effective_from=eff, pack_dir=rel_dir, pack_id=payload["pack_id"],
-                     concept_id=payload["concept_id"], rule_id=payload["rule_id"], law_value=payload["law_value"])
+                     concept_id=payload["concept_id"], rule_id=payload["rule_id"], law_value=payload["law_value"],
+                     engine=ctx.gates.rule_engine)
     return {**payload, "proposal": proposal, **res}
 
 

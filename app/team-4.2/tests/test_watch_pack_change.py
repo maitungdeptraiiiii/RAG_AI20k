@@ -222,3 +222,12 @@ def test_self_check_returns_yaml_diff(packs_without_293):
 
 def test_self_check_with_errors_has_no_yaml_diff(packs_without_293):
     assert _check(proposal({**GOLD, "I": 5400000}), packs_without_293)["yaml_diff"] == ""
+
+
+def test_self_check_predicts_rule_gate(packs_without_293):
+    """T8: tự kiểm chạy thử cổng rule (test của gói) và báo trước khi duyệt."""
+    ok = _check(proposal(), packs_without_293)
+    assert ok["gate_preview"]["passed"] is True and not any("cổng rule" in w for w in ok["warnings"])
+    bad = _check(proposal(valid_from="2025-01-01"), packs_without_293)
+    assert bad["gate_preview"]["passed"] is False
+    assert any("cổng rule sẽ chặn" in w and "luong-2025" in w for w in bad["warnings"])

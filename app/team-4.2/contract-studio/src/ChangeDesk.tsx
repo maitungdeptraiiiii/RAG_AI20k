@@ -325,6 +325,10 @@ function PackChange({ item, canEdit, save }: { item: W05Item; canEdit: boolean; 
           <YamlDiff text={p.yaml_diff} />
         </details>
       )}
+      {p.gate_preview && (
+        <div className={p.gate_preview.passed ? "text-emerald-700" : "text-red-700"}>
+          Chạy thử cổng rule: {p.gate_preview.passed ? `đạt (${p.gate_preview.changed} kết quả đổi, đều trong phạm vi được phép)` : "sẽ CHẶN khi duyệt"}
+        </div>)}
       {(p.errors || []).map((e: string, i: number) => <div key={i} className="text-red-800">Lỗi tự kiểm: {e}</div>)}
       {(p.warnings || []).map((w: string, i: number) => <div key={i} className="text-amber-800">Cảnh báo: {w}</div>)}
       {canEdit && <button className={plain} onClick={() => save({ proposal: prop })}>Lưu và tự kiểm lại</button>}

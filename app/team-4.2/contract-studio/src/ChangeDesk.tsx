@@ -125,7 +125,7 @@ export default function ChangeDesk({ onExit }: { onExit: () => void }) {
               {!shown.length && <li className="text-xs text-stone-500">Không có mục nào đang chờ.</li>}
             </ul>
           </section>
-          <section>{selected && <Detail id={selected} actor={actor} tick={tick} run={run} busy={busy} />}</section>
+          <section>{selected && <Detail key={selected} id={selected} actor={actor} tick={tick} run={run} busy={busy} />}</section>
         </main>
       )}
       {tab === "alerts" && <Alerts actor={actor} run={run} tick={tick} onOpen={(id) => { setSelected(id); setTab("queue"); setShowAll(true); }} />}
@@ -566,9 +566,9 @@ function Monitor({ tick }: { tick: number }) {
         </div>
       )}
       <table className="text-xs bg-white border border-stone-200">
-        <thead><tr className="text-left text-stone-500"><th className="p-2">Hàng chờ</th><th>Số mục</th><th>Mục lâu nhất (giờ)</th></tr></thead>
+        <thead><tr className="text-left text-stone-500"><th className="p-2">Hàng chờ</th><th className="p-2">Số mục</th><th className="p-2">Mục lâu nhất (giờ)</th></tr></thead>
         <tbody>{Object.entries(m.queue).map(([k, q]: any) => (
-          <tr key={k} className="border-t border-stone-100"><td className="p-2">{api.KIND_LABEL[k as Kind] || k}</td><td>{q.count}</td><td>{q.oldest_hours ?? "—"}</td></tr>
+          <tr key={k} className="border-t border-stone-100"><td className="p-2">{api.KIND_LABEL[k as Kind] || k}</td><td className="p-2 text-right">{q.count}</td><td className="p-2 text-right">{q.oldest_hours ?? "—"}</td></tr>
         ))}</tbody>
       </table>
       <div className="text-xs text-stone-600">LLM: độ trễ trung vị {m.llm.latency_p50 ?? "—"} s · ký tự vào/ra {m.llm.chars_in}/{m.llm.chars_out}

@@ -99,15 +99,36 @@ nghìn ký tự ra (client không trả số token nên ghi ký tự). Phần t�
 
 - Test W05 (`test_watch_*`, `test_w05_*`, `test_snapshots_stage`, `test_packs_root` và phần thêm vào test cũ): chạy xanh
   sau mỗi thay đổi; giao diện 18/18 (`npm test`), `tsc` 0 lỗi, build đạt.
-- Bộ test toàn phần: 3992 pass, 60 fail. Đối chiếu từng tên test trên commit trước W05 (`ef602dc`) với **cùng môi
-  trường**: 59 lỗi trùng khớp (lỗi có sẵn: PII, agent theo ngày, hội thoại, kho cũ, trình bày câu trả lời); 1 lỗi chập
-  chờn (`test_bridge_tagger`, chạy riêng 5/5 qua). **Không có lỗi mới do W05.**
+- Bộ test toàn phần lần 1 (trước review): 3992 pass, 60 fail. Đối chiếu từng tên test trên commit trước W05
+  (`ef602dc`) với **cùng môi trường**: 59 lỗi trùng khớp (lỗi có sẵn: PII, agent theo ngày, hội thoại, kho cũ, trình bày
+  câu trả lời); 1 lỗi chập chờn (`test_bridge_tagger`, chạy riêng 5/5 qua). **Không có lỗi mới do W05.**
+- Bộ test toàn phần lần 2 (sau lượt sửa review, `6280aff`): chạy theo 6 lô vì máy thiếu bộ nhớ khi chạy một lần; đủ
+  **4114/4114** test thu thập: 4012 pass, 59 fail, 27 skip, 16 xfail. Cả 59 lỗi nằm trong danh sách lỗi có sẵn của lần 1
+  (một lỗi có sẵn lần này qua). **Không có lỗi mới.** Riêng test W05: 231/231 qua.
 
 ### Trên trình duyệt (K4)
 
 Edge điều khiển tự động đi trọn vòng trên server thật bật W05: phát hiện → duyệt luật → đề xuất gói (diff YAML) → duyệt
 gói → brief → cảnh báo → monitor → rollback (22/22) → dải cảnh báo trên trang hợp đồng. Lỗi console duy nhất là thiếu
 `favicon.ico`.
+
+### Review toàn nhánh (K6)
+
+Một reviewer mới (model mạnh nhất, không chung ngữ cảnh) đọc toàn bộ diff `ef602dc..1a7025a`. Kết luận: *With fixes*
+— 1 lỗi nghiêm trọng, 7 lỗi quan trọng, 11 lỗi nhỏ. Cả 8 lỗi nghiêm trọng / quan trọng đã sửa trong một lượt; mỗi lỗi có
+test **đỏ trước khi sửa, xanh sau khi sửa** (commit `a387b20`…`6280aff`). 11 lỗi nhỏ ghi lại, chưa sửa (M1–M11 trong
+ledger; những lỗi ảnh hưởng người dùng đã đưa vào [limitations](limitations-and-mitigations.md)).
+
+| Mã | Lỗi | Hậu quả nếu không sửa | Test chứng minh |
+|---|---|---|---|
+| C1 | Thư mục gói tạm của cổng rule đặt cho **cả tiến trình** | Trong lúc cổng chạy, server soát hợp đồng bằng bộ gói chưa duyệt; ngược lại server đổi bản phát hành làm cổng đọc sai gói | `test_override_is_per_thread_and_survives_global_changes` |
+| I1 | Lỗi ở bước sau khi bấm duyệt | Mục kẹt ở `approved`, staging / bộ gói dở còn lại | `test_stage_failure_blocks_instead_of_stuck_approved` (+2) |
+| I2 | Kho trạng thái kiểm rồi mới ghi, không nguyên tử | Hai người cùng bấm duyệt / từ chối thì cả hai cùng thắng (đã tái hiện) | `test_concurrent_transitions_only_one_wins` (+1) |
+| I3 | Không khóa tuần tự bản phát hành | Duyệt gói và rollback chạy chồng sinh hai bản phát hành cùng cha | `test_release_busy_refuses_and_keeps_state` (+1) |
+| I4 | Bước LLM của phụ lục ghi đè | Người sửa dàn ý trong lúc LLM viết nháp thì mất chỉnh sửa | `test_llm_step_does_not_overwrite_concurrent_edit[outline/draft/check]` |
+| I5 | Chuỗi sau phát hành đứt giữa chừng | Một hợp đồng bị xóa làm dừng soát lại các hợp đồng khác, không chạy lại được | `test_deleted_contract_does_not_break_the_chain`, `test_reprocess_*` |
+| I6 | Upload luật bằng luồng cũ khi W05 bật | `CURRENT` lệch `RELEASE`; rollback / duyệt sau đó gỡ mất văn bản vừa upload | `test_upload_outside_w05_is_adopted_before_next_release` |
+| I7 | Văn bản đã có mà nội dung đổi | Không sinh thay đổi nào → không tính ảnh hưởng | `test_changes_between_detects_rewritten_text_of_existing_document` |
 
 ### Cổng tay: bench agent test 50
 

@@ -530,6 +530,13 @@ export default function App() {
           >
             Hồ sơ nhiều văn bản
           </a>
+          <a
+            href="#w05"
+            className="text-xs text-[#1E3A5F] hover:underline"
+            title="Luật mới trên vbpl.vn: duyệt văn bản, gói luật, hợp đồng bị ảnh hưởng, phụ lục sửa đổi"
+          >
+            Thay đổi luật
+          </a>
           <label className="inline-flex items-center gap-2 text-xs">
             <input
               type="checkbox"

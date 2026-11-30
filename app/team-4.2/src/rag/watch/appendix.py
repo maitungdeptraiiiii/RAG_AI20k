@@ -221,16 +221,19 @@ def _fails(results: list[dict]) -> set[str]:
             for r in results if r.get("status") == "FAIL"}
 
 
-def verdict(before: list[dict], after: list[dict], wanted: set[str], amended: list[str]) -> dict:
+def verdict(before: list[dict], after: list[dict], wanted: set[str], amended: list[str],
+            uncited: list[int] = ()) -> dict:
     """Đạt khi: phụ lục sửa được ít nhất một điều khoản (nhận ra cạnh sửa đổi), mọi quy định của brief không còn FAIL
-    và không UNKNOWN (mâu thuẫn / thiếu dữ kiện = chưa chứng minh được), và không có FAIL mới so với trước."""
+    và không UNKNOWN (mâu thuẫn / thiếu dữ kiện = chưa chứng minh được), không có FAIL mới so với trước, và mọi điều
+    của phụ lục có trích dẫn hợp lệ (`uncited`: số thứ tự điều thiếu)."""
     def key(r: dict) -> str:
         return f"{r['concept_id']}/{r['rule_id']}"
     still = sorted(k for k in _fails(after) if k.split("@")[0] in wanted)
     unresolved = sorted({key(r) for r in after if r.get("status") == "UNKNOWN" and key(r) in wanted})
     new_fail = sorted(_fails(after) - _fails(before))
-    return {"passed": not still and not new_fail and not unresolved and bool(amended), "still_failing": still,
-            "unresolved": unresolved, "new_failures": new_fail, "amended_units": list(amended)}
+    return {"passed": not still and not new_fail and not unresolved and bool(amended) and not uncited,
+            "still_failing": still, "unresolved": unresolved, "new_failures": new_fail,
+            "amended_units": list(amended), "uncited": list(uncited)}
 
 
 def check_draft(ctx: W05Context, item_id: str, *, actor: str = "system") -> Item:
@@ -256,7 +259,8 @@ def check_draft(ctx: W05Context, item_id: str, *, actor: str = "system") -> Item
     amended = [a.dst_uid for a in find_amendments(tmp.doc) if a.src_uid.startswith(f"{part}.")]
     after = report_json(check_contract(llm, tmp, at=now, document_kind=kind, only_units=new_units, day=day,
                                        user_facts=user))["results"]
-    result = {**verdict(before, after, _brief_keys(item), amended),
+    uncited = [i for i, a in enumerate(p["draft"]["articles"], start=1) if a.get("uncited")]
+    result = {**verdict(before, after, _brief_keys(item), amended, uncited),
               "checked_day": day.isoformat(), "changed_fields": list(changed)}
     state = "checked" if result["passed"] else "draft"
     return ctx.ws.transition(item_id, state, actor=actor, action="check", payload={**p, "check": result},

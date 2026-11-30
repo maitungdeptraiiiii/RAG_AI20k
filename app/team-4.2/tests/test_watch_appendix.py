@@ -225,3 +225,12 @@ def test_reject_requires_reason(ctx):
     with pytest.raises(ValueError):
         reject_amendment(ctx.ws, ctx.item, actor="tung", reason="")
     assert reject_amendment(ctx.ws, ctx.item, actor="tung", reason="Hai bên sẽ ký lại hợp đồng mới").state == "rejected"
+
+
+def test_uncited_article_fails_check(ctx):
+    """S5: điều phụ lục thiếu trích dẫn hợp lệ -> kiểm tra không đạt -> không duyệt được."""
+    ctx.llm.cite_law = "câu không có trong nghị định"
+    it = _to_checked(ctx)
+    assert it.state == "draft" and not it.payload["check"]["passed"] and it.payload["check"]["uncited"] == [1]
+    with pytest.raises(InvalidTransition):
+        approve_amendment(ctx.ws, ctx.item, actor="tung", note="ok")

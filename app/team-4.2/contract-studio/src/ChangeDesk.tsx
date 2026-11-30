@@ -380,6 +380,7 @@ function Amendment({ item, canEdit, save, edit, setEdit }: { item: W05Item; canE
               {p.check.unresolved.length > 0 && <li>Chưa xác định được: {p.check.unresolved.join(", ")}</li>}
               {p.check.new_failures.length > 0 && <li>Vi phạm mới: {p.check.new_failures.join(", ")}</li>}
               {p.check.amended_units.length === 0 && <li>Hệ thống không nhận ra điều khoản nào của hợp đồng bị sửa</li>}
+              {p.check.uncited?.length > 0 && <li>Điều thiếu trích dẫn hợp lệ: {p.check.uncited.join(", ")}</li>}
             </ul>
           )}
         </section>

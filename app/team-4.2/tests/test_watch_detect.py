@@ -119,3 +119,22 @@ def test_vbpl_source_uses_scratch_copy(mgr, monkeypatch, tmp_path):
     assert found[0].relations[0].target_key == KEY
     assert errors == [("Văn bản lạ", "discovery.no_content")]
     assert NEW_KEY not in {d.document_key for d in mgr.store().documents()}
+
+
+SAME_DAY_TEXT = NEW_TEXT.replace("97/2026/QH15", "96/2026/QH15").replace("cơ quan, tổ chức và cá nhân", "mọi cá nhân")
+
+
+def test_same_day_conflict_marked_in_preview(ws, mgr, tmp_path):
+    first = _replay(tmp_path, name="first.json")
+    doc = ReplaySource(first).find(mgr, set())[0][0]
+
+    def add_first(svc):
+        svc.store.upsert_document(doc.document)
+        for r in doc.relations:
+            svc.store.add_relation(r)
+    mgr.write("đã có luật sửa đổi A", "tung", add_first)
+    other = _replay(tmp_path, text=SAME_DAY_TEXT, key=document_key("Luật", "96/2026/QH15"), number="96/2026/QH15",
+                    name="second.json")
+    run_detection(ws, mgr, ReplaySource(other), mode="replay", watched={KEY})
+    preview = ws.list(kind="law_change")[0].payload["op_preview"]
+    assert any(op["conflicted"] for op in preview if op["target"] == f"{KEY}#d2")

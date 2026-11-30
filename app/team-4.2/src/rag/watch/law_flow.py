@@ -1,0 +1,128 @@
+"""Bước 2 W05 (spec §5.2): người duyệt sửa / duyệt / từ chối văn bản mới -> staging -> cổng truy xuất -> công bố.
+
+Staging dựng bằng `SnapshotManager.stage` (CURRENT không đổi); cổng trượt hoặc kho đổi giữa chừng -> `blocked`, bỏ
+staging; đạt -> `publish` + bản phát hành mới (cùng bộ gói) -> `ctx.on_published(cũ, mới)`."""
+from __future__ import annotations
+
+import json
+from datetime import date
+
+from rag.legal.models import DocumentRelation, LegalDocument, ReviewDecision
+from rag.legal.service import LegalService
+from rag.legal.snapshots import StaleStagingError
+from rag.legal.store import decode
+from rag.watch import W05Context
+from rag.watch.gates import probe_gate, run_probes, write_report
+from rag.watch.store import Item, WorkflowStore
+
+_EDITABLE = {"effective_from", "op_decisions"}
+
+
+def _undecided(item: Item) -> list[str]:
+    decisions = (item.payload.get("edits") or {}).get("op_decisions") or {}
+    return [op["operation_id"] for op in item.payload.get("op_preview") or []
+            if (op.get("review_status") == "pending" or op.get("conflicted")) and op["operation_id"] not in decisions]
+
+
+def edit_law_change(ws: WorkflowStore, item_id: str, *, actor: str, edits: dict, expected_version: int) -> Item:
+    unknown = set(edits) - _EDITABLE
+    if unknown:
+        raise ValueError(f"Không sửa được: {sorted(unknown)}")
+    if "effective_from" in edits and edits["effective_from"] is not None:
+        try:
+            date.fromisoformat(str(edits["effective_from"]))
+        except ValueError:
+            raise ValueError("Ngày hiệu lực phải dạng YYYY-MM-DD") from None
+    for op_id, action in (edits.get("op_decisions") or {}).items():
+        if action not in ("approve", "reject"):
+            raise ValueError(f"Quyết định cho thao tác {op_id} phải là approve hoặc reject")
+    item = ws.get(item_id)
+    payload = dict(item.payload)
+    payload["edits"] = {**(payload.get("edits") or {}), **edits}
+    return ws.transition(item_id, "detected", actor=actor, action="edit", payload=payload,
+                         expected_version=expected_version)
+
+
+def reject_law_change(ws: WorkflowStore, item_id: str, *, actor: str, reason: str) -> Item:
+    return ws.transition(item_id, "rejected", actor=actor, action="reject", reason=reason)
+
+
+def _apply(item: Item, actor: str, note: str, now):
+    doc = decode(LegalDocument, item.payload["document"])
+    edits = item.payload.get("edits") or {}
+    if edits.get("effective_from"):
+        from dataclasses import replace
+        doc = replace(doc, vbpl_effective_from=date.fromisoformat(edits["effective_from"]))
+    relations = [decode(DocumentRelation, r) for r in item.payload.get("relations") or []]
+    decisions = edits.get("op_decisions") or {}
+
+    def fn(svc: LegalService) -> dict:
+        svc.store.upsert_document(doc)
+        for r in relations:
+            svc.store.add_relation(r)
+        svc.plan_operations(doc.document_key)
+        for op_id, action in decisions.items():
+            review = svc.store.review_item(f"op:{op_id}")
+            if review is not None and review.status == "open":
+                svc.decide(ReviewDecision(f"op:{op_id}", action, actor, note, {}, now))
+        return {"document_key": doc.document_key}
+    return doc, relations, fn
+
+
+def _cached_base_probes(ctx: W05Context, snapshot_id: str) -> dict:
+    cache = ctx.w05_dir / "probe_cache" / f"{snapshot_id}-{ctx.gates.version}.json"
+    if cache.is_file():
+        return json.loads(cache.read_text(encoding="utf-8"))
+    out = run_probes(ctx.snapshots.store(snapshot_id), ctx.probes, ctx.gates.probe_k)
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    return out
+
+
+def approve_law_change(ctx: W05Context, item_id: str, *, actor: str, note: str) -> Item:
+    if not note.strip():
+        raise ValueError("Ghi chú duyệt là bắt buộc")
+    item = ctx.ws.get(item_id)
+    if item.state != "detected":
+        raise ValueError(f"Mục đang ở trạng thái {item.state}, không duyệt được")
+    missing = _undecided(item)
+    if missing:
+        raise ValueError(f"Còn {len(missing)} thao tác chưa quyết định (chờ duyệt hoặc xung đột): "
+                         + ", ".join(missing[:5]))
+    item = ctx.ws.transition(item_id, "approved", actor=actor, action="approve", reason=note)
+    old = ctx.releases.current()
+    doc, relations, fn = _apply(item, actor, note, ctx.ws.now())
+    staged = ctx.snapshots.stage(f"w05:{item_id}", actor, fn).snapshot
+    changed = {doc.document_key, *(r.target_key for r in relations),
+               *(op.get("target_document_key") for op in item.payload.get("op_preview") or []
+                 if op.get("target_document_key"))}
+    base = _cached_base_probes(ctx, ctx.snapshots.current().snapshot_id)
+    cand = run_probes(ctx.snapshots.store(staged.snapshot_id), ctx.probes, ctx.gates.probe_k)
+    probes = probe_gate(base, cand, ctx.probes, changed)
+    report = {"passed": probes["passed"], "gate_version": ctx.gates.version, "probes": {**probes, "base": base,
+              "cand": cand}, "staging": staged.snapshot_id, "item_id": item_id}
+    n = len([a for a in ctx.ws.audit(item_id) if a.action == "approve"])
+    report_path = write_report(ctx.w05_dir / "regression", f"{item_id}-{n}", report)
+    if not probes["passed"]:
+        ctx.snapshots.discard(staged.snapshot_id, f"bị cổng regression chặn ({item_id})")
+        why = ("Cổng regression chặn: câu không liên quan bị đổi: " + (", ".join(probes["regressed"]) or "không")
+               + "; câu liên quan không tìm ra: " + (", ".join(probes["related_missed"]) or "không"))
+        return ctx.ws.transition(item_id, "blocked", actor="system", action="gate_block", reason=why,
+                                 payload={**item.payload, "gate_report": str(report_path)})
+    try:
+        ctx.snapshots.publish(staged.snapshot_id)
+    except StaleStagingError as exc:
+        ctx.snapshots.discard(staged.snapshot_id, str(exc))
+        return ctx.ws.transition(item_id, "blocked", actor="system", action="stale",
+                                 reason="Kho luật vừa đổi trong lúc dựng — hãy duyệt lại")
+    new = ctx.releases.create(legal_snapshot_id=staged.snapshot_id, pack_set_id=old.pack_set_id,
+                              gate_report={"passed": True, "probes": {"cand": cand}, "report": str(report_path)},
+                              reason=f"law:{item_id}", actor=actor)
+    item = ctx.ws.transition(item_id, "published", actor="system", action="publish",
+                             payload={**item.payload, "release_id": new.release_id, "gate_report": str(report_path)},
+                             release_id=new.release_id)
+    ctx.on_published(old, new)
+    return item
+
+
+__all__ = ["approve_law_change", "edit_law_change", "reject_law_change"]

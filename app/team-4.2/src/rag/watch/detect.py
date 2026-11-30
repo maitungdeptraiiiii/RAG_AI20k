@@ -127,7 +127,16 @@ def _op_preview(snapshots: SnapshotManager, found: Found) -> list[dict]:
             svc.store.add_relation(r)
         ops = svc.plan_operations(found.document.document_key)
         stored = [svc.store.operation(o.operation_id) or o for o in ops]
+        conflicted: set[str] = set()            # thao tác nằm trong phiên bản bị `status.py` đánh xung đột
+        for target in {o.target_document_key for o in stored if o.target_document_key}:
+            if svc.store.document(target) is None:
+                continue
+            run = svc.build_law(target)
+            for v in svc.store.versions(target, build_id=run.build_id):
+                if v.verification_status == "conflicted":
+                    conflicted.update(v.source_operations)
     return [{"operation_id": o.operation_id, "type": o.operation_type, "target": _addr(o),
+             "conflicted": o.operation_id in conflicted,
              "target_document_key": o.target_document_key, "review_status": o.review_status,
              "reasons": list(o.status_reasons), "effective_from": o.effective_from.isoformat() if o.effective_from else None,
              "new_text": (o.new_text or "")[:600]} for o in stored]

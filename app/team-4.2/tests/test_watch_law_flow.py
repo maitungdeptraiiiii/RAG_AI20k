@@ -1,0 +1,112 @@
+"""W05 Task 7: duyệt văn bản luật -> staging -> cổng truy xuất -> công bố / chặn."""
+from datetime import date
+
+import pytest
+
+from rag.legal.snapshots import StaleStagingError
+from rag.rules.loader import use_packs_root
+from rag.watch import W05Context, law_flow
+from rag.watch.detect import ReplaySource, run_detection
+from rag.watch.gates import GateConfig, Probe
+from rag.watch.law_flow import approve_law_change, edit_law_change, reject_law_change
+from rag.watch.releases import ReleaseManager
+from rag.watch.store import WorkflowStore
+from tests.test_watch_detect import NEW_KEY, NEW_TEXT, _replay
+from tests.w05_helpers import KEY, add_second_law, make_manager
+
+PROBES = [Probe("doi-tuong", "Luật này áp dụng cho tổ chức", date(2027, 3, 1), f"{KEY}#d2", (KEY,)),
+          Probe("pham-vi", "Luật này quy định về thử nghiệm", date(2027, 3, 1), f"{KEY}#d1", ("khac",))]
+
+
+@pytest.fixture
+def ctx(tmp_path):
+    mgr = make_manager(tmp_path / "legal")
+    w05 = tmp_path / "w05"
+    ws = WorkflowStore(w05 / "workflow.sqlite")
+    published = []
+    c = W05Context(ws, mgr, ReleaseManager(w05, mgr, ws), w05, GateConfig("t", "network", 3, 2), PROBES,
+                   llm_factory=lambda: None, contracts=lambda: None,
+                   on_published=lambda old, new: published.append((old.release_id, new.release_id)))
+    c.published = published
+    c.releases.current()
+    yield c
+    use_packs_root(None)
+
+
+def _detected(ctx, tmp_path, text=NEW_TEXT):
+    run_detection(ctx.ws, ctx.snapshots, ReplaySource(_replay(tmp_path, text=text)), mode="replay", watched={KEY})
+    return ctx.ws.list(kind="law_change")[0].item_id
+
+
+def test_approve_publishes_and_creates_release(ctx, tmp_path):
+    iid = _detected(ctx, tmp_path)
+    it = approve_law_change(ctx, iid, actor="tung", note="ok")
+    assert it.state == "published"
+    rel = ctx.releases.current()
+    assert rel.release_id == it.payload["release_id"] == "r-0002" and rel.gate_report["passed"]
+    assert ctx.snapshots.store().document(NEW_KEY) is not None
+    assert ctx.published == [("r-0001", "r-0002")]
+    assert [a.to_state for a in ctx.ws.audit(iid)] == ["detected", "approved", "published"]
+    assert (ctx.w05_dir / "regression").is_dir()
+
+
+def test_probe_regression_blocks(ctx, tmp_path, monkeypatch):
+    iid = _detected(ctx, tmp_path)
+    calls = iter([{"doi-tuong": {"hit": True}, "pham-vi": {"hit": True}},
+                  {"doi-tuong": {"hit": True}, "pham-vi": {"hit": False}}])
+    monkeypatch.setattr(law_flow, "run_probes", lambda store, probes, k: next(calls))
+    before = ctx.snapshots.current().snapshot_id
+    it = approve_law_change(ctx, iid, actor="tung", note="ok")
+    assert it.state == "blocked" and ctx.snapshots.current().snapshot_id == before
+    assert "pham-vi" in ctx.ws.audit(iid)[-1].reason
+    assert ctx.releases.current().release_id == "r-0001" and ctx.published == []
+    assert any(s.status == "failed" for s in ctx.snapshots.list())
+
+
+def test_law_approval_stale_parent(ctx, tmp_path, monkeypatch):
+    iid = _detected(ctx, tmp_path)
+    real_publish = ctx.snapshots.publish
+
+    def racing_publish(sid):
+        ctx.snapshots.write("upload khác", "khanh", add_second_law)
+        return real_publish(sid)
+    monkeypatch.setattr(ctx.snapshots, "publish", racing_publish)
+    it = approve_law_change(ctx, iid, actor="tung", note="ok")
+    assert it.state == "blocked" and "vừa đổi" in ctx.ws.audit(iid)[-1].reason
+
+
+def test_edit_effective_date_and_from_blocked(ctx, tmp_path, monkeypatch):
+    iid = _detected(ctx, tmp_path)
+    monkeypatch.setattr(law_flow, "run_probes", lambda store, probes, k: {"doi-tuong": {"hit": False},
+                                                                          "pham-vi": {"hit": True}})
+    assert approve_law_change(ctx, iid, actor="tung", note="ok").state == "blocked"
+    it = ctx.ws.get(iid)
+    it = edit_law_change(ctx.ws, iid, actor="tung", edits={"effective_from": "2027-02-01"},
+                         expected_version=it.content_version)
+    assert it.state == "detected" and it.payload["edits"]["effective_from"] == "2027-02-01"
+    monkeypatch.undo()
+    it = approve_law_change(ctx, iid, actor="tung", note="ok")
+    assert it.state == "published"
+    assert ctx.snapshots.store().document(NEW_KEY).vbpl_effective_from == date(2027, 2, 1)
+
+
+def test_reject_needs_reason(ctx, tmp_path):
+    iid = _detected(ctx, tmp_path)
+    with pytest.raises(ValueError):
+        reject_law_change(ctx.ws, iid, actor="tung", reason="")
+    assert reject_law_change(ctx.ws, iid, actor="tung", reason="không thuộc phạm vi").state == "rejected"
+
+
+def test_undecided_pending_refuses_approval(ctx, tmp_path):
+    iid = _detected(ctx, tmp_path)
+    it = ctx.ws.get(iid)
+    payload = dict(it.payload)
+    payload["op_preview"] = [dict(payload["op_preview"][0], review_status="pending")]
+    ctx.ws.transition(iid, "detected", actor="system", action="edit", payload=payload)
+    with pytest.raises(ValueError, match="chưa quyết định"):
+        approve_law_change(ctx, iid, actor="tung", note="ok")
+    assert ctx.ws.get(iid).state == "detected"
+    op_id = payload["op_preview"][0]["operation_id"]
+    it = edit_law_change(ctx.ws, iid, actor="tung", edits={"op_decisions": {op_id: "approve"}},
+                         expected_version=ctx.ws.get(iid).content_version)
+    assert it.payload["edits"]["op_decisions"] == {op_id: "approve"}

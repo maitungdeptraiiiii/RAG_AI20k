@@ -129,3 +129,40 @@ def test_preview_refreshed_at_approval_catches_new_conflict(ctx, tmp_path):
         approve_law_change(ctx, second, actor="tung", note="ok")
     it = ctx.ws.get(second)
     assert it.state == "detected" and any(op["conflicted"] for op in it.payload["op_preview"])
+
+
+def _two_same_day(ctx, tmp_path):
+    from tests.test_watch_detect import SAME_DAY_TEXT
+    from rag.legal.keys import document_key
+    run_detection(ctx.ws, ctx.snapshots, ReplaySource(_replay(tmp_path)), mode="replay", watched={KEY})
+    run_detection(ctx.ws, ctx.snapshots, ReplaySource(_replay(tmp_path, text=SAME_DAY_TEXT, name="b.json",
+                                                              key=document_key("Luật", "96/2026/QH15"),
+                                                              number="96/2026/QH15")), mode="replay", watched={KEY})
+    first, second = [i.item_id for i in ctx.ws.list(kind="law_change")]
+    approve_law_change(ctx, first, actor="tung", note="ok")
+    with pytest.raises(ValueError):
+        approve_law_change(ctx, second, actor="tung", note="ok")
+    it = ctx.ws.get(second)
+    return second, it, [o["operation_id"] for o in it.payload["op_preview"] if o["conflicted"]]
+
+
+def test_rejecting_conflicted_op_takes_effect(ctx, tmp_path):
+    """S1: người duyệt BỎ thao tác xung đột -> thao tác rejected, điều khoản hết xung đột."""
+    second, it, ops = _two_same_day(ctx, tmp_path)
+    assert ops
+    edit_law_change(ctx.ws, second, actor="tung", edits={"op_decisions": {o: "reject" for o in ops}},
+                    expected_version=it.content_version)
+    assert approve_law_change(ctx, second, actor="tung", note="giữ văn bản trước").state == "published"
+    store = ctx.snapshots.store()
+    assert all(store.operation(o).review_status == "rejected" for o in ops)
+    assert all(store.operation(o).reviewer == "tung" for o in ops)
+    assert not [v for v in store.provision_history(f"{KEY}#d2") if v.verification_status == "conflicted"]
+
+
+def test_unknown_op_decision_is_error(ctx, tmp_path):
+    iid = _detected(ctx, tmp_path)
+    it = edit_law_change(ctx.ws, iid, actor="tung", edits={"op_decisions": {"khong-co": "reject"}},
+                         expected_version=ctx.ws.get(iid).content_version)
+    with pytest.raises(ValueError, match="khong-co"):
+        approve_law_change(ctx, iid, actor="tung", note="ok")
+    assert ctx.ws.get(iid).state == "detected"

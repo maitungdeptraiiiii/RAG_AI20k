@@ -62,9 +62,13 @@ def _apply(item: Item, actor: str, note: str, now):
             svc.store.add_relation(r)
         svc.plan_operations(doc.document_key)
         for op_id, action in decisions.items():
+            if svc.store.operation(op_id) is None:
+                raise ValueError(f"Thao tác {op_id} không còn trong kho dựng — hãy tải lại mục")
             review = svc.store.review_item(f"op:{op_id}")
             if review is not None and review.status == "open":
                 svc.decide(ReviewDecision(f"op:{op_id}", action, actor, note, {}, now))
+            else:                   # thao tác tự nhận (vd. bị xung đột sau): ghi thẳng quyết định của người
+                svc.store.set_review(op_id, "approved" if action == "approve" else "rejected", actor, note, now)
         return {"document_key": doc.document_key}
     return doc, relations, fn
 
@@ -94,6 +98,10 @@ def approve_law_change(ctx: W05Context, item_id: str, *, actor: str, note: str) 
             item = ctx.ws.transition(item_id, "detected", actor="system", action="refresh_preview",
                                      payload={**item.payload, "op_preview": fresh},
                                      reason="Kho luật đã đổi từ lúc phát hiện: tính lại thao tác")
+    known = {op["operation_id"] for op in item.payload.get("op_preview") or []}
+    unknown = sorted(set((item.payload.get("edits") or {}).get("op_decisions") or {}) - known)
+    if unknown and not item.payload.get("text_changed"):
+        raise ValueError("Quyết định cho thao tác không có trong văn bản: " + ", ".join(unknown))
     missing = _undecided(item)
     if missing:
         raise ValueError(f"Còn {len(missing)} thao tác chưa quyết định (chờ duyệt hoặc xung đột): "

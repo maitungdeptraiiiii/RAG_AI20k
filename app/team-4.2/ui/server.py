@@ -65,6 +65,7 @@ import legal_api
 import contract_studio
 import contract_dossier
 import contract_versions
+import w05_api
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 log = logging.getLogger("rag.ui.server")
@@ -411,6 +412,28 @@ contracts_api.CONFIG.root = lambda: get_pipeline()[1].data_dir / "contracts"   #
 contracts_api.CONFIG.llm_factory = lambda: get_pipeline()[0].llm
 contracts_api.CONFIG.lease = _lease_legal_runtime
 contracts_api.CONFIG.legacy_search = None          # căn cứ pháp lý chỉ từ kho có phiên bản (kho cũ = tài liệu thường)
+
+
+# --- W05: theo dõi thay đổi luật, duyệt, phụ lục (bật bằng W05_ENABLED=1) --------------------------------------
+def _configure_w05() -> None:
+    import os
+    if os.environ.get("W05_ENABLED") != "1":
+        return
+    if os.environ.get("W05_LEGAL_DIR"):
+        legal_api.CONFIG.legal_dir = lambda: Path(os.environ["W05_LEGAL_DIR"])
+    if os.environ.get("W05_CONTRACTS_DIR"):
+        contracts_api.CONFIG.root = lambda: Path(os.environ["W05_CONTRACTS_DIR"])
+    w05_api.enable(data_dir=lambda: get_pipeline()[1].data_dir, snapshots=lambda: legal_api.get_backend().snapshots,
+                   contracts=contracts_api.store, llm_factory=lambda: contracts_api.CONFIG.llm_factory(),
+                   reindex=lambda: legal_api.get_backend().runtime()[1].reindex(),
+                   w05_dir=os.environ.get("W05_DIR") or None)
+    contracts_api.CONFIG.release_id = w05_api.current_release_id
+    if os.environ.get("W05_WATCH_EVERY_MIN"):
+        w05_api.CONFIG.cycle_minutes = int(float(os.environ["W05_WATCH_EVERY_MIN"]))
+        w05_api.start_watcher(float(os.environ["W05_WATCH_EVERY_MIN"]), os.environ.get("W05_REPLAY") == "1")
+
+
+_configure_w05()
 contracts_api.CONFIG.document_source = _document_source
 contracts_api.CONFIG.ocr_factory = _make_upload_ocr
 contracts_api.CONFIG.agent_baseline = lambda: get_pipeline()[0]
@@ -1443,6 +1466,7 @@ routes = [
     *contract_studio.routes,
     *contract_dossier.routes,
     *contract_versions.routes,
+    *w05_api.routes,
 ]
 
 middleware = [

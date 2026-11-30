@@ -1,0 +1,119 @@
+"""W05 Task 13: API duyệt / giám sát."""
+import sys
+from pathlib import Path
+
+import pytest
+from starlette.applications import Starlette
+from starlette.testclient import TestClient
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ui"))
+import w05_api  # noqa: E402
+from rag.rules.loader import use_packs_root  # noqa: E402
+from tests.w05_chain import GOLD, K74, build_chain  # noqa: E402
+
+
+@pytest.fixture
+def ctx(tmp_path, monkeypatch):
+    c = build_chain(tmp_path)
+    (c.w05_dir / "replay.json").write_text(c.replay.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(w05_api.CONFIG, "context", lambda: c)
+    monkeypatch.setattr(w05_api.CONFIG, "watched", lambda: {K74})
+    yield c
+    use_packs_root(None)
+
+
+@pytest.fixture
+def client(ctx):
+    return TestClient(Starlette(routes=w05_api.routes))
+
+
+def _detect_and_approve_law(client):
+    assert client.post("/api/w05/detect", json={"actor": "tung", "replay": True}).status_code == 200
+    law = client.get("/api/w05/items", params={"kind": "law_change"}).json()[0]
+    r = client.post(f"/api/w05/items/{law['item_id']}/approve", json={"actor": "tung", "note": "ok"})
+    assert r.status_code == 200 and r.json()["state"] == "published"
+    return client.get("/api/w05/items", params={"kind": "pack_change"}).json()[0]
+
+
+def test_detect_list_detail(client):
+    out = client.post("/api/w05/detect", json={"actor": "tung", "replay": True}).json()
+    assert len(out["new_items"]) == 1
+    items = client.get("/api/w05/items", params={"kind": "law_change", "state": "detected"}).json()
+    detail = client.get(f"/api/w05/items/{items[0]['item_id']}").json()
+    assert detail["item"]["payload"]["watched_targets"] == [K74] and detail["audit"][0]["action"] == "create"
+    assert client.get("/api/w05/items/law_change-9999").status_code == 404
+
+
+def test_reject_without_reason_is_400(client):
+    client.post("/api/w05/detect", json={"actor": "tung", "replay": True})
+    iid = client.get("/api/w05/items").json()[0]["item_id"]
+    assert client.post(f"/api/w05/items/{iid}/reject", json={"actor": "tung", "reason": ""}).status_code == 400
+    assert client.post(f"/api/w05/items/{iid}/reject", json={"actor": "tung", "reason": "ngoài phạm vi"}).json()[
+        "state"] == "rejected"
+
+
+def test_edit_with_stale_version_is_409(client):
+    pack = _detect_and_approve_law(client)
+    assert pack["payload"]["proposal"]["values"] == GOLD
+    body = {"actor": "tung", "expected_version": pack["content_version"],
+            "proposal": {**pack["payload"]["proposal"], "valid_from": "2026-01-02"}}       # đổi thật -> phiên bản tăng
+    assert client.post(f"/api/w05/items/{pack['item_id']}/edit", json=body).status_code == 200
+    assert client.post(f"/api/w05/items/{pack['item_id']}/edit", json=body).status_code == 409
+
+
+def test_pack_approve_then_amendment_flow_and_download(client):
+    pack = _detect_and_approve_law(client)
+    assert client.post(f"/api/w05/items/{pack['item_id']}/approve", json={"actor": "tung", "note": "ok"}).json()[
+        "state"] == "published"
+    amend = client.get("/api/w05/items", params={"kind": "amendment"}).json()[0]
+    iid = amend["item_id"]
+    assert client.get(f"/api/w05/items/{iid}/download").status_code == 400         # chưa duyệt không xuất bản
+    for step in ("outline", "draft", "check"):
+        r = client.post(f"/api/w05/items/{iid}/{step}", json={"actor": "tung"})
+        assert r.status_code == 200, r.json()
+    assert r.json()["state"] == "checked"
+    assert client.post(f"/api/w05/items/{iid}/approve", json={"actor": "tung", "note": "ok"}).json()["state"] == "approved"
+    d = client.get(f"/api/w05/items/{iid}/download")
+    assert d.status_code == 200 and "attachment" in d.headers["content-disposition"] and "5.400.000" in d.text
+
+
+def test_answer_missing_facts(client):
+    pack = _detect_and_approve_law(client)
+    client.post(f"/api/w05/items/{pack['item_id']}/approve", json={"actor": "tung", "note": "ok"})
+    miss = client.get("/api/w05/items", params={"kind": "impact", "state": "missing_facts"}).json()[0]
+    r = client.post(f"/api/w05/items/{miss['item_id']}/answer", json={"actor": "tung", "answers": {"wage_region": "I"}})
+    assert r.json()["state"] == "action_needed"
+
+
+def test_alerts_releases_rollback_monitor(client):
+    pack = _detect_and_approve_law(client)
+    client.post(f"/api/w05/items/{pack['item_id']}/approve", json={"actor": "tung", "note": "ok"})
+    alerts = client.get("/api/w05/alerts").json()
+    assert alerts and client.post(f"/api/w05/alerts/{alerts[0]['alert_id']}/close", json={"actor": "tung"}).status_code == 200
+    assert [r["release_id"] for r in client.get("/api/w05/releases").json()] == ["r-0001", "r-0002", "r-0003"]
+    assert client.post("/api/w05/releases/r-0001/rollback", json={"actor": "tung", "reason": ""}).status_code == 400
+    rb = client.post("/api/w05/releases/r-0001/rollback", json={"actor": "tung", "reason": "diễn tập"}).json()
+    assert rb["probes"]["passed"] and rb["release"]["rolled_back_to"] == "r-0001"
+    m = client.get("/api/w05/monitor").json()
+    assert m["release"]["release_id"] == "r-0004" and "queue" in m
+
+
+def test_enable_wires_context_release_and_hooks(tmp_path, monkeypatch):
+    """Server bật W05: bối cảnh dựng lười, release_id cho contracts_api, sau mỗi bản phát hành dựng lại chỉ mục chat."""
+    chain = build_chain(tmp_path, after_release=False)
+    reindexed = []
+    monkeypatch.setattr(w05_api.CONFIG, "context", None)
+    monkeypatch.setattr(w05_api, "_CTX", None)
+    w05_api.enable(data_dir=lambda: tmp_path, snapshots=lambda: chain.snapshots, contracts=chain.contracts,
+                   llm_factory=chain.llm_factory, reindex=lambda: reindexed.append(1), w05_dir=chain.w05_dir,
+                   sync_graph=lambda snaps: None)
+    try:
+        ctx = w05_api.CONFIG.context()
+        assert ctx is w05_api.CONFIG.context() and w05_api.current_release_id() == "r-0001"
+        old = ctx.releases.current()
+        new = ctx.releases.create(legal_snapshot_id=old.legal_snapshot_id, pack_set_id=old.pack_set_id,
+                                  gate_report=None, reason="t", actor="tung")
+        ctx.on_published(old, new)
+        assert reindexed == [1] and w05_api.current_release_id() == "r-0002"
+    finally:
+        use_packs_root(None)

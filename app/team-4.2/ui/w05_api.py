@@ -1,0 +1,317 @@
+"""API W05: hàng chờ duyệt, sửa / duyệt / từ chối, phụ lục, cảnh báo, bản phát hành + rollback, monitor.
+
+Lỗi: dữ liệu sai / sai bước -> 400; mục đã bị người khác sửa -> 409; không thấy -> 404; AI lỗi -> 502.
+`CONFIG.context` () -> W05Context (server đặt khi bật W05); `CONFIG.watched` () -> danh sách theo dõi | None (mặc định
+theo gói)."""
+from __future__ import annotations
+
+import asyncio
+import logging
+import threading
+import time
+from dataclasses import asdict
+from pathlib import Path
+from types import SimpleNamespace
+
+from starlette.requests import Request
+from starlette.responses import JSONResponse, Response
+from starlette.routing import Route
+
+from rag.contracts.llm_json import ContractAIError
+from rag.watch.store import InvalidTransition, StaleItemError
+
+log = logging.getLogger(__name__)
+
+CONFIG = SimpleNamespace(context=None, watched=lambda: None, cycle_minutes=60)
+_CTX = None
+_CTX_LOCK = threading.Lock()
+
+
+def enable(*, data_dir, snapshots, contracts, llm_factory, reindex, w05_dir=None, sync_graph=None) -> None:
+    """Bật W05 trên server: bối cảnh dựng lười (lần gọi đầu), dùng CHUNG SnapshotManager của kho luật chat; sau mỗi bản
+    phát hành: nối chuỗi W05 -> đồng bộ đồ thị luật -> dựng lại chỉ mục chat cho snapshot mới."""
+    from rag.watch import after_release, open_context
+
+    def sync_default(snaps) -> None:
+        from rag.legal.graph.service import open_store, sync_legal_graph
+        store = open_store()
+        if store is not None:
+            try:
+                sync_legal_graph(snaps, store)
+            finally:
+                store.close()
+    sync = sync_graph or sync_default
+
+    def build():
+        global _CTX
+        with _CTX_LOCK:
+            if _CTX is None:
+                ctx = open_context(Path(data_dir()), llm_factory=llm_factory, contracts=contracts,
+                                   snapshots=snapshots(), w05_dir=Path(w05_dir) if w05_dir else None)
+
+                def hook(old, new) -> None:
+                    after_release(ctx, old, new)
+                    try:
+                        sync(ctx.snapshots)
+                    except Exception:  # noqa: BLE001 — đồ thị là phần phụ
+                        log.exception("Chưa đồng bộ được đồ thị luật sau bản phát hành %s", new.release_id)
+                    reindex()
+                ctx.on_published = hook
+                _CTX = ctx
+            return _CTX
+    CONFIG.context = build
+
+
+def current_release_id() -> str | None:
+    return CONFIG.context().releases.current().release_id if CONFIG.context is not None else None
+
+
+def start_watcher(every_minutes: float, replay: bool) -> threading.Thread:
+    """Luồng nền kiểm nguồn theo chu kỳ (bonus "lập lịch chạy tự động trong môi trường demo")."""
+    def loop() -> None:
+        while True:
+            try:
+                detect({"actor": "scheduler", "replay": replay})
+            except Exception:  # noqa: BLE001 — một lần lỗi không dừng lịch; lỗi đã ghi vào watch_runs
+                log.exception("Lần kiểm nguồn theo lịch lỗi")
+            time.sleep(max(1.0, every_minutes * 60))
+    t = threading.Thread(target=loop, name="w05-watcher", daemon=True)
+    t.start()
+    return t
+
+
+def _ctx():
+    if CONFIG.context is None:
+        raise LookupError("W05 chưa bật trên server (đặt W05_ENABLED=1)")
+    return CONFIG.context()
+
+
+def _item(it) -> dict:
+    d = asdict(it)
+    d["created_at"], d["updated_at"] = it.created_at.isoformat(), it.updated_at.isoformat()
+    return d
+
+
+async def _call(fn, *args) -> Response:
+    try:
+        out = await asyncio.get_running_loop().run_in_executor(None, fn, *args)
+    except StaleItemError as e:
+        return JSONResponse({"error": str(e)}, status_code=409)
+    except LookupError as e:
+        return JSONResponse({"error": str(e) or "Không tìm thấy"}, status_code=404)
+    except KeyError as e:
+        return JSONResponse({"error": f"Không tìm thấy {e}"}, status_code=404)
+    except ContractAIError as e:
+        return JSONResponse({"error": str(e)}, status_code=502)
+    except (InvalidTransition, ValueError) as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+    if isinstance(out, Response):
+        return out
+    return JSONResponse(out)
+
+
+async def _body(request: Request) -> dict:
+    try:
+        data = await request.json()
+    except Exception:  # noqa: BLE001
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _actor(body: dict) -> str:
+    actor = str(body.get("actor") or "").strip()
+    if not actor:
+        raise ValueError("Cần tên người thực hiện")
+    return actor
+
+
+# --- thao tác ----------------------------------------------------------------------------
+
+def list_items(kind: str | None, state: str | None) -> list:
+    return [_item(i) for i in _ctx().ws.list(kind=kind or None, states=[state] if state else None)]
+
+
+def item_detail(item_id: str) -> dict:
+    ctx = _ctx()
+    it = ctx.ws.get(item_id)
+    return {"item": _item(it), "audit": [{**asdict(a), "at": a.at.isoformat()} for a in ctx.ws.audit(item_id)]}
+
+
+def edit(item_id: str, body: dict) -> dict:
+    from rag.watch import appendix
+    from rag.watch.law_flow import edit_law_change
+    from rag.watch.pack_change import edit_pack_change
+    ctx, actor = _ctx(), _actor(body)
+    version = int(body.get("expected_version") or 0) or None
+    if version is None:
+        raise ValueError("Thiếu expected_version")
+    kind = ctx.ws.get(item_id).kind
+    if kind == "law_change":
+        return _item(edit_law_change(ctx.ws, item_id, actor=actor, edits=body.get("edits") or {},
+                                     expected_version=version))
+    if kind == "pack_change":
+        return _item(edit_pack_change(ctx, item_id, actor=actor, proposal=body.get("proposal") or {},
+                                      expected_version=version))
+    if kind == "amendment":
+        if "brief" in body:
+            return _item(appendix.edit_brief(ctx.ws, item_id, actor=actor, brief=body["brief"], expected_version=version))
+        if "outline" in body:
+            return _item(appendix.edit_outline(ctx.ws, item_id, actor=actor, outline=body["outline"],
+                                               expected_version=version))
+        if "draft" in body:
+            return _item(appendix.edit_draft(ctx, item_id, actor=actor, draft=body["draft"], expected_version=version))
+        raise ValueError("Cần brief, outline hoặc draft")
+    raise ValueError(f"Mục loại {kind} không sửa được")
+
+
+def approve(item_id: str, body: dict) -> dict:
+    from rag.watch.appendix import approve_amendment
+    from rag.watch.law_flow import approve_law_change
+    from rag.watch.pack_change import approve_pack_change
+    ctx, actor, note = _ctx(), _actor(body), str(body.get("note") or "").strip()
+    kind = ctx.ws.get(item_id).kind
+    if not note:
+        raise ValueError("Ghi chú duyệt là bắt buộc")
+    if kind == "law_change":
+        return _item(approve_law_change(ctx, item_id, actor=actor, note=note))
+    if kind == "pack_change":
+        return _item(approve_pack_change(ctx, item_id, actor=actor, note=note))
+    if kind == "amendment":
+        return _item(approve_amendment(ctx.ws, item_id, actor=actor, note=note))
+    raise ValueError(f"Mục loại {kind} không có bước duyệt")
+
+
+def reject(item_id: str, body: dict) -> dict:
+    ctx, actor = _ctx(), _actor(body)
+    reason = str(body.get("reason") or "")
+    if ctx.ws.get(item_id).kind == "source_error":
+        return _item(ctx.ws.transition(item_id, "dismissed", actor=actor, action="dismiss", reason=reason or None))
+    return _item(ctx.ws.transition(item_id, "rejected", actor=actor, action="reject", reason=reason))
+
+
+def amendment_step(item_id: str, step: str, body: dict) -> dict:
+    from rag.watch import appendix
+    ctx, actor = _ctx(), _actor(body)
+    fn = {"outline": appendix.propose_outline, "draft": appendix.write_draft, "check": appendix.check_draft}[step]
+    return _item(fn(ctx, item_id, actor=actor))
+
+
+def answer(item_id: str, body: dict) -> dict:
+    from rag.watch.recheck import answer_missing
+    answers = body.get("answers")
+    if not isinstance(answers, dict) or not answers:
+        raise ValueError("Cần câu trả lời dạng {dữ kiện: giá trị}")
+    return _item(answer_missing(_ctx(), item_id, actor=_actor(body), answers=answers))
+
+
+def download(item_id: str, actor: str) -> Response:
+    from rag.watch.appendix import publish_amendment
+    name, data = publish_amendment(_ctx().ws, item_id, actor=actor or "web")
+    return Response(data, media_type="text/markdown; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+def detect(body: dict) -> dict:
+    from rag.watch.detect import ReplaySource, VbplSource, run_detection
+    ctx = _ctx()
+    _actor(body)
+    if body.get("replay"):
+        path = ctx.w05_dir / "replay.json"
+        if not path.is_file():
+            raise ValueError("Chưa có dữ liệu phát lại (w05/replay.json)")
+        src, mode = ReplaySource(path), "replay"
+    else:
+        from rag.ingest.vbpl import VbplClient
+        src, mode = VbplSource(VbplClient(), ctx.snapshots.legal_dir / "raw"), "vbpl"
+    return run_detection(ctx.ws, ctx.snapshots, src, mode=mode, watched=CONFIG.watched())
+
+
+def rollback(release_id: str, body: dict) -> dict:
+    from rag.watch.monitor import rollback_and_verify
+    reason = str(body.get("reason") or "").strip()
+    if not reason:
+        raise ValueError("Rollback phải có lý do")
+    return rollback_and_verify(_ctx(), release_id, actor=_actor(body), reason=reason)
+
+
+def close_alert(alert_id: int, body: dict) -> dict:
+    _ctx().ws.close_alert(alert_id, _actor(body))
+    return {"closed": alert_id}
+
+
+def monitor() -> dict:
+    from rag.watch.monitor import monitor_summary
+    return monitor_summary(_ctx(), cycle_minutes=CONFIG.cycle_minutes)
+
+
+# --- HTTP ----------------------------------------------------------------------------------
+
+async def h_items(request: Request) -> Response:
+    q = request.query_params
+    return await _call(list_items, q.get("kind"), q.get("state"))
+
+
+async def h_item(request: Request) -> Response:
+    return await _call(item_detail, request.path_params["item_id"])
+
+
+def _post(fn):
+    async def handler(request: Request) -> Response:
+        body = await _body(request)
+        return await _call(fn, request.path_params["item_id"], body)
+    return handler
+
+
+def _step(step: str):
+    async def handler(request: Request) -> Response:
+        body = await _body(request)
+        return await _call(amendment_step, request.path_params["item_id"], step, body)
+    return handler
+
+
+async def h_download(request: Request) -> Response:
+    return await _call(download, request.path_params["item_id"], request.query_params.get("actor") or "")
+
+
+async def h_detect(request: Request) -> Response:
+    return await _call(detect, await _body(request))
+
+
+async def h_releases(request: Request) -> Response:
+    return await _call(lambda: [r.to_json() for r in _ctx().releases.list()])
+
+
+async def h_rollback(request: Request) -> Response:
+    return await _call(rollback, request.path_params["release_id"], await _body(request))
+
+
+async def h_alerts(request: Request) -> Response:
+    return await _call(lambda: _ctx().ws.alerts(open_only=request.query_params.get("all") != "1"))
+
+
+async def h_close_alert(request: Request) -> Response:
+    return await _call(close_alert, int(request.path_params["alert_id"]), await _body(request))
+
+
+async def h_monitor(request: Request) -> Response:
+    return await _call(monitor)
+
+
+routes = [
+    Route("/api/w05/items", h_items, methods=["GET"]),
+    Route("/api/w05/items/{item_id}", h_item, methods=["GET"]),
+    Route("/api/w05/items/{item_id}/edit", _post(edit), methods=["POST"]),
+    Route("/api/w05/items/{item_id}/approve", _post(approve), methods=["POST"]),
+    Route("/api/w05/items/{item_id}/reject", _post(reject), methods=["POST"]),
+    Route("/api/w05/items/{item_id}/answer", _post(answer), methods=["POST"]),
+    Route("/api/w05/items/{item_id}/outline", _step("outline"), methods=["POST"]),
+    Route("/api/w05/items/{item_id}/draft", _step("draft"), methods=["POST"]),
+    Route("/api/w05/items/{item_id}/check", _step("check"), methods=["POST"]),
+    Route("/api/w05/items/{item_id}/download", h_download, methods=["GET"]),
+    Route("/api/w05/detect", h_detect, methods=["POST"]),
+    Route("/api/w05/releases", h_releases, methods=["GET"]),
+    Route("/api/w05/releases/{release_id}/rollback", h_rollback, methods=["POST"]),
+    Route("/api/w05/alerts", h_alerts, methods=["GET"]),
+    Route("/api/w05/alerts/{alert_id:int}/close", h_close_alert, methods=["POST"]),
+    Route("/api/w05/monitor", h_monitor, methods=["GET"]),
+]

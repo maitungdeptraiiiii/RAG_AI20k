@@ -231,3 +231,13 @@ def test_self_check_predicts_rule_gate(packs_without_293):
     bad = _check(proposal(valid_from="2025-01-01"), packs_without_293)
     assert bad["gate_preview"]["passed"] is False
     assert any("cổng rule sẽ chặn" in w and "luong-2025" in w for w in bad["warnings"])
+
+
+def test_version_bump_touches_only_the_version_line(packs_without_293):
+    """K4: tăng phiên bản gói chỉ sửa đúng dòng `version` của pack.yaml (không định dạng lại cả file)."""
+    path = packs_without_293 / "labor" / "pack.yaml"
+    before = path.read_text(encoding="utf-8").splitlines()
+    apply_period(packs_without_293, "labor", CONCEPT, RULE, LAW, proposal())
+    after = path.read_text(encoding="utf-8").splitlines()
+    changed = [(a, b) for a, b in zip(before, after) if a != b]
+    assert len(before) == len(after) and changed == [('version: "0.1"', 'version: "0.2"')]

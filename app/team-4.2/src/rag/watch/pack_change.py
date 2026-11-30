@@ -94,10 +94,21 @@ def apply_period(pack_dir: Path, pack_id: str, concept_id: str, rule_id: str, la
         periods.insert(at, node)
     _rewrite(_concepts_path(pack_dir, pack_id), add)
 
-    def bump(data) -> None:
-        data["version"] = type(data["version"])(_bump(data["version"])) if isinstance(data["version"], str) \
-            else _bump(str(data["version"]))
-    _rewrite(Path(pack_dir) / pack_id / "pack.yaml", bump)
+    _bump_version_line(Path(pack_dir) / pack_id / "pack.yaml")
+
+
+def _bump_version_line(path: Path) -> None:
+    """Tăng `version` của pack.yaml bằng cách sửa ĐÚNG dòng đó (ruamel chỉ dùng để tìm dòng): ghi lại cả file sẽ định
+    dạng lại mọi thứ khác (căn lề, `null`, danh sách nhiều dòng, chú thích)."""
+    text = path.read_text(encoding="utf-8")
+    data = _yaml().load(text)
+    old = str(data["version"])
+    line_no = data.lc.key("version")[0]
+    lines = text.splitlines(keepends=True)
+    if old not in lines[line_no]:
+        raise ValueError(f"Không tìm thấy giá trị version {old!r} ở dòng {line_no + 1} của {path}")
+    lines[line_no] = lines[line_no].replace(old, _bump(old), 1)
+    path.write_text("".join(lines), encoding="utf-8")
 
 
 def remove_period(pack_dir: Path, pack_id: str, concept_id: str, rule_id: str, law_value: str, valid_from: str) -> None:

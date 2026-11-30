@@ -56,7 +56,7 @@ COPY --from=ui /ui/dist ./contract-studio/dist
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
 
-ENV PYTHONPATH=/app/src \
+ENV PYTHONPATH=/app/src LEGAL_SEEDS=/app/config/seeds.yaml \
     HOST=0.0.0.0 PORT=8501 \
     DATA_DIR=data/team-4.2 \
     EMBED_MODEL=jina-embeddings-v5-text-small EMBED_DIM=1024 \

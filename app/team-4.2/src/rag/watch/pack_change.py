@@ -264,9 +264,10 @@ def create_pack_changes(ctx: W05Context, touches: Sequence[Touch], release: Rele
                                       unit=law.get("unit"), new_doc_key=t.change.source_key,
                                       new_text=_law_text(ctx, t.change.source_key), effective_from=eff)
             payload = _checked(ctx, payload, proposal)
-        except ContractAIError as exc:
+        except Exception as exc:  # noqa: BLE001 — mọi lỗi AI / văn bản: vẫn tạo mục để người nhập tay (review I5)
+            msg = str(exc) if isinstance(exc, ContractAIError) else f"{type(exc).__name__}: {exc}"
             payload = {**payload, "proposal": None,
-                       "errors": [f"AI không đề xuất được ({exc}) — hãy nhập giá trị theo văn bản"]}
+                       "errors": [f"AI không đề xuất được ({msg}) — hãy nhập giá trị theo văn bản"]}
         it = ctx.ws.create("pack_change", "proposed", f"Cập nhật {t.law_value} ({t.concept_id}) theo {t.change.source_key}",
                            payload, actor="system", dedupe_key=f"pack:{release.release_id}:{':'.join(key)}",
                            release_id=release.release_id)

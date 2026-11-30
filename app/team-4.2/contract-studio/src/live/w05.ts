@@ -40,6 +40,7 @@ export type W05Release = {
     verification?: { passed: boolean; checked: number; diff: { probe: string; expected: boolean; got: boolean }[]; target: string };
     impact?: { unchecked: string[]; expired: string[]; changes: number };
     graph?: { build_id: string; status: string; error?: string | null };
+    after_release?: { ok: boolean; error: string | null; at: string };
   };
   audit: AuditRow[];
 };
@@ -132,6 +133,8 @@ export const detect = (actor: string, replay: boolean) => request("/api/w05/dete
 export const releases = (): Promise<W05Release[]> => request("/api/w05/releases");
 export const rollback = (id: string, actor: string, reason: string) =>
   request(`/api/w05/releases/${enc(id)}/rollback`, jsonBody({ actor, reason }));
+export const reprocess = (id: string, actor: string) =>
+  request(`/api/w05/releases/${enc(id)}/reprocess`, jsonBody({ actor }));
 export const alerts = (contractId?: string): Promise<Alert[]> =>
   request(`/api/w05/alerts${contractId ? `?contract_id=${enc(contractId)}` : ""}`);
 

@@ -177,3 +177,35 @@ def test_upload_outside_w05_is_adopted_before_next_release(ctx):
     assert rels[-1].legal_snapshot_id == ctx.snapshots.current().snapshot_id == uploaded
     assert KEY2 in {d.document_key for d in ctx.snapshots.store(rels[-1].legal_snapshot_id).documents()}
     assert "impact" in external[0].notes
+
+
+def test_deleted_contract_does_not_break_the_chain(ctx):
+    """Review I5: hợp đồng có mục ảnh hưởng đang mở bị xóa -> bản phát hành sau vẫn nối chuỗi; mục đó thành `stale`."""
+    run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
+    approve_law_change(ctx, ctx.ws.list(kind="law_change")[0].item_id, actor="tung", note="ok")
+    gone = next(i for i in ctx.ws.list(kind="impact") if i.contract_id == "demo-low")
+    ctx.contracts().delete("demo-low")
+    approve_pack_change(ctx, ctx.ws.list(kind="pack_change")[0].item_id, actor="tung", note="ok")
+    assert ctx.ws.get(gone.item_id).state == "stale"
+    assert "không còn" in ctx.ws.audit(gone.item_id)[-1].reason
+    states = {i.contract_id: i.state for i in ctx.ws.list(kind="impact") if i.state != "stale"}
+    assert states == {"demo-high": "info", "demo-noregion": "missing_facts"}    # các mục khác vẫn được soát lại
+    assert all(i.release_id == "r-0003" for i in ctx.ws.list(kind="impact") if i.state != "stale")
+    assert ctx.releases.current().notes["after_release"]["ok"] is True
+
+
+def test_after_release_error_is_recorded_and_reprocessable(ctx, monkeypatch):
+    """Review I5: lỗi giữa chừng khi nối chuỗi -> ghi vào bản phát hành, không làm hỏng thao tác duyệt; chạy lại được."""
+    from rag.watch import reprocess_release
+    import rag.watch.impact as impact_mod
+    run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
+    monkeypatch.setattr(impact_mod, "compute_impact", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("đứt")))
+    it = approve_law_change(ctx, ctx.ws.list(kind="law_change")[0].item_id, actor="tung", note="ok")
+    assert it.state == "published"
+    rel = ctx.releases.current()
+    assert rel.notes["after_release"]["ok"] is False and "đứt" in rel.notes["after_release"]["error"]
+    assert ctx.ws.list(kind="pack_change") == []
+    monkeypatch.undo()
+    out = reprocess_release(ctx, rel.release_id, actor="tung")
+    assert ctx.releases.current().notes["after_release"]["ok"] is True and out["pack_changes"]
+    assert len(ctx.ws.list(kind="pack_change")) == 1

@@ -504,6 +504,12 @@ function Releases({ actor, run, tick }: { actor: string; run: Run; tick: number 
                       ? `Kiểm truy xuất: khớp ${r.notes.verification.checked} câu`
                       : `ROLLBACK CHƯA ĐẠT: lệch ${r.notes.verification.diff.length}/${r.notes.verification.checked} câu (${r.notes.verification.diff.map((d) => d.probe).join(", ")})`}
                   </div>)}
+                {r.notes?.after_release && !r.notes.after_release.ok && (
+                  <div className="text-red-700 font-semibold">
+                    Nối chuỗi sau phát hành lỗi: {r.notes.after_release.error}
+                    {r.release_id === current && (
+                      <button className={`${plain} ml-2`} onClick={() => run("reprocess", () => api.reprocess(r.release_id, actor))}>Chạy lại nối chuỗi</button>)}
+                  </div>)}
                 {r.notes?.graph && (
                   <div className={["published", "up_to_date"].includes(r.notes.graph.status) ? "text-stone-500" : "text-amber-700"}>
                     Đồ thị luật {r.notes.graph.build_id}: {r.notes.graph.status}{r.notes.graph.error ? ` (${r.notes.graph.error})` : ""}

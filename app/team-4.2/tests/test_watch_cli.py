@@ -68,3 +68,12 @@ def test_help_on_cp1252_console(monkeypatch):
     assert e.value.code == 0
     sys.stdout.flush()
     assert "kiểm nguồn" in buf.getvalue().decode("utf-8")
+
+
+def test_reprocess_current_release(ctx, capsys):
+    """Review I5: chạy lại bước nối chuỗi cho bản phát hành hiện hành."""
+    run(capsys, "detect", "--replay", str(ctx.replay))
+    run(capsys, "approve", ctx.ws.list(kind="law_change")[0].item_id, "--note", "ok")
+    out = run(capsys, "reprocess", "r-0002")
+    assert "moved" in out
+    assert cli.main(["reprocess", "r-0001"]) == 1                 # không phải bản hiện hành

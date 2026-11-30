@@ -6,6 +6,7 @@
   show ITEM                                      chi tiết + lịch sử audit
   approve ITEM --note N | reject ITEM --reason R duyệt / từ chối (văn bản luật, đề xuất gói, phụ lục)
   releases | rollback RELEASE --reason R         bản phát hành; rollback có kiểm truy xuất (exit 1 nếu lệch)
+  reprocess RELEASE                              chạy lại bước nối chuỗi (ảnh hưởng, đề xuất gói, soát lại) cho bản hiện hành
   monitor [--cycle PHÚT]                         số liệu giám sát
 Biến môi trường: W05_DIR (mặc định data/team-4.2/w05), W05_LEGAL_DIR (mặc định data/team-4.2/legal)."""
 from __future__ import annotations
@@ -126,6 +127,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("rollback")
     p.add_argument("release")
     p.add_argument("--reason", required=True)
+    p = sub.add_parser("reprocess")
+    p.add_argument("release")
     p = sub.add_parser("monitor")
     p.add_argument("--cycle", type=int, default=60)
     args = parser.parse_args(argv)
@@ -173,6 +176,9 @@ def _run(args) -> tuple[object, int]:
     if args.cmd == "rollback":
         out = rollback_and_verify(ctx, args.release, actor=_user(), reason=args.reason)
         return out, 0 if out["probes"]["passed"] else 1
+    if args.cmd == "reprocess":
+        from rag.watch import reprocess_release
+        return reprocess_release(ctx, args.release, actor=_user()), 0
     if args.cmd == "monitor":
         return monitor_summary(ctx, cycle_minutes=args.cycle), 0
     raise ValueError(args.cmd)

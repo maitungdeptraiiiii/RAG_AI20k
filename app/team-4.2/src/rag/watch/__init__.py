@@ -54,11 +54,24 @@ def adopt_external(ctx: W05Context) -> Release | None:
 
 
 def after_release(ctx: W05Context, old: Release, new: Release) -> dict:
-    """Nối chuỗi sau mỗi bản phát hành (spec §5.3–5.5):
-    - rollback: mục ảnh hưởng của các bản sau bản đích -> stale (luật của chúng đã bị gỡ);
-    - mục ảnh hưởng còn mở của bản cũ chuyển sang bản mới và được soát lại (gói / luật mới có thể đổi kết quả);
+    """Nối chuỗi sau mỗi bản phát hành (spec §5.3–5.5). Không bao giờ ném lỗi ra ngoài (bản phát hành đã ghi):
+    kết quả / lỗi ghi vào `notes["after_release"]`, chạy lại bằng `reprocess_release` (review I5).
+    - rollback: mục ảnh hưởng -> stale, phụ lục dở -> từ chối, cảnh báo -> đóng;
+    - mục ảnh hưởng còn mở của bản cũ chuyển sang bản mới và được soát lại;
     - luật đổi: tính ảnh hưởng mới, tạo đề xuất sửa gói cho các khớp qua nguồn giá trị, soát lại mục mới."""
-    from rag.watch.impact import compute_impact
+    try:
+        out = _after_release(ctx, old, new)
+    except Exception as exc:  # noqa: BLE001
+        err = f"{type(exc).__name__}: {exc}"
+        ctx.releases.annotate(new.release_id, after_release={"ok": False, "error": err,
+                                                              "at": ctx.ws.now().isoformat()})
+        return {"error": err}
+    ctx.releases.annotate(new.release_id, after_release={"ok": True, "error": None, "at": ctx.ws.now().isoformat()})
+    return out
+
+
+def _after_release(ctx: W05Context, old: Release, new: Release) -> dict:
+    from rag.watch import impact as impact_mod
     from rag.watch.pack_change import create_pack_changes
     from rag.watch.recheck import mark_stale, recheck_all
     if new.rolled_back_to is not None:
@@ -74,7 +87,7 @@ def after_release(ctx: W05Context, old: Release, new: Release) -> dict:
                 "alerts_closed": len(alerts)}
     out: dict = {"moved": recheck_all(ctx, old.release_id, move_to=new.release_id)}
     if old.legal_snapshot_id != new.legal_snapshot_id:
-        impact = compute_impact(ctx, old, new)
+        impact = impact_mod.compute_impact(ctx, old, new)
         vs = [t for t in impact["touch_objs"] if t.via == "value_source" and t.law_value]
         out["pack_changes"] = [i.item_id for i in create_pack_changes(ctx, vs, new)] if vs else []
         out["new"] = recheck_all(ctx, new.release_id)
@@ -84,4 +97,20 @@ def after_release(ctx: W05Context, old: Release, new: Release) -> dict:
     return out
 
 
-__all__ = ["W05Context", "adopt_external", "after_release", "open_context"]
+def reprocess_release(ctx: W05Context, release_id: str, *, actor: str) -> dict:
+    """Chạy lại bước nối chuỗi cho bản phát hành HIỆN HÀNH (sau khi sửa nguyên nhân lỗi). Mọi bước đều chống lặp nên
+    chạy lại không tạo mục trùng."""
+    with ctx.releases.lock():
+        new = ctx.releases.get(release_id)
+        if new.release_id != ctx.releases.current().release_id:
+            raise ValueError("Chỉ chạy lại được cho bản phát hành hiện hành")
+        if new.parent_release_id is None:
+            raise ValueError("Bản phát hành gốc không có bước nối chuỗi")
+        old = ctx.releases.get(new.parent_release_id)
+        out = after_release(ctx, old, new)
+        ctx.ws.log_event(f"release:{release_id}", actor=actor, action="reprocess", from_state=release_id,
+                         to_state=release_id, reason=None, diff={"result": out})
+        return out
+
+
+__all__ = ["W05Context", "adopt_external", "after_release", "open_context", "reprocess_release"]

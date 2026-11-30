@@ -79,9 +79,20 @@ def answer_missing(ctx: W05Context, item_id: str, *, actor: str, answers: dict) 
 
 
 def recheck_all(ctx: W05Context, release_id: str, *, move_to: str | None = None) -> dict[str, int]:
+    """Soát lại từng mục; một mục lỗi không chặn các mục khác (review I5). Hợp đồng đã bị xóa -> mục `stale`."""
     counts: dict[str, int] = {}
     for it in ctx.ws.list(kind="impact", states=RECHECKABLE, release_id=release_id):
-        state = recheck_impact(ctx, it.item_id, release_id=move_to).state
+        try:
+            state = recheck_impact(ctx, it.item_id, release_id=move_to).state
+        except KeyError:
+            ctx.ws.transition(it.item_id, "stale", actor="system", action="supersede",
+                              reason=f"Hợp đồng {it.contract_id} không còn trong kho", release_id=move_to)
+            state = "stale"
+        except Exception as exc:  # noqa: BLE001 — ghi lại, soát tiếp mục sau
+            counts.setdefault("errors", 0)
+            counts["errors"] += 1
+            ctx.ws.record_metric("w05.recheck_errors", 1, {"item": it.item_id, "error": type(exc).__name__})
+            continue
         counts[state] = counts.get(state, 0) + 1
     return counts
 

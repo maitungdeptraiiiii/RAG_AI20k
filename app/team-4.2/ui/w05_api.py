@@ -286,6 +286,11 @@ def rollback(release_id: str, body: dict) -> dict:
     return rollback_and_verify(_ctx(), release_id, actor=_actor(body), reason=reason)
 
 
+def reprocess(release_id: str, body: dict) -> dict:
+    from rag.watch import reprocess_release
+    return reprocess_release(_ctx(), release_id, actor=_actor(body))
+
+
 def close_alert(alert_id: int, body: dict) -> dict:
     _ctx().ws.close_alert(alert_id, _actor(body))
     return {"closed": alert_id}
@@ -344,6 +349,10 @@ async def h_rollback(request: Request) -> Response:
     return await _call(rollback, request.path_params["release_id"], await _body(request))
 
 
+async def h_reprocess(request: Request) -> Response:
+    return await _call(reprocess, request.path_params["release_id"], await _body(request))
+
+
 async def h_alerts(request: Request) -> Response:
     q = request.query_params
     return await _call(lambda: _ctx().ws.alerts(open_only=q.get("all") != "1", contract_id=q.get("contract_id") or None))
@@ -372,6 +381,7 @@ routes = [
     Route("/api/w05/detect", h_detect, methods=["POST"]),
     Route("/api/w05/releases", h_releases, methods=["GET"]),
     Route("/api/w05/releases/{release_id}/rollback", h_rollback, methods=["POST"]),
+    Route("/api/w05/releases/{release_id}/reprocess", h_reprocess, methods=["POST"]),
     Route("/api/w05/alerts", h_alerts, methods=["GET"]),
     Route("/api/w05/alerts/{alert_id:int}/close", h_close_alert, methods=["POST"]),
     Route("/api/w05/monitor", h_monitor, methods=["GET"]),

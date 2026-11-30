@@ -216,3 +216,11 @@ def test_release_records_graph_sync(tmp_path, monkeypatch):
         assert g["error"] == "Neo4j tắt"
     finally:
         use_packs_root(None)
+
+
+def test_reprocess_endpoint(client):
+    _detect_and_approve_law(client)
+    r = client.post("/api/w05/releases/r-0002/reprocess", json={"actor": "tung"})
+    assert r.status_code == 200 and "moved" in r.json()
+    assert client.post("/api/w05/releases/r-0001/reprocess", json={"actor": "tung"}).status_code == 400
+    assert client.post("/api/w05/releases/r-0002/reprocess", json={}).status_code == 400

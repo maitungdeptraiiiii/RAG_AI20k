@@ -6,6 +6,7 @@ sau kỳ gần nhất, YAML ghép không nạp được. Cảnh báo (không ch�
 duyệt có quyền sửa khi vbpl ghi sai; nếu sửa sai thì cổng rule chặn vì kết quả ngày đã qua bị đổi)."""
 from __future__ import annotations
 
+import difflib
 import io
 import shutil
 import tempfile
@@ -163,6 +164,7 @@ def self_check(proposal: dict, *, current: dict, new_text: str, effective_from: 
             errors.append(f"Kỳ mới ({start}) phải bắt đầu sau kỳ gần nhất ({current['valid_from']})")
         if effective_from is not None and start != effective_from:
             warnings.append(f"Ngày áp dụng {start} khác ngày hiệu lực của văn bản {effective_from.isoformat()}")
+    yaml_diff = ""
     if not errors:
         with tempfile.TemporaryDirectory() as tmp:
             trial = Path(tmp) / "packs"
@@ -170,9 +172,20 @@ def self_check(proposal: dict, *, current: dict, new_text: str, effective_from: 
             try:
                 apply_period(trial, pack_id, concept_id, rule_id, law_value, proposal)
                 load_packs([pack_id], root=trial)
+                yaml_diff = _diff_files(Path(pack_dir), trial, [f"{pack_id}/concepts.yaml", f"{pack_id}/pack.yaml"])
             except (CatalogError, ValueError, KeyError, StopIteration) as e:
                 errors.append(f"YAML sau khi ghép không nạp được: {e}")
-    return {"errors": errors, "warnings": warnings}
+    return {"errors": errors, "warnings": warnings, "yaml_diff": yaml_diff}
+
+
+def _diff_files(old_root: Path, new_root: Path, rels: Sequence[str]) -> str:
+    """Diff hợp nhất (3 dòng ngữ cảnh) của các file gói giữa bộ gói hiện hành và bản ghép thử."""
+    out: list[str] = []
+    for rel in rels:
+        a = (old_root / rel).read_text(encoding="utf-8").splitlines(keepends=True)
+        b = (new_root / rel).read_text(encoding="utf-8").splitlines(keepends=True)
+        out += difflib.unified_diff(a, b, fromfile=f"a/{rel}", tofile=f"b/{rel}", n=3)
+    return "".join(out)
 
 
 def _law_text(ctx: W05Context, key: str) -> str:

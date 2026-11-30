@@ -208,6 +208,37 @@ function Detail({ id, actor, tick, run, busy }: { id: string; actor: string; tic
   );
 }
 
+const DIFF_CLS: Record<string, string> = {
+  file: "text-stone-500 font-semibold", hunk: "text-sky-700", add: "bg-emerald-50 text-emerald-900",
+  del: "bg-red-50 text-red-900", ctx: "text-stone-600",
+};
+
+function YamlDiff({ text }: { text: string }) {
+  if (!text) return null;
+  return (
+    <pre className="text-[11px] border border-stone-200 rounded bg-white overflow-x-auto">
+      {text.split("\n").map((l, i) => <div key={i} className={`px-2 ${DIFF_CLS[api.diffLineKind(l)]}`}>{l || " "}</div>)}
+    </pre>
+  );
+}
+
+function ArticleDiffView({ diff }: { diff: any }) {
+  return (
+    <div className="space-y-2">
+      <div className="text-amber-800">Văn bản đã có trong kho nhưng text đổi: {diff.changed.length} Điều đổi, thêm {diff.added.length}{diff.added.length ? ` (${diff.added.join(", ")})` : ""}, bớt {diff.removed.length}{diff.removed.length ? ` (${diff.removed.join(", ")})` : ""}.</div>
+      {diff.changed.map((c: any) => (
+        <div key={c.article} className="border border-stone-200 rounded p-2 bg-white leading-relaxed">
+          <div className="font-semibold mb-1">Điều {c.article}</div>
+          {c.ops.map(([tag, text]: [string, string], i: number) =>
+            tag === "equal" ? <span key={i}>{text} </span>
+              : tag === "delete" ? <del key={i} className="bg-red-100 text-red-900">{text} </del>
+                : <ins key={i} className="bg-emerald-100 text-emerald-900 no-underline">{text} </ins>)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function LawChange({ item, canEdit, save }: { item: W05Item; canEdit: boolean; save: (b: any) => void }) {
   const p = item.payload;
   const edits = p.edits || {};
@@ -227,7 +258,7 @@ function LawChange({ item, canEdit, save }: { item: W05Item; canEdit: boolean; s
       {(p.relations || []).map((r: any, i: number) => (
         <div key={i} className="text-stone-700">Quan hệ: {r.relation} → {r.target_key} <span className="text-stone-500">({r.evidence})</span></div>
       ))}
-      {p.text_changed && <div className="text-amber-800">Văn bản đã có trong kho nhưng text đổi: {p.text_changed.changed.length} Điều đổi, thêm {p.text_changed.added.length}, bớt {p.text_changed.removed.length}.</div>}
+      {p.text_changed && <ArticleDiffView diff={p.text_changed} />}
       {p.op_preview?.length > 0 && (
         <table className="w-full border-collapse">
           <thead><tr className="text-left text-stone-500"><th>Thao tác</th><th>Đích</th><th>Trạng thái</th><th>Quyết định</th></tr></thead>
@@ -281,6 +312,12 @@ function PackChange({ item, canEdit, save }: { item: W05Item; canEdit: boolean; 
           ))}
         </tbody>
       </table>
+      {p.yaml_diff && (
+        <details open>
+          <summary className="cursor-pointer text-stone-600">Thay đổi sẽ ghi vào gói luật (diff YAML)</summary>
+          <YamlDiff text={p.yaml_diff} />
+        </details>
+      )}
       {(p.errors || []).map((e: string, i: number) => <div key={i} className="text-red-800">Lỗi tự kiểm: {e}</div>)}
       {(p.warnings || []).map((w: string, i: number) => <div key={i} className="text-amber-800">Cảnh báo: {w}</div>)}
       {canEdit && <button className={plain} onClick={() => save({ proposal: prop })}>Lưu và tự kiểm lại</button>}

@@ -60,7 +60,8 @@ def _check(prop, root, effective=date(2026, 1, 1)):
 
 
 def test_self_check_accepts_gold(packs_without_293):
-    assert _check(proposal(), packs_without_293) == {"errors": [], "warnings": []}
+    out = _check(proposal(), packs_without_293)
+    assert out["errors"] == [] and out["warnings"] == []
 
 
 def test_self_check_catches_ungrounded_number(packs_without_293):
@@ -205,3 +206,19 @@ def test_llm_failure_leaves_manual_proposal(ctx, monkeypatch):
 
 def test_reject(ctx, pack_item):
     assert reject_pack_change(ctx.ws, pack_item, actor="tung", reason="không phải nghị định lương").state == "rejected"
+
+
+def test_self_check_returns_yaml_diff(packs_without_293):
+    """T4: tự kiểm trả diff YAML thật (concepts.yaml + pack.yaml) để người duyệt xem đúng thứ sẽ ghi."""
+    out = _check(proposal(), packs_without_293)
+    diff = out["yaml_diff"]
+    added = [l for l in diff.splitlines() if l.startswith("+") and not l.startswith("+++")]
+    assert any("2026-01-01" in l and "nghi-dinh:293/2025/NĐ-CP" in l for l in added)
+    assert any("5310000" in l for l in added)
+    assert any(l.startswith("-version") or l.startswith("-version:") for l in diff.splitlines()) \
+        and any('+version: "0.2"' in l for l in diff.splitlines())
+    assert "labor/concepts.yaml" in diff and "labor/pack.yaml" in diff
+
+
+def test_self_check_with_errors_has_no_yaml_diff(packs_without_293):
+    assert _check(proposal({**GOLD, "I": 5400000}), packs_without_293)["yaml_diff"] == ""

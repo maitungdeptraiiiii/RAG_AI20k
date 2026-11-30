@@ -156,3 +156,12 @@ export function moveItem<T>(list: T[], i: number, delta: number): T[] {
 export function addOutlineItem(outline: Outline, ruleKeys: string[]): Outline {
   return { ...outline, items: [...outline.items, { clause_ref: "", change: "", rule_key: ruleKeys[0] ?? "" }] };
 }
+
+export type DiffLine = "file" | "hunk" | "add" | "del" | "ctx";
+export function diffLineKind(line: string): DiffLine {
+  if (line.startsWith("+++") || line.startsWith("---")) return "file";
+  if (line.startsWith("@@")) return "hunk";
+  if (line.startsWith("+")) return "add";
+  if (line.startsWith("-")) return "del";
+  return "ctx";
+}

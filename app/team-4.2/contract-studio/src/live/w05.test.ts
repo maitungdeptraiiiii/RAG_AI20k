@@ -60,3 +60,14 @@ test("addOutlineItem appends an empty item bound to the first brief rule", () =>
   assert.equal(out.items.length, 2);
   assert.deepEqual(out.items[1], { clause_ref: "", change: "", rule_key: "a/r1" });
 });
+
+import { diffLineKind } from "./w05";
+
+test("diffLineKind classifies unified diff lines", () => {
+  assert.equal(diffLineKind("+++ b/labor/concepts.yaml"), "file");
+  assert.equal(diffLineKind("--- a/labor/concepts.yaml"), "file");
+  assert.equal(diffLineKind("@@ -1,3 +1,4 @@"), "hunk");
+  assert.equal(diffLineKind('+  - {valid_from: "2026-01-01"}'), "add");
+  assert.equal(diffLineKind("-version: '0.1'"), "del");
+  assert.equal(diffLineKind("   values:"), "ctx");
+});

@@ -72,6 +72,10 @@ def make_contract(cid: str, *, sign: date | None, term: str | None = None, indef
         candidates["salary"] = cand(salary)
     c = Contract(cid, f"{cid}.txt", True, NOW, "Hợp đồng lao động", [], 0,
                  facts={"candidates": candidates, "document_kind": kind}, sign_date=sign)
+    from rag.bridge.facts_map import fact_ops
+    from rag.rules.loader import load_packs, packs_for_kind
+    for op in fact_ops(c.facts, cid, at=NOW, ctx=load_packs(packs_for_kind(kind)).context):
+        c.oplog.add(op)                     # như check_contract đã làm: rule chạy lại (rules_only) đọc dữ kiện từ oplog
     if checked:
         c.concept_check = {"checked_at": NOW.isoformat(), "facts_sig": "x", "user_facts": {},
                            "result": {"report": {"results": results or []}}}

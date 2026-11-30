@@ -1,0 +1,26 @@
+# Bộ truy xuất cố định W05 (spec §6, §7). Mỗi câu: điều luật kỳ vọng (article_id của chỉ mục có phiên bản) tại một ngày.
+# `about`: văn bản mà câu phụ thuộc. Câu không liên quan tới văn bản vừa đổi phải giữ nguyên kết quả (regression);
+# câu liên quan phải tìm ra phiên bản mới. Dùng lại để kiểm rollback.
+probes:
+  - {id: luong-vung-1-2026, query: "mức lương tối thiểu tháng vùng I doanh nghiệp", day: 2026-03-01, expect: "nghi-dinh:293/2025/NĐ-CP#d3", about: ["nghi-dinh:293/2025/NĐ-CP"]}
+  - {id: luong-gio-2026, query: "mức lương tối thiểu theo giờ vùng II", day: 2026-03-01, expect: "nghi-dinh:293/2025/NĐ-CP#d3", about: ["nghi-dinh:293/2025/NĐ-CP"]}
+  - {id: dia-ban-2026, query: "danh mục địa bàn áp dụng mức lương tối thiểu vùng", day: 2026-03-01, expect: "nghi-dinh:293/2025/NĐ-CP#d3", about: ["nghi-dinh:293/2025/NĐ-CP"]}
+  - {id: luong-vung-1-2025, query: "mức lương tối thiểu tháng vùng I doanh nghiệp", day: 2025-06-01, expect: "nghi-dinh:74/2024/NĐ-CP#d3", about: ["nghi-dinh:74/2024/NĐ-CP"]}
+  - {id: luong-gio-2025, query: "mức lương tối thiểu theo giờ vùng II", day: 2025-06-01, expect: "nghi-dinh:74/2024/NĐ-CP#d3", about: ["nghi-dinh:74/2024/NĐ-CP"]}
+  - {id: thu-viec-thoi-gian, query: "thời gian thử việc không quá 180 ngày người quản lý doanh nghiệp", day: 2026-03-01, expect: "bo-luat:45/2019/QH14#d25", about: ["bo-luat:45/2019/QH14"]}
+  - {id: thu-viec-luong, query: "tiền lương thử việc ít nhất bằng 85% mức lương", day: 2026-03-01, expect: "bo-luat:45/2019/QH14#d26", about: ["bo-luat:45/2019/QH14"]}
+  - {id: lam-them, query: "số giờ làm thêm không quá 40 giờ trong 01 tháng", day: 2026-03-01, expect: "bo-luat:45/2019/QH14#d107", about: ["bo-luat:45/2019/QH14"]}
+  - {id: nghi-hang-nam, query: "nghỉ hằng năm 12 ngày làm việc", day: 2026-03-01, expect: "bo-luat:45/2019/QH14#d113", about: ["bo-luat:45/2019/QH14"]}
+  - {id: don-phuong-nld, query: "người lao động đơn phương chấm dứt hợp đồng báo trước 45 ngày", day: 2026-03-01, expect: "bo-luat:45/2019/QH14#d35", about: ["bo-luat:45/2019/QH14"]}
+  - {id: tro-cap-thoi-viec, query: "trợ cấp thôi việc mỗi năm làm việc nửa tháng tiền lương", day: 2026-03-01, expect: "bo-luat:45/2019/QH14#d46", about: ["bo-luat:45/2019/QH14"]}
+  - {id: loai-hop-dong, query: "hợp đồng lao động xác định thời hạn không quá 36 tháng", day: 2026-03-01, expect: "bo-luat:45/2019/QH14#d20", about: ["bo-luat:45/2019/QH14"]}
+  - {id: giu-giay-to, query: "người sử dụng lao động không được giữ bản chính giấy tờ tùy thân", day: 2026-03-01, expect: "bo-luat:45/2019/QH14#d17", about: ["bo-luat:45/2019/QH14"]}
+  - {id: luong-dem, query: "tiền lương làm việc vào ban đêm ít nhất bằng 30%", day: 2026-03-01, expect: "bo-luat:45/2019/QH14#d98", about: ["bo-luat:45/2019/QH14"]}
+  - {id: khau-tru-luong, query: "khấu trừ tiền lương không quá 30% tiền lương hằng tháng", day: 2026-03-01, expect: "bo-luat:45/2019/QH14#d102", about: ["bo-luat:45/2019/QH14"]}
+  - {id: nghi-le, query: "nghỉ lễ tết ngày Quốc khánh 02 ngày", day: 2026-03-01, expect: "bo-luat:45/2019/QH14#d112", about: ["bo-luat:45/2019/QH14"]}
+  - {id: gio-lam-viec, query: "thời giờ làm việc bình thường không quá 08 giờ trong 01 ngày", day: 2026-03-01, expect: "bo-luat:45/2019/QH14#d105", about: ["bo-luat:45/2019/QH14"]}
+  - {id: thanh-toan-cham-dut, query: "thời hạn thanh toán tiền lương cho người lao động khi chấm dứt hợp đồng 14 ngày", day: 2026-03-01, expect: "bo-luat:45/2019/QH14#d48", about: ["bo-luat:45/2019/QH14"]}
+  - {id: nghi-viec-rieng, query: "nghỉ việc riêng kết hôn nghỉ 03 ngày", day: 2026-03-01, expect: "bo-luat:45/2019/QH14#d115", about: ["bo-luat:45/2019/QH14"]}
+  - {id: lai-suat-vay, query: "lãi suất vay theo thỏa thuận không vượt quá 20%/năm", day: 2026-03-01, expect: "bo-luat:91/2015/QH13#d468", about: ["bo-luat:91/2015/QH13"]}
+  - {id: dat-coc, query: "đặt cọc là việc một bên giao cho bên kia một khoản tiền", day: 2026-03-01, expect: "bo-luat:91/2015/QH13#d328", about: ["bo-luat:91/2015/QH13"]}
+  - {id: thue-tra-tien, query: "bên thuê nhà phải trả tiền thuê đúng hạn", day: 2026-03-01, expect: "bo-luat:91/2015/QH13#d481", about: ["bo-luat:91/2015/QH13"]}

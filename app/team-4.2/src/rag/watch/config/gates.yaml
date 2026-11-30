@@ -1,0 +1,5 @@
+# Ngưỡng cổng regression W05 (spec 2026-11-29 §6). Chốt TRƯỚC khi chạy; đổi file này = đổi `version`.
+version: "2026-11-30"
+rule_engine: network       # engine dùng để so kết quả rule giữa hai bộ gói
+probe_k: 5                 # câu truy xuất cố định đạt khi điều kỳ vọng nằm trong top-k (BM25)
+agent_max_drop: 2          # cổng TAY: bench agent test 50 so với run6 (w04-agent-vs-baseline), tụt tối đa 2 câu

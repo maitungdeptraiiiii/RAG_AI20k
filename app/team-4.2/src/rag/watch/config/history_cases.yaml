@@ -1,0 +1,11 @@
+# Ca lịch sử cho cổng rule W05: kết quả các ngày ĐÃ QUA không được đổi khi thêm kỳ giá trị luật mới.
+# Mỗi ca: gói, ngày soát, dữ kiện hợp đồng {tên: [giá trị, đơn vị]}, dữ kiện người dùng, khái niệm có mặt.
+# Đổi kết quả của rule bị chạm chỉ được phép từ ngày có hiệu lực của kỳ mới trở đi.
+cases:
+  - {id: luong-2023-thap, packs: [labor], day: 2023-03-01, document_facts: {base_salary_vnd: [4600000, vnd]}, user_facts: {wage_region: I}, present: [wage.minimum_regional]}
+  - {id: luong-2023-dat, packs: [labor], day: 2023-03-01, document_facts: {base_salary_vnd: [4700000, vnd]}, user_facts: {wage_region: I}, present: [wage.minimum_regional]}
+  - {id: luong-2025-thap, packs: [labor], day: 2025-06-01, document_facts: {base_salary_vnd: [4900000, vnd]}, user_facts: {wage_region: I}, present: [wage.minimum_regional]}
+  - {id: luong-2025-dat, packs: [labor], day: 2025-06-01, document_facts: {base_salary_vnd: [5000000, vnd]}, user_facts: {wage_region: I}, present: [wage.minimum_regional]}
+  - {id: luong-2025-vung4, packs: [labor], day: 2025-06-01, document_facts: {base_salary_vnd: [3500000, vnd]}, user_facts: {wage_region: IV}, present: [wage.minimum_regional]}
+  - {id: luong-2026-5tr, packs: [labor], day: 2026-03-01, document_facts: {base_salary_vnd: [5000000, vnd]}, user_facts: {wage_region: I}, present: [wage.minimum_regional]}
+  - {id: luong-2026-6tr, packs: [labor], day: 2026-03-01, document_facts: {base_salary_vnd: [6000000, vnd]}, user_facts: {wage_region: I}, present: [wage.minimum_regional]}

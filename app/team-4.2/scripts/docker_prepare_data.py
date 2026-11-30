@@ -14,7 +14,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+import shutil  # noqa: E402
+
 from rag.legal.portable import prepare_legal  # noqa: E402
+from rag.legal.seeds_path import default_seeds_path  # noqa: E402
 
 
 def main() -> int:
@@ -24,6 +27,11 @@ def main() -> int:
     ap.add_argument("--target", default="/app/data/team-4.2/legal")
     args = ap.parse_args()
     result = prepare_legal(args.src, args.out, args.target)
+    seeds = default_seeds_path()                      # luật gốc W05 theo dõi -> /app/config/seeds.yaml
+    if seeds is None or not seeds.is_file():
+        print("Không thấy seeds.yaml (đặt LEGAL_SEEDS)", file=sys.stderr)
+        return 1
+    shutil.copy2(seeds, args.out.parent / "seeds.yaml")
     print(json.dumps({**result, "missing": result["missing"][:20], "missing_count": len(result["missing"])},
                      ensure_ascii=False, indent=2))
     return 1 if result["missing"] else 0

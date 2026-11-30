@@ -20,7 +20,9 @@ from datetime import date
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[3]
-DEFAULT_SEEDS = PROJECT.parent.parent / "data" / "team-4.2" / "legal" / "seeds.yaml"
+from rag.legal.seeds_path import default_seeds_path  # noqa: E402
+
+DEFAULT_SEEDS = default_seeds_path()
 
 
 def _legal_dir() -> Path:

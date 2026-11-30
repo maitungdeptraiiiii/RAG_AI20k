@@ -33,7 +33,9 @@ def _pack_ids(root: Path) -> list[str]:
 
 
 # seeds của kho luật (cùng file `python -m rag.legal crawl` dùng): luật gốc kho đang giữ
-DEFAULT_SEEDS = Path(__file__).resolve().parents[5] / "data" / "team-4.2" / "legal" / "seeds.yaml"
+from rag.legal.seeds_path import default_seeds_path  # noqa: E402
+
+DEFAULT_SEEDS = default_seeds_path()            # LEGAL_SEEDS hoặc bản trong repo; None nếu không có
 _DEFAULT = object()
 
 

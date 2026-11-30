@@ -45,6 +45,7 @@ FROM base AS runtime
 WORKDIR /app
 COPY --from=model /models/pii-bigmed /app/models/pii-bigmed
 COPY data/docker-build/legal /app/data/team-4.2/legal
+COPY data/docker-build/seeds.yaml /app/config/seeds.yaml
 COPY src ./src
 COPY ui ./ui
 COPY scripts ./scripts

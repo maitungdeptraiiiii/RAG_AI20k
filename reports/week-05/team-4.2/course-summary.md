@@ -53,7 +53,7 @@ cần lấp trước khi nói tới vận hành thật.
    lời nhiều câu hỏi (vd. vùng lương luôn phải hỏi).
 3. **Soát tại một ngày**, chưa soát theo cả thời gian thực hiện hợp đồng.
 4. **Đề xuất sửa gói luật** chỉ cho giá trị có kỳ áp dụng; luật đổi điều kiện rule vẫn phải sửa YAML tay.
-5. **Cổng truy xuất** chỉ BM25 với 22 câu viết tay; **bench agent** là cổng tay, chưa chạy lại trong tuần 5.
+5. **Cổng truy xuất** chỉ BM25 với 22 câu viết tay; **bench agent** là cổng tay (tuần 5 đạt bằng phát lại cache, chưa đo lại với lời gọi mới).
 6. **Chi phí** chưa có token / USD đầy đủ; số đo hiệu năng chỉ một máy, một lần chạy.
 7. **Máy phát triển thiếu bộ nhớ** khi chạy cả bộ test hoặc mô hình PII cùng server; phải chạy theo lô.
 
@@ -64,7 +64,7 @@ Chi tiết tuần 5: [limitations-and-mitigations.md](limitations-and-mitigation
 | # | Việc | Vì sao trước | Gợi ý người nắm |
 |---|---|---|---|
 | 1 | Người có chuyên môn pháp lý duyệt gold + một bộ holdout hợp đồng thật đã ẩn danh | Mọi con số hiện tại phụ thuộc nhãn nội bộ | Tuấn + cả nhóm |
-| 2 | Chạy bench agent test 50 trên nhánh W05 và nối vào monitor (chạy đêm) | Cổng duy nhất chưa có số | Khánh |
+| 2 | Đưa bench agent test 50 vào lịch chạy đêm, ghi vào monitor; thêm một lần chạy không cache để đo độ dao động | Cổng duy nhất còn chạy tay | Khánh |
 | 3 | Ghi token / USD cho mọi lời gọi LLM (dùng `complete_bounded`) | Không có chi phí thật thì không ước được vận hành | Khánh |
 | 4 | Soát theo khoảng thời gian hợp đồng; sau rollback tự tính lại ảnh hưởng | Hai hạn chế cùng gốc (#1, #7 tuần 5) | Huy + Tùng |
 | 5 | Mở rộng đề xuất gói sang ngưỡng cố định; gói đã duyệt tự mở PR về repo | Hiện vẫn phải sửa / chép YAML tay | Tùng |

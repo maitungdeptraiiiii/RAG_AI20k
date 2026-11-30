@@ -21,8 +21,8 @@ Trạng thái: Not started / In progress / Blocked / In review / Done. Tách tas
 
 | Ngày | Hoàn thành và bằng chứng | Blocker | Bước tiếp theo / owner |
 |---|---|---|---|
-| 1 (30/11) | Toàn bộ code W05 + sửa sau đối chiếu spec (S1–S6, T1–T13, D10); diễn tập LLM thật (K1); test toàn phần (K2); trình duyệt (K4); review toàn nhánh + sửa 8 lỗi (K6); tổng kết toàn khóa | Máy thiếu bộ nhớ khi chạy song song (test toàn phần phải chạy theo lô); `uv add` gỡ extra `pii` (đã khôi phục) | File slides, bench agent test 50 / Tùng |
-| 2 | — | — | — |
+| 1 (30/11) | Toàn bộ code W05 + sửa sau đối chiếu spec (S1–S6, T1–T13, D10); diễn tập LLM thật (K1); test toàn phần (K2); trình duyệt (K4); review toàn nhánh + sửa 8 lỗi (K6); tổng kết toàn khóa | Máy thiếu bộ nhớ khi chạy song song (test toàn phần phải chạy theo lô); `uv add` gỡ extra `pii` (đã khôi phục) | File slides / Tùng |
+| 2 (01/12) | Bench agent test 50 (K5): 84% = run6, tụt 0 câu, đạt ([run7](../../evals/team-4.2/results/w04-agent-vs-baseline/run7-w05-tools-v4-test-20261201/README.md)) | — | File slides / Tùng |
 | 3 | — | — | — |
 | 4 | — | — | — |
 | 5 | — | — | — |

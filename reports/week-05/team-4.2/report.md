@@ -40,7 +40,7 @@
     trong Contract Studio; dải cảnh báo trên trang soát hợp đồng.
   - Sửa nhãn lỗi agent hỏi đáp W04: hết giờ ghi `timeout` thay vì `tool_failure`.
 - **Chưa hoàn thành:**
-  - **Bench agent test 50 (cổng tay)** chưa chạy lại trong tuần 5 — máy thiếu bộ nhớ khi chạy song song; chưa có số.
+  - Bench agent test 50 mới kiểm bằng phát lại cache (đầu vào giống hệt run6); chưa đo lại với lời gọi LLM mới.
   - Slides và tổng kết toàn khóa (mục 06) làm riêng sau báo cáo này.
   - Các giới hạn còn lại: [limitations-and-mitigations.md](limitations-and-mitigations.md).
 - **Commit/snapshot/cấu hình:** diễn tập dùng kho luật thật `app/team-4.2/data/team-4.2/legal` (128 văn bản), dựng bản
@@ -132,8 +132,11 @@ ledger; những lỗi ảnh hưởng người dùng đã đưa vào [limitations
 
 ### Cổng tay: bench agent test 50
 
-**Chưa chạy trong tuần 5.** Ngưỡng đã chốt trước (`agent_max_drop: 2` so với run6 tuần 4) nhưng chưa có số đo; không
-điền số.
+Chạy 01/12 trên `bae7c70`, cùng cấu hình run6 tuần 4
+([run7](../../../evals/team-4.2/results/w04-agent-vs-baseline/run7-w05-tools-v4-test-20261201/README.md)). Task success
+agent **84%** = run6, tụt **0 câu** (ngưỡng `agent_max_drop: 2`) → **đạt**. Cả 50/50 câu trả từ cache LLM và trùng
+từng ký tự với run6: cache khóa theo toàn bộ prompt, nên mọi đầu vào của agent (truy xuất, công cụ, prompt) không đổi
+sau W05. Lần chạy này không đo độ dao động của LLM khi gọi mới; độ trễ / token của nó không dùng làm số chi phí.
 
 ## Failure analysis
 
@@ -154,6 +157,6 @@ ledger; những lỗi ảnh hưởng người dùng đã đưa vào [limitations
   nhiều loại thay đổi luật (sửa điều kiện rule, luật mới thay cả bộ luật) và trên hợp đồng thật.
 - **Rủi ro còn lại** (chi tiết và hướng khắc phục: [limitations-and-mitigations.md](limitations-and-mitigations.md)):
   soát lại tại một ngày chứ chưa theo khoảng thời gian thực hiện hợp đồng; đề xuất gói chỉ cho giá trị có `periods`;
-  cổng truy xuất BM25 22 câu; bench agent là cổng tay chưa chạy; gói đã duyệt phải chép tay về repo.
-- **Việc tiếp theo:** chạy bench agent test 50; soát theo dòng thời gian hợp đồng; mở rộng đề xuất gói sang ngưỡng cố
+  cổng truy xuất BM25 22 câu; bench agent là cổng tay (đạt bằng phát lại cache); gói đã duyệt phải chép tay về repo.
+- **Việc tiếp theo:** đưa bench agent vào lịch chạy đêm; soát theo dòng thời gian hợp đồng; mở rộng đề xuất gói sang ngưỡng cố
   định; tự động hóa đưa bộ gói đã duyệt về repo qua PR.

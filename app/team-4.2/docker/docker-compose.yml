@@ -1,0 +1,41 @@
+# Team 4.2 — chạy không cần mã nguồn. Đặt file này cạnh một file .env (mẫu: .env.example), rồi:
+#   docker compose up -d        ->  http://localhost:8501/contract-studio/
+# Lần đầu mất vài phút (dựng demo W05, nạp đồ thị). Xóa sạch dữ liệu: docker compose down -v
+name: team42
+
+services:
+  app:
+    image: maitung123/team42-legal-app:latest
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-team42-local}
+    ports:
+      - "${APP_PORT:-8501}:8501"
+    volumes:
+      - team42-data:/app/data/team-4.2
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    restart: unless-stopped
+
+  neo4j:
+    image: neo4j:5.26.0-community
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-team42-local}
+    volumes:
+      - team42-neo4j:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#neo4j/}\" 'RETURN 1' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  team42-data:
+  team42-neo4j:

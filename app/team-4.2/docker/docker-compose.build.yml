@@ -1,0 +1,24 @@
+# Dành cho người có mã nguồn: tự build image rồi chạy y như docker-compose.yml.
+#   cd app/team-4.2
+#   .venv/Scripts/python.exe scripts/docker_prepare_data.py     # một lần, tạo data/docker-build/legal
+#   docker compose -f docker/docker-compose.build.yml up -d --build
+name: team42
+
+services:
+  app:
+    extends:
+      file: docker-compose.yml
+      service: app
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: maitung123/team42-legal-app:latest
+
+  neo4j:
+    extends:
+      file: docker-compose.yml
+      service: neo4j
+
+volumes:
+  team42-data:
+  team42-neo4j:

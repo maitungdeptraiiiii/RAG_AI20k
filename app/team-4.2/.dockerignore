@@ -1,0 +1,21 @@
+# Build context = app/team-4.2. Chỉ đưa vào những gì image cần; KHÔNG .env, dữ liệu thật, hợp đồng, cache.
+*
+!pyproject.toml
+!src/
+!ui/
+!scripts/
+!docs/
+!docker/
+!tests/fixtures/rete/
+!tests/fixtures/w05/
+!contract-studio/package.json
+!contract-studio/package-lock.json
+!contract-studio/index.html
+!contract-studio/tsconfig.json
+!contract-studio/vite.config.ts
+!contract-studio/src/
+!data/docker-build/
+**/__pycache__
+**/*.pyc
+**/.env
+**/node_modules

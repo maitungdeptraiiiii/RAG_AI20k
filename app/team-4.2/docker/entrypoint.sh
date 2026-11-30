@@ -1,0 +1,42 @@
+#!/bin/sh
+# Khởi động app Team 4.2 trong Docker: tắt tính năng thiếu khóa (có cảnh báo), lần đầu dựng demo W05 + đồ thị luật.
+set -eu
+cd /app
+DATA=/app/data/team-4.2
+
+say() { echo "[team42] $*"; }
+warn() { echo "[team42] CẢNH BÁO: $*" >&2; }
+
+[ -n "${OPENAI_API_KEY:-}" ] || warn "thiếu OPENAI_API_KEY — chat, đề xuất sửa gói, soạn phụ lục sẽ báo lỗi."
+if [ -z "${JINA_API_KEY:-}" ]; then
+    export LEGAL_DENSE=0
+    warn "thiếu JINA_API_KEY — tắt tìm kiếm Dense, chỉ dùng BM25."
+fi
+if [ -z "${TYPESAFE_API_KEY:-}" ]; then
+    export RERANK_BACKEND=none
+    warn "thiếu TYPESAFE_API_KEY — tắt rerank Jev."
+fi
+if [ -z "${OPENROUTER_API_KEY:-}" ]; then
+    export OCR_ENGINE=tesseract
+    warn "thiếu OPENROUTER_API_KEY — OCR dùng tesseract cục bộ thay cho Gemini."
+fi
+
+if [ ! -f "$DATA/.w05-demo-ready" ]; then
+    say "lần đầu: dựng dữ liệu demo W05 (vài phút)..."
+    rm -rf "$DATA/w05-demo"
+    python scripts/w05_demo_setup.py --legal-dir "$DATA/legal" --out "$DATA/w05-demo"
+    python -m rag.watch detect --replay "$W05_DIR/replay.json"
+    touch "$DATA/.w05-demo-ready"
+fi
+
+if [ ! -f "$DATA/.graph-built" ]; then
+    say "lần đầu: nạp đồ thị luật vào Neo4j..."
+    if python -m rag.legal graph build; then
+        touch "$DATA/.graph-built"
+    else
+        warn "chưa nạp được đồ thị luật (Neo4j?) — app vẫn chạy; lần khởi động sau sẽ thử lại."
+    fi
+fi
+
+say "mở http://localhost:${PORT}/contract-studio/"
+exec python ui/server.py

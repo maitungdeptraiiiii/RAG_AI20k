@@ -266,3 +266,36 @@ def test_tool_agent_trace_has_article_names_and_followed_edges():
         ("E1", "luat.txt", "Điều 9. Tiêu đề"), ("E2", "luat.txt", "Điều 4. Tiêu đề")]
     # E2 đã được đọc trước: cạnh dẫn chiếu E1 -> E2 vẫn phải còn trong vết.
     assert meta["tool_calls"][2]["seen_ids"] == ["E2"] and meta["tool_calls"][2]["result_ids"] == []
+
+
+def test_failure_reason_labels():
+    """W05 T13: hết token đầu ra / hết giờ không bị ghi nhầm là lỗi công cụ."""
+    from rag.agent.errors import failure_reason
+    from rag.generate.llm import IncompleteCompletion
+
+    class APITimeoutError(Exception):
+        pass
+    assert failure_reason(IncompleteCompletion("finish_reason=length")) == "output_limit"
+    assert failure_reason(TimeoutError("read timed out")) == "timeout"
+    assert failure_reason(APITimeoutError("Request timed out.")) == "timeout"
+    assert failure_reason(RuntimeError("boom")) == "tool_failure"
+
+
+def _timeout_llm():
+    class APITimeoutError(Exception):          # cùng tên lớp lỗi hết giờ của SDK openai
+        pass
+
+    class SlowLLM:
+        model_id = "fixture-slow"
+
+        def complete(self, system, user):
+            raise APITimeoutError("Request timed out.")
+    return SlowLLM()
+
+
+def test_tool_agent_labels_timeout_not_tool_failure():
+    from rag.agent.tool_agent import ToolAgentPipeline
+    from rag.contracts.agent_view import AgentBaselineView
+    retriever = ContractAgentRetriever(None, None, {}, None)
+    meta = ToolAgentPipeline(AgentBaselineView(baseline(_timeout_llm()), retriever), AgentConfig()).ask_debug("Hỏi?").agent
+    assert meta["status"] == "error" and meta["stop_reason"] == "timeout:APITimeoutError"

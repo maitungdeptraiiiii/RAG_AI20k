@@ -11,6 +11,7 @@ from typing import Any
 
 from rag.advanced.condense import CONDENSE_SYSTEM_PROMPT
 from rag.advanced.hyde import HydeRetriever
+from rag.agent.errors import failure_reason
 from rag.agent import prompts
 from rag.agent.adapters import bounded_dense, bounded_reranker
 from rag.agent.contracts import (
@@ -512,4 +513,4 @@ class AgentPipeline:
                     reason=f"stopped_after_verification:{type(exc).__name__}", verified=True, **safe)}
                 return
             yield {"type": "result", "result": self._finish(
-                query, state, budget, corpus, bundle, status="error", reason="tool_failure")}
+                query, state, budget, corpus, bundle, status="error", reason=failure_reason(exc))}

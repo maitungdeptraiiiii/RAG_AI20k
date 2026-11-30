@@ -556,3 +556,19 @@ def test_verifier_omitting_evidence_of_unsupported_claim_does_not_crash_the_answ
     final = list(agent.ask_stream("Điều kiện và hồ sơ cần gì?"))[-1]
     assert final["type"] == "done" and final["status"] in ("partial", "abstain")
     assert final["status"] != "error"
+
+
+def test_timeout_is_labelled_timeout_not_tool_failure():
+    """W05 T13: SDK hết giờ -> stop_reason "timeout", không ghi nhầm là lỗi công cụ."""
+    class APITimeoutError(Exception):
+        pass
+
+    class SlowLLM:
+        model_id = "fixture-slow"
+
+        def complete(self, system, user):
+            raise APITimeoutError("Request timed out.")
+
+    agent, _ = build_agent(SlowLLM())
+    result = agent.ask_debug("Điều kiện và hồ sơ?")
+    assert result.status == "error" and result.agent["stop_reason"] == "timeout"

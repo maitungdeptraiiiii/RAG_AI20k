@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any, Iterator, Sequence
 
 from rag.advanced.hyde import HydeRetriever
+from rag.agent.errors import FAILURE_REASONS, failure_reason
 from rag.agent.adapters import bounded_dense, bounded_reranker
 from rag.agent.contracts import AgentConfig, Budget, BudgetExceeded, ModelGateway, OutputError
 from rag.agent.corpus import CorpusSnapshot
@@ -460,14 +461,14 @@ class ToolAgentPipeline:
             yield {"type": "result", "result": self._finish(query, state, budget, corpus, "error", "corpus_changed")}
             return
         except Exception as exc:   # never expose SDK bodies/URLs
-            reason = f"tool_failure:{type(exc).__name__}"
+            reason = f"{failure_reason(exc)}:{type(exc).__name__}"
             state.errors["agent"] = type(exc).__name__
         if verified_claims:
             yield {"type": "result", "result": self._finish(query, state, budget, corpus, "partial", reason,
                                                             claims=verified_claims)}
         else:
             yield {"type": "result", "result": self._finish(
-                query, state, budget, corpus, "error" if reason.startswith("tool_failure") else "abstain", reason)}
+                query, state, budget, corpus, "error" if reason.split(":")[0] in FAILURE_REASONS else "abstain", reason)}
 
     # --- result -----------------------------------------------------------------------
 

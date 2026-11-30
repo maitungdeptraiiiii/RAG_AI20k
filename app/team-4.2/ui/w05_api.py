@@ -342,7 +342,8 @@ async def h_rollback(request: Request) -> Response:
 
 
 async def h_alerts(request: Request) -> Response:
-    return await _call(lambda: _ctx().ws.alerts(open_only=request.query_params.get("all") != "1"))
+    q = request.query_params
+    return await _call(lambda: _ctx().ws.alerts(open_only=q.get("all") != "1", contract_id=q.get("contract_id") or None))
 
 
 async def h_close_alert(request: Request) -> Response:

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { W05Alerts } from "./components/W05Alerts";
 import { FileUp, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { motion } from "motion/react";
 import { DualGraphCanvas } from "./components/DualGraphCanvas";
@@ -565,6 +566,7 @@ export default function App() {
           />
         </div>
       </header>
+      {card?.contract_id && <W05Alerts contractId={card.contract_id} />}
       {!s ? (
         <main className="max-w-3xl mx-auto mt-28 p-12 border border-dashed border-stone-300 bg-white text-center rounded relative overflow-hidden">
           {busy ? (

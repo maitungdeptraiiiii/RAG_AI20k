@@ -94,6 +94,8 @@ def test_alerts_releases_rollback_monitor(client):
     pack = _detect_and_approve_law(client)
     client.post(f"/api/w05/items/{pack['item_id']}/approve", json={"actor": "tung", "note": "ok"})
     alerts = client.get("/api/w05/alerts").json()
+    low = client.get("/api/w05/alerts", params={"contract_id": "demo-low"}).json()
+    assert low and {a["contract_id"] for a in low} == {"demo-low"}
     assert alerts and client.post(f"/api/w05/alerts/{alerts[0]['alert_id']}/close", json={"actor": "tung"}).status_code == 200
     assert [r["release_id"] for r in client.get("/api/w05/releases").json()] == ["r-0001", "r-0002", "r-0003"]
     assert client.post("/api/w05/releases/r-0001/rollback", json={"actor": "tung", "reason": ""}).status_code == 400

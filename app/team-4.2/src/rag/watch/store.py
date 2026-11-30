@@ -243,13 +243,18 @@ class WorkflowStore:
                             (release_id, contract_id, rule_key, level, message, item_id, self.now().isoformat()))
             return cur.rowcount == 1
 
-    def alerts(self, open_only: bool = True) -> list[dict]:
+    def alerts(self, open_only: bool = True, *, contract_id: str | None = None) -> list[dict]:
+        where, args = [], []
+        if open_only:
+            where.append("closed_at IS NULL")
+        if contract_id is not None:
+            where, args = [*where, "contract_id=?"], [contract_id]
         sql = ("SELECT alert_id, release_id, contract_id, rule_key, level, message, item_id, created_at, closed_at, "
-               "closed_by FROM alerts" + (" WHERE closed_at IS NULL" if open_only else "") + " ORDER BY alert_id")
+               "closed_by FROM alerts" + (" WHERE " + " AND ".join(where) if where else "") + " ORDER BY alert_id")
         keys = ("alert_id", "release_id", "contract_id", "rule_key", "level", "message", "item_id", "created_at",
                 "closed_at", "closed_by")
         with self._db() as c:
-            return [dict(zip(keys, r)) for r in c.execute(sql).fetchall()]
+            return [dict(zip(keys, r)) for r in c.execute(sql, args).fetchall()]
 
     def close_alert(self, alert_id: int, actor: str) -> None:
         if not actor.strip():

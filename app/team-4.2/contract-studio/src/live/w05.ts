@@ -131,7 +131,15 @@ export const detect = (actor: string, replay: boolean) => request("/api/w05/dete
 export const releases = (): Promise<W05Release[]> => request("/api/w05/releases");
 export const rollback = (id: string, actor: string, reason: string) =>
   request(`/api/w05/releases/${enc(id)}/rollback`, jsonBody({ actor, reason }));
-export const alerts = (): Promise<Alert[]> => request("/api/w05/alerts");
+export const alerts = (contractId?: string): Promise<Alert[]> =>
+  request(`/api/w05/alerts${contractId ? `?contract_id=${enc(contractId)}` : ""}`);
+
+export function alertSummary(list: Pick<Alert, "contract_id" | "level">[]): string {
+  const action = new Set(list.filter((a) => a.level === "action").map((a) => a.contract_id)).size;
+  const missing = new Set(list.filter((a) => a.level === "missing_facts").map((a) => a.contract_id)).size;
+  return [action ? `${action} hợp đồng cần hành động` : "", missing ? `${missing} hợp đồng thiếu dữ kiện` : ""]
+    .filter(Boolean).join(" · ");
+}
 export const closeAlert = (id: number, actor: string) => request(`/api/w05/alerts/${id}/close`, jsonBody({ actor }));
 export const monitor = () => request("/api/w05/monitor");
 

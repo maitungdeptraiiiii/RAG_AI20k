@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, ArrowLeft, Download, Loader2, RefreshCw, RotateCcw } from "lucide-react";
 import * as api from "./live/w05";
+import { W05Alerts } from "./components/W05Alerts";
 import type { Action, Alert, AuditRow, Kind, W05Item, W05Release } from "./live/w05";
 
 const box = "border border-stone-300 rounded px-2 py-1 text-xs bg-white";
@@ -86,6 +87,7 @@ export default function ChangeDesk({ onExit }: { onExit: () => void }) {
           {busy && <Loader2 size={14} className="animate-spin text-stone-500" />}
         </div>
       </header>
+      {tab !== "alerts" && <W05Alerts refresh={tick} onOpen={() => setTab("alerts")} />}
       {error && (
         <div className="mx-5 mt-3 flex items-center gap-2 text-xs text-red-800 bg-red-50 border border-red-200 rounded px-3 py-2">
           <AlertCircle size={14} /> {error}

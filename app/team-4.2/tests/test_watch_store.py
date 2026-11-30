@@ -117,3 +117,10 @@ def test_no_new_alert_while_same_one_is_open(store):
     assert not store.add_alert("r-0003", "c1", "wage.minimum_regional/r1", "action", "lần 2", "i1")
     store.close_alert(store.alerts()[0]["alert_id"], "tung")
     assert store.add_alert("r-0004", "c1", "wage.minimum_regional/r1", "action", "lần 3", "i1")
+
+
+def test_alerts_filtered_by_contract(store):
+    store.add_alert("r-0002", "c1", "a/r1", "action", "m1", "i1")
+    store.add_alert("r-0002", "c2", "a/r1", "missing_facts", "m2", "i2")
+    assert [a["contract_id"] for a in store.alerts(contract_id="c2")] == ["c2"]
+    assert len(store.alerts()) == 2

@@ -71,3 +71,13 @@ test("diffLineKind classifies unified diff lines", () => {
   assert.equal(diffLineKind("-version: '0.1'"), "del");
   assert.equal(diffLineKind("   values:"), "ctx");
 });
+
+import { alertSummary } from "./w05";
+
+test("alertSummary counts contracts per level, empty when no alerts", () => {
+  const a = (contract_id: string, level: string) => ({ contract_id, level }) as any;
+  assert.equal(alertSummary([]), "");
+  assert.equal(alertSummary([a("c1", "action"), a("c1", "action"), a("c2", "action"), a("c3", "missing_facts")]),
+    "2 hợp đồng cần hành động · 1 hợp đồng thiếu dữ kiện");
+  assert.equal(alertSummary([a("c3", "missing_facts")]), "1 hợp đồng thiếu dữ kiện");
+});

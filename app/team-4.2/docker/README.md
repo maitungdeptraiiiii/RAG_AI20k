@@ -69,4 +69,21 @@ container và kiểm đủ file gốc (exit 1 nếu thiếu). Hợp đồng đã
 
 ## Đã kiểm chứng
 
-(điền sau khi chạy kiểm chứng trên volume trống)
+01/12/2026, image `adc1e6b` (Windows 11 + Docker Desktop, máy ảo 7,5 GB RAM), thư mục chỉ có `docker-compose.yml` + `.env`
+(khóa OpenAI, Jina, Typesafe; không có OpenRouter), volume trống, không mount mã nguồn:
+
+| Bước | Kết quả |
+|---|---|
+| Image | 6,2 GB trên đĩa, ~1,7 GB tải về (torch CPU 2.15, model PII 1,1 GB, kho luật 0,7 GB) |
+| Lần đầu `docker compose up -d` | Sẵn sàng sau **196 s** (dựng demo W05, phát hiện `law_change-0001`, nạp đồ thị luật vào Neo4j); healthcheck đạt |
+| W05 trong container (`docker/verify_llm_steps.py`) | Duyệt văn bản luật (258 s, gồm cổng truy xuất) → AI đề xuất **đúng 4/4** mức lương vùng + ngày 2026-01-01 → duyệt gói → soát lại → AI soạn phụ lục, kiểm tra **đạt**; 21 lời gọi LLM, 0 lỗi |
+| Chat luật | Trả lời có trích dẫn (vd. Vùng I 5.310.000 đ/tháng, NĐ 293/2025). Câu hỏi ngay sau khi có snapshot mới dùng BM25; Dense (`hybrid`) có sau ~1 phút khi chỉ mục Dense của snapshot đó dựng xong (thiết kế sẵn của app) |
+| Che PII bằng model (CPU) | Che đủ tên, CCCD, điện thoại, địa chỉ; lần đầu 10 s (nạp model), sau đó 0,06 s |
+| Đồ thị luật | `python -m rag.legal graph status`: đã dựng đúng snapshot đang dùng |
+| Khởi động lại | Lên lại vài giây, không dựng lại demo / đồ thị, dữ liệu còn đủ |
+| Khóa trong image | Quét toàn bộ hệ thống file đã giải nén (4,35 GB) + metadata image: 0 lần thấy giá trị khóa (đối chứng: quét `.env` thấy đủ 3) |
+| Bộ nhớ | App ~0,3 GB lúc rảnh, ~1 GB lúc dựng demo; Neo4j ~1,2 GB |
+
+Lỗi tìm ra trong lúc kiểm và đã sửa: đường dẫn `seeds.yaml` tính theo bố cục repo làm `rag.watch.detect` hỏng khi
+import trong container (`d4192a1`, `f1901d7`); entrypoint đặt `OCR_ENGINE` sai giá trị làm container khởi động lại
+liên tục (`adc1e6b`).

@@ -124,3 +124,53 @@ def test_alerts_filtered_by_contract(store):
     store.add_alert("r-0002", "c2", "a/r1", "missing_facts", "m2", "i2")
     assert [a["contract_id"] for a in store.alerts(contract_id="c2")] == ["c2"]
     assert len(store.alerts()) == 2
+
+
+def _race(store, monkeypatch, hook_name, fn_a, fn_b):
+    """Chạy hai thao tác trên hai luồng, cả hai dừng ở `hook_name` (sau bước kiểm) chờ nhau tối đa 1 s."""
+    import threading
+    barrier = threading.Barrier(2)
+    real = getattr(WorkflowStore, hook_name)
+
+    def slow(*a, **k):
+        out = real(*a, **k)
+        if threading.current_thread().name.startswith("race"):
+            try:
+                barrier.wait(timeout=1)
+            except threading.BrokenBarrierError:
+                pass
+        return out
+    monkeypatch.setattr(WorkflowStore, hook_name, staticmethod(slow))          # _item, _next đều là staticmethod
+    res = {}
+
+    def go(name, fn):
+        try:
+            res[name] = fn()
+        except Exception as exc:  # noqa: BLE001
+            res[name] = exc
+    ts = [threading.Thread(target=go, args=("a", fn_a), name="race-a"),
+          threading.Thread(target=go, args=("b", fn_b), name="race-b")]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    monkeypatch.undo()
+    return res
+
+
+def test_concurrent_transitions_only_one_wins(store, monkeypatch):
+    """Review I2: duyệt và từ chối cùng lúc một mục -> chỉ một thao tác thành công, audit chỉ có một dòng chuyển."""
+    it = store.create("law_change", "detected", "NĐ X", {}, actor="system")
+    res = _race(store, monkeypatch, "_item",
+                lambda: store.transition(it.item_id, "approved", actor="tung", action="approve"),
+                lambda: store.transition(it.item_id, "rejected", actor="huy", action="reject", reason="r"))
+    ok = [r for r in res.values() if not isinstance(r, Exception)]
+    assert len(ok) == 1, res
+    assert [a.action for a in store.audit(it.item_id)][1:] in (["approve"], ["reject"])
+
+
+def test_concurrent_create_same_dedupe_key(store, monkeypatch):
+    """Review I2: watcher nền và nút "Kiểm nguồn" cùng tạo một mục -> một mục, bên kia nhận None (không IntegrityError)."""
+    res = _race(store, monkeypatch, "_next",
+                lambda: store.create("law_change", "detected", "a", {}, actor="system", dedupe_key="k"),
+                lambda: store.create("law_change", "detected", "b", {}, actor="system", dedupe_key="k"))
+    assert sorted(type(r).__name__ for r in res.values()) == ["Item", "NoneType"], res
+    assert len(store.list(kind="law_change")) == 1

@@ -121,15 +121,25 @@ class WorkflowStore:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.now = now
-        with self._db() as c:
+        with self._db(write=False) as c:
             c.executescript(_SCHEMA)
 
     @contextmanager
-    def _db(self) -> Iterator[sqlite3.Connection]:
-        conn = sqlite3.connect(self.path, timeout=30)
+    def _db(self, write: bool = True) -> Iterator[sqlite3.Connection]:
+        """Ghi: `BEGIN IMMEDIATE` giữ khóa ghi từ bước kiểm (trạng thái, phiên bản, khóa chống lặp) tới bước ghi, nên hai
+        tiến trình / luồng không thể cùng qua bước kiểm (review I2). Đọc: không mở giao dịch."""
+        conn = sqlite3.connect(self.path, timeout=30, isolation_level=None)
         try:
-            with conn:
+            if write:
+                conn.execute("BEGIN IMMEDIATE")
+            try:
                 yield conn
+            except BaseException:
+                if write:
+                    conn.execute("ROLLBACK")
+                raise
+            if write:
+                conn.execute("COMMIT")
         finally:
             conn.close()
 
@@ -169,7 +179,7 @@ class WorkflowStore:
         return self.get(iid)
 
     def get(self, item_id: str) -> Item:
-        with self._db() as c:
+        with self._db(write=False) as c:
             row = c.execute(f"SELECT {self._COLS} FROM items WHERE item_id=?", (item_id,)).fetchone()
         if row is None:
             raise KeyError(item_id)
@@ -187,7 +197,7 @@ class WorkflowStore:
             sql, args = sql + " AND release_id=?", [*args, release_id]
         if contract_id is not None:
             sql, args = sql + " AND contract_id=?", [*args, contract_id]
-        with self._db() as c:
+        with self._db(write=False) as c:
             rows = c.execute(sql + " ORDER BY seq", args).fetchall()
         return [self._item(r) for r in rows]
 
@@ -224,7 +234,7 @@ class WorkflowStore:
 
     def audit(self, item_id: str | None = None) -> list[AuditRow]:
         sql = "SELECT item_id, actor, action, from_state, to_state, diff, content_version, reason, at FROM audit"
-        with self._db() as c:
+        with self._db(write=False) as c:
             rows = (c.execute(sql + " WHERE item_id=? ORDER BY seq", (item_id,)) if item_id
                     else c.execute(sql + " ORDER BY seq")).fetchall()
         return [AuditRow(r[0], r[1], r[2], r[3], r[4], json.loads(r[5]) if r[5] else None, r[6], r[7],
@@ -253,7 +263,7 @@ class WorkflowStore:
                "closed_by FROM alerts" + (" WHERE " + " AND ".join(where) if where else "") + " ORDER BY alert_id")
         keys = ("alert_id", "release_id", "contract_id", "rule_key", "level", "message", "item_id", "created_at",
                 "closed_at", "closed_by")
-        with self._db() as c:
+        with self._db(write=False) as c:
             return [dict(zip(keys, r)) for r in c.execute(sql, args).fetchall()]
 
     def close_alert(self, alert_id: int, actor: str) -> None:
@@ -277,7 +287,7 @@ class WorkflowStore:
             sql, args = sql + " AND name=?", [*args, name]
         if since is not None:
             sql, args = sql + " AND at>=?", [*args, since.isoformat()]
-        with self._db() as c:
+        with self._db(write=False) as c:
             rows = c.execute(sql + " ORDER BY seq", args).fetchall()
         return [{"name": r[0], "value": r[1], "labels": json.loads(r[2] or "{}"), "at": r[3]} for r in rows]
 
@@ -296,7 +306,7 @@ class WorkflowStore:
 
     def runs(self, limit: int = 20) -> list[dict]:
         keys = ("run_id", "mode", "started_at", "finished_at", "checked", "new", "errors", "error")
-        with self._db() as c:
+        with self._db(write=False) as c:
             rows = c.execute(f"SELECT {', '.join(keys)} FROM watch_runs ORDER BY seq DESC LIMIT ?", (limit,)).fetchall()
         return [dict(zip(keys, r)) for r in rows]
 
@@ -323,7 +333,7 @@ class WorkflowStore:
                        self.now().isoformat()))
 
     def release_rows(self) -> list[dict]:
-        with self._db() as c:
+        with self._db(write=False) as c:
             return [json.loads(r[0]) for r in c.execute("SELECT data FROM releases ORDER BY seq").fetchall()]
 
     def next_number(self, name: str) -> int:

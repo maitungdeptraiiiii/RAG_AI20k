@@ -6,8 +6,11 @@ chỗ hỏng đã gặp và cách sửa. Vận hành chi tiết (trạng thái, 
 
 Đã kiểm chứng ngày 01/12/2026, commit `a958b55`, Windows 11, Python 3.12 (uv), Node 24.15:
 giải nén bundle → sửa đường dẫn (116 chỗ, 0 văn bản thiếu file) → `w05_demo_setup.py` chạy xong (exit 0, 6 hợp đồng,
-bản phát hành `r-0001`) → `rag.watch detect --replay` tạo mục `law_change-0001`. **Chưa** kiểm trên máy khác các bước
-cần LLM (đề xuất gói, phụ lục) — xem mục 6.
+bản phát hành `r-0001`) → `rag.watch detect --replay` tạo mục `law_change-0001` → duyệt văn bản luật (cổng truy xuất
+đạt, `r-0002`, ~3 phút) → **LLM đề xuất gói đúng 4/4 mức lương vùng + ngày 2026-01-01**, có câu trích → duyệt gói
+(`r-0003`) → soát lại: 3 hợp đồng cần sửa, 1 để biết, 1 thiếu dữ kiện (giống lần diễn tập trên kho 128 văn bản) →
+**LLM soạn dàn ý + nháp phụ lục `demo-low`**, kiểm tra đạt (0 vi phạm mới, đủ trích dẫn) → duyệt → xuất bản.
+Cả đoạn từ duyệt văn bản luật: 227 giây, 21 lời gọi LLM, 0 lỗi.
 
 ## 1. Cần có
 
@@ -168,6 +171,7 @@ Không chạy cả bộ test một lần trên máy ít RAM (máy người viế
 | `/contract-studio/` 404 | Chưa `npm run build` | Dùng `npm run dev` hoặc build |
 | 37 test PII lỗi "bộ che chưa sẵn sàng" | `uv add` gỡ extra `pii` | `uv sync --inexact --extra pii` |
 | Server / test bị dừng giữa chừng | Hết RAM (Dense + model PII) | `LEGAL_DENSE=0`, chạy test theo nhóm |
+| Log đầy `Couldn't connect to localhost:7687` khi duyệt | Không chạy Neo4j | Không chặn: bản phát hành vẫn tạo, ghi "đồ thị chưa cập nhật"; bật Neo4j rồi `python -m rag.legal graph build` nếu cần đồ thị |
 | Lệnh `export X=...` không chạy | PowerShell | `$env:X='...'` |
 
 ## 9. Hướng sửa tận gốc (chưa làm)

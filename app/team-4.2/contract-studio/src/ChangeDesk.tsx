@@ -495,6 +495,10 @@ function Releases({ actor, run, tick }: { actor: string; run: Run; tick: number 
                       ? `Kiểm truy xuất: khớp ${r.notes.verification.checked} câu`
                       : `ROLLBACK CHƯA ĐẠT: lệch ${r.notes.verification.diff.length}/${r.notes.verification.checked} câu (${r.notes.verification.diff.map((d) => d.probe).join(", ")})`}
                   </div>)}
+                {r.notes?.graph && (
+                  <div className={["published", "up_to_date"].includes(r.notes.graph.status) ? "text-stone-500" : "text-amber-700"}>
+                    Đồ thị luật {r.notes.graph.build_id}: {r.notes.graph.status}{r.notes.graph.error ? ` (${r.notes.graph.error})` : ""}
+                  </div>)}
                 {r.audit?.map((a, i) => (
                   <div key={i} className="text-stone-500">{a.action} bởi {a.actor} lúc {new Date(a.at).toLocaleString("vi-VN")}{a.reason && `: ${a.reason}`}</div>
                 ))}

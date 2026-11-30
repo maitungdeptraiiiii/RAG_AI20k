@@ -115,6 +115,15 @@ class ReleaseManager:
         self.store.update_release(release_id, rel.to_json())
         return rel
 
+    def record_graph(self, release_id: str, result: dict | None) -> Release:
+        """Ghi bản dựng đồ thị luật ứng với snapshot của bản phát hành và kết quả đồng bộ (published / up_to_date /
+        unavailable / invalid / disabled)."""
+        from rag.legal.graph.build import graph_build_id
+        rel = self.get(release_id)
+        result = result or {"status": "disabled"}
+        return self.annotate(release_id, graph={"build_id": graph_build_id(rel.legal_snapshot_id),
+                                                "status": result.get("status"), "error": result.get("error")})
+
     def _write_pointer(self, release_id: str) -> None:
         fd, tmp = tempfile.mkstemp(dir=self.w05_dir, prefix="RELEASE.", suffix=".tmp")
         try:

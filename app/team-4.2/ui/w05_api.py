@@ -33,14 +33,15 @@ def enable(*, data_dir, snapshots, contracts, llm_factory, reindex, w05_dir=None
     phát hành: nối chuỗi W05 -> đồng bộ đồ thị luật -> dựng lại chỉ mục chat cho snapshot mới."""
     from rag.watch import after_release, open_context
 
-    def sync_default(snaps) -> None:
+    def sync_default(snaps) -> dict:
         from rag.legal.graph.service import open_store, sync_legal_graph
         store = open_store()
-        if store is not None:
-            try:
-                sync_legal_graph(snaps, store)
-            finally:
-                store.close()
+        if store is None:
+            return {"status": "disabled"}
+        try:
+            return sync_legal_graph(snaps, store)
+        finally:
+            store.close()
     sync = sync_graph or sync_default
 
     def follow(ctx) -> None:
@@ -68,9 +69,11 @@ def enable(*, data_dir, snapshots, contracts, llm_factory, reindex, w05_dir=None
                     after_release(ctx, old, new)
                     _SEEN = (new.release_id, new.legal_snapshot_id)
                     try:
-                        sync(ctx.snapshots)
-                    except Exception:  # noqa: BLE001 — đồ thị là phần phụ
+                        graph = sync(ctx.snapshots)
+                    except Exception as exc:  # noqa: BLE001 — đồ thị là phần phụ
                         log.exception("Chưa đồng bộ được đồ thị luật sau bản phát hành %s", new.release_id)
+                        graph = {"status": "error", "error": f"{type(exc).__name__}: {exc}"}
+                    ctx.releases.record_graph(new.release_id, graph)
                     reindex()
                 ctx.on_published = hook
                 _CTX = ctx

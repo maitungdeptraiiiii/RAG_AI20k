@@ -47,16 +47,19 @@ def _context():
 
     def hook(old, new):
         after_release(ctx, old, new)
+        graph = {"status": "disabled"}
         try:
             from rag.legal.graph.service import open_store, sync_legal_graph
             store = open_store()
             if store is not None:
                 try:
-                    sync_legal_graph(ctx.snapshots, store)
+                    graph = sync_legal_graph(ctx.snapshots, store)
                 finally:
                     store.close()
         except Exception as exc:  # noqa: BLE001 — đồ thị là phần phụ, không làm hỏng bản phát hành
+            graph = {"status": "error", "error": f"{type(exc).__name__}: {exc}"}
             print(f"[cảnh báo] chưa đồng bộ được đồ thị luật: {exc}", file=sys.stderr)
+        ctx.releases.record_graph(new.release_id, graph)
     ctx.on_published = hook
     return ctx
 

@@ -39,6 +39,7 @@ export type W05Release = {
   notes: {
     verification?: { passed: boolean; checked: number; diff: { probe: string; expected: boolean; got: boolean }[]; target: string };
     impact?: { unchecked: string[]; expired: string[]; changes: number };
+    graph?: { build_id: string; status: string; error?: string | null };
   };
   audit: AuditRow[];
 };

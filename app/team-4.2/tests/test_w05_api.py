@@ -192,3 +192,27 @@ def test_ready_middleware_runs_before_contract_requests(monkeypatch):
     c = TestClient(app)
     c.get("/api/contracts/x"); c.get("/api/rules/dossiers"); c.get("/api/info")
     assert len(calls) == 2
+
+
+def test_release_records_graph_sync(tmp_path, monkeypatch):
+    """T12: sau mỗi bản phát hành, kết quả đồng bộ đồ thị luật (build id, trạng thái) ghi vào bản phát hành."""
+    chain = build_chain(tmp_path, after_release=False)
+    monkeypatch.setattr(w05_api.CONFIG, "context", None)
+    monkeypatch.setattr(w05_api, "_CTX", None)
+    monkeypatch.setattr(w05_api, "_SEEN", None)
+    w05_api.enable(data_dir=lambda: tmp_path, snapshots=lambda: chain.snapshots, contracts=chain.contracts,
+                   llm_factory=chain.llm_factory, reindex=lambda: None, w05_dir=chain.w05_dir,
+                   sync_graph=lambda snaps: {"status": "unavailable", "snapshot_id": snaps.current().snapshot_id,
+                                             "error": "Neo4j tắt"})
+    try:
+        ctx = w05_api.CONFIG.context()
+        old = ctx.releases.current()
+        new = ctx.releases.create(legal_snapshot_id=old.legal_snapshot_id, pack_set_id=old.pack_set_id,
+                                  gate_report=None, reason="t", actor="tung")
+        ctx.on_published(old, new)
+        g = ctx.releases.get(new.release_id).notes["graph"]
+        from rag.legal.graph.build import graph_build_id
+        assert g["status"] == "unavailable" and g["build_id"] == graph_build_id(new.legal_snapshot_id)
+        assert g["error"] == "Neo4j tắt"
+    finally:
+        use_packs_root(None)

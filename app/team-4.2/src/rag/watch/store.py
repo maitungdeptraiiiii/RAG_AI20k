@@ -75,6 +75,10 @@ class StaleItemError(ValueError):
     """Mục đã bị người khác sửa sau phiên bản mà người gọi đang xem."""
 
 
+class BusyError(StaleItemError):
+    """Đang có thao tác phát hành khác (duyệt luật / duyệt gói / rollback) ở tiến trình hoặc luồng khác."""
+
+
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -341,5 +345,5 @@ class WorkflowStore:
             return self._next(c, name)
 
 
-__all__ = ["AuditRow", "InvalidTransition", "Item", "ItemKind", "StaleItemError", "TRANSITIONS", "WorkflowStore",
+__all__ = ["AuditRow", "BusyError", "InvalidTransition", "Item", "ItemKind", "StaleItemError", "TRANSITIONS", "WorkflowStore",
            "utcnow"]

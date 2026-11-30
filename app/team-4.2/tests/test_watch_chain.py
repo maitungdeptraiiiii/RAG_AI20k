@@ -146,3 +146,17 @@ def test_rollback_closes_open_alerts(ctx):
     rollback_and_verify(ctx, "r-0001", actor="tung", reason="diễn tập")
     assert ctx.ws.alerts() == []
     assert {a["closed_by"] for a in ctx.ws.alerts(open_only=False)} == {"system"}
+
+
+def test_pack_approval_and_rollback_respect_release_lock(ctx):
+    """Review I3: duyệt gói và rollback cũng chờ khóa phát hành."""
+    from rag.watch.store import BusyError
+    run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
+    approve_law_change(ctx, ctx.ws.list(kind="law_change")[0].item_id, actor="tung", note="ok")
+    pack = ctx.ws.list(kind="pack_change")[0].item_id
+    with ctx.releases.lock():
+        with pytest.raises(BusyError):
+            approve_pack_change(ctx, pack, actor="tung", note="ok")
+        with pytest.raises(BusyError):
+            rollback_and_verify(ctx, "r-0001", actor="tung", reason="x")
+    assert ctx.ws.get(pack).state == "proposed" and ctx.releases.current().release_id == "r-0002"

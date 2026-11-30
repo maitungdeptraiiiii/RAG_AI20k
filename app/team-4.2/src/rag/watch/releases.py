@@ -7,17 +7,19 @@ from __future__ import annotations
 import os
 import shutil
 import tempfile
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 
 import yaml
+from filelock import FileLock, Timeout
 
 from rag.legal.snapshots import SnapshotManager
 from rag.rules.loader import PACKS_ROOT, load_pack, load_packs, use_packs_root
 from rag.rules.model import CatalogError
-from rag.watch.store import WorkflowStore
+from rag.watch.store import BusyError, WorkflowStore
 
 
 @dataclass(frozen=True)
@@ -107,6 +109,20 @@ class ReleaseManager:
             if r.release_id == release_id:
                 return r
         raise KeyError(release_id)
+
+    @contextmanager
+    def lock(self) -> Iterator[None]:
+        """Khóa liên tiến trình cho mọi thao tác tạo bản phát hành (review I3): hai thao tác không cùng đọc bản hiện hành
+        rồi ghi đè nhau. Đang bận -> BusyError ngay (không chờ)."""
+        lock = FileLock(self.w05_dir / "release.lock", timeout=0)
+        try:
+            lock.acquire()
+        except Timeout:
+            raise BusyError("Đang có thao tác phát hành khác (duyệt luật / duyệt gói / rollback) — thử lại sau") from None
+        try:
+            yield
+        finally:
+            lock.release()
 
     def annotate(self, release_id: str, **notes) -> Release:
         """Gộp `notes` vào bản phát hành (phần bất biến giữ nguyên)."""

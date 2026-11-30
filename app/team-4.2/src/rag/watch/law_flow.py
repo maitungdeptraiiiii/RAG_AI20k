@@ -110,6 +110,12 @@ def _cached_base_probes(ctx: W05Context, snapshot_id: str) -> dict:
 
 
 def approve_law_change(ctx: W05Context, item_id: str, *, actor: str, note: str) -> Item:
+    """Duyệt văn bản luật dưới khóa phát hành (review I3)."""
+    with ctx.releases.lock():
+        return _approve_law_change_locked(ctx, item_id, actor=actor, note=note)
+
+
+def _approve_law_change_locked(ctx: W05Context, item_id: str, *, actor: str, note: str) -> Item:
     if not note.strip():
         raise ValueError("Ghi chú duyệt là bắt buộc")
     item = ctx.ws.get(item_id)

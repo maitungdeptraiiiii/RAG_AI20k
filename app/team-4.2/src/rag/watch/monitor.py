@@ -78,6 +78,12 @@ def _expected_probes(ctx: W05Context, snapshot_id: str) -> dict:
 
 
 def rollback_and_verify(ctx: W05Context, to_release_id: str, *, actor: str, reason: str) -> dict:
+    """Rollback dưới khóa phát hành (review I3)."""
+    with ctx.releases.lock():
+        return _rollback_and_verify_locked(ctx, to_release_id, actor=actor, reason=reason)
+
+
+def _rollback_and_verify_locked(ctx: W05Context, to_release_id: str, *, actor: str, reason: str) -> dict:
     """Rollback về `to_release_id` (bản phát hành mới mang nội dung bản đích), nối chuỗi (mục ảnh hưởng -> stale),
     rồi chạy bộ truy xuất cố định trên snapshot mới và so với kết quả của snapshot đích: khớp hết mới là đạt."""
     target = ctx.releases.get(to_release_id)

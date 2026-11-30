@@ -212,3 +212,14 @@ def test_edit_title_and_issued_on(ctx, tmp_path):
     assert approve_law_change(ctx, iid, actor="tung", note="ok").state == "published"
     doc = ctx.snapshots.store().document(NEW_KEY)
     assert doc.title == "Luật sửa đổi Luật Thử nghiệm (tên đúng)" and doc.issued_on == date(2026, 6, 15)
+
+
+def test_release_busy_refuses_and_keeps_state(ctx, tmp_path):
+    """Review I3: đang có thao tác phát hành khác (tiến trình khác giữ khóa) -> báo bận, mục giữ nguyên `detected`."""
+    from rag.watch.store import BusyError
+    iid = _detected(ctx, tmp_path)
+    with ctx.releases.lock():
+        with pytest.raises(BusyError):
+            approve_law_change(ctx, iid, actor="tung", note="ok")
+    assert ctx.ws.get(iid).state == "detected" and ctx.releases.current().release_id == "r-0001"
+    assert approve_law_change(ctx, iid, actor="tung", note="ok").state == "published"

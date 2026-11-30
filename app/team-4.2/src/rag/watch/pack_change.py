@@ -288,6 +288,12 @@ def reject_pack_change(ws: WorkflowStore, item_id: str, *, actor: str, reason: s
 
 
 def approve_pack_change(ctx: W05Context, item_id: str, *, actor: str, note: str) -> Item:
+    """Duyệt đề xuất gói dưới khóa phát hành (review I3)."""
+    with ctx.releases.lock():
+        return _approve_pack_change_locked(ctx, item_id, actor=actor, note=note)
+
+
+def _approve_pack_change_locked(ctx: W05Context, item_id: str, *, actor: str, note: str) -> Item:
     if not note.strip():
         raise ValueError("Ghi chú duyệt là bắt buộc")
     item = ctx.ws.get(item_id)

@@ -22,6 +22,7 @@ dependencies = [
     "pyyaml",            # rag.legal: seeds.yaml
     "filelock",          # rag.legal.snapshots: khoá ghi kho luật
     "ragas",
+    "ruamel-yaml>=0.19.1",
 ]
 
 [project.optional-dependencies]

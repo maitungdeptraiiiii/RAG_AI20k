@@ -1,0 +1,1197 @@
+{
+  "steps": [
+    {
+      "step": "dựng demo",
+      "t": 76.8,
+      "legal_snapshot": "s20261130125302-56d1f2",
+      "removed": "nghi-dinh:293/2025/NĐ-CP",
+      "release": "r-0001"
+    },
+    {
+      "step": "phát hiện",
+      "t": 80.6,
+      "items": [
+        "law_change-0001"
+      ],
+      "watched": [
+        "nghi-dinh:293/2025/NĐ-CP",
+        "nghi-dinh:74/2024/NĐ-CP"
+      ]
+    },
+    {
+      "step": "duyệt văn bản luật",
+      "t": 262.8,
+      "state": "published",
+      "release": "r-0002"
+    },
+    {
+      "step": "đề xuất gói (LLM)",
+      "t": 262.8,
+      "proposal": {
+        "quotes": {
+          "I": "Vùng I\n5.310.000",
+          "II": "Vùng II\n4.730.000",
+          "III": "Vùng III\n4.140.000",
+          "IV": "Vùng IV\n3.700.000"
+        },
+        "source": "nghi-dinh:293/2025/NĐ-CP",
+        "valid_from": "2026-01-01",
+        "values": {
+          "I": 5310000,
+          "II": 4730000,
+          "III": 4140000,
+          "IV": 3700000
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "gold_match": {
+        "I": true,
+        "II": true,
+        "III": true,
+        "IV": true
+      },
+      "valid_from_ok": true
+    },
+    {
+      "step": "ảnh hưởng trước khi duyệt gói",
+      "t": 262.8,
+      "impacts": {
+        "demo-high": "info",
+        "demo-indefinite": "info",
+        "demo-labor-6m": "info",
+        "demo-low": "info",
+        "demo-noregion": "missing_facts"
+      }
+    },
+    {
+      "step": "cổng rule với ngày sai",
+      "t": 265.6,
+      "warnings": [
+        "Ngày áp dụng 2025-01-01 khác ngày hiệu lực của văn bản 2026-01-01",
+        "Dự báo: cổng rule sẽ chặn khi duyệt — kết quả ngày đã qua / rule khác bị đổi ở: a1@2025-01-31, a1@2025-02-01, a1@2025-12-31, luong-2025-dat, luong-2025-thap, luong-2025-vung4"
+      ],
+      "state": "blocked",
+      "reason": "Cổng rule chặn: kết quả đổi ngoài dự kiến ở a1@2025-01-31 (wage.minimum_regional/r1), a1@2025-02-01 (wage.minimum_regional/r1), a1@2025-12-31 (wage.minimum_regional/r1), luong-2025-dat (wage.minimum_regional/r1), luong-2025-thap (wage.minimum_regional/r1), luong-2025-vung4 (wage.minimum_regional/r1)"
+    },
+    {
+      "step": "duyệt gói",
+      "t": 284.9,
+      "state": "published",
+      "release": "r-0003",
+      "errors": []
+    },
+    {
+      "step": "soát lại",
+      "t": 284.9,
+      "impacts": {
+        "demo-high": [
+          "info",
+          [
+            [
+              "PASS",
+              "PASS"
+            ]
+          ]
+        ],
+        "demo-indefinite": [
+          "action_needed",
+          [
+            [
+              "PASS",
+              "FAIL"
+            ]
+          ]
+        ],
+        "demo-labor-6m": [
+          "action_needed",
+          [
+            [
+              "PASS",
+              "FAIL"
+            ]
+          ]
+        ],
+        "demo-low": [
+          "action_needed",
+          [
+            [
+              "PASS",
+              "FAIL"
+            ]
+          ]
+        ],
+        "demo-noregion": [
+          "missing_facts",
+          [
+            [
+              "UNKNOWN",
+              "UNKNOWN"
+            ]
+          ]
+        ]
+      },
+      "alerts": [
+        [
+          "demo-noregion",
+          "missing_facts"
+        ],
+        [
+          "demo-indefinite",
+          "action"
+        ],
+        [
+          "demo-labor-6m",
+          "action"
+        ],
+        [
+          "demo-low",
+          "action"
+        ]
+      ],
+      "amendments": [
+        [
+          "amendment-0008",
+          "demo-indefinite"
+        ],
+        [
+          "amendment-0009",
+          "demo-labor-6m"
+        ],
+        [
+          "amendment-0010",
+          "demo-low"
+        ]
+      ]
+    },
+    {
+      "step": "phụ lục demo-low",
+      "t": 330.0,
+      "outline": [
+        {
+          "change": "Sửa mức lương chính thành 5.310.000 đồng/tháng.",
+          "clause_ref": "Điều 2",
+          "rule_key": "wage.minimum_regional/r1"
+        }
+      ],
+      "uncited": [
+        false
+      ],
+      "check": {
+        "amended_units": [
+          "p0.d2"
+        ],
+        "changed_fields": [
+          "salary"
+        ],
+        "checked_day": "2026-01-01",
+        "new_failures": [],
+        "passed": true,
+        "still_failing": [],
+        "uncited": [],
+        "unresolved": []
+      },
+      "state": "checked"
+    },
+    {
+      "step": "xuất bản phụ lục",
+      "t": 330.1,
+      "file": "phu-luc-demo-low-amendment-0010.md"
+    },
+    {
+      "step": "xung đột",
+      "t": 702.6,
+      "refused": "Còn 1 thao tác chưa quyết định (chờ duyệt hoặc xung đột): f66384413651bd70",
+      "conflicted": [
+        "f66384413651bd70"
+      ],
+      "b_state": "published",
+      "op_status": {
+        "f66384413651bd70": "rejected"
+      },
+      "still_conflicted": [],
+      "amendments_waiting": 2
+    },
+    {
+      "step": "rollback",
+      "t": 833.6,
+      "release": "r-0006",
+      "probes": {
+        "passed": true,
+        "diff": [],
+        "checked": 22
+      },
+      "amendments_open": 0
+    },
+    {
+      "step": "monitor",
+      "t": 833.6,
+      "llm": {
+        "calls": 22,
+        "errors_by_kind": {},
+        "latency_p50": 1.27,
+        "chars_in": 69693,
+        "chars_out": 2434
+      },
+      "queue": {
+        "law_change": {
+          "count": 0,
+          "oldest_hours": null
+        },
+        "source_error": {
+          "count": 0,
+          "oldest_hours": null
+        },
+        "pack_change": {
+          "count": 1,
+          "oldest_hours": 0.1
+        },
+        "impact": {
+          "count": 0,
+          "oldest_hours": null
+        },
+        "amendment": {
+          "count": 0,
+          "oldest_hours": null
+        }
+      },
+      "last_gate": {
+        "tag": "law_change-0012-1",
+        "passed": true,
+        "gate_version": "2026-11-30"
+      },
+      "alerts_open": 4
+    }
+  ],
+  "releases": [
+    {
+      "release_id": "r-0001",
+      "legal_snapshot_id": "s20261130125302-56d1f2",
+      "pack_set_id": "set-0000",
+      "packs": {
+        "civil_general": "0.1",
+        "civil_lease": "0.1",
+        "civil_loan": "0.2",
+        "commercial": "0.1",
+        "consumer": "0.1",
+        "labor": "0.1"
+      },
+      "gate_report": null,
+      "reason": "bootstrap",
+      "actor": "system",
+      "created_at": "2026-11-30T12:53:04.736606+00:00",
+      "parent_release_id": null,
+      "rolled_back_to": null,
+      "notes": {}
+    },
+    {
+      "release_id": "r-0002",
+      "legal_snapshot_id": "s20261130125313-c30d62",
+      "pack_set_id": "set-0000",
+      "packs": {
+        "civil_general": "0.1",
+        "civil_lease": "0.1",
+        "civil_loan": "0.2",
+        "commercial": "0.1",
+        "consumer": "0.1",
+        "labor": "0.1"
+      },
+      "gate_report": {
+        "passed": true,
+        "probes": {
+          "cand": {
+            "dat-coc": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:91/2015/QH13#d328",
+                "luat:36/2005/QH11#d177",
+                "bo-luat:91/2015/QH13#d309",
+                "bo-luat:91/2015/QH13#d317",
+                "luat:36/2005/QH11#d222"
+              ]
+            },
+            "dia-ban-2026": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "nghi-dinh:293/2025/NĐ-CP#d3",
+                "nghi-dinh:293/2025/NĐ-CP#d3",
+                "nghi-dinh:145/2020/NĐ-CP#d50",
+                "nghi-dinh:128/2025/NĐ-CP#d15",
+                "nghi-dinh:145/2020/NĐ-CP#d49"
+              ]
+            },
+            "don-phuong-nld": {
+              "hit": true,
+              "rank": 2,
+              "top": [
+                "bo-luat:45/2019/QH14#d36",
+                "bo-luat:45/2019/QH14#d35",
+                "nghi-dinh:145/2020/NĐ-CP#d7",
+                "bo-luat:45/2019/QH14#d38",
+                "nghi-dinh:145/2020/NĐ-CP#d89"
+              ]
+            },
+            "gio-lam-viec": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d105",
+                "nghi-dinh:145/2020/NĐ-CP#d60",
+                "bo-luat:45/2019/QH14#d146",
+                "bo-luat:45/2019/QH14#d107",
+                "nghi-dinh:293/2025/NĐ-CP#d4"
+              ]
+            },
+            "giu-giay-to": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d17",
+                "nghi-dinh:12/2022/NĐ-CP#d9",
+                "nghi-dinh:12/2022/NĐ-CP#d4",
+                "bo-luat:45/2019/QH14#d165",
+                "nghi-dinh:12/2022/NĐ-CP#d12"
+              ]
+            },
+            "khau-tru-luong": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d102",
+                "bo-luat:45/2019/QH14#d101",
+                "nghi-dinh:12/2022/NĐ-CP#d17",
+                "nghi-dinh:158/2025/NĐ-CP#d7",
+                "nghi-dinh:145/2020/NĐ-CP#d67"
+              ]
+            },
+            "lai-suat-vay": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:91/2015/QH13#d468",
+                "nghi-quyet:01/2019/NQ-HĐTP#d5",
+                "nghi-quyet:01/2019/NQ-HĐTP#d2",
+                "nghi-quyet:01/2019/NQ-HĐTP#d2",
+                "nghi-quyet:01/2019/NQ-HĐTP#d9"
+              ]
+            },
+            "lam-them": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d107",
+                "nghi-dinh:145/2020/NĐ-CP#d60",
+                "bo-luat:45/2019/QH14#d146",
+                "nghi-dinh:145/2020/NĐ-CP#d55",
+                "nghi-dinh:12/2022/NĐ-CP#d18"
+              ]
+            },
+            "loai-hop-dong": {
+              "hit": true,
+              "rank": 2,
+              "top": [
+                "bo-luat:45/2019/QH14#d36",
+                "bo-luat:45/2019/QH14#d20",
+                "bo-luat:45/2019/QH14#d36",
+                "bo-luat:45/2019/QH14#d35",
+                "nghi-dinh:145/2020/NĐ-CP#d7"
+              ]
+            },
+            "luong-dem": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d98",
+                "nghi-dinh:145/2020/NĐ-CP#d57",
+                "nghi-dinh:145/2020/NĐ-CP#d57",
+                "nghi-dinh:145/2020/NĐ-CP#d56",
+                "nghi-dinh:145/2020/NĐ-CP#d64"
+              ]
+            },
+            "luong-gio-2025": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "nghi-dinh:74/2024/NĐ-CP#d3",
+                "nghi-dinh:145/2020/NĐ-CP#d49",
+                "bo-luat:45/2019/QH14#d91",
+                "nghi-dinh:74/2024/NĐ-CP#d4",
+                "nghi-dinh:145/2020/NĐ-CP#d50"
+              ]
+            },
+            "luong-gio-2026": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "nghi-dinh:293/2025/NĐ-CP#d3",
+                "nghi-dinh:145/2020/NĐ-CP#d49",
+                "bo-luat:45/2019/QH14#d91",
+                "nghi-dinh:293/2025/NĐ-CP#d4",
+                "nghi-dinh:145/2020/NĐ-CP#d50"
+              ]
+            },
+            "luong-vung-1-2025": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "nghi-dinh:74/2024/NĐ-CP#d3",
+                "bo-luat:45/2019/QH14#d91",
+                "nghi-dinh:145/2020/NĐ-CP#d50",
+                "nghi-dinh:145/2020/NĐ-CP#d49",
+                "luat:38/2013/QH13#d58"
+              ]
+            },
+            "luong-vung-1-2026": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "nghi-dinh:293/2025/NĐ-CP#d3",
+                "bo-luat:45/2019/QH14#d91",
+                "nghi-dinh:145/2020/NĐ-CP#d50",
+                "nghi-dinh:145/2020/NĐ-CP#d49",
+                "luat:25/2008/QH12#d13"
+              ]
+            },
+            "nghi-hang-nam": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d113",
+                "nghi-dinh:145/2020/NĐ-CP#d66",
+                "bo-luat:95/2015/QH13#d64",
+                "bo-luat:45/2019/QH14#d114",
+                "nghi-dinh:145/2020/NĐ-CP#d55"
+              ]
+            },
+            "nghi-le": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d112",
+                "nghi-dinh:145/2020/NĐ-CP#d55",
+                "bo-luat:95/2015/QH13#d64",
+                "luat:41/2024/QH15#d51",
+                "bo-luat:45/2019/QH14#d98"
+              ]
+            },
+            "nghi-viec-rieng": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d115",
+                "nghi-dinh:145/2020/NĐ-CP#d67",
+                "bo-luat:95/2015/QH13#d64",
+                "luat:41/2024/QH15#d53",
+                "luat:41/2024/QH15#d51"
+              ]
+            },
+            "thanh-toan-cham-dut": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d48",
+                "nghi-dinh:374/2025/NĐ-CP#d3",
+                "nghi-dinh:145/2020/NĐ-CP#d89",
+                "nghi-dinh:12/2022/NĐ-CP#d4",
+                "bo-luat:45/2019/QH14#d41"
+              ]
+            },
+            "thu-viec-luong": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d26",
+                "bo-luat:45/2019/QH14#d29",
+                "nghi-dinh:12/2022/NĐ-CP#d10",
+                "nghi-dinh:145/2020/NĐ-CP#d55",
+                "nghi-dinh:145/2020/NĐ-CP#d55"
+              ]
+            },
+            "thu-viec-thoi-gian": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d25",
+                "nghi-dinh:12/2022/NĐ-CP#d10",
+                "bo-luat:45/2019/QH14#d27",
+                "nghi-dinh:145/2020/NĐ-CP#d65",
+                "nghi-dinh:12/2022/NĐ-CP#d42"
+              ]
+            },
+            "thue-tra-tien": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:91/2015/QH13#d481",
+                "bo-luat:91/2015/QH13#d488",
+                "bo-luat:91/2015/QH13#d482",
+                "luat:27/2023/QH15#d127",
+                "luat:27/2023/QH15#d170"
+              ]
+            },
+            "tro-cap-thoi-viec": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d46",
+                "bo-luat:45/2019/QH14#d47",
+                "nghi-dinh:145/2020/NĐ-CP#d8",
+                "nghi-dinh:145/2020/NĐ-CP#d8",
+                "bo-luat:45/2019/QH14#d40"
+              ]
+            }
+          }
+        },
+        "report": "data\\team-4.2\\w05-rehearsal\\w05\\regression\\law_change-0001-1\\REPORT.md"
+      },
+      "reason": "law:law_change-0001",
+      "actor": "rehearsal",
+      "created_at": "2026-11-30T12:55:53.278793+00:00",
+      "parent_release_id": "r-0001",
+      "rolled_back_to": null,
+      "notes": {
+        "graph": {
+          "build_id": "aef1704cf134c68f",
+          "error": "Không kết nối được Neo4j: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):",
+          "status": "unavailable"
+        },
+        "impact": {
+          "changes": 2,
+          "expired": [
+            "demo-expired"
+          ],
+          "unchecked": []
+        }
+      }
+    },
+    {
+      "release_id": "r-0003",
+      "legal_snapshot_id": "s20261130125313-c30d62",
+      "pack_set_id": "set-0002",
+      "packs": {
+        "civil_general": "0.1",
+        "civil_lease": "0.1",
+        "civil_loan": "0.2",
+        "commercial": "0.1",
+        "consumer": "0.1",
+        "labor": "0.2"
+      },
+      "gate_report": {
+        "passed": true,
+        "report": "data\\team-4.2\\w05-rehearsal\\w05\\regression\\pack_change-0007-2\\REPORT.md",
+        "rules": {
+          "changed": 3
+        }
+      },
+      "reason": "pack:pack_change-0007",
+      "actor": "rehearsal",
+      "created_at": "2026-11-30T12:56:17.910224+00:00",
+      "parent_release_id": "r-0002",
+      "rolled_back_to": null,
+      "notes": {
+        "graph": {
+          "build_id": "aef1704cf134c68f",
+          "error": "Không kết nối được Neo4j: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):",
+          "status": "unavailable"
+        }
+      }
+    },
+    {
+      "release_id": "r-0004",
+      "legal_snapshot_id": "s20261130125731-69d4f2",
+      "pack_set_id": "set-0002",
+      "packs": {
+        "civil_general": "0.1",
+        "civil_lease": "0.1",
+        "civil_loan": "0.2",
+        "commercial": "0.1",
+        "consumer": "0.1",
+        "labor": "0.2"
+      },
+      "gate_report": {
+        "passed": true,
+        "probes": {
+          "cand": {
+            "dat-coc": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:91/2015/QH13#d328",
+                "luat:36/2005/QH11#d177",
+                "bo-luat:91/2015/QH13#d309",
+                "bo-luat:91/2015/QH13#d317",
+                "luat:36/2005/QH11#d222"
+              ]
+            },
+            "dia-ban-2026": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "nghi-dinh:293/2025/NĐ-CP#d3",
+                "nghi-dinh:293/2025/NĐ-CP#d3",
+                "nghi-dinh:145/2020/NĐ-CP#d50",
+                "nghi-dinh:128/2025/NĐ-CP#d15",
+                "nghi-dinh:145/2020/NĐ-CP#d49"
+              ]
+            },
+            "don-phuong-nld": {
+              "hit": true,
+              "rank": 2,
+              "top": [
+                "bo-luat:45/2019/QH14#d36",
+                "bo-luat:45/2019/QH14#d35",
+                "nghi-dinh:145/2020/NĐ-CP#d7",
+                "bo-luat:45/2019/QH14#d38",
+                "nghi-dinh:145/2020/NĐ-CP#d89"
+              ]
+            },
+            "gio-lam-viec": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d105",
+                "nghi-dinh:145/2020/NĐ-CP#d60",
+                "bo-luat:45/2019/QH14#d146",
+                "bo-luat:45/2019/QH14#d107",
+                "nghi-dinh:293/2025/NĐ-CP#d4"
+              ]
+            },
+            "giu-giay-to": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d17",
+                "nghi-dinh:12/2022/NĐ-CP#d9",
+                "nghi-dinh:12/2022/NĐ-CP#d4",
+                "bo-luat:45/2019/QH14#d165",
+                "nghi-dinh:12/2022/NĐ-CP#d12"
+              ]
+            },
+            "khau-tru-luong": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d102",
+                "bo-luat:45/2019/QH14#d101",
+                "nghi-dinh:12/2022/NĐ-CP#d17",
+                "nghi-dinh:158/2025/NĐ-CP#d7",
+                "nghi-dinh:145/2020/NĐ-CP#d67"
+              ]
+            },
+            "lai-suat-vay": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:91/2015/QH13#d468",
+                "nghi-quyet:01/2019/NQ-HĐTP#d5",
+                "nghi-quyet:01/2019/NQ-HĐTP#d2",
+                "nghi-quyet:01/2019/NQ-HĐTP#d2",
+                "nghi-quyet:01/2019/NQ-HĐTP#d9"
+              ]
+            },
+            "lam-them": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d107",
+                "nghi-dinh:145/2020/NĐ-CP#d60",
+                "bo-luat:45/2019/QH14#d146",
+                "nghi-dinh:145/2020/NĐ-CP#d55",
+                "nghi-dinh:12/2022/NĐ-CP#d18"
+              ]
+            },
+            "loai-hop-dong": {
+              "hit": true,
+              "rank": 2,
+              "top": [
+                "bo-luat:45/2019/QH14#d36",
+                "bo-luat:45/2019/QH14#d20",
+                "bo-luat:45/2019/QH14#d36",
+                "bo-luat:45/2019/QH14#d35",
+                "nghi-dinh:145/2020/NĐ-CP#d7"
+              ]
+            },
+            "luong-dem": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d98",
+                "nghi-dinh:145/2020/NĐ-CP#d57",
+                "nghi-dinh:145/2020/NĐ-CP#d57",
+                "nghi-dinh:145/2020/NĐ-CP#d56",
+                "nghi-dinh:145/2020/NĐ-CP#d64"
+              ]
+            },
+            "luong-gio-2025": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "nghi-dinh:74/2024/NĐ-CP#d3",
+                "nghi-dinh:145/2020/NĐ-CP#d49",
+                "bo-luat:45/2019/QH14#d91",
+                "nghi-dinh:74/2024/NĐ-CP#d4",
+                "nghi-dinh:145/2020/NĐ-CP#d50"
+              ]
+            },
+            "luong-gio-2026": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "nghi-dinh:293/2025/NĐ-CP#d3",
+                "nghi-dinh:145/2020/NĐ-CP#d49",
+                "bo-luat:45/2019/QH14#d91",
+                "nghi-dinh:293/2025/NĐ-CP#d4",
+                "nghi-dinh:145/2020/NĐ-CP#d50"
+              ]
+            },
+            "luong-vung-1-2025": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "nghi-dinh:74/2024/NĐ-CP#d3",
+                "bo-luat:45/2019/QH14#d91",
+                "nghi-dinh:145/2020/NĐ-CP#d50",
+                "nghi-dinh:145/2020/NĐ-CP#d49",
+                "luat:38/2013/QH13#d58"
+              ]
+            },
+            "luong-vung-1-2026": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "nghi-dinh:293/2025/NĐ-CP#d3",
+                "bo-luat:45/2019/QH14#d91",
+                "nghi-dinh:145/2020/NĐ-CP#d50",
+                "nghi-dinh:145/2020/NĐ-CP#d49",
+                "luat:25/2008/QH12#d13"
+              ]
+            },
+            "nghi-hang-nam": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d113",
+                "nghi-dinh:145/2020/NĐ-CP#d66",
+                "bo-luat:95/2015/QH13#d64",
+                "bo-luat:45/2019/QH14#d114",
+                "nghi-dinh:145/2020/NĐ-CP#d55"
+              ]
+            },
+            "nghi-le": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d112",
+                "nghi-dinh:145/2020/NĐ-CP#d55",
+                "bo-luat:95/2015/QH13#d64",
+                "luat:41/2024/QH15#d51",
+                "bo-luat:45/2019/QH14#d98"
+              ]
+            },
+            "nghi-viec-rieng": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d115",
+                "nghi-dinh:145/2020/NĐ-CP#d67",
+                "bo-luat:95/2015/QH13#d64",
+                "luat:41/2024/QH15#d53",
+                "luat:41/2024/QH15#d51"
+              ]
+            },
+            "thanh-toan-cham-dut": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d48",
+                "nghi-dinh:374/2025/NĐ-CP#d3",
+                "nghi-dinh:145/2020/NĐ-CP#d89",
+                "nghi-dinh:12/2022/NĐ-CP#d4",
+                "bo-luat:45/2019/QH14#d41"
+              ]
+            },
+            "thu-viec-luong": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d26",
+                "bo-luat:45/2019/QH14#d29",
+                "nghi-dinh:12/2022/NĐ-CP#d10",
+                "nghi-dinh:145/2020/NĐ-CP#d55",
+                "nghi-dinh:145/2020/NĐ-CP#d55"
+              ]
+            },
+            "thu-viec-thoi-gian": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d25",
+                "nghi-dinh:12/2022/NĐ-CP#d10",
+                "bo-luat:45/2019/QH14#d27",
+                "nghi-dinh:145/2020/NĐ-CP#d65",
+                "nghi-dinh:12/2022/NĐ-CP#d42"
+              ]
+            },
+            "thue-tra-tien": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:91/2015/QH13#d481",
+                "bo-luat:91/2015/QH13#d488",
+                "bo-luat:91/2015/QH13#d482",
+                "luat:27/2023/QH15#d127",
+                "luat:27/2023/QH15#d170"
+              ]
+            },
+            "tro-cap-thoi-viec": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d46",
+                "bo-luat:45/2019/QH14#d47",
+                "nghi-dinh:145/2020/NĐ-CP#d8",
+                "nghi-dinh:145/2020/NĐ-CP#d8",
+                "bo-luat:45/2019/QH14#d40"
+              ]
+            }
+          }
+        },
+        "report": "data\\team-4.2\\w05-rehearsal\\w05\\regression\\law_change-0011-1\\REPORT.md"
+      },
+      "reason": "law:law_change-0011",
+      "actor": "rehearsal",
+      "created_at": "2026-11-30T13:00:13.256723+00:00",
+      "parent_release_id": "r-0003",
+      "rolled_back_to": null,
+      "notes": {
+        "graph": {
+          "build_id": "9b26609ba88ecf6a",
+          "error": "Không kết nối được Neo4j: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):",
+          "status": "unavailable"
+        },
+        "impact": {
+          "changes": 1,
+          "expired": [
+            "demo-expired",
+            "demo-labor-6m"
+          ],
+          "unchecked": []
+        }
+      }
+    },
+    {
+      "release_id": "r-0005",
+      "legal_snapshot_id": "s20261130130037-9710bd",
+      "pack_set_id": "set-0002",
+      "packs": {
+        "civil_general": "0.1",
+        "civil_lease": "0.1",
+        "civil_loan": "0.2",
+        "commercial": "0.1",
+        "consumer": "0.1",
+        "labor": "0.2"
+      },
+      "gate_report": {
+        "passed": true,
+        "probes": {
+          "cand": {
+            "dat-coc": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:91/2015/QH13#d328",
+                "luat:36/2005/QH11#d177",
+                "bo-luat:91/2015/QH13#d309",
+                "bo-luat:91/2015/QH13#d317",
+                "luat:36/2005/QH11#d222"
+              ]
+            },
+            "dia-ban-2026": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "nghi-dinh:293/2025/NĐ-CP#d3",
+                "nghi-dinh:293/2025/NĐ-CP#d3",
+                "nghi-dinh:145/2020/NĐ-CP#d50",
+                "nghi-dinh:128/2025/NĐ-CP#d15",
+                "nghi-dinh:145/2020/NĐ-CP#d49"
+              ]
+            },
+            "don-phuong-nld": {
+              "hit": true,
+              "rank": 2,
+              "top": [
+                "bo-luat:45/2019/QH14#d36",
+                "bo-luat:45/2019/QH14#d35",
+                "nghi-dinh:145/2020/NĐ-CP#d7",
+                "bo-luat:45/2019/QH14#d38",
+                "nghi-dinh:145/2020/NĐ-CP#d89"
+              ]
+            },
+            "gio-lam-viec": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d105",
+                "nghi-dinh:145/2020/NĐ-CP#d60",
+                "bo-luat:45/2019/QH14#d146",
+                "bo-luat:45/2019/QH14#d107",
+                "nghi-dinh:293/2025/NĐ-CP#d4"
+              ]
+            },
+            "giu-giay-to": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d17",
+                "nghi-dinh:12/2022/NĐ-CP#d9",
+                "nghi-dinh:12/2022/NĐ-CP#d4",
+                "bo-luat:45/2019/QH14#d165",
+                "nghi-dinh:12/2022/NĐ-CP#d12"
+              ]
+            },
+            "khau-tru-luong": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d102",
+                "bo-luat:45/2019/QH14#d101",
+                "nghi-dinh:12/2022/NĐ-CP#d17",
+                "nghi-dinh:158/2025/NĐ-CP#d7",
+                "nghi-dinh:145/2020/NĐ-CP#d67"
+              ]
+            },
+            "lai-suat-vay": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:91/2015/QH13#d468",
+                "nghi-quyet:01/2019/NQ-HĐTP#d5",
+                "nghi-quyet:01/2019/NQ-HĐTP#d2",
+                "nghi-quyet:01/2019/NQ-HĐTP#d2",
+                "nghi-quyet:01/2019/NQ-HĐTP#d9"
+              ]
+            },
+            "lam-them": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d107",
+                "nghi-dinh:145/2020/NĐ-CP#d60",
+                "bo-luat:45/2019/QH14#d146",
+                "nghi-dinh:145/2020/NĐ-CP#d55",
+                "nghi-dinh:12/2022/NĐ-CP#d18"
+              ]
+            },
+            "loai-hop-dong": {
+              "hit": true,
+              "rank": 2,
+              "top": [
+                "bo-luat:45/2019/QH14#d36",
+                "bo-luat:45/2019/QH14#d20",
+                "bo-luat:45/2019/QH14#d36",
+                "bo-luat:45/2019/QH14#d35",
+                "nghi-dinh:145/2020/NĐ-CP#d7"
+              ]
+            },
+            "luong-dem": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d98",
+                "nghi-dinh:145/2020/NĐ-CP#d57",
+                "nghi-dinh:145/2020/NĐ-CP#d57",
+                "nghi-dinh:145/2020/NĐ-CP#d56",
+                "nghi-dinh:145/2020/NĐ-CP#d64"
+              ]
+            },
+            "luong-gio-2025": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "nghi-dinh:74/2024/NĐ-CP#d3",
+                "nghi-dinh:145/2020/NĐ-CP#d49",
+                "bo-luat:45/2019/QH14#d91",
+                "nghi-dinh:74/2024/NĐ-CP#d4",
+                "nghi-dinh:145/2020/NĐ-CP#d50"
+              ]
+            },
+            "luong-gio-2026": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "nghi-dinh:293/2025/NĐ-CP#d3",
+                "nghi-dinh:145/2020/NĐ-CP#d49",
+                "bo-luat:45/2019/QH14#d91",
+                "nghi-dinh:293/2025/NĐ-CP#d4",
+                "nghi-dinh:145/2020/NĐ-CP#d50"
+              ]
+            },
+            "luong-vung-1-2025": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "nghi-dinh:74/2024/NĐ-CP#d3",
+                "bo-luat:45/2019/QH14#d91",
+                "nghi-dinh:145/2020/NĐ-CP#d50",
+                "nghi-dinh:145/2020/NĐ-CP#d49",
+                "luat:38/2013/QH13#d58"
+              ]
+            },
+            "luong-vung-1-2026": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "nghi-dinh:293/2025/NĐ-CP#d3",
+                "bo-luat:45/2019/QH14#d91",
+                "nghi-dinh:145/2020/NĐ-CP#d50",
+                "nghi-dinh:145/2020/NĐ-CP#d49",
+                "luat:25/2008/QH12#d13"
+              ]
+            },
+            "nghi-hang-nam": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d113",
+                "nghi-dinh:145/2020/NĐ-CP#d66",
+                "bo-luat:95/2015/QH13#d64",
+                "bo-luat:45/2019/QH14#d114",
+                "nghi-dinh:145/2020/NĐ-CP#d55"
+              ]
+            },
+            "nghi-le": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d112",
+                "nghi-dinh:145/2020/NĐ-CP#d55",
+                "bo-luat:95/2015/QH13#d64",
+                "luat:41/2024/QH15#d51",
+                "bo-luat:45/2019/QH14#d98"
+              ]
+            },
+            "nghi-viec-rieng": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d115",
+                "nghi-dinh:145/2020/NĐ-CP#d67",
+                "bo-luat:95/2015/QH13#d64",
+                "luat:41/2024/QH15#d53",
+                "luat:41/2024/QH15#d51"
+              ]
+            },
+            "thanh-toan-cham-dut": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d48",
+                "nghi-dinh:374/2025/NĐ-CP#d3",
+                "nghi-dinh:145/2020/NĐ-CP#d89",
+                "nghi-dinh:12/2022/NĐ-CP#d4",
+                "bo-luat:45/2019/QH14#d41"
+              ]
+            },
+            "thu-viec-luong": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d26",
+                "bo-luat:45/2019/QH14#d29",
+                "nghi-dinh:12/2022/NĐ-CP#d10",
+                "nghi-dinh:145/2020/NĐ-CP#d55",
+                "nghi-dinh:145/2020/NĐ-CP#d55"
+              ]
+            },
+            "thu-viec-thoi-gian": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d25",
+                "nghi-dinh:12/2022/NĐ-CP#d10",
+                "bo-luat:45/2019/QH14#d27",
+                "nghi-dinh:145/2020/NĐ-CP#d65",
+                "nghi-dinh:12/2022/NĐ-CP#d42"
+              ]
+            },
+            "thue-tra-tien": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:91/2015/QH13#d481",
+                "bo-luat:91/2015/QH13#d488",
+                "bo-luat:91/2015/QH13#d482",
+                "luat:27/2023/QH15#d127",
+                "luat:27/2023/QH15#d170"
+              ]
+            },
+            "tro-cap-thoi-viec": {
+              "hit": true,
+              "rank": 1,
+              "top": [
+                "bo-luat:45/2019/QH14#d46",
+                "bo-luat:45/2019/QH14#d47",
+                "nghi-dinh:145/2020/NĐ-CP#d8",
+                "nghi-dinh:145/2020/NĐ-CP#d8",
+                "bo-luat:45/2019/QH14#d40"
+              ]
+            }
+          }
+        },
+        "report": "data\\team-4.2\\w05-rehearsal\\w05\\regression\\law_change-0012-1\\REPORT.md"
+      },
+      "reason": "law:law_change-0012",
+      "actor": "rehearsal",
+      "created_at": "2026-11-30T13:03:19.998612+00:00",
+      "parent_release_id": "r-0004",
+      "rolled_back_to": null,
+      "notes": {
+        "graph": {
+          "build_id": "895adb20e20dd3ba",
+          "error": "Không kết nối được Neo4j: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):",
+          "status": "unavailable"
+        },
+        "impact": {
+          "changes": 0,
+          "expired": [],
+          "unchecked": []
+        }
+      }
+    },
+    {
+      "release_id": "r-0006",
+      "legal_snapshot_id": "s20261130130332-974cb4",
+      "pack_set_id": "set-0000",
+      "packs": {
+        "civil_general": "0.1",
+        "civil_lease": "0.1",
+        "civil_loan": "0.2",
+        "commercial": "0.1",
+        "consumer": "0.1",
+        "labor": "0.1"
+      },
+      "gate_report": null,
+      "reason": "rollback:r-0001: diễn tập rollback",
+      "actor": "rehearsal",
+      "created_at": "2026-11-30T13:04:55.914072+00:00",
+      "parent_release_id": "r-0005",
+      "rolled_back_to": "r-0001",
+      "notes": {
+        "graph": {
+          "build_id": "d352582740abe67a",
+          "error": "Không kết nối được Neo4j: Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):",
+          "status": "unavailable"
+        },
+        "verification": {
+          "checked": 22,
+          "diff": [],
+          "passed": true,
+          "target": "r-0001"
+        }
+      }
+    }
+  ]
+}

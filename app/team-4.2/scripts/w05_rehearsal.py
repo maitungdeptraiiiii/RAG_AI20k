@@ -106,7 +106,12 @@ def main() -> int:
     item_b = edit_law_change(ctx.ws, b, actor="rehearsal", edits={"op_decisions": {o: "reject" for o in conflicted}},
                              expected_version=item_b.content_version)
     final_b = approve_law_change(ctx, b, actor="rehearsal", note="bỏ thao tác trùng của B")
-    step("xung đột", refused=refused, conflicted=conflicted, b_state=final_b.state,
+    store = ctx.snapshots.store()
+    op_status = {o: store.operation(o).review_status for o in conflicted}
+    still_conflicted = [v.provision_id for k in {store.operation(o).target_document_key for o in conflicted}
+                        for v in store.versions(k) if v.verification_status == "conflicted"]
+    step("xung đột", refused=refused, conflicted=conflicted, b_state=final_b.state, op_status=op_status,
+         still_conflicted=still_conflicted,
          amendments_waiting=len(ctx.ws.list(kind="amendment", states=("brief", "outline", "draft", "checked"))))
 
     rb = rollback_and_verify(ctx, "r-0001", actor="rehearsal", reason="diễn tập rollback")

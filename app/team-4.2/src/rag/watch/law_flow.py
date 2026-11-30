@@ -4,9 +4,12 @@ Staging dựng bằng `SnapshotManager.stage` (CURRENT không đổi); cổng tr
 staging; đạt -> `publish` + bản phát hành mới (cùng bộ gói) -> `ctx.on_published(cũ, mới)`."""
 from __future__ import annotations
 
+import hashlib
 import json
+from dataclasses import replace
 from datetime import date
 
+from rag.legal.effectivity import parse_effectivity
 from rag.legal.models import DocumentRelation, LegalDocument, ReviewDecision
 from rag.legal.service import LegalService
 from rag.legal.snapshots import StaleStagingError
@@ -51,10 +54,10 @@ def _apply(item: Item, actor: str, note: str, now):
     doc = decode(LegalDocument, item.payload["document"])
     edits = item.payload.get("edits") or {}
     if edits.get("effective_from"):
-        from dataclasses import replace
         doc = replace(doc, vbpl_effective_from=date.fromisoformat(edits["effective_from"]))
     relations = [decode(DocumentRelation, r) for r in item.payload.get("relations") or []]
     decisions = edits.get("op_decisions") or {}
+    new_from = date.fromisoformat(edits["effective_from"]) if edits.get("effective_from") else None
 
     def fn(svc: LegalService) -> dict:
         svc.store.upsert_document(doc)
@@ -69,8 +72,23 @@ def _apply(item: Item, actor: str, note: str, now):
                 svc.decide(ReviewDecision(f"op:{op_id}", action, actor, note, {}, now))
             else:                   # thao tác tự nhận (vd. bị xung đột sau): ghi thẳng quyết định của người
                 svc.store.set_review(op_id, "approved" if action == "approve" else "rejected", actor, note, now)
+        if new_from is not None:
+            _redate(svc, doc.document_key, new_from, actor, note, now)
         return {"document_key": doc.document_key}
     return doc, relations, fn
+
+
+def _redate(svc: LegalService, key: str, new_from: date, actor: str, note: str, now) -> None:
+    """Ngày hiệu lực người duyệt nhập thay cho ngày chung đọc từ text: thao tác đang mang ngày chung (hoặc chưa có ngày)
+    được thay bằng bản sửa của người (cùng cơ chế "sửa lại" của luồng duyệt luật); thao tác có ngày riêng giữ nguyên."""
+    default = parse_effectivity(svc.provisions_for(key)).default_from
+    for op in svc.store.operations(source_key=key):
+        if op.effective_from not in (default, None) or op.effective_from == new_from:
+            continue
+        new_id = hashlib.sha1(f"{op.operation_id}|effective_from|{new_from.isoformat()}".encode()).hexdigest()[:16]
+        svc.store.supersede_operation(op.operation_id, replace(
+            op, operation_id=new_id, effective_from=new_from, review_status="approved", reviewer=actor,
+            review_note=note, reviewed_at=now), actor, f"ngày hiệu lực do người duyệt sửa: {note}", now)
 
 
 def _cached_base_probes(ctx: W05Context, snapshot_id: str) -> dict:

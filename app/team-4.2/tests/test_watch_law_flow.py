@@ -166,3 +166,21 @@ def test_unknown_op_decision_is_error(ctx, tmp_path):
     with pytest.raises(ValueError, match="khong-co"):
         approve_law_change(ctx, iid, actor="tung", note="ok")
     assert ctx.ws.get(iid).state == "detected"
+
+
+def test_edited_effective_date_applies_to_operations(ctx, tmp_path):
+    """S2: sửa ngày hiệu lực -> thao tác mang ngày mới -> phiên bản điều khoản và phần ảnh hưởng dùng ngày mới."""
+    from rag.watch.impact import changes_between
+    iid = _detected(ctx, tmp_path)
+    before = ctx.snapshots.current().snapshot_id
+    edit_law_change(ctx.ws, iid, actor="tung", edits={"effective_from": "2027-02-01"},
+                    expected_version=ctx.ws.get(iid).content_version)
+    assert approve_law_change(ctx, iid, actor="tung", note="vbpl ghi sai ngày").state == "published"
+    store = ctx.snapshots.store()
+    live = [o for o in store.operations() if o.source_document_key == NEW_KEY]
+    assert live and {o.effective_from for o in live} == {date(2027, 2, 1)}
+    assert all(o.reviewer == "tung" for o in live)
+    starts = [v.valid_from for v in store.provision_history(f"{KEY}#d2")]
+    assert date(2027, 2, 1) in starts and date(2027, 1, 1) not in starts
+    changes = changes_between(ctx.snapshots.store(before), store)
+    assert {c.effective_from for c in changes if c.source_key == NEW_KEY} == {date(2027, 2, 1)}

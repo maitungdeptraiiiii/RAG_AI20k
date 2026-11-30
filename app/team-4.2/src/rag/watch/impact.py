@@ -143,14 +143,14 @@ def _catalog_for_kind(kind: str, cache: dict) -> Catalog | None:
 
 
 def _current_contracts(store) -> list[Contract]:
-    """Mỗi họ hợp đồng một bản: phiên bản `ready` mới nhất; bỏ nháp."""
+    """Mỗi họ hợp đồng một bản: phiên bản `ready` mới nhất; bỏ nháp và hợp đồng chưa lưu (mất khi khởi động lại)."""
     latest: dict[str, Contract] = {}
     for cid in store.ids():
         try:
             c = store.get(cid)
         except Exception:  # noqa: BLE001 — một file hỏng không làm hỏng cả lần tính
             continue
-        if c.lineage.get("status", "ready") not in ("ready", "member"):
+        if not c.persist or c.lineage.get("status", "ready") not in ("ready", "member"):
             continue
         fid = family_id(c) if c.lineage.get("status") != "member" else c.contract_id
         if fid not in latest or version_of(c) > version_of(latest[fid]):

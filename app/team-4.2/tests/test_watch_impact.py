@@ -139,3 +139,17 @@ def test_second_release_merges_into_live_impact(ctx, monkeypatch):
     assert items[0].release_id == r3.release_id
     assert {t["change"]["source_key"] for t in items[0].payload["touches"]} == {
         "nghi-dinh:293/2025/NĐ-CP", "nghi-dinh:999/2026/NĐ-CP"}
+
+
+def test_unsaved_contract_is_not_an_impact_candidate(ctx, monkeypatch):
+    """D10: hợp đồng chưa lưu (persist=False, mất khi khởi động lại server) không được xét ảnh hưởng."""
+    saved = make_contract("saved", sign=date(2025, 6, 1), term="36 tháng", results=[result(*WAGE, "PASS")])
+    unsaved = make_contract("unsaved", sign=date(2025, 6, 1), term="36 tháng", results=[result(*WAGE, "PASS")])
+    unsaved.persist = False
+    _add(ctx, saved)
+    _add(ctx, unsaved)
+    old = ctx.releases.current()
+    monkeypatch.setattr("rag.watch.impact.changes_between", lambda a, b: [REPLACED_74])
+    out = compute_impact(ctx, old, old)
+    assert [i.contract_id for i in ctx.ws.list(kind="impact")] == ["saved"]
+    assert "unsaved" not in out["unchecked"]

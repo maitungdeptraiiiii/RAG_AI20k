@@ -90,6 +90,7 @@ CONFIG = SimpleNamespace(
     tag_llm=None,              # (model, temp) -> LLM gán khái niệm | None (dùng LLM của app); None -> _default_tag_llm
     legal_graph=None,          # () -> LegalGraph | None; None -> _default_legal_graph
     release_id=lambda: None,   # () -> id bản phát hành luật W05 hiện hành | None (server đặt khi bật W05)
+    prepare=lambda: None,      # () -> None, gọi trước mỗi lần soát (W05: kích hoạt bộ gói của bản phát hành)
 )
 FIRST_RELEASE = "r-0001"       # kết quả soát trước W05 (không ghi release_id) coi như soát trên bản phát hành đầu
 _store: ContractStore | None = None
@@ -499,6 +500,7 @@ def concept_check(cid: str, user_facts: dict | None = None, *, tag_model: str | 
     rules_only: chỉ chạy lại rule trên đồ thị đã có (xem check_contract), dùng khi người dùng trả lời câu hỏi gợi ý."""
     c = get(cid)
     _check_writable(c)
+    CONFIG.prepare()
     if c.lineage.get("status") == "ready" and version_of(c) > 1:
         # Phiên bản đã công bố: không đọc / gán lại phần cũ, đánh giá đúng ngày của phiên bản.
         rules_only = True

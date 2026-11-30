@@ -25,6 +25,7 @@ log = logging.getLogger(__name__)
 CONFIG = SimpleNamespace(context=None, watched=lambda: None, cycle_minutes=60)
 _CTX = None
 _CTX_LOCK = threading.Lock()
+_SEEN = None            # (release_id, legal_snapshot_id) server đã kích hoạt lần cuối
 
 
 def enable(*, data_dir, snapshots, contracts, llm_factory, reindex, w05_dir=None, sync_graph=None) -> None:
@@ -42,15 +43,30 @@ def enable(*, data_dir, snapshots, contracts, llm_factory, reindex, w05_dir=None
                 store.close()
     sync = sync_graph or sync_default
 
+    def follow(ctx) -> None:
+        """Bản phát hành có thể do tiến trình khác tạo (CLI): đọc lại con trỏ RELEASE; đổi thì kích hoạt bộ gói, đổi
+        snapshot luật thì dựng lại chỉ mục chat."""
+        global _SEEN
+        rel = ctx.releases.activate()
+        seen = (rel.release_id, rel.legal_snapshot_id)
+        if _SEEN is not None and seen != _SEEN and seen[1] != _SEEN[1]:
+            reindex()
+        _SEEN = seen
+
     def build():
-        global _CTX
+        global _CTX, _SEEN
         with _CTX_LOCK:
+            if _CTX is not None:
+                follow(_CTX)
+                return _CTX
             if _CTX is None:
                 ctx = open_context(Path(data_dir()), llm_factory=llm_factory, contracts=contracts,
                                    snapshots=snapshots(), w05_dir=Path(w05_dir) if w05_dir else None)
 
                 def hook(old, new) -> None:
+                    global _SEEN
                     after_release(ctx, old, new)
+                    _SEEN = (new.release_id, new.legal_snapshot_id)
                     try:
                         sync(ctx.snapshots)
                     except Exception:  # noqa: BLE001 — đồ thị là phần phụ
@@ -58,8 +74,36 @@ def enable(*, data_dir, snapshots, contracts, llm_factory, reindex, w05_dir=None
                     reindex()
                 ctx.on_published = hook
                 _CTX = ctx
+                rel = ctx.releases.current()
+                _SEEN = (rel.release_id, rel.legal_snapshot_id)
             return _CTX
     CONFIG.context = build
+
+
+def ensure_ready() -> None:
+    """Gọi trước mọi lần soát hợp đồng: W05 bật thì bộ gói đúng bản phát hành hiện hành đã được kích hoạt."""
+    if CONFIG.context is not None:
+        CONFIG.context()
+
+
+_READY_PREFIXES = ("/api/contracts", "/api/contract-studio", "/api/rules")
+
+
+class _ReadyMiddleware:
+    """Trước mọi request đọc gói luật (hợp đồng, studio, hồ sơ): kích hoạt bộ gói của bản phát hành hiện hành."""
+
+    def __init__(self, app) -> None:
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope.get("path", "").startswith(_READY_PREFIXES):
+            ensure_ready()
+        await self.app(scope, receive, send)
+
+
+def ready_middleware():
+    from starlette.middleware import Middleware
+    return Middleware(_ReadyMiddleware)
 
 
 def current_release_id() -> str | None:

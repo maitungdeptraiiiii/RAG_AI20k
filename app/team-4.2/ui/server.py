@@ -428,6 +428,7 @@ def _configure_w05() -> None:
                    reindex=lambda: legal_api.get_backend().runtime()[1].reindex(),
                    w05_dir=os.environ.get("W05_DIR") or None)
     contracts_api.CONFIG.release_id = w05_api.current_release_id
+    contracts_api.CONFIG.prepare = w05_api.ensure_ready
     if os.environ.get("W05_WATCH_EVERY_MIN"):
         w05_api.CONFIG.cycle_minutes = int(float(os.environ["W05_WATCH_EVERY_MIN"]))
         w05_api.start_watcher(float(os.environ["W05_WATCH_EVERY_MIN"]), os.environ.get("W05_REPLAY") == "1")
@@ -1475,7 +1476,8 @@ middleware = [
         allow_origins=["*"],
         allow_methods=["*"],
         allow_headers=["*"],
-    )
+    ),
+    w05_api.ready_middleware(),        # W05 tắt: ensure_ready không làm gì
 ]
 
 app = Starlette(debug=True, routes=routes, middleware=middleware)

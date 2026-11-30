@@ -117,3 +117,68 @@ def test_enable_wires_context_release_and_hooks(tmp_path, monkeypatch):
         assert reindexed == [1] and w05_api.current_release_id() == "r-0002"
     finally:
         use_packs_root(None)
+
+
+def _enable(chain, tmp_path, monkeypatch, reindexed):
+    monkeypatch.setattr(w05_api.CONFIG, "context", None)
+    monkeypatch.setattr(w05_api, "_CTX", None)
+    monkeypatch.setattr(w05_api, "_SEEN", None)
+    w05_api.enable(data_dir=lambda: tmp_path, snapshots=lambda: chain.snapshots, contracts=chain.contracts,
+                   llm_factory=chain.llm_factory, reindex=lambda: reindexed.append(1), w05_dir=chain.w05_dir,
+                   sync_graph=lambda snaps: None)
+
+
+def test_ensure_ready_activates_packs_before_first_check(tmp_path, monkeypatch):
+    """S3: server vừa khởi động, chưa ai mở trang W05 -> lần soát đầu vẫn phải dùng bộ gói của bản phát hành."""
+    from rag.rules.loader import PACKS_ROOT, packs_root
+    chain = build_chain(tmp_path, after_release=False)
+    use_packs_root(None)
+    assert packs_root() == PACKS_ROOT
+    _enable(chain, tmp_path, monkeypatch, [])
+    try:
+        w05_api.ensure_ready()
+        assert packs_root() == chain.releases.pack_dir(chain.releases.current().pack_set_id)
+    finally:
+        use_packs_root(None)
+
+
+def test_context_follows_release_made_elsewhere(tmp_path, monkeypatch):
+    """S4: CLI tạo bản phát hành mới (luật + gói) khi server đang chạy -> server đổi bộ gói và dựng lại chỉ mục chat."""
+    from rag.rules.loader import packs_root
+    from tests.w05_helpers import add_second_law
+    chain = build_chain(tmp_path, after_release=False)
+    reindexed = []
+    _enable(chain, tmp_path, monkeypatch, reindexed)
+    try:
+        ctx = w05_api.CONFIG.context()
+        first_dir = packs_root()
+        # "CLI": tiến trình khác ghi snapshot + bộ gói + RELEASE
+        from rag.watch.releases import ReleaseManager
+        from rag.watch.store import WorkflowStore
+        other = ReleaseManager(chain.w05_dir, chain.snapshots, WorkflowStore(chain.w05_dir / "workflow.sqlite"))
+        base = other.current()
+        sid = chain.snapshots.write("cli", "khanh", lambda svc: None).snapshot.snapshot_id
+        ps = other.new_pack_set(base.pack_set_id, lambda d: None)
+        other.create(legal_snapshot_id=sid, pack_set_id=ps, gate_report=None, reason="cli", actor="khanh")
+        use_packs_root(first_dir)                       # server chưa biết gì
+        assert w05_api.CONFIG.context() is ctx
+        assert packs_root() == chain.releases.pack_dir(ps) and reindexed == [1]
+        w05_api.CONFIG.context()
+        assert reindexed == [1]                         # không đổi thì không dựng lại
+    finally:
+        use_packs_root(None)
+
+
+def test_ready_middleware_runs_before_contract_requests(monkeypatch):
+    """S3: mọi request API hợp đồng / hồ sơ / studio đi qua ensure_ready; request khác thì không."""
+    from starlette.responses import PlainTextResponse
+    from starlette.routing import Route as R
+    calls = []
+    monkeypatch.setattr(w05_api, "ensure_ready", lambda: calls.append(1))
+    app = Starlette(routes=[R("/api/contracts/x", lambda r: PlainTextResponse("ok")),
+                            R("/api/rules/dossiers", lambda r: PlainTextResponse("ok")),
+                            R("/api/info", lambda r: PlainTextResponse("ok"))],
+                    middleware=[w05_api.ready_middleware()])
+    c = TestClient(app)
+    c.get("/api/contracts/x"); c.get("/api/rules/dossiers"); c.get("/api/info")
+    assert len(calls) == 2

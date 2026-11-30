@@ -724,3 +724,16 @@ def test_ask_on_contract_of_unknown_kind_is_400(client):
     r = client.post(f"/api/contracts/{cid}/ask/stream", json={"question": "q"})
     last = _sse_events(r.text)[-1]
     assert last["type"] == "error" and last["status"] == 400 and "không có gói" in last["error"]
+
+
+def test_concept_check_prepares_w05_before_checking(client, monkeypatch):
+    """S3: soát hợp đồng gọi CONFIG.prepare (W05 kích hoạt bộ gói) TRƯỚC check_contract."""
+    order = []
+    seen = {}
+    _stub_check(monkeypatch, seen)
+    real = contracts_api.check_contract
+    monkeypatch.setattr(contracts_api, "check_contract", lambda *a, **k: (order.append("check"), real(*a, **k))[1])
+    monkeypatch.setattr(contracts_api.CONFIG, "prepare", lambda: order.append("prepare"))
+    cid = upload(client).json()["contract_id"]
+    client.post(f"/api/contracts/{cid}/concept-check", json={})
+    assert order[:2] == ["prepare", "check"]

@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 import dataclasses
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
-from typing import Mapping, Sequence
+from typing import Iterator, Mapping, Sequence
 
 import yaml
 
@@ -15,6 +16,30 @@ from rag.rules.model import (CORE_FACT_LABELS, CORE_FINDINGS, DOCUMENT_PARSERS, 
 from rag.rules.units import Units
 
 PACKS_ROOT = Path(__file__).with_name("packs")
+_override_root: Path | None = None
+
+
+def packs_root() -> Path:
+    """Thư mục gói đang dùng: bộ gói của bản phát hành W05 nếu đã đặt (`use_packs_root`), không thì gói trong repo."""
+    return _override_root if _override_root is not None else PACKS_ROOT
+
+
+def use_packs_root(path: Path | None) -> None:
+    """Đổi thư mục gói cho cả tiến trình (None = về gói trong repo)."""
+    global _override_root
+    _override_root = Path(path) if path is not None else None
+
+
+@contextmanager
+def packs_root_override(path: Path) -> Iterator[Path]:
+    """Tạm dùng thư mục gói `path` trong khối `with` (cổng regression so hai bộ gói); ra khỏi khối thì trả lại như cũ."""
+    global _override_root
+    previous = _override_root
+    _override_root = Path(path)
+    try:
+        yield _override_root
+    finally:
+        _override_root = previous
 _STATUSES = frozenset({"PASS", "FAIL", "UNKNOWN", "NOT_APPLICABLE"})
 
 
@@ -213,7 +238,8 @@ def _shape_guard(path: Path, parse):
         raise CatalogError([f"{path}: YAML sai hình dạng ({type(e).__name__}: {e})"]) from e
 
 
-def load_pack(pack_id: str, *, root: Path = PACKS_ROOT) -> PackSpec:
+def load_pack(pack_id: str, *, root: Path | None = None) -> PackSpec:
+    root = packs_root() if root is None else Path(root)
     path = Path(root) / pack_id / "pack.yaml"
     if not path.is_file():
         raise CatalogError([f"pack {pack_id!r} không có ({path})"])
@@ -811,9 +837,10 @@ def _merge_packs(specs: list[PackSpec], problems: list[str]) -> PackSpec:
                     document_specs, tuple(extract_fields.values()), labels, label, pack_labels)
 
 
-def packs_for_kind(document_kind: str, *, root: Path = PACKS_ROOT) -> list[str]:
+def packs_for_kind(document_kind: str, *, root: Path | None = None) -> list[str]:
     """Gói (có concepts.yaml) khai `document_kind` trong `document_kinds`, theo tên thư mục. Không gói nào -> []
     (người gọi không chạy rule nào thay vì rơi về một gói mặc định; spec bản 3 G9)."""
+    root = packs_root() if root is None else Path(root)
     dirs = sorted(p for p in Path(root).iterdir() if (p / "pack.yaml").is_file() and (p / "concepts.yaml").is_file())
     stamp = tuple((d.name, (d / "pack.yaml").stat().st_mtime_ns) for d in dirs)
     key = str(Path(root).resolve())
@@ -826,10 +853,11 @@ def packs_for_kind(document_kind: str, *, root: Path = PACKS_ROOT) -> list[str]:
 _KINDS_CACHE: dict[str, tuple[tuple, dict[str, tuple[str, ...]]]] = {}
 
 
-def load_packs(pack_ids: Sequence[str], *, root: Path = PACKS_ROOT) -> Catalog:
+def load_packs(pack_ids: Sequence[str], *, root: Path | None = None) -> Catalog:
     """Nạp và gộp nhiều gói. Gói cha (`extends`) nạp trước; gói con thấy khai báo của cha. Lỗi nào cũng dừng, báo hết.
     `version`: `<gói>@<version pack.yaml>/<version concepts.yaml>` nối bằng `+`;
     `law_values_valid_from` lấy ngày lớn nhất."""
+    root = packs_root() if root is None else Path(root)
     problems: list[str] = []
     specs: dict[str, PackSpec] = {}
     order: list[str] = []

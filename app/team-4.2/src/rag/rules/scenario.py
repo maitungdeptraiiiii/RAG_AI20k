@@ -20,7 +20,7 @@ import yaml
 from rag.rules.evaluator import Diff, diff_results, evaluator_for
 from rag.rules.events import diff_event
 from rag.rules.explain import explain
-from rag.rules.loader import load_packs
+from rag.rules.loader import load_packs, packs_root
 from rag.rules.objects import ObjectChanges, WorkingObject
 from rag.rules.questions import next_questions
 from rag.rules.semantics import Fact
@@ -47,9 +47,13 @@ def _day(v) -> date:
     return v if isinstance(v, date) else date.fromisoformat(str(v))
 
 
-@lru_cache(maxsize=None)
 def _catalog(packs: tuple[str, ...]):
-    return load_packs(list(packs))
+    return _catalog_at(str(packs_root()), packs)
+
+
+@lru_cache(maxsize=None)
+def _catalog_at(root: str, packs: tuple[str, ...]):
+    return load_packs(list(packs), root=Path(root))
 
 
 def load_dossier(did: str, root: Path | None = None) -> dict:

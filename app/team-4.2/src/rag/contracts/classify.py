@@ -11,7 +11,7 @@ from typing import Any, Mapping
 
 from rag.contracts.llm_json import ContractAIError, ask_json, quote_ok
 from rag.contracts.models import Contract
-from rag.rules.loader import PACKS_ROOT, load_pack
+from rag.rules.loader import load_pack, packs_root
 
 UNKNOWN = "unknown"
 AUTO_KIND = "auto"          # check_contract / ask_contract_graph: document_kind="auto" -> nhận diện rồi chọn gói
@@ -27,8 +27,9 @@ NGUYÊN VĂN từ đơn vị đó cho thấy loại văn bản, vd. tên văn b�
 - Không suy đoán từ tên người, tên công ty hay địa chỉ."""
 
 
-def document_kinds(root: Path = PACKS_ROOT) -> dict[str, str]:
+def document_kinds(root: Path | None = None) -> dict[str, str]:
     """{document_kind: nhãn} của mọi gói có khái niệm (concepts.yaml), theo tên thư mục."""
+    root = packs_root() if root is None else Path(root)
     out: dict[str, str] = {}
     for d in sorted(p for p in Path(root).iterdir() if (p / "concepts.yaml").is_file()):
         spec = load_pack(d.name, root=root)

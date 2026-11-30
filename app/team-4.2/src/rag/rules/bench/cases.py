@@ -17,7 +17,7 @@ import yaml
 
 from rag.bridge.check import user_fact_set
 from rag.bridge.facts_map import contract_facts, normalize_slot
-from rag.rules.loader import load_packs
+from rag.rules.loader import load_packs, packs_root
 from rag.rules.model import Catalog
 from rag.rules.objects import WorkingObject
 from rag.rules.semantics import Fact, RuleResult
@@ -63,9 +63,14 @@ def expect_key(e: Expect) -> str:
     return e.rule + (f"@{e.object}" if e.object else "")
 
 
-@lru_cache(maxsize=None)
 def catalog_for(packs: tuple[str, ...]) -> Catalog:
-    return load_packs(list(packs))
+    """Catalog của các gói trong thư mục gói đang dùng (`packs_root()`), đệm theo (thư mục, gói)."""
+    return _catalog_at(str(packs_root()), packs)
+
+
+@lru_cache(maxsize=None)
+def _catalog_at(root: str, packs: tuple[str, ...]) -> Catalog:
+    return load_packs(list(packs), root=Path(root))
 
 
 def _yaml(path: Path):

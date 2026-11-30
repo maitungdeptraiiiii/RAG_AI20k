@@ -51,3 +51,35 @@ def test_override_restores_previous_on_error(bumped: Path):
             raise RuntimeError("x")
     assert packs_root() == PACKS_ROOT
     assert loader.packs_root() == PACKS_ROOT
+
+
+def test_override_is_per_thread_and_survives_global_changes(bumped: Path, tmp_path: Path):
+    """Review C1: cổng rule tạm đổi thư mục gói trên luồng của nó; luồng khác đổi gói toàn cục không ảnh hưởng, và
+    ngược lại luồng khác không thấy thư mục tạm của cổng."""
+    import threading
+    other = tmp_path / "other"
+    seen = {}
+    inside = threading.Event()
+    changed = threading.Event()
+
+    def gate():
+        with packs_root_override(bumped):
+            inside.set()
+            changed.wait(5)
+            seen["gate"] = packs_root()
+        seen["gate_after"] = packs_root()
+
+    t = threading.Thread(target=gate)
+    t.start()
+    inside.wait(5)
+    seen["server_during"] = packs_root()              # luồng khác không thấy thư mục tạm của cổng
+    use_packs_root(other)                             # server kích hoạt bản phát hành khác giữa chừng
+    changed.set()
+    t.join(5)
+    try:
+        assert seen["server_during"] == PACKS_ROOT
+        assert seen["gate"] == bumped                  # cổng vẫn đọc đúng bộ gói ứng viên
+        assert seen["gate_after"] == other             # ra khỏi khối: thấy giá trị toàn cục mới, không bị kéo lùi
+        assert packs_root() == other
+    finally:
+        use_packs_root(None)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import dataclasses
+import threading
 from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
@@ -16,11 +17,16 @@ from rag.rules.model import (CORE_FACT_LABELS, CORE_FINDINGS, DOCUMENT_PARSERS, 
 from rag.rules.units import Units
 
 PACKS_ROOT = Path(__file__).with_name("packs")
-_override_root: Path | None = None
+_override_root: Path | None = None        # bộ gói của bản phát hành W05 (toàn tiến trình)
+_local = threading.local()                 # ghi đè tạm theo luồng (cổng regression, tự kiểm): không lộ sang luồng khác
 
 
 def packs_root() -> Path:
-    """Thư mục gói đang dùng: bộ gói của bản phát hành W05 nếu đã đặt (`use_packs_root`), không thì gói trong repo."""
+    """Thư mục gói đang dùng: ghi đè tạm của luồng này nếu có, rồi bộ gói của bản phát hành W05 (`use_packs_root`),
+    không thì gói trong repo."""
+    stack = getattr(_local, "stack", None)
+    if stack:
+        return stack[-1]
     return _override_root if _override_root is not None else PACKS_ROOT
 
 
@@ -32,14 +38,18 @@ def use_packs_root(path: Path | None) -> None:
 
 @contextmanager
 def packs_root_override(path: Path) -> Iterator[Path]:
-    """Tạm dùng thư mục gói `path` trong khối `with` (cổng regression so hai bộ gói); ra khỏi khối thì trả lại như cũ."""
-    global _override_root
-    previous = _override_root
-    _override_root = Path(path)
+    """Tạm dùng thư mục gói `path` trong khối `with`, CHỈ trên luồng hiện tại (cổng regression so hai bộ gói). Luồng
+    khác không thấy; đổi toàn cục (`use_packs_root`) trong lúc đó không làm đổi bộ gói của khối."""
+    stack = getattr(_local, "stack", None)
+    if stack is None:
+        stack = _local.stack = []
+    stack.append(Path(path))
     try:
-        yield _override_root
+        yield stack[-1]
     finally:
-        _override_root = previous
+        stack.pop()
+
+
 _STATUSES = frozenset({"PASS", "FAIL", "UNKNOWN", "NOT_APPLICABLE"})
 
 

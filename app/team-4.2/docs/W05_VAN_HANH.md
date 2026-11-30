@@ -2,6 +2,7 @@
 
 Thiết kế: `docs/superpowers/specs/2026-11-29-w05-law-change-impact-design.md`. Mã: `src/rag/watch/`, API
 `ui/w05_api.py`, trang `#w05` trong Contract Studio. Mọi lệnh chạy từ `app/team-4.2`.
+**Máy mới / clone mới:** làm theo [W05_CHAY_MAY_KHAC.md](W05_CHAY_MAY_KHAC.md) trước (bundle kho luật cần sửa đường dẫn).
 
 ## 1. Chuỗi xử lý và các chốt người duyệt
 

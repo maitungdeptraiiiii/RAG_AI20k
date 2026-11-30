@@ -46,6 +46,8 @@ CREATE TABLE IF NOT EXISTS snapshots (seq INTEGER PRIMARY KEY AUTOINCREMENT, sna
     parent_id TEXT, status TEXT NOT NULL, reason TEXT NOT NULL, actor TEXT NOT NULL, created_at TEXT NOT NULL,
     published_at TEXT, error TEXT, removed_at TEXT);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS pins (snapshot_id TEXT NOT NULL, pinned_by TEXT NOT NULL, pinned_at TEXT NOT NULL,
+    PRIMARY KEY (snapshot_id, pinned_by));
 """
 _COLUMNS = "snapshot_id, parent_id, status, reason, actor, created_at, published_at, error"
 _SELECT = _COLUMNS + ", seq"
@@ -89,6 +91,10 @@ class WriteResult(Generic[T]):
 class WriteLockedError(RuntimeError):
     def __init__(self, message: str = "Đang có lần cập nhật kho khác") -> None:
         super().__init__(message)
+
+
+class StaleStagingError(RuntimeError):
+    """Staging không công bố được: không ở trạng thái `validated`, hoặc kho đã đổi sau khi dựng (cha khác CURRENT)."""
 
 
 class SnapshotValidationError(RuntimeError):
@@ -275,12 +281,26 @@ class SnapshotManager:
     def _write_locked(self, reason: str, actor: str, fn: Callable[[LegalService], T],
                       progress: Callable[[str, int, int], None] | None) -> WriteResult[T]:
         """Thân của `write`: người gọi đang giữ khoá ghi."""
+        sid, value = self._build_locked(reason, actor, fn, progress)
+        try:
+            self._publish_locked(sid)
+        except BaseException as exc:
+            if self._exists(sid):
+                self._set_status(sid, "failed", error=f"{type(exc).__name__}: {exc}")
+            raise
+        return WriteResult(self.get(sid), value)
+
+    def _build_locked(self, reason: str, actor: str, fn: Callable[[LegalService], T],
+                      progress: Callable[[str, int, int], None] | None, *,
+                      source: Snapshot | None = None) -> tuple[str, T]:
+        """Chép kho (`source`, mặc định snapshot đang công bố) sang staging mới, chạy `fn`, dựng lại, kiểm tra ->
+        (id staging ở trạng thái `validated`, giá trị của fn). Cha của staging luôn là snapshot đang công bố."""
         parent = self.current()
         sid = self._new_id()
         path = self._catalog(sid)
         self._insert(sid, parent.snapshot_id, "building", reason, actor)
         try:
-            _copy_sqlite(parent.catalog_path, path)
+            _copy_sqlite((source or parent).catalog_path, path)
             svc = self.service_factory(LegalStore(path))
             try:
                 value = fn(svc)
@@ -292,14 +312,83 @@ class SnapshotManager:
             if problems:
                 raise SnapshotValidationError(problems)
             self._set_status(sid, "validated")
-            # dòng index trước, con trỏ sau: lỗi khi đổi con trỏ -> `failed` bên dưới, CURRENT không đổi
-            self._set_status(sid, "published", published_at=self.now())
-            self._write_pointer(sid)
         except BaseException as exc:
             if self._exists(sid):
                 self._set_status(sid, "failed", error=f"{type(exc).__name__}: {exc}")
             raise
+        return sid, value
+
+    def _publish_locked(self, snapshot_id: str) -> Snapshot:
+        snap = self.get(snapshot_id)
+        if snap.status != "validated":
+            raise StaleStagingError(f"Snapshot {snapshot_id} đang ở trạng thái {snap.status}, không công bố được")
+        current = self.current().snapshot_id
+        if snap.parent_id != current:
+            raise StaleStagingError(f"Kho luật đã đổi sau khi dựng {snapshot_id} (đang công bố {current})")
+        # dòng index trước, con trỏ sau: lỗi khi đổi con trỏ -> người gọi đánh `failed`, CURRENT không đổi
+        self._set_status(snapshot_id, "published", published_at=self.now())
+        self._write_pointer(snapshot_id)
+        return self.get(snapshot_id)
+
+    def _locked(self) -> FileLock:
+        lock = FileLock(self._lock_path, timeout=self.lock_timeout)
+        try:
+            lock.acquire()
+        except Timeout:
+            raise WriteLockedError() from None
+        return lock
+
+    # --- W05: dựng trước, công bố sau cổng; khôi phục; ghim ------------------------------
+
+    def stage(self, reason: str, actor: str, fn: Callable[[LegalService], T], *,
+              progress: Callable[[str, int, int], None] | None = None) -> WriteResult[T]:
+        """Như `write` nhưng dừng ở `validated`: CURRENT không đổi cho tới `publish`."""
+        lock = self._locked()
+        try:
+            sid, value = self._build_locked(reason, actor, fn, progress)
+        finally:
+            lock.release()
         return WriteResult(self.get(sid), value)
+
+    def publish(self, snapshot_id: str) -> Snapshot:
+        """Công bố staging `validated` có cha là snapshot đang công bố; khác -> StaleStagingError (CURRENT không đổi)."""
+        lock = self._locked()
+        try:
+            return self._publish_locked(snapshot_id)
+        finally:
+            lock.release()
+
+    def discard(self, snapshot_id: str, reason: str) -> None:
+        """Bỏ một staging chưa công bố (vd. bị cổng regression chặn): `failed` kèm lý do; thư mục dọn theo `cleanup`."""
+        snap = self.get(snapshot_id)
+        if snap.status == "published":
+            raise ValueError(f"Snapshot {snapshot_id} đã công bố, không bỏ được")
+        self._set_status(snapshot_id, "failed", error=reason)
+
+    def restore(self, target_id: str, reason: str, actor: str) -> Snapshot:
+        """Snapshot MỚI (seq lớn hơn, cha = đang công bố) mang nguyên kho của `target_id`, kiểm tra rồi công bố.
+        Không lùi CURRENT về snapshot cũ: runtime chat chỉ nhận snapshot mới hơn."""
+        target = self.get(target_id)
+        self.store(target_id)                   # snapshot đã dọn / mất file -> lỗi trước khi tạo gì
+        lock = self._locked()
+        try:
+            sid, _ = self._build_locked(reason, actor, lambda svc: None, None, source=target)
+            try:
+                return self._publish_locked(sid)
+            except BaseException as exc:
+                self._set_status(sid, "failed", error=f"{type(exc).__name__}: {exc}")
+                raise
+        finally:
+            lock.release()
+
+    def pin(self, snapshot_id: str, by: str) -> None:
+        self.get(snapshot_id)
+        with self._db() as c:
+            c.execute("INSERT OR IGNORE INTO pins VALUES (?, ?, ?)", (snapshot_id, by, self.now().isoformat()))
+
+    def pinned(self) -> set[str]:
+        with self._db() as c:
+            return {r[0] for r in c.execute("SELECT DISTINCT snapshot_id FROM pins").fetchall()}
 
     # --- kho cũ ------------------------------------------------------------------------
 
@@ -447,7 +536,7 @@ class SnapshotManager:
     def cleanup(self, keep: int = 3, in_use: Collection[str] = ()) -> list[str]:
         """Xoá thư mục snapshot `published` cũ hơn `keep` bản mới nhất và staging `failed` cũ hơn 7 ngày,
         trừ snapshot đang công bố và `in_use`. Dòng index được giữ (lịch sử), đánh dấu `removed_at`."""
-        protected = {self.current().snapshot_id, *in_use}
+        protected = {self.current().snapshot_id, *in_use, *self.pinned()}
         with self._db() as c:
             removed_ids = {r[0] for r in c.execute("SELECT snapshot_id FROM snapshots "
                                                    "WHERE removed_at IS NOT NULL").fetchall()}
@@ -510,5 +599,5 @@ class SnapshotManager:
         return problems
 
 
-__all__ = ["Snapshot", "SnapshotManager", "SnapshotStatus", "SnapshotValidationError", "WriteLockedError",
+__all__ = ["Snapshot", "SnapshotManager", "SnapshotStatus", "SnapshotValidationError", "StaleStagingError", "WriteLockedError",
            "WriteResult"]

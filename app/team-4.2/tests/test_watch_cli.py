@@ -56,3 +56,15 @@ def test_rollback_exit_code_reflects_probes(ctx, capsys):
 def test_unknown_item_is_error(ctx, capsys):
     assert cli.main(["approve", "law_change-9999", "--note", "x"]) == 1
     assert "law_change-9999" in capsys.readouterr().out
+
+
+def test_help_on_cp1252_console(monkeypatch):
+    import io
+    import sys
+    buf = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(buf, encoding="cp1252"))
+    with pytest.raises(SystemExit) as e:
+        cli.main(["--help"])
+    assert e.value.code == 0
+    sys.stdout.flush()
+    assert "kiểm nguồn" in buf.getvalue().decode("utf-8")

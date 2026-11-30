@@ -97,6 +97,8 @@ def _reject(ctx, item_id: str, reason: str):
 
 
 def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):          # trước parse_args: --help cũng in tiếng Việt trên console cp1252
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="python -m rag.watch", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -124,8 +126,6 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("monitor")
     p.add_argument("--cycle", type=int, default=60)
     args = parser.parse_args(argv)
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
     try:
         out, code = _run(args)
     except (KeyError, ValueError) as exc:

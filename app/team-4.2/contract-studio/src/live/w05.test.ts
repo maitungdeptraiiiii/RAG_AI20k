@@ -37,3 +37,26 @@ test("waiting mirrors server WAITING states", () => {
   assert.ok(!waiting(item("amendment", "published")));
   assert.ok(waiting(item("impact", "action_needed")) && !waiting(item("impact", "stale")));
 });
+
+import { addOutlineItem, moveItem, withoutPoint } from "./w05";
+
+test("withoutPoint removes one point and keeps the rest; never removes the last one", () => {
+  const brief = { note: "", points: [{ rule_key: "a/r1" }, { rule_key: "b/r1" }] } as any;
+  assert.deepEqual(withoutPoint(brief, "a/r1").points.map((p: any) => p.rule_key), ["b/r1"]);
+  assert.equal(brief.points.length, 2);                                   // không sửa bản gốc
+  const one = withoutPoint(brief, "a/r1");
+  assert.deepEqual(withoutPoint(one, "b/r1").points.map((p: any) => p.rule_key), ["b/r1"]);
+});
+
+test("moveItem swaps within bounds and ignores moves past the ends", () => {
+  assert.deepEqual(moveItem(["x", "y", "z"], 0, 1), ["y", "x", "z"]);
+  assert.deepEqual(moveItem(["x", "y", "z"], 2, -1), ["x", "z", "y"]);
+  assert.deepEqual(moveItem(["x", "y"], 0, -1), ["x", "y"]);
+  assert.deepEqual(moveItem(["x", "y"], 1, 1), ["x", "y"]);
+});
+
+test("addOutlineItem appends an empty item bound to the first brief rule", () => {
+  const out = addOutlineItem({ items: [{ clause_ref: "Điều 2", change: "a", rule_key: "a/r1" }] }, ["a/r1", "b/r1"]);
+  assert.equal(out.items.length, 2);
+  assert.deepEqual(out.items[1], { clause_ref: "", change: "", rule_key: "a/r1" });
+});

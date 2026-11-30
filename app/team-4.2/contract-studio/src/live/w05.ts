@@ -134,3 +134,25 @@ export const rollback = (id: string, actor: string, reason: string) =>
 export const alerts = (): Promise<Alert[]> => request("/api/w05/alerts");
 export const closeAlert = (id: number, actor: string) => request(`/api/w05/alerts/${id}/close`, jsonBody({ actor }));
 export const monitor = () => request("/api/w05/monitor");
+
+// --- sửa brief / dàn ý trên trang (hàm thuần, không sửa đối tượng gốc) ---------------------------------------
+export type OutlineItem = { clause_ref: string; change: string; rule_key: string };
+export type Outline = { items: OutlineItem[]; [k: string]: unknown };
+
+/** Bỏ một điểm khỏi brief; brief phải còn ít nhất một điểm (server cũng chặn). */
+export function withoutPoint<B extends { points: { rule_key: string }[] }>(brief: B, ruleKey: string): B {
+  if (brief.points.length <= 1) return brief;
+  return { ...brief, points: brief.points.filter((p) => p.rule_key !== ruleKey) };
+}
+
+export function moveItem<T>(list: T[], i: number, delta: number): T[] {
+  const j = i + delta;
+  if (j < 0 || j >= list.length) return list;
+  const out = [...list];
+  [out[i], out[j]] = [out[j], out[i]];
+  return out;
+}
+
+export function addOutlineItem(outline: Outline, ruleKeys: string[]): Outline {
+  return { ...outline, items: [...outline.items, { clause_ref: "", change: "", rule_key: ruleKeys[0] ?? "" }] };
+}

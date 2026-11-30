@@ -321,14 +321,23 @@ function Amendment({ item, canEdit, save, edit, setEdit }: { item: W05Item; canE
   const [note, setNote] = useState(p.brief.note || "");
   const outline = edit?.outline ?? p.outline;
   const draft = edit?.draft ?? p.draft;
+  const brief = edit?.brief ?? p.brief;
+  const ruleKeys: string[] = p.brief.points.map((pt: any) => pt.rule_key);
+  const setOutline = (o: any) => setEdit({ ...edit, outline: o });
+  const setOutlineItem = (i: number, patch: any) =>
+    setOutline({ ...outline, items: outline.items.map((y: any, j: number) => (j === i ? { ...y, ...patch } : y)) });
   return (
     <div className="space-y-4 text-xs">
       <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded px-2 py-1">{p.label}</div>
       <section>
         <h3 className="font-semibold mb-1">1. Brief — điểm cần sửa</h3>
-        {p.brief.points.map((pt: any) => (
+        {brief.points.map((pt: any) => (
           <div key={pt.rule_key} className="border border-stone-200 rounded p-2 mb-1">
-            <div><b>{pt.label}</b> <code className="text-stone-500">{pt.rule_key}</code></div>
+            <div className="flex items-center gap-2"><b>{pt.label}</b> <code className="text-stone-500">{pt.rule_key}</code>
+              {canEdit && brief.points.length > 1 && (
+                <button className={`${danger} ml-auto`} title="Không sửa điểm này trong phụ lục"
+                  onClick={() => setEdit({ ...edit, brief: api.withoutPoint(brief, pt.rule_key) })}>Bỏ điểm</button>)}
+            </div>
             <div>Hợp đồng: {Object.entries(pt.contract_facts || {}).map(([k, f]: any) => `${k} = ${vnd(f?.value)}`).join("; ") || "—"}</div>
             <div>Luật mới: {Object.entries(pt.law_values || {}).map(([k, f]: any) => `${k} = ${vnd(f?.value)}`).join("; ")} ({pt.law_source})</div>
             {pt.law_quote && <details><summary className="cursor-pointer text-stone-600">Trích {pt.law_quote.pid}</summary><pre className="whitespace-pre-wrap text-[11px]">{pt.law_quote.text}</pre></details>}
@@ -337,7 +346,7 @@ function Amendment({ item, canEdit, save, edit, setEdit }: { item: W05Item; canE
         {canEdit && (
           <div className="flex gap-2 items-start">
             <textarea className={`${box} flex-1`} rows={2} placeholder="Yêu cầu thêm cho phụ lục (vd. chỉ sửa lương)" value={note} onChange={(e) => setNote(e.target.value)} />
-            <button className={plain} onClick={() => save({ brief: { ...p.brief, note } })}>Lưu brief</button>
+            <button className={plain} onClick={() => save({ brief: { ...brief, note } })}>Lưu brief (dàn ý, nháp sẽ phải làm lại)</button>
           </div>
         )}
       </section>
@@ -345,15 +354,23 @@ function Amendment({ item, canEdit, save, edit, setEdit }: { item: W05Item; canE
         <section>
           <h3 className="font-semibold mb-1">2. Dàn ý</h3>
           {outline.items.map((x: any, i: number) => (
-            <div key={i} className="flex gap-2 mb-1">
-              <input className={`${box} w-24`} disabled={!canEdit} value={x.clause_ref}
-                onChange={(e) => setEdit({ ...edit, outline: { ...outline, items: outline.items.map((y: any, j: number) => j === i ? { ...y, clause_ref: e.target.value } : y) } })} />
-              <input className={`${box} flex-1`} disabled={!canEdit} value={x.change}
-                onChange={(e) => setEdit({ ...edit, outline: { ...outline, items: outline.items.map((y: any, j: number) => j === i ? { ...y, change: e.target.value } : y) } })} />
-              {canEdit && outline.items.length > 1 && <button className={danger} onClick={() => setEdit({ ...edit, outline: { ...outline, items: outline.items.filter((_: any, j: number) => j !== i) } })}>Xóa</button>}
+            <div key={i} className="flex gap-2 mb-1 items-center">
+              <input className={`${box} w-24`} disabled={!canEdit} value={x.clause_ref} placeholder="Điều …"
+                onChange={(e) => setOutlineItem(i, { clause_ref: e.target.value })} />
+              <input className={`${box} flex-1`} disabled={!canEdit} value={x.change} placeholder="Sửa thành …"
+                onChange={(e) => setOutlineItem(i, { change: e.target.value })} />
+              <select className={box} disabled={!canEdit} value={x.rule_key} onChange={(e) => setOutlineItem(i, { rule_key: e.target.value })}>
+                {ruleKeys.map((k) => <option key={k} value={k}>{k}</option>)}
+              </select>
+              {canEdit && <>
+                <button className={plain} disabled={i === 0} title="Lên" onClick={() => setOutline({ ...outline, items: api.moveItem(outline.items, i, -1) })}>↑</button>
+                <button className={plain} disabled={i === outline.items.length - 1} title="Xuống" onClick={() => setOutline({ ...outline, items: api.moveItem(outline.items, i, 1) })}>↓</button>
+                {outline.items.length > 1 && <button className={danger} onClick={() => setOutline({ ...outline, items: outline.items.filter((_: any, j: number) => j !== i) })}>Xóa</button>}
+              </>}
             </div>
           ))}
-          {canEdit && edit?.outline && <button className={plain} onClick={() => save({ outline: edit.outline })}>Lưu dàn ý (nháp sẽ phải viết lại)</button>}
+          {canEdit && <button className={plain} onClick={() => setOutline(api.addOutlineItem(outline, ruleKeys))}>+ Thêm mục</button>}
+          {canEdit && edit?.outline && <button className={`${plain} ml-2`} onClick={() => save({ outline: edit.outline })}>Lưu dàn ý (nháp sẽ phải viết lại)</button>}
         </section>
       )}
       {draft && (

@@ -57,6 +57,22 @@ def _law_quote(ctx: W05Context, doc_key: str | None, values: dict) -> dict | Non
     return None
 
 
+def _old_law_quote(ctx: W05Context, change: dict | None, old_values: dict) -> dict | None:
+    """Bằng chứng phía luật CŨ: sửa một điều khoản -> phiên bản điều khoản đó ngay trước ngày sửa; thay cả văn bản ->
+    Điều của văn bản cũ chứa giá trị cũ."""
+    if not change:
+        return None
+    if change.get("pid"):
+        eff = date.fromisoformat(change["effective_from"]) if change.get("effective_from") else None
+        history = [v for v in ctx.snapshots.store().provision_history(change["pid"])
+                   if eff is None or v.valid_from < eff]
+        if history:
+            last = max(history, key=lambda v: v.valid_from)
+            return {"pid": last.provision_id, "text": last.text[:1200]}
+        return None
+    return _law_quote(ctx, change.get("document_key"), old_values)
+
+
 def create_brief(ctx: W05Context, impact: Item) -> Item | None:
     """Brief từ mục ảnh hưởng `action_needed`: mỗi rule chuyển sang vi phạm là một điểm cần sửa (người sửa được)."""
     contract = ctx.contracts().get(impact.contract_id)
@@ -64,6 +80,7 @@ def create_brief(ctx: W05Context, impact: Item) -> Item | None:
     cat = load_packs(packs_for_kind(kind))
     after = {f"{r['concept_id']}/{r['rule_id']}": r for r in impact.payload.get("after_results") or []}
     sources = {t["rule_key"]: t["change"]["source_key"] for t in impact.payload["touches"]}
+    changes = {t["rule_key"]: t["change"] for t in impact.payload["touches"]}
     points = []
     for d in impact.payload.get("diff") or []:
         if d["after"] != "FAIL" or d["before"] == "FAIL":
@@ -76,6 +93,8 @@ def create_brief(ctx: W05Context, impact: Item) -> Item | None:
             "contract_facts": r.get("facts_used") or {}, "law_values": r.get("law_values") or {},
             "law_basis": basis, "law_source": sources.get(d["rule_key"]),
             "law_quote": _law_quote(ctx, sources.get(d["rule_key"]), r.get("law_values") or {}),
+            "law_values_old": d.get("law_before") or {},
+            "law_quote_old": _old_law_quote(ctx, changes.get(d["rule_key"]), d.get("law_before") or {}),
         })
     if not points:
         return None

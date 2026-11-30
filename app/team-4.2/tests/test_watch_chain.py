@@ -127,3 +127,13 @@ def test_unchecked_and_expired_saved_and_monitored(ctx):
     m = monitor_summary(ctx, cycle_minutes=60)
     assert m["impact"] == {"release": "r-0002", "unchecked": ["demo-never"], "expired": ["demo-expired"],
                            "changes": notes["changes"]}
+
+
+def test_brief_has_old_and_new_law_quotes(ctx):
+    """T5: bằng chứng phụ lục có cả câu luật cũ (NĐ 74/2024, 4.960.000) và câu luật mới (NĐ 293/2025, 5.310.000)."""
+    _run_to_pack_approved(ctx)
+    point = ctx.ws.list(kind="amendment")[0].payload["brief"]["points"][0]
+    assert point["law_quote"]["pid"] == f"{K293}#d3" and "5.310.000" in point["law_quote"]["text"]
+    old = point["law_quote_old"]
+    assert old["pid"] == f"{K74}#d3" and "4.960.000" in old["text"]
+    assert point["law_values_old"]["min_wage"]["value"] == 4960000

@@ -242,3 +242,15 @@ def test_uncited_article_fails_check(ctx):
     assert it.state == "draft" and not it.payload["check"]["passed"] and it.payload["check"]["uncited"] == [1]
     with pytest.raises(InvalidTransition):
         approve_amendment(ctx.ws, ctx.item, actor="tung", note="ok")
+
+
+def test_old_law_quote_for_amended_provision(tmp_path):
+    """T5: sửa một điều khoản -> câu luật cũ là phiên bản điều khoản ngay trước ngày sửa."""
+    from rag.watch.appendix import _old_law_quote
+    from tests.w05_helpers import KEY
+    mgr = make_manager(tmp_path / "legal")
+    c = W05Context(None, mgr, None, tmp_path, GateConfig("t", "network", 3, 2), [], llm_factory=lambda: None,
+                   contracts=lambda: None)
+    q = _old_law_quote(c, {"pid": f"{KEY}#d2", "effective_from": "2027-01-01", "document_key": KEY}, {})
+    assert q["pid"] == f"{KEY}#d2" and "mọi tổ chức" in q["text"]
+    assert _old_law_quote(c, {"pid": f"{KEY}#d2", "effective_from": "2020-01-01", "document_key": KEY}, {}) is None

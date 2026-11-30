@@ -376,8 +376,13 @@ function Amendment({ item, canEdit, save, edit, setEdit }: { item: W05Item; canE
                   onClick={() => setEdit({ ...edit, brief: api.withoutPoint(brief, pt.rule_key) })}>Bỏ điểm</button>)}
             </div>
             <div>Hợp đồng: {Object.entries(pt.contract_facts || {}).map(([k, f]: any) => `${k} = ${vnd(f?.value)}`).join("; ") || "—"}</div>
+            {pt.law_values_old && Object.keys(pt.law_values_old).length > 0 && (
+              <div>Luật cũ: {Object.entries(pt.law_values_old).map(([k, f]: any) => `${k} = ${vnd(f?.value)}`).join("; ")}</div>)}
             <div>Luật mới: {Object.entries(pt.law_values || {}).map(([k, f]: any) => `${k} = ${vnd(f?.value)}`).join("; ")} ({pt.law_source})</div>
-            {pt.law_quote && <details><summary className="cursor-pointer text-stone-600">Trích {pt.law_quote.pid}</summary><pre className="whitespace-pre-wrap text-[11px]">{pt.law_quote.text}</pre></details>}
+            <div className="grid grid-cols-2 gap-2">
+              {pt.law_quote_old && <details><summary className="cursor-pointer text-stone-600">Luật cũ: {pt.law_quote_old.pid}</summary><pre className="whitespace-pre-wrap text-[11px] bg-red-50">{pt.law_quote_old.text}</pre></details>}
+              {pt.law_quote && <details><summary className="cursor-pointer text-stone-600">Luật mới: {pt.law_quote.pid}</summary><pre className="whitespace-pre-wrap text-[11px] bg-emerald-50">{pt.law_quote.text}</pre></details>}
+            </div>
           </div>
         ))}
         {canEdit && (

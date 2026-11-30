@@ -160,3 +160,20 @@ def test_pack_approval_and_rollback_respect_release_lock(ctx):
         with pytest.raises(BusyError):
             rollback_and_verify(ctx, "r-0001", actor="tung", reason="x")
     assert ctx.ws.get(pack).state == "proposed" and ctx.releases.current().release_id == "r-0002"
+
+
+def test_upload_outside_w05_is_adopted_before_next_release(ctx):
+    """Review I6: luật upload qua luồng cũ ghi thẳng CURRENT. Lần duyệt W05 kế tiếp phải nhận snapshot đó thành bản
+    phát hành `external` (có tính ảnh hưởng), không âm thầm gỡ luật vừa upload."""
+    from tests.w05_helpers import add_second_law, KEY2
+    run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
+    approve_law_change(ctx, ctx.ws.list(kind="law_change")[0].item_id, actor="tung", note="ok")
+    uploaded = ctx.snapshots.write("upload:luồng cũ", "khanh", add_second_law).snapshot.snapshot_id
+    pack = ctx.ws.list(kind="pack_change")[0].item_id
+    approve_pack_change(ctx, pack, actor="tung", note="ok")
+    rels = ctx.releases.list()
+    external = [r for r in rels if r.reason.startswith("external:")]
+    assert len(external) == 1 and external[0].legal_snapshot_id == uploaded
+    assert rels[-1].legal_snapshot_id == ctx.snapshots.current().snapshot_id == uploaded
+    assert KEY2 in {d.document_key for d in ctx.snapshots.store(rels[-1].legal_snapshot_id).documents()}
+    assert "impact" in external[0].notes

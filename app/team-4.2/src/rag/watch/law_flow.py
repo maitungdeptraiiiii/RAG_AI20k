@@ -138,6 +138,8 @@ def _approve_law_change_locked(ctx: W05Context, item_id: str, *, actor: str, not
     if missing:
         raise ValueError(f"Còn {len(missing)} thao tác chưa quyết định (chờ duyệt hoặc xung đột): "
                          + ", ".join(missing[:5]))
+    from rag.watch import adopt_external
+    adopt_external(ctx)
     item = ctx.ws.transition(item_id, "approved", actor=actor, action="approve", reason=note)
     old = ctx.releases.current()
     work: dict = {}

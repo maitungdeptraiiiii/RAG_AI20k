@@ -302,6 +302,8 @@ def _approve_pack_change_locked(ctx: W05Context, item_id: str, *, actor: str, no
     p = item.payload
     if p.get("proposal") is None or p.get("errors"):
         raise ValueError("Đề xuất còn lỗi tự kiểm, hãy sửa trước khi duyệt: " + "; ".join(p.get("errors") or ["trống"]))
+    from rag.watch import adopt_external
+    adopt_external(ctx)
     item = ctx.ws.transition(item_id, "approved", actor=actor, action="approve", reason=note)
     old = ctx.releases.current()
     work: dict = {}

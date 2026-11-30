@@ -86,7 +86,9 @@ def rollback_and_verify(ctx: W05Context, to_release_id: str, *, actor: str, reas
 def _rollback_and_verify_locked(ctx: W05Context, to_release_id: str, *, actor: str, reason: str) -> dict:
     """Rollback về `to_release_id` (bản phát hành mới mang nội dung bản đích), nối chuỗi (mục ảnh hưởng -> stale),
     rồi chạy bộ truy xuất cố định trên snapshot mới và so với kết quả của snapshot đích: khớp hết mới là đạt."""
+    from rag.watch import adopt_external
     target = ctx.releases.get(to_release_id)
+    adopt_external(ctx)                       # snapshot ghi ngoài W05 được ghi nhận trước khi rollback
     expected = _expected_probes(ctx, target.legal_snapshot_id)
     old = ctx.releases.current()
     new = ctx.releases.rollback(to_release_id, actor=actor, reason=reason)

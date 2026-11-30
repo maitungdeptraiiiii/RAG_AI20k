@@ -64,14 +64,30 @@ def changes_between(old: LegalStore, new: LegalStore) -> list[Change]:
         if o.operation_type != "REPEAL_DOCUMENT" and o.target is not None:
             pid = provision_id(o.target_document_key, o.target, _kind_of(o.target))
         out.append(Change(o.target_document_key, pid, o.operation_type, o.effective_from, o.source_document_key))
-    old_docs = {d.document_key for d in old.documents()}
+    old_docs = {d.document_key: d for d in old.documents()}
     for d in new.documents():
-        if d.document_key in old_docs:
+        prev = old_docs.get(d.document_key)
+        if prev is not None:
+            if prev.raw_checksum != d.raw_checksum and not d.is_consolidated:
+                out += _text_changes(prev, d)     # cùng văn bản, text đổi (review I7)
             continue
         for r in new.relations(d.document_key):
             if r.source_key == d.document_key and r.relation in ("THAY_THE", "BAI_BO"):
                 out.append(Change(r.target_key, None, r.relation, d.vbpl_effective_from, d.document_key))
     return out
+
+
+def _text_changes(old_doc, new_doc) -> list[Change]:
+    """Mỗi Điều đổi / thêm / bớt giữa hai bản text của cùng một văn bản là một thay đổi cấp Điều."""
+    from pathlib import Path
+    from rag.legal.models import Address
+    from rag.legal.upload.diff import diff_articles
+    key = new_doc.document_key
+    diff = diff_articles(Path(old_doc.raw_text_path).read_text(encoding="utf-8"),
+                         Path(new_doc.raw_text_path).read_text(encoding="utf-8"), key)
+    articles = [c.article for c in diff.changed] + list(diff.added) + list(diff.removed)
+    return [Change(key, provision_id(key, Address(a), "article"), "TEXT_CHANGED", new_doc.vbpl_effective_from, key)
+            for a in articles]
 
 
 def _path(pid: str) -> tuple[str, tuple[str, ...]]:

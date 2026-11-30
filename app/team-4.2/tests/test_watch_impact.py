@@ -153,3 +153,21 @@ def test_unsaved_contract_is_not_an_impact_candidate(ctx, monkeypatch):
     out = compute_impact(ctx, old, old)
     assert [i.contract_id for i in ctx.ws.list(kind="impact")] == ["saved"]
     assert "unsaved" not in out["unchecked"]
+
+
+def test_changes_between_detects_rewritten_text_of_existing_document(tmp_path):
+    """Review I7: văn bản đã có, text đổi (vbpl sửa / tải lại bản đúng) -> mỗi Điều đổi là một thay đổi."""
+    from dataclasses import replace
+    from rag.legal.rawfiles import write_text
+    from tests.w05_helpers import LAW_TEXT
+    mgr = make_manager(tmp_path / "legal")
+    old = mgr.current().snapshot_id
+    new_text = LAW_TEXT.replace("mọi tổ chức", "mọi cơ quan, tổ chức")
+
+    def rewrite(svc):
+        raw = svc.store.path.parents[2] / "raw-v2"
+        path, checksum = write_text(raw, KEY, new_text)
+        svc.store.upsert_document(replace(svc.store.document(KEY), raw_text_path=str(path), raw_checksum=checksum))
+    new = mgr.write("text đổi", "tung", rewrite).snapshot.snapshot_id
+    changes = changes_between(mgr.store(old), mgr.store(new))
+    assert [(c.document_key, c.pid, c.kind, c.source_key) for c in changes] == [(KEY, f"{KEY}#d2", "TEXT_CHANGED", KEY)]

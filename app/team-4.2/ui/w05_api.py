@@ -248,9 +248,14 @@ def answer(item_id: str, body: dict) -> dict:
     return _item(answer_missing(_ctx(), item_id, actor=_actor(body), answers=answers))
 
 
-def download(item_id: str, actor: str) -> Response:
+def publish(item_id: str, body: dict) -> dict:
     from rag.watch.appendix import publish_amendment
-    name, data = publish_amendment(_ctx().ws, item_id, actor=actor or "web")
+    return _item(publish_amendment(_ctx().ws, item_id, actor=_actor(body)))
+
+
+def download(item_id: str) -> Response:
+    from rag.watch.appendix import render_amendment
+    name, data = render_amendment(_ctx().ws, item_id)
     return Response(data, media_type="text/markdown; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
@@ -314,7 +319,7 @@ def _step(step: str):
 
 
 async def h_download(request: Request) -> Response:
-    return await _call(download, request.path_params["item_id"], request.query_params.get("actor") or "")
+    return await _call(download, request.path_params["item_id"])
 
 
 async def h_detect(request: Request) -> Response:
@@ -351,6 +356,7 @@ routes = [
     Route("/api/w05/items/{item_id}/outline", _step("outline"), methods=["POST"]),
     Route("/api/w05/items/{item_id}/draft", _step("draft"), methods=["POST"]),
     Route("/api/w05/items/{item_id}/check", _step("check"), methods=["POST"]),
+    Route("/api/w05/items/{item_id}/publish", _post(publish), methods=["POST"]),
     Route("/api/w05/items/{item_id}/download", h_download, methods=["GET"]),
     Route("/api/w05/detect", h_detect, methods=["POST"]),
     Route("/api/w05/releases", h_releases, methods=["GET"]),

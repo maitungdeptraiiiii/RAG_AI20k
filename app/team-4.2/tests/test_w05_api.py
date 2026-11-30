@@ -73,8 +73,13 @@ def test_pack_approve_then_amendment_flow_and_download(client):
         assert r.status_code == 200, r.json()
     assert r.json()["state"] == "checked"
     assert client.post(f"/api/w05/items/{iid}/approve", json={"actor": "tung", "note": "ok"}).json()["state"] == "approved"
+    assert client.get(f"/api/w05/items/{iid}/download").status_code == 400         # duyệt rồi nhưng chưa xuất bản
+    assert client.post(f"/api/w05/items/{iid}/publish", json={}).status_code == 400  # thiếu người thực hiện
+    assert client.post(f"/api/w05/items/{iid}/publish", json={"actor": "huy"}).json()["state"] == "published"
     d = client.get(f"/api/w05/items/{iid}/download")
     assert d.status_code == 200 and "attachment" in d.headers["content-disposition"] and "5.400.000" in d.text
+    audit = client.get(f"/api/w05/items/{iid}").json()["audit"]
+    assert audit[-1]["action"] == "publish" and audit[-1]["actor"] == "huy"       # tải về không ghi gì thêm
 
 
 def test_answer_missing_facts(client):

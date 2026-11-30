@@ -15,12 +15,13 @@ test("pack_change: approved can be edited again (back to proposed)", () => {
   assert.deepEqual(allowedActions(item("pack_change", "approved")), []);
 });
 
-test("amendment: only checked can be approved, only approved can be downloaded", () => {
+test("amendment: only checked can be approved, only approved can be published, only published downloaded", () => {
   assert.ok(!allowedActions(item("amendment", "draft")).includes("approve"));
   assert.ok(allowedActions(item("amendment", "draft")).includes("check"));
   assert.ok(allowedActions(item("amendment", "checked")).includes("approve"));
-  assert.ok(!allowedActions(item("amendment", "checked")).includes("download"));
-  assert.ok(allowedActions(item("amendment", "approved")).includes("download"));
+  assert.ok(!allowedActions(item("amendment", "checked")).includes("publish"));
+  assert.deepEqual(allowedActions(item("amendment", "approved")), ["edit", "publish"]);
+  assert.deepEqual(allowedActions(item("amendment", "published")), ["download"]);
   assert.deepEqual(allowedActions(item("amendment", "brief")), ["edit", "outline", "reject"]);
   assert.deepEqual(allowedActions(item("amendment", "outline")), ["edit", "draft", "reject"]);
 });

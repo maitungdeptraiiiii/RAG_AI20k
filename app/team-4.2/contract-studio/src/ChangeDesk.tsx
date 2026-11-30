@@ -181,9 +181,10 @@ function Detail({ id, actor, tick, run, busy }: { id: string; actor: string; tic
             {can("check") && <button className={primary} disabled={!!busy} onClick={() => run("check", () => api.step(item.item_id, "check", actor))}>Kiểm tra (ghép phụ lục, chạy lại luật)</button>}
             {can("approve") && <button className={primary} disabled={!!busy || !note.trim()} onClick={() => run("approve", () => api.approve(item.item_id, actor, note))}>Duyệt</button>}
             {can("reject") && <button className={danger} disabled={!!busy || !note.trim()} onClick={() => run("reject", () => api.reject(item.item_id, actor, note))}>{item.kind === "source_error" ? "Bỏ qua" : "Từ chối"}</button>}
+            {can("publish") && <button className={primary} disabled={!!busy} onClick={() => run("publish", () => api.publish(item.item_id, actor))}>Xuất bản</button>}
             {can("download") && (
-              <a className={plain} href={api.downloadUrl(item.item_id, actor)} onClick={() => setTimeout(() => run("dl", async () => {}), 500)}>
-                <Download size={12} className="inline mr-1" />Xuất bản / tải về
+              <a className={plain} href={api.downloadUrl(item.item_id)}>
+                <Download size={12} className="inline mr-1" />Tải phụ lục
               </a>
             )}
           </div>

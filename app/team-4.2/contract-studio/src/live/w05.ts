@@ -47,7 +47,7 @@ export type Alert = {
   item_id: string | null;
   created_at: string;
 };
-export type Action = "edit" | "approve" | "reject" | "outline" | "draft" | "check" | "download" | "answer";
+export type Action = "edit" | "approve" | "reject" | "outline" | "draft" | "check" | "publish" | "download" | "answer";
 
 const ACTIONS: Record<Kind, Record<string, Action[]>> = {
   law_change: { detected: ["edit", "approve", "reject"], blocked: ["edit", "reject"] },
@@ -59,7 +59,7 @@ const ACTIONS: Record<Kind, Record<string, Action[]>> = {
     outline: ["edit", "draft", "reject"],
     draft: ["edit", "check", "reject"],
     checked: ["edit", "approve", "reject"],
-    approved: ["edit", "download"],
+    approved: ["edit", "publish"],
     published: ["download"],
   },
 };
@@ -119,7 +119,9 @@ export const step = (id: string, which: "outline" | "draft" | "check", actor: st
   request(`/api/w05/items/${enc(id)}/${which}`, jsonBody({ actor }));
 export const answer = (id: string, actor: string, answers: Record<string, unknown>): Promise<W05Item> =>
   request(`/api/w05/items/${enc(id)}/answer`, jsonBody({ actor, answers }));
-export const downloadUrl = (id: string, actor: string) => `/api/w05/items/${enc(id)}/download?actor=${enc(actor)}`;
+export const publish = (id: string, actor: string): Promise<W05Item> =>
+  request(`/api/w05/items/${enc(id)}/publish`, jsonBody({ actor }));
+export const downloadUrl = (id: string) => `/api/w05/items/${enc(id)}/download`;
 export const detect = (actor: string, replay: boolean) => request("/api/w05/detect", jsonBody({ actor, replay }));
 export const releases = (): Promise<W05Release[]> => request("/api/w05/releases");
 export const rollback = (id: string, actor: string, reason: string) =>

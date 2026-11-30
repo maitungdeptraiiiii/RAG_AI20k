@@ -280,13 +280,20 @@ def approve_amendment(ws: WorkflowStore, item_id: str, *, actor: str, note: str)
     return ws.transition(item_id, "approved", actor=actor, action="approve", reason=note, payload=payload)
 
 
-def publish_amendment(ws: WorkflowStore, item_id: str, *, actor: str) -> tuple[str, bytes]:
-    item = ws.get(item_id)
-    if item.state not in ("approved", "published"):
+def publish_amendment(ws: WorkflowStore, item_id: str, *, actor: str) -> Item:
+    """Xuất bản phụ lục đã duyệt (ghi audit người xuất bản). Chưa duyệt -> InvalidTransition."""
+    if ws.get(item_id).state != "approved":
         from rag.watch.store import InvalidTransition
         raise InvalidTransition("Phụ lục chưa được duyệt — không xuất bản")
-    if item.state == "approved":
-        item = ws.transition(item_id, "published", actor=actor, action="publish")
+    return ws.transition(item_id, "published", actor=actor, action="publish")
+
+
+def render_amendment(ws: WorkflowStore, item_id: str) -> tuple[str, bytes]:
+    """File .md của phụ lục ĐÃ XUẤT BẢN (chỉ đọc, không đổi trạng thái). Chưa xuất bản -> InvalidTransition."""
+    item = ws.get(item_id)
+    if item.state != "published":
+        from rag.watch.store import InvalidTransition
+        raise InvalidTransition("Phụ lục chưa được xuất bản — chưa có file")
     p = item.payload
     d = p["draft"]
     lines = [f"> {p['label']}", "", f"# {d['title']}", "",
@@ -303,4 +310,4 @@ def publish_amendment(ws: WorkflowStore, item_id: str, *, actor: str) -> tuple[s
 
 
 __all__ = ["AI_LABEL", "verdict", "approve_amendment", "check_draft", "create_brief", "edit_brief", "edit_draft", "edit_outline",
-           "propose_outline", "publish_amendment", "reject_amendment", "render_text", "write_draft"]
+           "propose_outline", "publish_amendment", "reject_amendment", "render_amendment", "render_text", "write_draft"]

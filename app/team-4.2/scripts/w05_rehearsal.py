@@ -87,7 +87,8 @@ def main() -> int:
          check=c.payload["check"], state=c.state)
     if c.state == "checked":
         ap_.approve_amendment(ctx.ws, amend.item_id, actor="rehearsal", note="ok")
-        name, data = ap_.publish_amendment(ctx.ws, amend.item_id, actor="rehearsal")
+        ap_.publish_amendment(ctx.ws, amend.item_id, actor="rehearsal")
+        name, data = ap_.render_amendment(ctx.ws, amend.item_id)
         args.results.mkdir(parents=True, exist_ok=True)
         (args.results / name).write_bytes(data)
         step("xuất bản phụ lục", file=name)

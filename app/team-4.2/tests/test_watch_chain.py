@@ -6,7 +6,8 @@ import pytest
 
 from rag.rules.loader import use_packs_root
 from rag.watch import after_release
-from rag.watch.appendix import approve_amendment, check_draft, propose_outline, publish_amendment, write_draft
+from rag.watch.appendix import (approve_amendment, check_draft, propose_outline, publish_amendment,
+                                render_amendment, write_draft)
 from rag.watch.detect import ReplaySource, run_detection
 from rag.watch.law_flow import approve_law_change
 from rag.watch.monitor import monitor_summary, rollback_and_verify
@@ -44,7 +45,8 @@ def test_full_chain_replay(ctx):
     write_draft(ctx, iid, actor="tung")
     assert check_draft(ctx, iid, actor="tung").state == "checked"
     approve_amendment(ctx.ws, iid, actor="tung", note="ok")
-    name, data = publish_amendment(ctx.ws, iid, actor="tung")
+    publish_amendment(ctx.ws, iid, actor="tung")
+    name, data = render_amendment(ctx.ws, iid)
     assert "5.400.000" in data.decode("utf-8")
 
 

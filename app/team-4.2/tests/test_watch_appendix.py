@@ -12,7 +12,8 @@ from rag.contracts.structure import parse_contract, to_contract_units
 from rag.rules.loader import load_packs, use_packs_root
 from rag.watch import W05Context
 from rag.watch.appendix import (approve_amendment, check_draft, edit_brief, edit_draft, edit_outline, propose_outline,
-                                publish_amendment, reject_amendment, verdict, write_draft)
+                                publish_amendment, reject_amendment, render_amendment, verdict,
+                                write_draft)
 from rag.watch.gates import GateConfig
 from rag.watch.impact import Change, Touch
 from rag.watch.recheck import recheck_impact
@@ -130,10 +131,17 @@ def test_full_flow_to_published(ctx):
     assert it.state == "checked" and it.payload["check"]["passed"]
     it = approve_amendment(ctx.ws, ctx.item, actor="tung", note="đồng ý")
     assert it.state == "approved" and "đã duyệt bởi tung" in it.payload["label"]
-    name, data = publish_amendment(ctx.ws, ctx.item, actor="tung")
+    with pytest.raises(InvalidTransition):
+        render_amendment(ctx.ws, ctx.item)                  # đã duyệt nhưng chưa xuất bản: chưa có file
+    with pytest.raises(ValueError):
+        publish_amendment(ctx.ws, ctx.item, actor="")       # xuất bản phải có người thực hiện
+    it = publish_amendment(ctx.ws, ctx.item, actor="huy")
+    assert it.state == "published" and ctx.ws.audit(ctx.item)[-1].actor == "huy"
+    rows = len(ctx.ws.audit(ctx.item))
+    name, data = render_amendment(ctx.ws, ctx.item)
     text = data.decode("utf-8")
     assert name.endswith(".md") and "đã duyệt bởi tung" in text and "5.400.000" in text and "Trích dẫn" in text
-    assert ctx.ws.get(ctx.item).state == "published"
+    assert len(ctx.ws.audit(ctx.item)) == rows                 # tải về chỉ đọc, không ghi audit
 
 
 def test_check_passes_and_contract_store_untouched(ctx):

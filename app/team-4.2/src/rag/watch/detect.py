@@ -163,7 +163,7 @@ def run_detection(store: WorkflowStore, snapshots: SnapshotManager, source: Sour
     t0 = time.monotonic()
     keys = set(watched) if watched is not None else watch_keys()
     run_id = store.start_run(mode)
-    new_items, errors = [], 0
+    new_items, errors, duplicates = [], 0, 0
     try:
         found, fetch_errors = source.find(snapshots, keys)
         for label, why in fetch_errors:
@@ -183,7 +183,10 @@ def run_detection(store: WorkflowStore, snapshots: SnapshotManager, source: Sour
             errors += kind == "source_error"
             if it is not None:
                 new_items.append(it.item_id)
+            else:
+                duplicates += 1                     # đã có mục cùng (văn bản, checksum): không tạo lại
         store.finish_run(run_id, checked=len(found), new=len(new_items), errors=errors)
+        store.record_metric("watch.duplicates", duplicates, {"mode": mode, "run": run_id})
     except Exception as exc:
         store.finish_run(run_id, checked=0, new=len(new_items), errors=errors + 1, error=f"{type(exc).__name__}: {exc}")
         raise

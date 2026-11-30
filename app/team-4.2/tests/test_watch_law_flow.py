@@ -184,3 +184,14 @@ def test_edited_effective_date_applies_to_operations(ctx, tmp_path):
     assert date(2027, 2, 1) in starts and date(2027, 1, 1) not in starts
     changes = changes_between(ctx.snapshots.store(before), store)
     assert {c.effective_from for c in changes if c.source_key == NEW_KEY} == {date(2027, 2, 1)}
+
+
+def test_monitor_counts_open_conflicts_and_duplicates(ctx, tmp_path):
+    """T7: văn bản luật đang chờ quyết định xung đột được đếm ở monitor."""
+    from rag.watch.monitor import monitor_summary
+    second, it, ops = _two_same_day(ctx, tmp_path)
+    m = monitor_summary(ctx, cycle_minutes=60)
+    assert m["conflicts_open"] == 1 and m["duplicates"] == 0
+    edit_law_change(ctx.ws, second, actor="tung", edits={"op_decisions": {o: "reject" for o in ops}},
+                    expected_version=it.content_version)
+    assert monitor_summary(ctx, cycle_minutes=60)["conflicts_open"] == 0      # đã quyết định thì không còn tính

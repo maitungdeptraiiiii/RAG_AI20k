@@ -138,3 +138,11 @@ def test_same_day_conflict_marked_in_preview(ws, mgr, tmp_path):
     run_detection(ws, mgr, ReplaySource(other), mode="replay", watched={KEY})
     preview = ws.list(kind="law_change")[0].payload["op_preview"]
     assert any(op["conflicted"] for op in preview if op["target"] == f"{KEY}#d2")
+
+
+def test_duplicates_counted(ws, mgr, tmp_path):
+    """T7: lần kiểm sau gặp lại văn bản đã có mục -> không tạo mục, đếm 1 lần trùng."""
+    src = ReplaySource(_replay(tmp_path))
+    run_detection(ws, mgr, src, mode="replay", watched={KEY})
+    run_detection(ws, mgr, src, mode="replay", watched={KEY})
+    assert [m["value"] for m in ws.metrics("watch.duplicates")] == [0, 1]

@@ -48,6 +48,12 @@ def monitor_summary(ctx: W05Context, *, cycle_minutes: int) -> dict:
     latency = [m["value"] for m in ctx.ws.metrics("llm.latency_s")]
     impacts = [i for i in ctx.ws.list(kind="impact") if i.state != "stale"]
     last_impact = next((r for r in reversed(ctx.releases.list()) if "impact" in r.notes), None)
+    from rag.watch.law_flow import _undecided
+    conflicts = []                       # văn bản luật đang chờ người quyết định thao tác xung đột
+    for i in ctx.ws.list(kind="law_change", states=WAITING["law_change"]):
+        undecided = set(_undecided(i))
+        if any(op.get("conflicted") and op["operation_id"] in undecided for op in i.payload.get("op_preview") or []):
+            conflicts.append(i.item_id)
     return {
         "last_run": last, "late": late, "cycle_minutes": cycle_minutes,
         "source_errors": len(ctx.ws.list(kind="source_error", states=("open",))),
@@ -59,6 +65,8 @@ def monitor_summary(ctx: W05Context, *, cycle_minutes: int) -> dict:
                 "chars_out": int(sum(m["value"] for m in ctx.ws.metrics("llm.chars_out")))},
         "alerts_open": len(ctx.ws.alerts()),
         "impacted_contracts": len({i.contract_id for i in impacts}),
+        "conflicts_open": len(conflicts),
+        "duplicates": int(sum(m["value"] for m in ctx.ws.metrics("watch.duplicates"))),
         "impact": {"release": last_impact.release_id, **last_impact.notes["impact"]} if last_impact else None,
         "release": ctx.releases.current().to_json(),
     }

@@ -539,6 +539,8 @@ function Monitor({ tick }: { tick: number }) {
         {tile("Cảnh báo mở", m.alerts_open, m.alerts_open > 0)}
         {tile("Hợp đồng bị ảnh hưởng", m.impacted_contracts)}
         {tile("Điều phụ lục thiếu trích dẫn", m.uncited, m.uncited > 0)}
+        {tile("Văn bản luật chờ quyết định xung đột", m.conflicts_open, m.conflicts_open > 0)}
+        {tile("Lần phát hiện trùng (đã bỏ qua)", m.duplicates)}
         {tile("Lời gọi LLM · lỗi", `${m.llm.calls} · ${Object.values(m.llm.errors_by_kind).reduce((a: number, b: any) => a + b, 0)}`)}
       </div>
       {m.impact && (

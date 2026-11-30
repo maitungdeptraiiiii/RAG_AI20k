@@ -241,3 +241,12 @@ def test_version_bump_touches_only_the_version_line(packs_without_293):
     after = path.read_text(encoding="utf-8").splitlines()
     changed = [(a, b) for a, b in zip(before, after) if a != b]
     assert len(before) == len(after) and changed == [('version: "0.1"', 'version: "0.2"')]
+
+
+def test_pack_apply_failure_blocks_instead_of_stuck_approved(ctx, pack_item, monkeypatch):
+    """Review I1: ghép kỳ vào bộ gói lỗi lúc duyệt -> mục `blocked` kèm lý do, không kẹt `approved`."""
+    import rag.watch.pack_change as pc
+    monkeypatch.setattr(pc, "apply_period", lambda *a, **k: (_ for _ in ()).throw(ValueError("Đã có kỳ bắt đầu 2026-01-01")))
+    it = approve_pack_change(ctx, pack_item, actor="tung", note="ok")
+    assert it.state == "blocked" and "Đã có kỳ" in ctx.ws.audit(pack_item)[-1].reason
+    assert ctx.releases.current().release_id == "r-0001"

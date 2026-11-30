@@ -304,10 +304,30 @@ def _approve_pack_change_locked(ctx: W05Context, item_id: str, *, actor: str, no
         raise ValueError("Đề xuất còn lỗi tự kiểm, hãy sửa trước khi duyệt: " + "; ".join(p.get("errors") or ["trống"]))
     item = ctx.ws.transition(item_id, "approved", actor=actor, action="approve", reason=note)
     old = ctx.releases.current()
+    work: dict = {}
+    try:
+        result = _build_gate_release(ctx, item, old, actor, work)
+    except Exception as exc:                 # noqa: BLE001 — không để mục kẹt ở `approved` (review I1)
+        if work.get("new_set") and not work.get("released"):
+            ctx.releases.discard_pack_set(work["new_set"])
+        return ctx.ws.transition(item_id, "blocked", actor="system", action="error",
+                                 reason=f"Lỗi khi duyệt: {type(exc).__name__}: {exc}")
+    if isinstance(result, Item):
+        return result
+    new, item = result
+    ctx.on_published(old, new)
+    return item
+
+
+
+def _build_gate_release(ctx: W05Context, item: Item, old, actor: str, work: dict):
+    """Bộ gói mới -> cổng rule -> bản phát hành. Trả Item (`blocked`) nếu cổng chặn, không thì (bản mới, mục)."""
+    item_id, p = item.item_id, item.payload
     base_dir = ctx.releases.pack_dir(old.pack_set_id)
     period = {k: p["proposal"][k] for k in ("valid_from", "source", "values")}
     new_set = ctx.releases.new_pack_set(old.pack_set_id, lambda d: apply_period(
         d, p["pack_id"], p["concept_id"], p["rule_id"], p["law_value"], period))
+    work["new_set"] = new_set
     # Được đổi kết quả từ ngày văn bản có hiệu lực (metadata), KHÔNG từ ngày người duyệt nhập: nhập sai ngày -> kết
     # quả của những ngày đã qua bị đổi -> cổng chặn. Không biết ngày hiệu lực thì dùng ngày đã duyệt.
     allowed_from = date.fromisoformat(p["effective_from"] or str(period["valid_from"]))
@@ -317,6 +337,7 @@ def _approve_pack_change_locked(ctx: W05Context, item_id: str, *, actor: str, no
     path = write_report(ctx.w05_dir / "regression", f"{item_id}-{n}", report)
     if not rules["passed"]:
         ctx.releases.discard_pack_set(new_set)
+        work.pop("new_set")
         cases = ", ".join(sorted({f"{x['case']} ({x['rule']})" for x in rules["unexpected"]})[:6])
         return ctx.ws.transition(item_id, "blocked", actor="system", action="gate_block",
                                  reason=f"Cổng rule chặn: kết quả đổi ngoài dự kiến ở {cases}",
@@ -325,11 +346,11 @@ def _approve_pack_change_locked(ctx: W05Context, item_id: str, *, actor: str, no
                               gate_report={"passed": True, "rules": {"changed": len(rules["changed"])},
                                            "report": str(path)},
                               reason=f"pack:{item_id}", actor=actor)
+    work["released"] = True
     item = ctx.ws.transition(item_id, "published", actor="system", action="publish",
                              payload={**p, "release_id": new.release_id, "pack_set_id": new_set,
                                       "gate_report": str(path)}, release_id=new.release_id)
-    ctx.on_published(old, new)
-    return item
+    return new, item
 
 
 __all__ = ["PROMPT_VERSION", "apply_period", "approve_pack_change", "create_pack_changes", "edit_pack_change",

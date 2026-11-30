@@ -140,8 +140,33 @@ def _approve_law_change_locked(ctx: W05Context, item_id: str, *, actor: str, not
                          + ", ".join(missing[:5]))
     item = ctx.ws.transition(item_id, "approved", actor=actor, action="approve", reason=note)
     old = ctx.releases.current()
+    work: dict = {}
+    try:
+        result = _stage_gate_publish(ctx, item, old, actor, note, work)
+    except Exception as exc:                 # noqa: BLE001 — không để mục kẹt ở `approved` (review I1)
+        if work.get("staged") and not work.get("published"):
+            ctx.snapshots.discard(work["staged"], f"lỗi khi duyệt {item_id}: {type(exc).__name__}")
+        if work.get("published"):
+            where = f"đã công bố snapshot {work['staged']} nhưng chưa tạo bản phát hành"
+        else:
+            where = "chưa công bố gì"
+        return ctx.ws.transition(item_id, "blocked", actor="system", action="error",
+                                 reason=f"Lỗi khi duyệt ({where}): {type(exc).__name__}: {exc}")
+    if isinstance(result, Item):              # bị cổng chặn / kho đổi giữa chừng
+        return result
+    new, item = result
+    ctx.on_published(old, new)
+    return item
+
+
+
+def _stage_gate_publish(ctx: W05Context, item: Item, old, actor: str, note: str, work: dict):
+    """Dựng staging -> cổng truy xuất -> công bố -> bản phát hành. Trả Item (`blocked`) nếu bị chặn, không thì
+    (bản phát hành mới, mục `published`). `work` ghi tiến độ để người gọi dọn khi có lỗi."""
+    item_id = item.item_id
     doc, relations, fn = _apply(item, actor, note, ctx.ws.now())
     staged = ctx.snapshots.stage(f"w05:{item_id}", actor, fn).snapshot
+    work["staged"] = staged.snapshot_id
     changed = {doc.document_key, *(r.target_key for r in relations),
                *(op.get("target_document_key") for op in item.payload.get("op_preview") or []
                  if op.get("target_document_key"))}
@@ -154,6 +179,7 @@ def _approve_law_change_locked(ctx: W05Context, item_id: str, *, actor: str, not
     report_path = write_report(ctx.w05_dir / "regression", f"{item_id}-{n}", report)
     if not probes["passed"]:
         ctx.snapshots.discard(staged.snapshot_id, f"bị cổng regression chặn ({item_id})")
+        work.pop("staged")
         why = ("Cổng regression chặn: câu không liên quan bị đổi: " + (", ".join(probes["regressed"]) or "không")
                + "; câu liên quan không tìm ra: " + (", ".join(probes["related_missed"]) or "không"))
         return ctx.ws.transition(item_id, "blocked", actor="system", action="gate_block", reason=why,
@@ -162,16 +188,17 @@ def _approve_law_change_locked(ctx: W05Context, item_id: str, *, actor: str, not
         ctx.snapshots.publish(staged.snapshot_id)
     except StaleStagingError as exc:
         ctx.snapshots.discard(staged.snapshot_id, str(exc))
+        work.pop("staged")
         return ctx.ws.transition(item_id, "blocked", actor="system", action="stale",
                                  reason="Kho luật vừa đổi trong lúc dựng — hãy duyệt lại")
+    work["published"] = True
     new = ctx.releases.create(legal_snapshot_id=staged.snapshot_id, pack_set_id=old.pack_set_id,
                               gate_report={"passed": True, "probes": {"cand": cand}, "report": str(report_path)},
                               reason=f"law:{item_id}", actor=actor)
     item = ctx.ws.transition(item_id, "published", actor="system", action="publish",
                              payload={**item.payload, "release_id": new.release_id, "gate_report": str(report_path)},
                              release_id=new.release_id)
-    ctx.on_published(old, new)
-    return item
+    return new, item
 
 
 __all__ = ["approve_law_change", "edit_law_change", "reject_law_change"]

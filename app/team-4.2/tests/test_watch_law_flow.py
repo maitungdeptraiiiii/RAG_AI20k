@@ -223,3 +223,29 @@ def test_release_busy_refuses_and_keeps_state(ctx, tmp_path):
             approve_law_change(ctx, iid, actor="tung", note="ok")
     assert ctx.ws.get(iid).state == "detected" and ctx.releases.current().release_id == "r-0001"
     assert approve_law_change(ctx, iid, actor="tung", note="ok").state == "published"
+
+
+def test_stage_failure_blocks_instead_of_stuck_approved(ctx, tmp_path, monkeypatch):
+    """Review I1: dựng staging lỗi (đang có upload khác giữ khóa ghi) -> mục về `blocked` kèm lý do, sửa rồi duyệt lại được."""
+    from rag.legal.snapshots import WriteLockedError
+    iid = _detected(ctx, tmp_path)
+    real_stage = ctx.snapshots.stage
+    monkeypatch.setattr(ctx.snapshots, "stage", lambda *a, **k: (_ for _ in ()).throw(WriteLockedError()))
+    it = approve_law_change(ctx, iid, actor="tung", note="ok")
+    assert it.state == "blocked" and "WriteLockedError" in ctx.ws.audit(iid)[-1].reason
+    assert ctx.releases.current().release_id == "r-0001"
+    monkeypatch.setattr(ctx.snapshots, "stage", real_stage)
+    edit_law_change(ctx.ws, iid, actor="tung", edits={"title": "Luật sửa đổi Luật thử nghiệm"},
+                    expected_version=ctx.ws.get(iid).content_version)
+    assert approve_law_change(ctx, iid, actor="tung", note="thử lại").state == "published"
+
+
+def test_gate_crash_discards_staging(ctx, tmp_path, monkeypatch):
+    """Review I1: lỗi sau khi đã dựng staging -> bỏ staging, mục `blocked`, CURRENT không đổi."""
+    iid = _detected(ctx, tmp_path)
+    before = ctx.snapshots.current().snapshot_id
+    monkeypatch.setattr(law_flow, "run_probes", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("chỉ mục hỏng")))
+    it = approve_law_change(ctx, iid, actor="tung", note="ok")
+    assert it.state == "blocked" and "chỉ mục hỏng" in ctx.ws.audit(iid)[-1].reason
+    assert ctx.snapshots.current().snapshot_id == before
+    assert not [s for s in ctx.snapshots.list() if s.status == "validated"]

@@ -1,0 +1,201 @@
+"""Bước 3 W05 (spec §5.3): luật đổi -> rule bị chạm -> hợp đồng còn hiệu lực có kết quả trên rule đó. Không gọi LLM.
+
+Khớp hai đường: `anchor` (pid bị đổi và pid neo cùng nhánh Điều/khoản/điểm) và `value_source` (văn bản bị đổi / văn bản
+mới nằm trong `value_sources` hoặc nguồn kỳ của giá trị luật)."""
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass
+from datetime import date
+
+from dateutil.relativedelta import relativedelta
+
+from rag.bridge.facts_map import contract_facts
+from rag.contracts.models import Contract, family_id, version_of
+from rag.legal.keys import parse_provision_id, provision_id
+from rag.legal.store import LegalStore
+from rag.rules.loader import load_packs, packs_for_kind
+from rag.rules.model import Catalog
+from rag.watch import W05Context
+from rag.watch.releases import Release
+from rag.watch.store import Item
+
+
+@dataclass(frozen=True)
+class Change:
+    document_key: str            # văn bản bị đổi
+    pid: str | None              # điều khoản bị đổi; None = cả văn bản (thay thế / hết hiệu lực)
+    kind: str                    # loại thao tác hoặc quan hệ
+    effective_from: date | None
+    source_key: str              # văn bản gây ra thay đổi
+
+
+@dataclass(frozen=True)
+class Touch:
+    concept_id: str
+    rule_id: str
+    via: str                     # "anchor" | "value_source"
+    change: Change
+    law_value: str | None
+
+    @property
+    def rule_key(self) -> str:
+        return f"{self.concept_id}/{self.rule_id}"
+
+    def to_json(self) -> dict:
+        ch = asdict(self.change)
+        ch["effective_from"] = self.change.effective_from.isoformat() if self.change.effective_from else None
+        return {"rule_key": self.rule_key, "concept_id": self.concept_id, "rule_id": self.rule_id, "via": self.via,
+                "law_value": self.law_value, "change": ch}
+
+
+def _kind_of(address) -> str:
+    return "point" if address.point else "clause" if address.clause else "article"
+
+
+def changes_between(old: LegalStore, new: LegalStore) -> list[Change]:
+    """Thao tác (đã nhận / đã duyệt) có trong `new` mà không có trong `old`, cộng quan hệ thay thế / bãi bỏ mới."""
+    old_ops = {o.operation_id for o in old.operations()}
+    out: list[Change] = []
+    for o in new.operations():
+        if o.operation_id in old_ops or o.review_status not in ("auto_accepted", "approved") or not o.target_document_key:
+            continue
+        pid = None
+        if o.operation_type != "REPEAL_DOCUMENT" and o.target is not None:
+            pid = provision_id(o.target_document_key, o.target, _kind_of(o.target))
+        out.append(Change(o.target_document_key, pid, o.operation_type, o.effective_from, o.source_document_key))
+    old_docs = {d.document_key for d in old.documents()}
+    for d in new.documents():
+        if d.document_key in old_docs:
+            continue
+        for r in new.relations(d.document_key):
+            if r.source_key == d.document_key and r.relation in ("THAY_THE", "BAI_BO"):
+                out.append(Change(r.target_key, None, r.relation, d.vbpl_effective_from, d.document_key))
+    return out
+
+
+def _path(pid: str) -> tuple[str, tuple[str, ...]]:
+    key, addr, _ = parse_provision_id(pid)
+    parts = tuple(x for x in (addr.article, addr.clause, addr.point) if x is not None)
+    return key, parts
+
+
+def pid_related(a: str, b: str) -> bool:
+    """Cùng văn bản và địa chỉ này là tiền tố của địa chỉ kia (Điều > khoản > điểm)."""
+    ka, pa = _path(a)
+    kb, pb = _path(b)
+    if ka != kb:
+        return False
+    n = min(len(pa), len(pb))
+    return pa[:n] == pb[:n]
+
+
+def _base(key: str) -> str:
+    return str(key).split("#", 1)[0]
+
+
+def touched_rules(changes: Sequence[Change], catalog: Catalog) -> list[Touch]:
+    out: list[Touch] = []
+    for c in catalog.concepts.values():
+        anchors = [a["pid"] for a in c.anchors if a.get("pid")]
+        concept_sources = {_base(v["document_key"]) for v in c.value_sources if v.get("document_key")}
+        for r in c.rules:
+            period_sources = {name: {_base(p["source"]) for p in (v.get("periods") or []) if p.get("source")}
+                              for name, v in (r.law or {}).items() if isinstance(v, dict)}
+            for ch in changes:
+                docs = {ch.document_key, ch.source_key}
+                via, law_value = None, None
+                for name, srcs in period_sources.items():
+                    if srcs & docs:
+                        via, law_value = "value_source", name
+                        break
+                if via is None and concept_sources & docs:
+                    via = "value_source"
+                    law_value = next((n for n, s in period_sources.items() if s), None)
+                if via is None and any(_base(a) == ch.document_key and (ch.pid is None or pid_related(ch.pid, a))
+                                       for a in anchors):
+                    via = "anchor"
+                if via is not None:
+                    out.append(Touch(c.id, r.id, via, ch, law_value))
+    return out
+
+
+def active_on(contract: Contract, day: date, catalog: Catalog) -> bool | None:
+    """Hợp đồng còn hiệu lực vào `day`? None khi không đọc được (thiếu ngày ký / thời hạn)."""
+    facts = contract_facts(contract.facts or {}, sign_date=contract.sign_date, ctx=catalog.context)
+    kind = facts.get("contract_kind")
+    if kind is not None and kind.value == "khong_xac_dinh_thoi_han":
+        return True
+    sign = contract.sign_date
+    term = facts.get("term_months")
+    if sign is None or term is None or term.unit != "month":
+        return None
+    if sign >= day:
+        return True
+    return sign + relativedelta(months=int(term.value), days=int(round((float(term.value) % 1) * 30))) > day
+
+
+def _catalog_for_kind(kind: str, cache: dict) -> Catalog | None:
+    if kind not in cache:
+        packs = packs_for_kind(kind)
+        cache[kind] = load_packs(packs) if packs else None
+    return cache[kind]
+
+
+def _current_contracts(store) -> list[Contract]:
+    """Mỗi họ hợp đồng một bản: phiên bản `ready` mới nhất; bỏ nháp."""
+    latest: dict[str, Contract] = {}
+    for cid in store.ids():
+        try:
+            c = store.get(cid)
+        except Exception:  # noqa: BLE001 — một file hỏng không làm hỏng cả lần tính
+            continue
+        if c.lineage.get("status", "ready") not in ("ready", "member"):
+            continue
+        fid = family_id(c) if c.lineage.get("status") != "member" else c.contract_id
+        if fid not in latest or version_of(c) > version_of(latest[fid]):
+            latest[fid] = c
+    return sorted(latest.values(), key=lambda c: c.contract_id)
+
+
+def compute_impact(ctx: W05Context, old: Release, new: Release) -> dict:
+    changes = changes_between(ctx.snapshots.store(old.legal_snapshot_id), ctx.snapshots.store(new.legal_snapshot_id))
+    cache: dict = {}
+    created: list[str] = []
+    unchecked, expired, all_touches = [], [], {}
+    for c in _current_contracts(ctx.contracts()):
+        kind = (c.facts or {}).get("document_kind") or "labor_contract"
+        cat = _catalog_for_kind(kind, cache)
+        if cat is None:
+            continue
+        touches = all_touches.setdefault(kind, touched_rules(changes, cat))
+        if not touches:
+            continue
+        if not c.concept_check:
+            unchecked.append(c.contract_id)
+            continue
+        results = (c.concept_check.get("result") or {}).get("report", {}).get("results") or []
+        have = {f"{r['concept_id']}/{r['rule_id']}" for r in results}
+        mine = [t for t in touches if t.rule_key in have]
+        if not mine:
+            continue
+        eff = min((t.change.effective_from for t in mine if t.change.effective_from), default=new.created_at.date())
+        day = max(eff, c.sign_date) if c.sign_date else eff
+        active = active_on(c, day, cat)
+        if active is False:
+            expired.append(c.contract_id)
+            continue
+        payload = {"touches": [t.to_json() for t in mine], "check_day": day.isoformat(), "term_unknown": active is None,
+                   "from_release": old.release_id, "document_kind": kind}
+        rules = sorted({t.rule_key for t in mine})
+        it: Item | None = ctx.ws.create("impact", "open", f"{c.filename}: {len(rules)} quy định bị chạm", payload,
+                                        actor="system", dedupe_key=f"impact:{new.release_id}:{c.contract_id}",
+                                        release_id=new.release_id, contract_id=c.contract_id)
+        if it is not None:
+            created.append(it.item_id)
+    touches_json = {k: [t.to_json() for t in v] for k, v in all_touches.items()}
+    return {"items": created, "unchecked": unchecked, "expired": expired, "touches": touches_json,
+            "changes": len(changes)}
+
+
+__all__ = ["Change", "Touch", "active_on", "changes_between", "compute_impact", "pid_related", "touched_rules"]

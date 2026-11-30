@@ -89,7 +89,9 @@ CONFIG = SimpleNamespace(
     graph=None,                # () -> ContractGraphService; None -> chỉ tách, không ghi Neo4j
     tag_llm=None,              # (model, temp) -> LLM gán khái niệm | None (dùng LLM của app); None -> _default_tag_llm
     legal_graph=None,          # () -> LegalGraph | None; None -> _default_legal_graph
+    release_id=lambda: None,   # () -> id bản phát hành luật W05 hiện hành | None (server đặt khi bật W05)
 )
+FIRST_RELEASE = "r-0001"       # kết quả soát trước W05 (không ghi release_id) coi như soát trên bản phát hành đầu
 _store: ContractStore | None = None
 _no_graph = ContractGraphService(None)
 _unconvertible: set[str] = set()       # bản Phần 4 đọc lại file gốc thất bại: không thử lại mỗi lần mở
@@ -133,7 +135,7 @@ def card(c: Contract) -> dict[str, Any]:
                         "status": c.lineage.get("status", "ready")},
             "user_form": _user_form(c),
             "last_check": ({"checked_at": c.concept_check["checked_at"],
-                            "stale": c.concept_check.get("facts_sig") != _facts_sig(c)} if c.concept_check else None),
+                            "stale": bool(stale_reasons(c))} if c.concept_check else None),
             "concepts": len({(o.content or {}).get("concept_id") for o in c.oplog.active()
                              if (o.content or {}).get("kind") == "concept"})}
 
@@ -533,7 +535,8 @@ def concept_check(cid: str, user_facts: dict | None = None, *, tag_model: str | 
            "views": result_views(js["results"], catalog, c, report.basis)}
     # Lưu để xem lại không phải chạy lại (tốn LLM); facts_sig cho biết dữ kiện đã đổi sau lần kiểm tra này chưa.
     c.concept_check = {"checked_at": now.isoformat(), "facts_sig": _facts_sig(c), "result": out,
-                       "user_facts": dict(user_facts or {})}      # câu trả lời sau này cộng thêm vào đây
+                       "user_facts": dict(user_facts or {}),      # câu trả lời sau này cộng thêm vào đây
+                       "release_id": CONFIG.release_id()}         # bản phát hành luật đã dùng (W05)
     store().update(c)
     return out
 
@@ -559,8 +562,21 @@ def last_concept_check(cid: str) -> dict[str, Any]:
     saved = c.concept_check
     if not saved:
         raise ValueError("Hợp đồng này chưa có kết quả Kiểm tra concept")
-    return {**saved["result"], "checked_at": saved["checked_at"], "stale": saved.get("facts_sig") != _facts_sig(c),
+    reasons = stale_reasons(c)
+    return {**saved["result"], "checked_at": saved["checked_at"], "stale": bool(reasons), "stale_reasons": reasons,
             "user_facts": dict(saved.get("user_facts") or {})}
+
+
+def stale_reasons(c: Contract) -> list[str]:
+    """Vì sao kết quả soát đã lưu cũ: "facts" (dữ kiện đổi sau lần soát), "release" (bản phát hành luật W05 đã đổi)."""
+    saved = c.concept_check or {}
+    out = []
+    if saved.get("facts_sig") != _facts_sig(c):
+        out.append("facts")
+    current = CONFIG.release_id()
+    if current is not None and (saved.get("release_id") or FIRST_RELEASE) != current:
+        out.append("release")
+    return out
 
 
 NEEDS_CHECK = "Hãy chạy Kiểm tra concept trước khi hỏi"

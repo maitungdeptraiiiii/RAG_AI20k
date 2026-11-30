@@ -397,6 +397,25 @@ def test_saved_concept_check_is_stale_after_facts_change(client, monkeypatch):
     assert client.get(f"/api/contracts/{cid}").json()["last_check"]["stale"] is True
 
 
+def test_saved_concept_check_is_stale_after_release_change(client, monkeypatch):
+    """W05: kết quả soát ghi bản phát hành luật đã dùng; bản phát hành đổi -> stale vì luật."""
+    _stub_check(monkeypatch, {})
+    monkeypatch.setattr(contracts_api.CONFIG, "release_id", lambda: "r-0002")
+    cid = upload(client).json()["contract_id"]
+    client.post(f"/api/contracts/{cid}/concept-check", json={})
+    assert contracts_api.store().get(cid).concept_check["release_id"] == "r-0002"
+    body = client.get(f"/api/contracts/{cid}/concept-check/last").json()
+    assert body["stale"] is False and body["stale_reasons"] == []
+    monkeypatch.setattr(contracts_api.CONFIG, "release_id", lambda: "r-0003")
+    body = client.get(f"/api/contracts/{cid}/concept-check/last").json()
+    assert body["stale"] is True and body["stale_reasons"] == ["release"]
+    assert client.get(f"/api/contracts/{cid}").json()["last_check"]["stale"] is True
+    c = contracts_api.store().get(cid)
+    del c.concept_check["release_id"]                       # soát trước W05: coi như bản phát hành đầu
+    monkeypatch.setattr(contracts_api.CONFIG, "release_id", lambda: "r-0001")
+    assert client.get(f"/api/contracts/{cid}/concept-check/last").json()["stale"] is False
+
+
 def test_last_concept_check_gone_is_404(client):
     assert client.get("/api/contracts/nope/concept-check/last").status_code == 404
 

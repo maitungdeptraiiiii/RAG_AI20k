@@ -1,0 +1,120 @@
+"""W05 Task 8: điều khoản bị đổi -> rule bị chạm -> hợp đồng ứng viên (còn hiệu lực)."""
+from datetime import date
+
+import pytest
+
+from rag.contracts.store import ContractStore
+from rag.rules.loader import load_packs, use_packs_root
+from rag.watch import W05Context
+from rag.watch.gates import GateConfig
+from rag.watch.impact import Change, active_on, changes_between, compute_impact, pid_related, touched_rules
+from rag.watch.releases import ReleaseManager
+from rag.watch.store import WorkflowStore
+from tests.test_watch_detect import _replay
+from tests.w05_helpers import KEY, make_contract, make_manager, result
+
+BLLD = "bo-luat:45/2019/QH14"
+WAGE = ("wage.minimum_regional", "r1")
+REPLACED_74 = Change("nghi-dinh:74/2024/NĐ-CP", None, "THAY_THE", date(2026, 1, 1), "nghi-dinh:293/2025/NĐ-CP")
+
+
+@pytest.fixture(scope="module")
+def cat():
+    return load_packs(["labor"])
+
+
+def test_pid_related_levels():
+    assert pid_related(f"{BLLD}#d90", f"{BLLD}#d90.k2") and pid_related(f"{BLLD}#d90.k2.a", f"{BLLD}#d90")
+    assert pid_related(f"{BLLD}#d90.k2", f"{BLLD}#d90.k2")
+    assert not pid_related(f"{BLLD}#d90.k1", f"{BLLD}#d90.k2") and not pid_related(f"{BLLD}#d9", f"{BLLD}#d90")
+    assert not pid_related(f"{BLLD}#d90", "bo-luat:91/2015/QH13#d90")
+
+
+def test_repeal_document_touches_value_source(cat):
+    hit = [x for x in touched_rules([REPLACED_74], cat) if (x.concept_id, x.rule_id) == WAGE]
+    assert hit and hit[0].via == "value_source" and hit[0].law_value == "min_wage"
+
+
+def test_anchor_touch(cat):
+    t = touched_rules([Change(BLLD, f"{BLLD}#d90", "REPLACE_ARTICLE", date(2027, 1, 1), "luat:1/2027/QH16")], cat)
+    hit = [x for x in t if (x.concept_id, x.rule_id) == WAGE]
+    assert hit and hit[0].via == "anchor" and hit[0].law_value is None
+    assert not touched_rules([Change(BLLD, f"{BLLD}#d300", "REPLACE_ARTICLE", None, "x")], cat)
+
+
+def test_active_on(cat):
+    d = date(2026, 1, 1)
+    assert active_on(make_contract("a", sign=date(2024, 1, 1), term="12 tháng"), d, cat) is False
+    assert active_on(make_contract("b", sign=date(2025, 6, 1), term="36 tháng"), d, cat) is True
+    assert active_on(make_contract("c", sign=date(2025, 10, 1), term="6 tháng"), d, cat) is True
+    assert active_on(make_contract("d", sign=date(2025, 6, 1), indefinite=True), d, cat) is True
+    assert active_on(make_contract("e", sign=date(2025, 6, 1)), d, cat) is None
+    assert active_on(make_contract("f", sign=None, term="12 tháng"), d, cat) is None
+    assert active_on(make_contract("g", sign=date(2026, 6, 1), term="12 tháng"), d, cat) is True   # ký sau ngày đổi
+
+
+def test_changes_between_finds_new_operations(tmp_path):
+    from rag.watch.detect import ReplaySource
+    mgr = make_manager(tmp_path / "legal")
+    old = mgr.current().snapshot_id
+    found = ReplaySource(_replay(tmp_path)).find(mgr, set())[0][0]
+
+    def add(svc):
+        svc.store.upsert_document(found.document)
+        for r in found.relations:
+            svc.store.add_relation(r)
+    new = mgr.write("add", "tung", add).snapshot.snapshot_id
+    changes = changes_between(mgr.store(old), mgr.store(new))
+    assert any(c.pid == f"{KEY}#d2" and c.source_key == found.document.document_key for c in changes)
+    assert changes_between(mgr.store(new), mgr.store(new)) == []
+
+
+@pytest.fixture
+def ctx(tmp_path):
+    mgr = make_manager(tmp_path / "legal")
+    w05 = tmp_path / "w05"
+    ws = WorkflowStore(w05 / "workflow.sqlite")
+    store = ContractStore(tmp_path / "contracts")
+    c = W05Context(ws, mgr, ReleaseManager(w05, mgr, ws), w05, GateConfig("t", "network", 3, 2), [],
+                   llm_factory=lambda: None, contracts=lambda: store)
+    c.releases.current()
+    yield c
+    use_packs_root(None)
+
+
+def _add(ctx, contract):
+    ctx.contracts().add(contract, original=b"x", suffix=".txt")
+
+
+def test_compute_impact(ctx, monkeypatch):
+    wage_ok = [result(*WAGE, "PASS")]
+    _add(ctx, make_contract("demo-low", sign=date(2025, 6, 1), term="36 tháng", results=wage_ok))
+    _add(ctx, make_contract("demo-expired", sign=date(2024, 1, 1), term="12 tháng", results=wage_ok))
+    _add(ctx, make_contract("demo-noterm", sign=date(2025, 6, 1), results=wage_ok, release_id="r-0001"))
+    _add(ctx, make_contract("demo-unchecked", sign=date(2025, 6, 1), term="36 tháng", checked=False))
+    _add(ctx, make_contract("demo-other", sign=date(2025, 6, 1), term="36 tháng",
+                            results=[result("hours.normal", "r1", "PASS")]))
+    old = ctx.releases.current()
+    new = ctx.releases.create(legal_snapshot_id=old.legal_snapshot_id, pack_set_id=old.pack_set_id, gate_report=None,
+                              reason="t", actor="tung")
+    monkeypatch.setattr("rag.watch.impact.changes_between", lambda a, b: [REPLACED_74])
+    out = compute_impact(ctx, old, new)
+    items = {i.contract_id: i for i in ctx.ws.list(kind="impact")}
+    assert set(items) == {"demo-low", "demo-noterm"}
+    assert out["unchecked"] == ["demo-unchecked"] and out["expired"] == ["demo-expired"]
+    low = items["demo-low"]
+    assert low.state == "open" and low.release_id == new.release_id
+    assert low.payload["check_day"] == "2026-01-01" and low.payload["term_unknown"] is False
+    assert low.payload["touches"][0]["rule_key"] == "wage.minimum_regional/r1"
+    assert items["demo-noterm"].payload["term_unknown"] is True
+    assert compute_impact(ctx, old, new)["items"] == []          # chạy lại không tạo trùng
+
+
+def test_unchecked_and_legacy_contracts(ctx, monkeypatch):
+    """Không có release_id (soát trước W05) vẫn được tính; chưa soát thì chỉ ghi vào danh sách chưa soát."""
+    _add(ctx, make_contract("legacy", sign=date(2025, 6, 1), term="36 tháng", results=[result(*WAGE, "PASS")]))
+    _add(ctx, make_contract("never", sign=date(2025, 6, 1), term="36 tháng", checked=False))
+    old = ctx.releases.current()
+    monkeypatch.setattr("rag.watch.impact.changes_between", lambda a, b: [REPLACED_74])
+    out = compute_impact(ctx, old, old)
+    assert [i.contract_id for i in ctx.ws.list(kind="impact")] == ["legacy"] and out["unchecked"] == ["never"]

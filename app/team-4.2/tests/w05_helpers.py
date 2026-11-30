@@ -50,3 +50,37 @@ def add_second_law(svc: LegalService) -> None:
 
 def doc_keys(mgr: SnapshotManager, snapshot_id: str | None = None) -> set[str]:
     return {d.document_key for d in mgr.store(snapshot_id).documents()}
+
+
+# --- hợp đồng nhỏ cho test ảnh hưởng / soát lại -----------------------------------------
+
+def cand(value: str, quote: str | None = None) -> list[dict]:
+    return [{"value": value, "unit": "p0.d1", "quote": quote or value}]
+
+
+def make_contract(cid: str, *, sign: date | None, term: str | None = None, indefinite: bool = False,
+                  salary: str | None = None, results: list[dict] | None = None, release_id: str | None = None,
+                  checked: bool = True, kind: str = "labor_contract"):
+    """Contract đã lưu tối thiểu: dữ kiện ứng viên + kết quả Kiểm tra concept (đã lưu) nếu `checked`."""
+    from rag.contracts.models import Contract
+    candidates = {}
+    if term:
+        candidates["term"] = cand(term)
+    candidates["labor_kind"] = cand("Hợp đồng lao động không xác định thời hạn" if indefinite
+                                    else "Hợp đồng lao động xác định thời hạn")
+    if salary:
+        candidates["salary"] = cand(salary)
+    c = Contract(cid, f"{cid}.txt", True, NOW, "Hợp đồng lao động", [], 0,
+                 facts={"candidates": candidates, "document_kind": kind}, sign_date=sign)
+    if checked:
+        c.concept_check = {"checked_at": NOW.isoformat(), "facts_sig": "x", "user_facts": {},
+                           "result": {"report": {"results": results or []}}}
+        if release_id:
+            c.concept_check["release_id"] = release_id
+    return c
+
+
+def result(concept: str, rule: str, status: str, **kw) -> dict:
+    return {"concept_id": concept, "rule_id": rule, "status": status, "object": None, "finding": kw.get("finding", ""),
+            "law_values": kw.get("law_values", {}), "facts_used": kw.get("facts_used", {}),
+            "missing_facts": kw.get("missing_facts", []), "evidence": [], "reasons": []}

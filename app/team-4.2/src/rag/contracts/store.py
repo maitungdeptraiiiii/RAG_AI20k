@@ -74,6 +74,14 @@ class ContractStore:
                 out.append(c)
         return sorted(out, key=version_of)
 
+    def ids(self) -> list[str]:
+        """Mọi hợp đồng đang có (trong bộ nhớ và đã lưu đĩa), sắp theo id."""
+        with self._lock:
+            ids = set(self._mem)
+        if self.root.is_dir():
+            ids |= {p.name for p in self.root.iterdir() if (p / "contract.json").is_file() and _ID.fullmatch(p.name)}
+        return sorted(ids)
+
     def original(self, cid: str) -> tuple[bytes, str] | None:
         folder = self._folder(cid)
         if cid in self._originals:

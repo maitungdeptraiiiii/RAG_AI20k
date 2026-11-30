@@ -162,6 +162,7 @@ def compute_impact(ctx: W05Context, old: Release, new: Release) -> dict:
     changes = changes_between(ctx.snapshots.store(old.legal_snapshot_id), ctx.snapshots.store(new.legal_snapshot_id))
     cache: dict = {}
     created: list[str] = []
+    merged: list[str] = []
     unchecked, expired, all_touches = [], [], {}
     for c in _current_contracts(ctx.contracts()):
         kind = (c.facts or {}).get("document_kind") or "labor_contract"
@@ -187,6 +188,21 @@ def compute_impact(ctx: W05Context, old: Release, new: Release) -> dict:
             continue
         payload = {"touches": [t.to_json() for t in mine], "check_day": day.isoformat(), "term_unknown": active is None,
                    "from_release": old.release_id, "document_kind": kind}
+        live = ctx.ws.list(kind="impact", states=("open", "action_needed", "info", "missing_facts"),
+                           contract_id=c.contract_id)
+        if live:                                # đã có mục đang mở cho hợp đồng này: gộp, không tạo mục / brief trùng
+            it = live[-1]
+            seen = {(t["rule_key"], t["change"]["source_key"], t["change"]["pid"]) for t in it.payload["touches"]}
+            extra = [t for t in payload["touches"]
+                     if (t["rule_key"], t["change"]["source_key"], t["change"]["pid"]) not in seen]
+            if extra or it.release_id != new.release_id:
+                merged_day = max(it.payload["check_day"], payload["check_day"])
+                ctx.ws.transition(it.item_id, it.state, actor="system", action="merge", release_id=new.release_id,
+                                  payload={**it.payload, "touches": it.payload["touches"] + extra,
+                                           "check_day": merged_day},
+                                  reason=f"Gộp thay đổi của bản phát hành {new.release_id}")
+                merged.append(it.item_id)
+            continue
         rules = sorted({t.rule_key for t in mine})
         it: Item | None = ctx.ws.create("impact", "open", f"{c.filename}: {len(rules)} quy định bị chạm", payload,
                                         actor="system", dedupe_key=f"impact:{new.release_id}:{c.contract_id}",
@@ -195,7 +211,7 @@ def compute_impact(ctx: W05Context, old: Release, new: Release) -> dict:
             created.append(it.item_id)
     touches_json = {k: [t.to_json() for t in v] for k, v in all_touches.items()}
     unique = list({(t.concept_id, t.rule_id, t.via, t.change): t for ts in all_touches.values() for t in ts}.values())
-    return {"items": created, "unchecked": unchecked, "expired": expired, "touches": touches_json,
+    return {"items": created, "merged": merged, "unchecked": unchecked, "expired": expired, "touches": touches_json,
             "touch_objs": unique, "changes": len(changes)}
 
 

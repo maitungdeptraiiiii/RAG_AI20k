@@ -48,7 +48,12 @@ def after_release(ctx: W05Context, old: Release, new: Release) -> dict:
     from rag.watch.pack_change import create_pack_changes
     from rag.watch.recheck import mark_stale, recheck_all
     if new.rolled_back_to is not None:
-        return {"stale": mark_stale(ctx.ws, new.release_id)}
+        closed = 0
+        for a in ctx.ws.list(kind="amendment", states=("brief", "outline", "draft", "checked", "approved")):
+            ctx.ws.transition(a.item_id, "rejected", actor="system", action="reject",
+                              reason=f"Đã rollback về {new.rolled_back_to}: thay đổi luật gốc không còn hiệu lực")
+            closed += 1
+        return {"stale": mark_stale(ctx.ws, new.release_id), "amendments_closed": closed}
     out: dict = {"moved": recheck_all(ctx, old.release_id, move_to=new.release_id)}
     if old.legal_snapshot_id != new.legal_snapshot_id:
         impact = compute_impact(ctx, old, new)

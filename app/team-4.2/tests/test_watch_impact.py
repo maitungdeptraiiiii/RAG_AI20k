@@ -118,3 +118,24 @@ def test_unchecked_and_legacy_contracts(ctx, monkeypatch):
     monkeypatch.setattr("rag.watch.impact.changes_between", lambda a, b: [REPLACED_74])
     out = compute_impact(ctx, old, old)
     assert [i.contract_id for i in ctx.ws.list(kind="impact")] == ["legacy"] and out["unchecked"] == ["never"]
+
+
+def test_second_release_merges_into_live_impact(ctx, monkeypatch):
+    """Bản phát hành luật thứ hai chạm cùng hợp đồng: gộp vào mục ảnh hưởng đang mở, không tạo mục (và brief) trùng."""
+    _add(ctx, make_contract("demo-low", sign=date(2025, 6, 1), term="36 tháng", results=[result(*WAGE, "PASS")]))
+    r1 = ctx.releases.current()
+    r2 = ctx.releases.create(legal_snapshot_id=r1.legal_snapshot_id, pack_set_id=r1.pack_set_id, gate_report=None,
+                             reason="a", actor="tung")
+    monkeypatch.setattr("rag.watch.impact.changes_between", lambda a, b: [REPLACED_74])
+    compute_impact(ctx, r1, r2)
+    r3 = ctx.releases.create(legal_snapshot_id=r1.legal_snapshot_id, pack_set_id=r1.pack_set_id, gate_report=None,
+                             reason="b", actor="tung")
+    other = Change("nghi-dinh:293/2025/NĐ-CP", "nghi-dinh:293/2025/NĐ-CP#d3.k2", "REPLACE_CLAUSE", date(2027, 7, 1),
+                   "nghi-dinh:999/2026/NĐ-CP")
+    monkeypatch.setattr("rag.watch.impact.changes_between", lambda a, b: [other])
+    out = compute_impact(ctx, r2, r3)
+    items = ctx.ws.list(kind="impact")
+    assert len(items) == 1 and out["items"] == [] and out["merged"] == [items[0].item_id]
+    assert items[0].release_id == r3.release_id
+    assert {t["change"]["source_key"] for t in items[0].payload["touches"]} == {
+        "nghi-dinh:293/2025/NĐ-CP", "nghi-dinh:999/2026/NĐ-CP"}

@@ -30,7 +30,7 @@ TRANSITIONS: dict[str, dict[str, set[str]]] = {
         "published": set(), "rejected": set(),
     },
     "impact": {
-        "open": {"action_needed", "info", "missing_facts"},
+        "open": {"open", "action_needed", "info", "missing_facts"},
         "missing_facts": {"action_needed", "info", "missing_facts"},
         "action_needed": {"action_needed", "info", "missing_facts"},
         "info": {"action_needed", "info", "missing_facts"},
@@ -41,7 +41,7 @@ TRANSITIONS: dict[str, dict[str, set[str]]] = {
         "outline": {"brief", "outline", "draft", "rejected"},
         "draft": {"brief", "outline", "draft", "checked", "rejected"},
         "checked": {"brief", "outline", "draft", "approved", "rejected"},
-        "approved": {"brief", "outline", "draft", "published"},
+        "approved": {"brief", "outline", "draft", "published", "rejected"},
         "published": set(), "rejected": set(),
     },
 }

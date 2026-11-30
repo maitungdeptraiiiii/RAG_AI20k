@@ -81,3 +81,11 @@ def test_after_release_carries_open_impacts(ctx):
                               reason="t", actor="tung")
     after_release(ctx, old, new)          # cùng luật, cùng gói: mục chuyển sang bản mới, không mất
     assert {i.release_id for i in ctx.ws.list(kind="impact") if i.state != "stale"} == {new.release_id}
+
+
+def test_rollback_closes_open_amendments(ctx):
+    _run_to_pack_approved(ctx)
+    assert [a.state for a in ctx.ws.list(kind="amendment")] == ["brief"]
+    rollback_and_verify(ctx, "r-0001", actor="tung", reason="diễn tập")
+    amend = ctx.ws.list(kind="amendment")[0]
+    assert amend.state == "rejected" and "rollback" in ctx.ws.audit(amend.item_id)[-1].reason

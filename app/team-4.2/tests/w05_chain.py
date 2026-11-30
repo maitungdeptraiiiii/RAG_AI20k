@@ -7,20 +7,17 @@ import shutil
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from rag.bridge.facts_map import fact_ops
-from rag.contracts.doc import PageText
-from rag.contracts.models import Contract
 from rag.contracts.store import ContractStore
-from rag.contracts.structure import parse_contract, to_contract_units
 from rag.legal.keys import document_key
 from rag.legal.models import DocumentRelation, LegalDocument
 from rag.legal.rawfiles import write_text
 from rag.legal.service import LegalService
 from rag.legal.snapshots import SnapshotManager
 from rag.legal.store import LegalStore, encode
-from rag.rules.loader import PACKS_ROOT, load_packs
+from rag.rules.loader import PACKS_ROOT
 from rag.watch import W05Context
 from rag.watch.gates import GateConfig, Probe
+from rag.watch.demo import labor_contract
 from rag.watch.pack_change import remove_period
 from rag.watch.releases import ReleaseManager
 from rag.watch.store import WorkflowStore
@@ -39,30 +36,6 @@ def decree(key: str, number: str, path: Path, checksum: str, issued: date, eff: 
     title = f"Nghị định số {number} Quy định mức lương tối thiểu đối với người lao động làm việc theo hợp đồng lao động"
     return LegalDocument(key, "1", title, "Nghị định", number, "Chính phủ", issued, eff, None, None, False, str(path),
                          checksum, NOW)
-
-
-def contract_text(salary: str, sign: date, months: int) -> str:
-    return ("HỢP ĐỒNG LAO ĐỘNG\n"
-            f"Điều 1. Thời hạn hợp đồng: {months} tháng kể từ ngày {sign.day:02d} tháng {sign.month:02d} năm {sign.year}.\n"
-            f"Điều 2. Mức lương chính: {salary}.\n")
-
-
-def labor_contract(cid: str, salary: str, sign: date, months: int, region: str | None = "I") -> Contract:
-    text = contract_text(salary, sign, months)
-    pages = [PageText(1, text)]
-    doc = parse_contract(pages)
-    units = to_contract_units(doc)
-    u_term = next(u.uid for u in units if "Thời hạn" in u.text)
-    u_sal = next(u.uid for u in units if "Mức lương" in u.text)
-    facts = {"candidates": {
-        "term": [{"value": f"{months} tháng", "unit": u_term, "quote": f"{months} tháng"}],
-        "labor_kind": [{"value": "Hợp đồng lao động xác định thời hạn", "unit": u_term, "quote": "Thời hạn hợp đồng"}],
-        "salary": [{"value": salary, "unit": u_sal, "quote": salary}]}, "document_kind": "labor_contract"}
-    c = Contract(cid, f"{cid}.txt", True, NOW, text, list(units), len(units), facts=facts, sign_date=sign,
-                 page_texts=list(pages), doc=doc, file_checksum=cid)
-    for op in fact_ops(c.facts, cid, at=NOW, ctx=load_packs(["labor"]).context):
-        c.oplog.add(op)
-    return c
 
 
 class ChainLLM:

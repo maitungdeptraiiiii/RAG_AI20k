@@ -14,8 +14,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
-from rag.legal.discovery import DiscoveryReport, Seed, discover
-from rag.legal.keys import provision_id
+from rag.legal.discovery import DiscoveryReport, Seed, discover, load_seeds
+from rag.legal.keys import document_key, provision_id
 from rag.legal.models import AmendmentOperation, DocumentRelation, LegalDocument
 from rag.legal.snapshots import SnapshotManager
 from rag.legal.store import decode, encode
@@ -24,7 +24,7 @@ from rag.legal.upload.diff import diff_articles
 from rag.rules.loader import load_packs, packs_root
 from rag.watch.store import WorkflowStore
 
-__all__ = ["DiscoveryReport", "Found", "ReplaySource", "Source", "VbplSource", "classify_found", "run_detection",
+__all__ = ["DEFAULT_SEEDS", "DiscoveryReport", "Found", "ReplaySource", "Source", "VbplSource", "classify_found", "run_detection",
            "watch_keys"]
 
 
@@ -32,10 +32,19 @@ def _pack_ids(root: Path) -> list[str]:
     return sorted(p.name for p in root.iterdir() if (p / "pack.yaml").is_file() and (p / "concepts.yaml").is_file())
 
 
-def watch_keys(root: Path | None = None) -> set[str]:
-    """document_key mà gói luật dùng: neo (`anchors[].pid`), `value_sources`, nguồn của kỳ giá trị luật."""
+# seeds của kho luật (cùng file `python -m rag.legal crawl` dùng): luật gốc kho đang giữ
+DEFAULT_SEEDS = Path(__file__).resolve().parents[5] / "data" / "team-4.2" / "legal" / "seeds.yaml"
+_DEFAULT = object()
+
+
+def watch_keys(root: Path | None = None, *, seeds: Path | None | object = _DEFAULT) -> set[str]:
+    """document_key cần theo dõi: luật gốc trong `seeds` (mặc định seeds.yaml của kho luật; None = bỏ qua) cộng mọi
+    văn bản gói luật dùng: neo (`anchors[].pid`), `value_sources`, nguồn của kỳ giá trị luật."""
     root = packs_root() if root is None else Path(root)
+    seeds = DEFAULT_SEEDS if seeds is _DEFAULT else seeds
     keys: set[str] = set()
+    if seeds is not None and Path(seeds).is_file():
+        keys.update(document_key(s.doc_type, s.doc_number) for s in load_seeds(Path(seeds)))
     for pid in _pack_ids(root):
         cat = load_packs([pid], root=root)
         for c in cat.concepts.values():

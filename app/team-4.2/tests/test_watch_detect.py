@@ -146,3 +146,20 @@ def test_duplicates_counted(ws, mgr, tmp_path):
     run_detection(ws, mgr, src, mode="replay", watched={KEY})
     run_detection(ws, mgr, src, mode="replay", watched={KEY})
     assert [m["value"] for m in ws.metrics("watch.duplicates")] == [0, 1]
+
+
+def test_watch_keys_include_seeds(tmp_path):
+    """T10: luật gốc trong seeds.yaml (dù gói chưa neo) cũng được theo dõi."""
+    seeds = tmp_path / "seeds.yaml"
+    seeds.write_text('laws:\n  - {type: "Luật", number: "31/2024/QH15"}\n  - {type: "Nghị định", number: "1/2099/NĐ-CP"}\n',
+                     encoding="utf-8")
+    keys = watch_keys(seeds=seeds)
+    assert {"luat:31/2024/QH15", "nghi-dinh:1/2099/NĐ-CP"} <= keys
+    assert "nghi-dinh:293/2025/NĐ-CP" in keys
+    assert watch_keys(seeds=tmp_path / "khong-co.yaml") == watch_keys(seeds=None)
+
+
+def test_default_watch_keys_use_repo_seeds():
+    from rag.watch.detect import DEFAULT_SEEDS
+    assert DEFAULT_SEEDS.name == "seeds.yaml" and DEFAULT_SEEDS.is_file()
+    assert "bo-luat:100/2015/QH13" in watch_keys()          # Bộ luật Hình sự: có trong seeds, gói không neo

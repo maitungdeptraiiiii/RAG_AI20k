@@ -6,7 +6,8 @@ bằng model** (BigMed-278M, chạy CPU), **đồ thị luật / hợp đồng**
 
 ## Chạy
 
-Cần [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows / macOS) hoặc Docker Engine + compose v2.
+Cần [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows / macOS) hoặc Docker Engine + **Docker Compose ≥ 2.24** (`docker compose version`; bản cũ hơn không đọc được
+`env_file` tùy chọn trong file compose).
 
 1. Tạo một thư mục, chép vào đó **2 file**: [`docker-compose.yml`](docker-compose.yml) và [`.env.example`](.env.example)
    đổi tên thành `.env`.
@@ -27,7 +28,7 @@ Theo dõi: `docker compose logs -f app` (xong khi thấy `Uvicorn running on htt
 | `docker compose stop` / `start` | Tạm dừng / chạy lại (dữ liệu giữ nguyên) |
 | `docker compose down` | Gỡ container, **giữ** dữ liệu |
 | `docker compose down -v` | Gỡ cả dữ liệu (lần chạy sau dựng lại từ đầu) |
-| `docker compose pull` | Lấy image mới |
+| `docker compose pull` rồi `up -d` | Lấy image mới: **chỉ cập nhật mã** (app, giao diện, model). Kho luật, demo W05, đồ thị đã nằm trong volume nên giữ nguyên; muốn lấy cả dữ liệu mới thì `down -v` trước (mất mọi thứ đã làm) |
 
 ## Khóa API
 
@@ -37,11 +38,18 @@ Theo dõi: `docker compose logs -f app` (xong khi thấy `Uvicorn running on htt
 | `JINA_API_KEY` | Không | Chat luật chỉ dùng BM25 (tắt Dense) |
 | `TYPESAFE_API_KEY` | Không | Không rerank |
 | `OPENROUTER_API_KEY` | Không | Tắt OCR ảnh / PDF scan (PDF có lớp chữ vẫn đọc được); tesseract trong image chỉ dùng chấm độ tin cậy OCR |
-| `NEO4J_PASSWORD` | Không | Dùng `team42-local` |
+| `NEO4J_PASSWORD` | Không | Dùng `team42-local`. Nếu tự đặt: **ít nhất 8 ký tự** (Neo4j từ chối mật khẩu ngắn). Mật khẩu chỉ áp dụng khi tạo dữ liệu lần đầu: đổi sau đó phải `docker compose down -v` |
 | `APP_PORT` | Không | Cổng 8501 |
 
 Khóa chỉ nằm trong `.env` của bạn; image không chứa khóa nào. Mọi lời gọi LLM / embed / OCR đi tới nhà cung cấp tương
 ứng bằng khóa của bạn.
+
+**Mạng:** app chỉ mở trên `127.0.0.1` (máy của bạn). App **không có đăng nhập** và dùng khóa API của bạn, nên không
+mở ra mạng LAN / Internet. Nếu thật sự cần cho máy khác truy cập, sửa dòng `ports` trong `docker-compose.yml` thành
+`"${APP_PORT:-8501}:8501"` và tự chịu rủi ro (ai vào được cũng xem được hợp đồng đã upload và tiêu khóa của bạn).
+
+**Neo4j lỗi** (mật khẩu sai, thiếu RAM): app vẫn chạy, chỉ thiếu đồ thị; app thử nạp lại đồ thị mỗi lần khởi động.
+Xem `docker compose logs neo4j`.
 
 ## Máy cần
 
@@ -54,7 +62,8 @@ Khóa chỉ nằm trong `.env` của bạn; image không chứa khóa nào. Mọ
 
 Trang `#w05` → tab hàng chờ có mục **NĐ 293/2025** (phát lại văn bản thật). Duyệt → hệ thống tính hợp đồng bị ảnh
 hưởng, AI đề xuất mức lương vùng mới kèm câu trích → duyệt gói → 3 hợp đồng demo cần sửa → soạn phụ lục → kiểm tra →
-duyệt → tải về. Chi tiết: [W05_VAN_HANH.md](../docs/W05_VAN_HANH.md).
+duyệt → tải về. Mọi bước sửa / duyệt / từ chối đều ghi lịch sử (mục "Lịch sử" của từng mục); tab "Bản phát hành"
+có nút rollback về bản trước.
 
 ## Tự build (người có mã nguồn)
 

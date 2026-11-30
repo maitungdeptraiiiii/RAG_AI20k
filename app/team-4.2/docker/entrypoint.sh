@@ -31,12 +31,17 @@ fi
 
 if [ ! -f "$DATA/.graph-built" ]; then
     say "lần đầu: nạp đồ thị luật vào Neo4j..."
-    if python -m rag.legal graph build; then
-        touch "$DATA/.graph-built"
-    else
-        warn "chưa nạp được đồ thị luật (Neo4j?) — app vẫn chạy; lần khởi động sau sẽ thử lại."
-    fi
+    tries=${GRAPH_WAIT_TRIES:-12}             # Neo4j có thể chưa sẵn sàng: thử tối đa tries lần, cách 10 giây
+    while [ "$tries" -gt 0 ]; do
+        if python -m rag.legal graph build; then
+            touch "$DATA/.graph-built"
+            break
+        fi
+        tries=$((tries - 1))
+        [ "$tries" -gt 0 ] && sleep 10
+    done
+    [ -f "$DATA/.graph-built" ] || warn "chưa nạp được đồ thị luật (Neo4j?) — app vẫn chạy; lần khởi động sau sẽ thử lại."
 fi
 
-say "mở http://localhost:${PORT}/contract-studio/"
+say "mở http://localhost:${APP_PORT:-$PORT}/contract-studio/"
 exec python ui/server.py

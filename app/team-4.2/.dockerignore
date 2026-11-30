@@ -4,7 +4,6 @@
 !src/
 !ui/
 !scripts/
-!docs/
 !docker/
 !tests/fixtures/rete/
 !tests/fixtures/w05/

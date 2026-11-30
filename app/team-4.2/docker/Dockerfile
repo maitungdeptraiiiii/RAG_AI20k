@@ -49,7 +49,6 @@ COPY data/docker-build/seeds.yaml /app/config/seeds.yaml
 COPY src ./src
 COPY ui ./ui
 COPY scripts ./scripts
-COPY docs ./docs
 COPY tests/fixtures/rete ./tests/fixtures/rete
 COPY tests/fixtures/w05 ./tests/fixtures/w05
 COPY --from=ui /ui/dist ./contract-studio/dist

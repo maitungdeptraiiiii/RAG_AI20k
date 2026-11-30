@@ -195,3 +195,20 @@ def test_monitor_counts_open_conflicts_and_duplicates(ctx, tmp_path):
     edit_law_change(ctx.ws, second, actor="tung", edits={"op_decisions": {o: "reject" for o in ops}},
                     expected_version=it.content_version)
     assert monitor_summary(ctx, cycle_minutes=60)["conflicts_open"] == 0      # đã quyết định thì không còn tính
+
+
+def test_edit_title_and_issued_on(ctx, tmp_path):
+    """T9: sửa tên và ngày ban hành; số hiệu / loại (khóa văn bản) không sửa được."""
+    iid = _detected(ctx, tmp_path)
+    v = ctx.ws.get(iid).content_version
+    with pytest.raises(ValueError, match="doc_number"):
+        edit_law_change(ctx.ws, iid, actor="tung", edits={"doc_number": "1/2026/QH15"}, expected_version=v)
+    with pytest.raises(ValueError, match="YYYY-MM-DD"):
+        edit_law_change(ctx.ws, iid, actor="tung", edits={"issued_on": "15/06/2026"}, expected_version=v)
+    with pytest.raises(ValueError):
+        edit_law_change(ctx.ws, iid, actor="tung", edits={"title": "  "}, expected_version=v)
+    edit_law_change(ctx.ws, iid, actor="tung", edits={"title": "Luật sửa đổi Luật Thử nghiệm (tên đúng)",
+                                                      "issued_on": "2026-06-15"}, expected_version=v)
+    assert approve_law_change(ctx, iid, actor="tung", note="ok").state == "published"
+    doc = ctx.snapshots.store().document(NEW_KEY)
+    assert doc.title == "Luật sửa đổi Luật Thử nghiệm (tên đúng)" and doc.issued_on == date(2026, 6, 15)

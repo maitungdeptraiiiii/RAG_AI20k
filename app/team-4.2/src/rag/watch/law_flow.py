@@ -18,7 +18,8 @@ from rag.watch import W05Context
 from rag.watch.gates import probe_gate, run_probes, write_report
 from rag.watch.store import Item, WorkflowStore
 
-_EDITABLE = {"effective_from", "op_decisions"}
+# Số hiệu / loại văn bản không sửa được ở đây: chúng quyết định document_key (từ chối mục rồi tải lại văn bản đúng).
+_EDITABLE = {"effective_from", "issued_on", "title", "op_decisions"}
 
 
 def _undecided(item: Item) -> list[str]:
@@ -31,11 +32,14 @@ def edit_law_change(ws: WorkflowStore, item_id: str, *, actor: str, edits: dict,
     unknown = set(edits) - _EDITABLE
     if unknown:
         raise ValueError(f"Không sửa được: {sorted(unknown)}")
-    if "effective_from" in edits and edits["effective_from"] is not None:
-        try:
-            date.fromisoformat(str(edits["effective_from"]))
-        except ValueError:
-            raise ValueError("Ngày hiệu lực phải dạng YYYY-MM-DD") from None
+    for name, label in (("effective_from", "Ngày hiệu lực"), ("issued_on", "Ngày ban hành")):
+        if edits.get(name) is not None:
+            try:
+                date.fromisoformat(str(edits[name]))
+            except ValueError:
+                raise ValueError(f"{label} phải dạng YYYY-MM-DD") from None
+    if "title" in edits and not str(edits["title"] or "").strip():
+        raise ValueError("Tên văn bản không được để trống")
     for op_id, action in (edits.get("op_decisions") or {}).items():
         if action not in ("approve", "reject"):
             raise ValueError(f"Quyết định cho thao tác {op_id} phải là approve hoặc reject")
@@ -55,6 +59,10 @@ def _apply(item: Item, actor: str, note: str, now):
     edits = item.payload.get("edits") or {}
     if edits.get("effective_from"):
         doc = replace(doc, vbpl_effective_from=date.fromisoformat(edits["effective_from"]))
+    if edits.get("issued_on"):
+        doc = replace(doc, issued_on=date.fromisoformat(edits["issued_on"]))
+    if edits.get("title"):
+        doc = replace(doc, title=str(edits["title"]).strip())
     relations = [decode(DocumentRelation, r) for r in item.payload.get("relations") or []]
     decisions = edits.get("op_decisions") or {}
     new_from = date.fromisoformat(edits["effective_from"]) if edits.get("effective_from") else None

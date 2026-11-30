@@ -245,13 +245,18 @@ function LawChange({ item, canEdit, save }: { item: W05Item; canEdit: boolean; s
   const p = item.payload;
   const edits = p.edits || {};
   const [eff, setEff] = useState(edits.effective_from || p.document.vbpl_effective_from || "");
+  const [title, setTitle] = useState(edits.title || p.document.title || "");
+  const [issued, setIssued] = useState(edits.issued_on || p.document.issued_on || "");
   const [decisions, setDecisions] = useState<Record<string, string>>(edits.op_decisions || {});
   const needs = (op: any) => op.review_status === "pending" || op.conflicted;
   return (
     <div className="space-y-3 text-xs">
       <div className="grid grid-cols-2 gap-2">
         <div><span className="text-stone-500">Văn bản:</span> {p.document.document_key}</div>
-        <div><span className="text-stone-500">Ban hành:</span> {p.document.issued_on || "—"}</div>
+        <div className="col-span-2 flex items-center gap-1"><span className="text-stone-500">Tên:</span>
+          <input className={`${box} flex-1`} value={title} disabled={!canEdit} onChange={(e) => setTitle(e.target.value)} /></div>
+        <div className="flex items-center gap-1"><span className="text-stone-500">Ban hành:</span>
+          <input className={box} type="date" value={issued} disabled={!canEdit} onChange={(e) => setIssued(e.target.value)} /></div>
         <div><span className="text-stone-500">Liên quan văn bản đang theo dõi:</span> {(p.watched_targets || []).join(", ") || "—"}</div>
         <div className="flex items-center gap-1"><span className="text-stone-500">Hiệu lực:</span>
           <input className={box} type="date" value={eff} disabled={!canEdit} onChange={(e) => setEff(e.target.value)} />
@@ -282,7 +287,7 @@ function LawChange({ item, canEdit, save }: { item: W05Item; canEdit: boolean; s
         </table>
       )}
       {p.gate_report && <div className="text-stone-600">Báo cáo cổng: <code>{p.gate_report}</code></div>}
-      {canEdit && <button className={plain} onClick={() => save({ edits: { effective_from: eff || null, op_decisions: decisions } })}>Lưu chỉnh sửa</button>}
+      {canEdit && <button className={plain} onClick={() => save({ edits: { effective_from: eff || null, issued_on: issued || null, title, op_decisions: decisions } })}>Lưu chỉnh sửa</button>}
     </div>
   );
 }

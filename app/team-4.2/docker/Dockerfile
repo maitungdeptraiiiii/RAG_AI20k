@@ -64,7 +64,7 @@ ENV PYTHONPATH=/app/src LEGAL_SEEDS=/app/config/seeds.yaml \
     MAX_SYLLABLES=300 ARM_K=20 RRF_K=60 TOP_K=5 \
     ADVANCED=hyde RERANK_BACKEND=jev RERANK_N=20 \
     CONTEXT_MIN_P=0.5 CONTEXT_MAX_BLOCKS=8 CONTEXT_MAX_WORDS=2400 \
-    OCR_ENGINE=gemini AGENT_IMPL=tools \
+    OCR_ENGINE=gemini TESSERACT_CMD=/usr/bin/tesseract AGENT_IMPL=tools \
     CONTRACT_GRAPH=1 LEGAL_GRAPH=1 \
     NEO4J_URI=bolt://neo4j:7687 NEO4J_USER=neo4j NEO4J_DATABASE=neo4j \
     PII_BACKEND=hybrid PII_MODEL_KIND=token-classification PII_MODEL_DIR=/app/models/pii-bigmed \

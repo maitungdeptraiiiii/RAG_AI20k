@@ -36,7 +36,7 @@ Theo dõi: `docker compose logs -f app` (xong khi thấy `Uvicorn running on htt
 | `OPENAI_API_KEY` | Có | Chat, đề xuất sửa gói luật, soạn phụ lục, trích dữ kiện hợp đồng báo lỗi |
 | `JINA_API_KEY` | Không | Chat luật chỉ dùng BM25 (tắt Dense) |
 | `TYPESAFE_API_KEY` | Không | Không rerank |
-| `OPENROUTER_API_KEY` | Không | OCR ảnh / PDF scan dùng tesseract cục bộ thay Gemini |
+| `OPENROUTER_API_KEY` | Không | Tắt OCR ảnh / PDF scan (PDF có lớp chữ vẫn đọc được); tesseract trong image chỉ dùng chấm độ tin cậy OCR |
 | `NEO4J_PASSWORD` | Không | Dùng `team42-local` |
 | `APP_PORT` | Không | Cổng 8501 |
 

@@ -17,8 +17,8 @@ if [ -z "${TYPESAFE_API_KEY:-}" ]; then
     warn "thiếu TYPESAFE_API_KEY — tắt rerank Jev."
 fi
 if [ -z "${OPENROUTER_API_KEY:-}" ]; then
-    export OCR_ENGINE=tesseract
-    warn "thiếu OPENROUTER_API_KEY — OCR dùng tesseract cục bộ thay cho Gemini."
+    export OCR_ENGINE=none
+    warn "thiếu OPENROUTER_API_KEY — tắt OCR ảnh / PDF scan (PDF có chữ vẫn đọc được)."
 fi
 
 if [ ! -f "$DATA/.w05-demo-ready" ]; then

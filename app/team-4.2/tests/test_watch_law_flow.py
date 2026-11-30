@@ -97,12 +97,13 @@ def test_reject_needs_reason(ctx, tmp_path):
     assert reject_law_change(ctx.ws, iid, actor="tung", reason="không thuộc phạm vi").state == "rejected"
 
 
-def test_undecided_pending_refuses_approval(ctx, tmp_path):
+def test_undecided_pending_refuses_approval(ctx, tmp_path, monkeypatch):
+    import rag.watch.detect as detect_mod
+    real = detect_mod._op_preview
+    monkeypatch.setattr(detect_mod, "_op_preview",
+                        lambda snaps, found: [dict(op, review_status="pending") for op in real(snaps, found)])
     iid = _detected(ctx, tmp_path)
-    it = ctx.ws.get(iid)
-    payload = dict(it.payload)
-    payload["op_preview"] = [dict(payload["op_preview"][0], review_status="pending")]
-    ctx.ws.transition(iid, "detected", actor="system", action="edit", payload=payload)
+    payload = ctx.ws.get(iid).payload
     with pytest.raises(ValueError, match="chưa quyết định"):
         approve_law_change(ctx, iid, actor="tung", note="ok")
     assert ctx.ws.get(iid).state == "detected"
@@ -110,3 +111,21 @@ def test_undecided_pending_refuses_approval(ctx, tmp_path):
     it = edit_law_change(ctx.ws, iid, actor="tung", edits={"op_decisions": {op_id: "approve"}},
                          expected_version=ctx.ws.get(iid).content_version)
     assert it.payload["edits"]["op_decisions"] == {op_id: "approve"}
+
+
+def test_preview_refreshed_at_approval_catches_new_conflict(ctx, tmp_path):
+    """Hai văn bản cùng sửa Điều 2 cùng ngày: phát hiện cùng lúc (chưa xung đột), duyệt văn bản đầu xong thì văn bản sau
+    phải bị chặn cho tới khi người duyệt quyết định thao tác xung đột."""
+    from tests.test_watch_detect import SAME_DAY_TEXT
+    from rag.legal.keys import document_key
+    run_detection(ctx.ws, ctx.snapshots, ReplaySource(_replay(tmp_path)), mode="replay", watched={KEY})
+    run_detection(ctx.ws, ctx.snapshots, ReplaySource(_replay(tmp_path, text=SAME_DAY_TEXT, name="b.json",
+                                                              key=document_key("Luật", "96/2026/QH15"),
+                                                              number="96/2026/QH15")), mode="replay", watched={KEY})
+    first, second = [i.item_id for i in ctx.ws.list(kind="law_change")]
+    assert not any(op["conflicted"] for op in ctx.ws.get(second).payload["op_preview"])
+    assert approve_law_change(ctx, first, actor="tung", note="ok").state == "published"
+    with pytest.raises(ValueError, match="chưa quyết định"):
+        approve_law_change(ctx, second, actor="tung", note="ok")
+    it = ctx.ws.get(second)
+    assert it.state == "detected" and any(op["conflicted"] for op in it.payload["op_preview"])

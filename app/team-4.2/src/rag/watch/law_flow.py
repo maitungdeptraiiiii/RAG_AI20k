@@ -85,6 +85,15 @@ def approve_law_change(ctx: W05Context, item_id: str, *, actor: str, note: str) 
     item = ctx.ws.get(item_id)
     if item.state != "detected":
         raise ValueError(f"Mục đang ở trạng thái {item.state}, không duyệt được")
+    if not item.payload.get("text_changed"):     # kho có thể đã đổi từ lúc phát hiện: tính lại xung đột / thao tác chờ
+        from rag.watch.detect import Found, _op_preview
+        fresh = _op_preview(ctx.snapshots, Found(decode(LegalDocument, item.payload["document"]),
+                                                 tuple(decode(DocumentRelation, r)
+                                                       for r in item.payload.get("relations") or [])))
+        if fresh != item.payload.get("op_preview"):
+            item = ctx.ws.transition(item_id, "detected", actor="system", action="refresh_preview",
+                                     payload={**item.payload, "op_preview": fresh},
+                                     reason="Kho luật đã đổi từ lúc phát hiện: tính lại thao tác")
     missing = _undecided(item)
     if missing:
         raise ValueError(f"Còn {len(missing)} thao tác chưa quyết định (chờ duyệt hoặc xung đột): "

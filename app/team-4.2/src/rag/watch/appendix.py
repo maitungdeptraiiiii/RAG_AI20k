@@ -182,7 +182,8 @@ def propose_outline(ctx: W05Context, item_id: str, *, actor: str) -> Item:
     except ValueError as e:
         raise ContractAIError(f"AI lập dàn ý không hợp lệ ({e}) — hãy thử lại hoặc tự viết dàn ý") from e
     payload = {**item.payload, "outline": outline, "draft": None, "check": None, "label": AI_LABEL}
-    return ctx.ws.transition(item_id, "outline", actor=actor, action="propose_outline", payload=payload)
+    return ctx.ws.transition(item_id, "outline", actor=actor, action="propose_outline", payload=payload,
+                             expected_version=item.content_version)   # người sửa trong lúc LLM chạy -> 409
 
 
 def _law_sources(item: Item) -> list[str]:
@@ -222,7 +223,8 @@ def write_draft(ctx: W05Context, item_id: str, *, actor: str) -> Item:
     if uncited:
         ctx.ws.record_metric("appendix.uncited", uncited, {"item": item_id})
     payload = {**item.payload, "draft": draft, "check": None, "label": AI_LABEL}
-    return ctx.ws.transition(item_id, "draft", actor=actor, action="write_draft", payload=payload)
+    return ctx.ws.transition(item_id, "draft", actor=actor, action="write_draft", payload=payload,
+                             expected_version=item.content_version)   # người sửa trong lúc LLM chạy -> 409
 
 
 # --- kiểm tra -------------------------------------------------------------------------------
@@ -283,6 +285,7 @@ def check_draft(ctx: W05Context, item_id: str, *, actor: str = "system") -> Item
               "checked_day": day.isoformat(), "changed_fields": list(changed)}
     state = "checked" if result["passed"] else "draft"
     return ctx.ws.transition(item_id, state, actor=actor, action="check", payload={**p, "check": result},
+                             expected_version=item.content_version,
                              reason=None if result["passed"] else "Kiểm tra chưa đạt")
 
 

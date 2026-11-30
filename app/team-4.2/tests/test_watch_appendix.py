@@ -254,3 +254,28 @@ def test_old_law_quote_for_amended_provision(tmp_path):
     q = _old_law_quote(c, {"pid": f"{KEY}#d2", "effective_from": "2027-01-01", "document_key": KEY}, {})
     assert q["pid"] == f"{KEY}#d2" and "mọi tổ chức" in q["text"]
     assert _old_law_quote(c, {"pid": f"{KEY}#d2", "effective_from": "2020-01-01", "document_key": KEY}, {}) is None
+
+
+@pytest.mark.parametrize("step", ["outline", "draft", "check"])
+def test_llm_step_does_not_overwrite_concurrent_edit(ctx, step):
+    """Review I4: người dùng sửa mục trong lúc bước LLM đang chạy -> bước LLM báo xung đột phiên bản, không ghi đè."""
+    from rag.watch.store import StaleItemError
+    if step in ("draft", "check"):
+        propose_outline(ctx, ctx.item, actor="tung")
+    if step == "check":
+        write_draft(ctx, ctx.item, actor="tung")
+    real = ctx.llm.complete
+    edited = {}
+
+    def complete(system, user):
+        if not edited:                         # người dùng sửa ghi chú brief đúng lúc LLM đang chạy
+            brief = dict(ctx.ws.get(ctx.item).payload["brief"], note="người dùng vừa sửa")
+            edited["item"] = edit_brief(ctx.ws, ctx.item, actor="huy", brief=brief, expected_version=v(ctx))
+        return real(system, user)
+    ctx.llm.complete = complete
+    fn = {"outline": propose_outline, "draft": write_draft, "check": check_draft}[step]
+    with pytest.raises(StaleItemError):
+        fn(ctx, ctx.item, actor="tung")
+    it = ctx.ws.get(ctx.item)
+    assert it.state == "brief" and it.payload["brief"]["note"] == "người dùng vừa sửa"
+    assert it.payload["outline"] is None and it.payload["check"] is None

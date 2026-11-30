@@ -163,3 +163,13 @@ def test_default_watch_keys_use_repo_seeds():
     from rag.watch.detect import DEFAULT_SEEDS
     assert DEFAULT_SEEDS.name == "seeds.yaml" and DEFAULT_SEEDS.is_file()
     assert "bo-luat:100/2015/QH13" in watch_keys()          # Bộ luật Hình sự: có trong seeds, gói không neo
+
+
+def test_truncated_known_document_is_source_error(ws, mgr, tmp_path):
+    """T11: bản tải lại của văn bản đã có chỉ còn 1/3 Điều -> lỗi nguồn (cắt cụt), không vào luồng duyệt luật."""
+    truncated = LAW_TEXT.split("Điều 2.")[0]
+    run_detection(ws, mgr, ReplaySource(_replay(tmp_path, text=truncated, key=KEY, number="99/2024/QH15")),
+                  mode="replay", watched={KEY})
+    assert not ws.list(kind="law_change")
+    reason = ws.list(kind="source_error")[0].payload["reason"]
+    assert "1" in reason and "3" in reason and "Điều" in reason

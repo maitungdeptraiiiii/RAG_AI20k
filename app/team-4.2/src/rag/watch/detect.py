@@ -122,6 +122,10 @@ def _text_problem(doc: LegalDocument) -> tuple[str | None, str | None]:
     return None, text
 
 
+def _article_count(text: str, key: str) -> int:
+    return sum(1 for p in parse_structure(text, key) if p.kind == "article")
+
+
 def _addr(op: AmendmentOperation) -> str | None:
     if op.target is None or op.target_document_key is None:
         return op.target_document_key
@@ -160,6 +164,11 @@ def classify_found(found: Found, snapshots: SnapshotManager) -> tuple[str, dict]
     payload: dict = {"document": encode(doc), "relations": [encode(r) for r in found.relations]}
     if known is not None:
         old = Path(known.raw_text_path).read_text(encoding="utf-8")
+        n_old, n_new = _article_count(old, doc.document_key), _article_count(text, doc.document_key)
+        if n_new * 2 < n_old:                   # mất quá nửa số Điều: trang lỗi / cắt cụt, không phải luật đổi
+            return "source_error", {"document": encode(doc),
+                                    "reason": f"Bản tải lại chỉ có {n_new} Điều, bản trong kho có {n_old} Điều "
+                                              "(có thể trang lỗi hoặc bị cắt)"}
         payload["text_changed"] = encode(diff_articles(old, text, doc.document_key))
         payload["op_preview"] = []
     else:

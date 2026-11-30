@@ -301,6 +301,22 @@ class WorkflowStore:
         with self._db() as c:
             c.execute("INSERT INTO releases (release_id, data) VALUES (?, ?)", (release_id, _dump(data)))
 
+    def update_release(self, release_id: str, data: dict) -> None:
+        with self._db() as c:
+            if c.execute("UPDATE releases SET data=? WHERE release_id=?", (_dump(data), release_id)).rowcount != 1:
+                raise KeyError(release_id)
+
+    def log_event(self, subject: str, *, actor: str, action: str, from_state: str | None, to_state: str,
+                  reason: str | None = None, diff: dict | None = None) -> None:
+        """Dòng audit cho việc không gắn với một mục duyệt (vd. rollback: subject = "release:<id>")."""
+        if not actor.strip():
+            raise ValueError("Cần tên người thực hiện")
+        with self._db() as c:
+            c.execute("INSERT INTO audit (item_id, actor, action, from_state, to_state, diff, content_version, reason, at)"
+                      " VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)",
+                      (subject, actor, action, from_state, to_state, _dump(diff) if diff else None, reason,
+                       self.now().isoformat()))
+
     def release_rows(self) -> list[dict]:
         with self._db() as c:
             return [json.loads(r[0]) for r in c.execute("SELECT data FROM releases ORDER BY seq").fetchall()]

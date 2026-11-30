@@ -326,8 +326,15 @@ async def h_detect(request: Request) -> Response:
     return await _call(detect, await _body(request))
 
 
+def list_releases() -> list:
+    ctx = _ctx()
+    return [{**r.to_json(), "audit": [{**asdict(a), "at": a.at.isoformat()}
+                                      for a in ctx.ws.audit(f"release:{r.release_id}")]}
+            for r in ctx.releases.list()]
+
+
 async def h_releases(request: Request) -> Response:
-    return await _call(lambda: [r.to_json() for r in _ctx().releases.list()])
+    return await _call(list_releases)
 
 
 async def h_rollback(request: Request) -> Response:

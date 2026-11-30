@@ -36,6 +36,11 @@ export type W05Release = {
   created_at: string;
   parent_release_id: string | null;
   rolled_back_to: string | null;
+  notes: {
+    verification?: { passed: boolean; checked: number; diff: { probe: string; expected: boolean; got: boolean }[]; target: string };
+    impact?: { unchecked: string[]; expired: string[]; changes: number };
+  };
+  audit: AuditRow[];
 };
 export type Alert = {
   alert_id: number;

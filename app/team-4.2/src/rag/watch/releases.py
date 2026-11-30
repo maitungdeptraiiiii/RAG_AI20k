@@ -8,7 +8,7 @@ import os
 import shutil
 import tempfile
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -32,6 +32,7 @@ class Release:
     created_at: datetime
     parent_release_id: str | None
     rolled_back_to: str | None = None
+    notes: dict = field(default_factory=dict)      # ghi thêm sau khi tạo: kiểm rollback, ảnh hưởng...
 
     def to_json(self) -> dict:
         return {**asdict(self), "created_at": self.created_at.isoformat()}
@@ -106,6 +107,13 @@ class ReleaseManager:
             if r.release_id == release_id:
                 return r
         raise KeyError(release_id)
+
+    def annotate(self, release_id: str, **notes) -> Release:
+        """Gộp `notes` vào bản phát hành (phần bất biến giữ nguyên)."""
+        rel = self.get(release_id)
+        rel = replace(rel, notes={**rel.notes, **notes})
+        self.store.update_release(release_id, rel.to_json())
+        return rel
 
     def _write_pointer(self, release_id: str) -> None:
         fd, tmp = tempfile.mkstemp(dir=self.w05_dir, prefix="RELEASE.", suffix=".tmp")

@@ -427,7 +427,17 @@ function Releases({ actor, run, tick }: { actor: string; run: Run; tick: number 
               <td className="p-2 font-medium">{r.release_id}{r.release_id === current && " (hiện hành)"}</td>
               <td>{r.legal_snapshot_id}</td>
               <td>{r.pack_set_id} · {Object.entries(r.packs).map(([k, v]) => `${k}@${v}`).join(" ")}</td>
-              <td>{r.reason}</td><td>{r.actor}</td><td>{new Date(r.created_at).toLocaleString("vi-VN")}</td>
+              <td>{r.reason}
+                {r.notes?.verification && (
+                  <div className={r.notes.verification.passed ? "text-emerald-700" : "text-red-700 font-semibold"}>
+                    {r.notes.verification.passed
+                      ? `Kiểm truy xuất: khớp ${r.notes.verification.checked} câu`
+                      : `ROLLBACK CHƯA ĐẠT: lệch ${r.notes.verification.diff.length}/${r.notes.verification.checked} câu (${r.notes.verification.diff.map((d) => d.probe).join(", ")})`}
+                  </div>)}
+                {r.audit?.map((a, i) => (
+                  <div key={i} className="text-stone-500">{a.action} bởi {a.actor} lúc {new Date(a.at).toLocaleString("vi-VN")}{a.reason && `: ${a.reason}`}</div>
+                ))}
+              </td><td>{r.actor}</td><td>{new Date(r.created_at).toLocaleString("vi-VN")}</td>
               <td>{r.release_id !== current && (
                 <button className={plain} disabled={!reason.trim()}
                   onClick={() => run("rollback", async () => setResult(await api.rollback(r.release_id, actor, reason)))}>

@@ -91,3 +91,25 @@ def test_rollback_closes_open_amendments(ctx):
     rollback_and_verify(ctx, "r-0001", actor="tung", reason="diễn tập")
     amend = ctx.ws.list(kind="amendment")[0]
     assert amend.state == "rejected" and "rollback" in ctx.ws.audit(amend.item_id)[-1].reason
+
+
+def test_rollback_is_audited_and_verification_saved(ctx):
+    """T1: rollback ghi audit (ai, lúc nào, từ bản nào sang bản nào, đích, lý do, kết quả kiểm) và lưu vào bản phát hành."""
+    _run_to_pack_approved(ctx)
+    rollback_and_verify(ctx, "r-0001", actor="huy", reason="diễn tập rollback")
+    rows = ctx.ws.audit("release:r-0004")
+    assert [(r.action, r.actor, r.from_state, r.to_state, r.reason) for r in rows] == [
+        ("rollback", "huy", "r-0003", "r-0004", "diễn tập rollback")]
+    assert rows[0].diff["target"] == "r-0001" and rows[0].diff["probes"]["passed"] is True
+    rel = ctx.releases.get("r-0004")
+    assert rel.notes["verification"]["passed"] is True and rel.notes["verification"]["checked"] == 2
+
+
+def test_failed_rollback_verification_is_flagged(ctx, monkeypatch):
+    _run_to_pack_approved(ctx)
+    monkeypatch.setattr("rag.watch.monitor.run_probes",
+                        lambda store, probes, k: {p.probe_id: {"hit": False} for p in probes})
+    out = rollback_and_verify(ctx, "r-0001", actor="huy", reason="diễn tập")
+    assert not out["probes"]["passed"]
+    assert ctx.releases.get("r-0004").notes["verification"]["passed"] is False
+    assert ctx.ws.audit("release:r-0004")[0].diff["probes"]["passed"] is False

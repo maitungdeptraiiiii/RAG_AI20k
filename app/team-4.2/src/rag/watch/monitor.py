@@ -78,7 +78,11 @@ def rollback_and_verify(ctx: W05Context, to_release_id: str, *, actor: str, reas
     got = run_probes(ctx.snapshots.store(new.legal_snapshot_id), ctx.probes, ctx.gates.probe_k)
     diff = [{"probe": pid, "expected": bool(e.get("hit")), "got": bool(got.get(pid, {}).get("hit"))}
             for pid, e in expected.items() if bool(e.get("hit")) != bool(got.get(pid, {}).get("hit"))]
-    return {"release": new.to_json(), "probes": {"passed": not diff, "diff": diff, "checked": len(expected)}}
+    probes = {"passed": not diff, "diff": diff, "checked": len(expected)}
+    new = ctx.releases.annotate(new.release_id, verification={**probes, "target": to_release_id})
+    ctx.ws.log_event(f"release:{new.release_id}", actor=actor, action="rollback", from_state=old.release_id,
+                     to_state=new.release_id, reason=reason, diff={"target": to_release_id, "probes": probes})
+    return {"release": new.to_json(), "probes": probes}
 
 
 __all__ = ["WAITING", "monitor_summary", "rollback_and_verify"]

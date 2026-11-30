@@ -101,6 +101,9 @@ def test_alerts_releases_rollback_monitor(client):
     assert rb["probes"]["passed"] and rb["release"]["rolled_back_to"] == "r-0001"
     m = client.get("/api/w05/monitor").json()
     assert m["release"]["release_id"] == "r-0004" and "queue" in m
+    rel = client.get("/api/w05/releases").json()[-1]
+    assert rel["notes"]["verification"]["passed"] is True
+    assert [(a["action"], a["actor"], a["reason"]) for a in rel["audit"]] == [("rollback", "tung", "diễn tập")]
 
 
 def test_enable_wires_context_release_and_hooks(tmp_path, monkeypatch):

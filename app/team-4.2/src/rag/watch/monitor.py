@@ -47,6 +47,7 @@ def monitor_summary(ctx: W05Context, *, cycle_minutes: int) -> dict:
     errors = Counter(m["labels"].get("kind", "?") for m in ctx.ws.metrics("llm.errors"))
     latency = [m["value"] for m in ctx.ws.metrics("llm.latency_s")]
     impacts = [i for i in ctx.ws.list(kind="impact") if i.state != "stale"]
+    last_impact = next((r for r in reversed(ctx.releases.list()) if "impact" in r.notes), None)
     return {
         "last_run": last, "late": late, "cycle_minutes": cycle_minutes,
         "source_errors": len(ctx.ws.list(kind="source_error", states=("open",))),
@@ -58,6 +59,7 @@ def monitor_summary(ctx: W05Context, *, cycle_minutes: int) -> dict:
                 "chars_out": int(sum(m["value"] for m in ctx.ws.metrics("llm.chars_out")))},
         "alerts_open": len(ctx.ws.alerts()),
         "impacted_contracts": len({i.contract_id for i in impacts}),
+        "impact": {"release": last_impact.release_id, **last_impact.notes["impact"]} if last_impact else None,
         "release": ctx.releases.current().to_json(),
     }
 

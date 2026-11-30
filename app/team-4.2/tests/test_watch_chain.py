@@ -113,3 +113,17 @@ def test_failed_rollback_verification_is_flagged(ctx, monkeypatch):
     assert not out["probes"]["passed"]
     assert ctx.releases.get("r-0004").notes["verification"]["passed"] is False
     assert ctx.ws.audit("release:r-0004")[0].diff["probes"]["passed"] is False
+
+
+def test_unchecked_and_expired_saved_and_monitored(ctx):
+    """T2: sau khi tính ảnh hưởng, danh sách hợp đồng chưa soát / đã hết hạn được lưu và hiện ở monitor."""
+    from datetime import date as d
+    from rag.watch.demo import labor_contract
+    never = labor_contract("demo-never", "5.000.000 đồng/tháng", d(2025, 6, 1), 36)     # chưa Kiểm tra concept
+    ctx.contracts().add(never, original=b"x", suffix=".txt")
+    _run_to_pack_approved(ctx)
+    notes = ctx.releases.get("r-0002").notes["impact"]
+    assert notes["unchecked"] == ["demo-never"] and notes["expired"] == ["demo-expired"] and notes["changes"] >= 1
+    m = monitor_summary(ctx, cycle_minutes=60)
+    assert m["impact"] == {"release": "r-0002", "unchecked": ["demo-never"], "expired": ["demo-expired"],
+                           "changes": notes["changes"]}

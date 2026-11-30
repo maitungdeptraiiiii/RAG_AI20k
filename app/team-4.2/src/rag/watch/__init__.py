@@ -61,6 +61,8 @@ def after_release(ctx: W05Context, old: Release, new: Release) -> dict:
         out["pack_changes"] = [i.item_id for i in create_pack_changes(ctx, vs, new)] if vs else []
         out["new"] = recheck_all(ctx, new.release_id)
         out["unchecked"], out["expired"] = impact["unchecked"], impact["expired"]
+        ctx.releases.annotate(new.release_id, impact={"unchecked": impact["unchecked"], "expired": impact["expired"],
+                                                      "changes": impact["changes"]})
     return out
 
 

@@ -480,6 +480,15 @@ function Monitor({ tick }: { tick: number }) {
         {tile("Điều phụ lục thiếu trích dẫn", m.uncited, m.uncited > 0)}
         {tile("Lời gọi LLM · lỗi", `${m.llm.calls} · ${Object.values(m.llm.errors_by_kind).reduce((a: number, b: any) => a + b, 0)}`)}
       </div>
+      {m.impact && (
+        <div className="text-xs bg-white border border-stone-200 rounded p-3 space-y-1">
+          <div className="font-semibold">Lần tính ảnh hưởng gần nhất ({m.impact.release}, {m.impact.changes} thay đổi luật)</div>
+          <div className={m.impact.unchecked.length ? "text-amber-800" : "text-stone-600"}>
+            Hợp đồng chưa từng soát (không xét được, cần Kiểm tra concept trước): {m.impact.unchecked.join(", ") || "không có"}
+          </div>
+          <div className="text-stone-600">Hợp đồng đã hết hạn trước ngày luật mới có hiệu lực (bỏ qua): {m.impact.expired.join(", ") || "không có"}</div>
+        </div>
+      )}
       <table className="text-xs bg-white border border-stone-200">
         <thead><tr className="text-left text-stone-500"><th className="p-2">Hàng chờ</th><th>Số mục</th><th>Mục lâu nhất (giờ)</th></tr></thead>
         <tbody>{Object.entries(m.queue).map(([k, q]: any) => (

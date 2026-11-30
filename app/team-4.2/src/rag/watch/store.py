@@ -235,6 +235,9 @@ class WorkflowStore:
     def add_alert(self, release_id: str, contract_id: str, rule_key: str, level: str, message: str,
                   item_id: str | None) -> bool:
         with self._db() as c:
+            if c.execute("SELECT 1 FROM alerts WHERE contract_id=? AND rule_key=? AND closed_at IS NULL",
+                         (contract_id, rule_key)).fetchone():
+                return False                    # cùng hợp đồng + quy định còn cảnh báo mở: không báo lặp
             cur = c.execute("INSERT OR IGNORE INTO alerts (release_id, contract_id, rule_key, level, message, item_id, "
                             "created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
                             (release_id, contract_id, rule_key, level, message, item_id, self.now().isoformat()))

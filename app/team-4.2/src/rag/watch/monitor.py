@@ -1,0 +1,84 @@
+"""Monitor W05 (spec §8): một bảng số liệu — độ tươi nguồn, lỗi nguồn, hàng chờ duyệt, cổng gần nhất, trích dẫn thiếu,
+LLM (lời gọi, lỗi theo loại, độ trễ, ký tự), cảnh báo, hợp đồng bị ảnh hưởng. Kèm rollback có kiểm truy xuất."""
+from __future__ import annotations
+
+import json
+import statistics
+from collections import Counter
+from datetime import timedelta
+
+from rag.watch import W05Context
+from rag.watch.gates import run_probes
+
+# Trạng thái đang chờ NGƯỜI làm gì đó, theo loại mục.
+WAITING = {
+    "law_change": ("detected", "blocked"),
+    "source_error": ("open",),
+    "pack_change": ("proposed", "blocked"),
+    "impact": ("action_needed", "missing_facts"),
+    "amendment": ("brief", "outline", "draft", "checked", "approved"),
+}
+
+
+def _last_gate(ctx: W05Context) -> dict | None:
+    root = ctx.w05_dir / "regression"
+    reports = sorted(root.glob("*/report.json"), key=lambda p: p.stat().st_mtime) if root.is_dir() else []
+    if not reports:
+        return None
+    data = json.loads(reports[-1].read_text(encoding="utf-8"))
+    return {"tag": reports[-1].parent.name, "passed": bool(data.get("passed")), "gate_version": data.get("gate_version")}
+
+
+def monitor_summary(ctx: W05Context, *, cycle_minutes: int) -> dict:
+    now = ctx.ws.now()
+    runs = ctx.ws.runs(1)
+    last = runs[0] if runs else None
+    late = True
+    if last is not None:
+        from datetime import datetime
+        late = now - datetime.fromisoformat(last["started_at"]) > timedelta(minutes=2 * cycle_minutes)
+    queue = {}
+    for kind, states in WAITING.items():
+        items = ctx.ws.list(kind=kind, states=states)
+        oldest = min((i.updated_at for i in items), default=None)
+        queue[kind] = {"count": len(items),
+                       "oldest_hours": round((now - oldest).total_seconds() / 3600, 1) if oldest else None}
+    calls = ctx.ws.metrics("llm.calls")
+    errors = Counter(m["labels"].get("kind", "?") for m in ctx.ws.metrics("llm.errors"))
+    latency = [m["value"] for m in ctx.ws.metrics("llm.latency_s")]
+    impacts = [i for i in ctx.ws.list(kind="impact") if i.state != "stale"]
+    return {
+        "last_run": last, "late": late, "cycle_minutes": cycle_minutes,
+        "source_errors": len(ctx.ws.list(kind="source_error", states=("open",))),
+        "queue": queue, "last_gate": _last_gate(ctx),
+        "uncited": int(sum(m["value"] for m in ctx.ws.metrics("appendix.uncited"))),
+        "llm": {"calls": len(calls), "errors_by_kind": dict(errors),
+                "latency_p50": round(statistics.median(latency), 2) if latency else None,
+                "chars_in": int(sum(m["value"] for m in ctx.ws.metrics("llm.chars_in"))),
+                "chars_out": int(sum(m["value"] for m in ctx.ws.metrics("llm.chars_out")))},
+        "alerts_open": len(ctx.ws.alerts()),
+        "impacted_contracts": len({i.contract_id for i in impacts}),
+        "release": ctx.releases.current().to_json(),
+    }
+
+
+def _expected_probes(ctx: W05Context, snapshot_id: str) -> dict:
+    from rag.watch.law_flow import _cached_base_probes
+    return _cached_base_probes(ctx, snapshot_id)
+
+
+def rollback_and_verify(ctx: W05Context, to_release_id: str, *, actor: str, reason: str) -> dict:
+    """Rollback về `to_release_id` (bản phát hành mới mang nội dung bản đích), nối chuỗi (mục ảnh hưởng -> stale),
+    rồi chạy bộ truy xuất cố định trên snapshot mới và so với kết quả của snapshot đích: khớp hết mới là đạt."""
+    target = ctx.releases.get(to_release_id)
+    expected = _expected_probes(ctx, target.legal_snapshot_id)
+    old = ctx.releases.current()
+    new = ctx.releases.rollback(to_release_id, actor=actor, reason=reason)
+    ctx.on_published(old, new)
+    got = run_probes(ctx.snapshots.store(new.legal_snapshot_id), ctx.probes, ctx.gates.probe_k)
+    diff = [{"probe": pid, "expected": bool(e.get("hit")), "got": bool(got.get(pid, {}).get("hit"))}
+            for pid, e in expected.items() if bool(e.get("hit")) != bool(got.get(pid, {}).get("hit"))]
+    return {"release": new.to_json(), "probes": {"passed": not diff, "diff": diff, "checked": len(expected)}}
+
+
+__all__ = ["WAITING", "monitor_summary", "rollback_and_verify"]

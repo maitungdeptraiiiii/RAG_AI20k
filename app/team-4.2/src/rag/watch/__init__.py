@@ -39,4 +39,24 @@ def open_context(data_dir: Path, *, llm_factory: Callable[[], Any], contracts: C
     return ctx
 
 
-__all__ = ["W05Context", "open_context"]
+def after_release(ctx: W05Context, old: Release, new: Release) -> dict:
+    """Nối chuỗi sau mỗi bản phát hành (spec §5.3–5.5):
+    - rollback: mục ảnh hưởng của các bản sau bản đích -> stale (luật của chúng đã bị gỡ);
+    - mục ảnh hưởng còn mở của bản cũ chuyển sang bản mới và được soát lại (gói / luật mới có thể đổi kết quả);
+    - luật đổi: tính ảnh hưởng mới, tạo đề xuất sửa gói cho các khớp qua nguồn giá trị, soát lại mục mới."""
+    from rag.watch.impact import compute_impact
+    from rag.watch.pack_change import create_pack_changes
+    from rag.watch.recheck import mark_stale, recheck_all
+    if new.rolled_back_to is not None:
+        return {"stale": mark_stale(ctx.ws, new.release_id)}
+    out: dict = {"moved": recheck_all(ctx, old.release_id, move_to=new.release_id)}
+    if old.legal_snapshot_id != new.legal_snapshot_id:
+        impact = compute_impact(ctx, old, new)
+        vs = [t for t in impact["touch_objs"] if t.via == "value_source" and t.law_value]
+        out["pack_changes"] = [i.item_id for i in create_pack_changes(ctx, vs, new)] if vs else []
+        out["new"] = recheck_all(ctx, new.release_id)
+        out["unchecked"], out["expired"] = impact["unchecked"], impact["expired"]
+    return out
+
+
+__all__ = ["W05Context", "after_release", "open_context"]

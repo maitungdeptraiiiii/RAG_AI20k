@@ -194,8 +194,9 @@ def compute_impact(ctx: W05Context, old: Release, new: Release) -> dict:
         if it is not None:
             created.append(it.item_id)
     touches_json = {k: [t.to_json() for t in v] for k, v in all_touches.items()}
+    unique = list({(t.concept_id, t.rule_id, t.via, t.change): t for ts in all_touches.values() for t in ts}.values())
     return {"items": created, "unchecked": unchecked, "expired": expired, "touches": touches_json,
-            "changes": len(changes)}
+            "touch_objs": unique, "changes": len(changes)}
 
 
 __all__ = ["Change", "Touch", "active_on", "changes_between", "compute_impact", "pid_related", "touched_rules"]

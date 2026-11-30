@@ -31,7 +31,8 @@ def _rerun(ctx: W05Context, item: Item) -> tuple[Any, dict, dict]:
     return c, rep, user
 
 
-def recheck_impact(ctx: W05Context, item_id: str, *, actor: str = "system") -> Item:
+def recheck_impact(ctx: W05Context, item_id: str, *, actor: str = "system", release_id: str | None = None) -> Item:
+    """`release_id`: chuyển mục sang bản phát hành này (bản mới thay bản cũ mà luật của mục vẫn còn hiệu lực)."""
     item = ctx.ws.get(item_id)
     if item.kind != "impact" or item.state not in RECHECKABLE:
         raise ValueError(f"Mục {item_id} ({item.kind}/{item.state}) không soát lại được")
@@ -51,7 +52,8 @@ def recheck_impact(ctx: W05Context, item_id: str, *, actor: str = "system") -> I
     payload = {**item.payload, "diff": diff, "questions": questions,
                "after_results": [after[k] for k in sorted(after)], "checked_release": ctx.releases.current().release_id}
     item = ctx.ws.transition(item_id, state, actor=actor, action="recheck", payload=payload,
-                             reason=f"{len(failing)} quy định chuyển sang vi phạm" if failing else None)
+                             reason=f"{len(failing)} quy định chuyển sang vi phạm" if failing else None,
+                             release_id=release_id)
     rel = item.release_id or ctx.releases.current().release_id
     if failing:
         from rag.watch.appendix import create_brief
@@ -76,10 +78,10 @@ def answer_missing(ctx: W05Context, item_id: str, *, actor: str, answers: dict) 
     return recheck_impact(ctx, item_id, actor=actor)
 
 
-def recheck_all(ctx: W05Context, release_id: str) -> dict[str, int]:
+def recheck_all(ctx: W05Context, release_id: str, *, move_to: str | None = None) -> dict[str, int]:
     counts: dict[str, int] = {}
     for it in ctx.ws.list(kind="impact", states=RECHECKABLE, release_id=release_id):
-        state = recheck_impact(ctx, it.item_id).state
+        state = recheck_impact(ctx, it.item_id, release_id=move_to).state
         counts[state] = counts.get(state, 0) + 1
     return counts
 

@@ -110,3 +110,10 @@ def test_runs_and_metrics(store):
     store.record_metric("llm.latency_s", 1.5, {"step": "pack"})
     store.record_metric("llm.latency_s", 2.5, {"step": "outline"})
     assert [m["labels"]["step"] for m in store.metrics("llm.latency_s")] == ["pack", "outline"]
+
+
+def test_no_new_alert_while_same_one_is_open(store):
+    assert store.add_alert("r-0002", "c1", "wage.minimum_regional/r1", "action", "lần 1", "i1")
+    assert not store.add_alert("r-0003", "c1", "wage.minimum_regional/r1", "action", "lần 2", "i1")
+    store.close_alert(store.alerts()[0]["alert_id"], "tung")
+    assert store.add_alert("r-0004", "c1", "wage.minimum_regional/r1", "action", "lần 3", "i1")

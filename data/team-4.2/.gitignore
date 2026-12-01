@@ -4,3 +4,5 @@ ablation/
 jina/
 # Toàn văn đã trích xuất theo trang (sinh lúc ingest, xem ở /extracted/<doc_id>)
 extracted/
+# Tài khoản đăng nhập (users.sqlite, session.key): không commit
+auth/

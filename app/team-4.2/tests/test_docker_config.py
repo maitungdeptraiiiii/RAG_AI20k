@@ -99,3 +99,19 @@ def test_env_example_has_no_real_password_values():
             assert values[name] == "", f"{path.name}: {name} phải để trống"
         for name in ("ADMIN_USERNAME", "DEMO_USER_USERNAME"):
             assert name in values, f"{path.name} thiếu {name}"
+
+
+def test_env_examples_parse_to_empty_account_values():
+    """Chép mẫu thành .env: parse_env_file chỉ cắt ` #` sau giá trị, nên chú thích phải nằm riêng một dòng."""
+    from rag.config import parse_env_file
+
+    keys = (
+        "ADMIN_USERNAME", "ADMIN_PASSWORD", "DEMO_USER_USERNAME", "DEMO_USER_PASSWORD",
+        "SESSION_SECRET", "AUTH_DIR", "COOKIE_SECURE", "CORS_ORIGINS", "ALLOWED_HOSTS",
+    )
+    for path in (APP_DIR / ".env.example", DOCKER / ".env.example"):
+        parsed = parse_env_file(path)
+        for key in keys:
+            if key in parsed:
+                assert parsed[key] == "", f"{path.parent.name}/{path.name}: {key}={parsed[key]!r}"
+        assert parsed["SESSION_SECRET"] == "" and parsed["ADMIN_PASSWORD"] == ""

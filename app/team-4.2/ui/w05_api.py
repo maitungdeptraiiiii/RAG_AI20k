@@ -99,7 +99,9 @@ class _ReadyMiddleware:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] == "http" and scope.get("path", "").startswith(_READY_PREFIXES):
+        # chỉ người đã đăng nhập mới kích hoạt bộ gói; yêu cầu ẩn danh bị cổng truy cập từ chối ngay, không tốn công này
+        if scope["type"] == "http" and scope.get("principal") is not None \
+                and scope.get("path", "").startswith(_READY_PREFIXES):
             ensure_ready()
         await self.app(scope, receive, send)
 

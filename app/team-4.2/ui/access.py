@@ -1,7 +1,7 @@
 """Tài khoản cục bộ cho UI: kho người dùng SQLite, băm scrypt, tạo tài khoản từ môi trường.
 
 Task 2: lớp tài khoản. Task 3: phiên đăng nhập ký, /api/auth/*, kiểm Origin / Host, giới hạn đoán mật khẩu.
-Chính sách route (Task 4) bổ sung ở file này.
+Chính sách route mặc định-từ-chối (Task 4): `POLICY` + `secure()` bọc từng Route / Mount.
 Không bao giờ ghi log / in mật khẩu, giá trị băm hay giá trị cookie.
 """
 
@@ -22,15 +22,15 @@ import time
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Mapping
-from urllib.parse import urlsplit
+from typing import Callable, Final, Mapping, NamedTuple
+from urllib.parse import urlencode, urlsplit
 
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware import Middleware
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.requests import Request
-from starlette.responses import JSONResponse
-from starlette.routing import Route
+from starlette.responses import JSONResponse, RedirectResponse, Response
+from starlette.routing import Mount, Route
 
 log = logging.getLogger("rag.access")
 
@@ -603,3 +603,234 @@ class _PrincipalLoader:
 
 def session_middleware() -> list[Middleware]:
     return [Middleware(_OriginGuard), Middleware(_LazySession), Middleware(_PrincipalLoader)]
+
+
+# ───────────────────────── Chính sách route mặc định-từ-chối (Task 4) ─────────────────────────
+
+class UnclassifiedRoute(RuntimeError):
+    """Có route chưa khai báo chính sách truy cập: lỗi ngay lúc lắp ứng dụng, không bao giờ mở mặc định."""
+
+
+class Owned(NamedTuple):
+    owner: str | None          # tên người dùng chủ sở hữu; None = chưa có chủ
+    kind: str | None = None    # chỉ mục W05: loại mục ("amendment", "law_change", ...)
+
+
+class Rule(NamedTuple):
+    roles: frozenset[str]
+    owner: str | None = None   # None | "cid" | "did" | "item"  (tham số đường dẫn: cid / did / item_id)
+    page: bool = False         # True: chưa đăng nhập / sai vai trò -> chuyển hướng thay vì JSON
+
+
+class _Public:
+    def __repr__(self) -> str:
+        return "PUBLIC"
+
+
+PUBLIC: Final = _Public()      # cho qua, không cần đăng nhập (đăng nhập, sức khỏe, tài nguyên tĩnh)
+
+_OWNER_PARAM = {"cid": "cid", "did": "did", "item": "item_id"}
+_READ_METHODS = frozenset({"GET", "HEAD"})
+_AMENDMENT = "amendment"
+
+# Thông điệp 404 khi không tìm thấy hoặc không phải chủ: cùng chữ với handler hiện có của từng loại,
+# nên người ngoài không phân biệt được "không tồn tại" với "của người khác".
+NOT_FOUND = {
+    "cid": "Hợp đồng này đã hết phiên — hãy đính kèm lại",
+    "did": "Hồ sơ này đã hết phiên — hãy tải lại các văn bản",
+    "item": "Không tìm thấy",
+}
+_FORBIDDEN = "Bạn không có quyền thực hiện thao tác này"
+_ADMIN_READ_ONLY = "Quản trị viên chỉ được xem phụ lục hợp đồng, không được sửa"
+_UNAUTHENTICATED = "Chưa đăng nhập"
+
+_BOTH = frozenset(ROLES)
+_ADMIN = frozenset({"admin"})
+_USER = frozenset({"user"})
+
+# Khóa = mẫu đường dẫn đúng như `Route.path` / `Mount.path`. Route thiếu ở đây thì secure() từ chối lắp.
+POLICY: dict[str, Rule | _Public] = {
+    # công khai
+    "/login": PUBLIC,
+    "/api/auth/login": PUBLIC,
+    "/api/health": PUBLIC,
+    "/contract-studio/assets": PUBLIC,
+    # cả hai vai trò
+    "/": Rule(_BOTH, page=True),
+    "/contracts.js": Rule(_BOTH),
+    "/api/auth/logout": Rule(_BOTH),
+    "/api/auth/me": Rule(_BOTH),
+    "/api/info": Rule(_BOTH),
+    "/api/chat": Rule(_BOTH),
+    "/doc/{filename:path}": Rule(_BOTH, page=True),
+    "/api/doc_content/{filename:path}": Rule(_BOTH),
+    "/api/rules/dossiers": Rule(_BOTH),
+    "/api/rules/dossiers/{did}/scenario/stream": Rule(_BOTH),
+    # chỉ Admin
+    "/admin": Rule(_ADMIN, page=True),
+    "/upload": Rule(_ADMIN, page=True),
+    "/upload_legal.js": Rule(_ADMIN),
+    "/review": Rule(_ADMIN, page=True),
+    "/thay-doi-luat": Rule(_ADMIN, page=True),
+    "/thay-doi-luat/": Rule(_ADMIN, page=True),
+    "/extracted/{doc_id}": Rule(_ADMIN, page=True),
+    "/api/legal/reviews": Rule(_ADMIN),
+    "/api/legal/reviews/{review_id:path}/decision": Rule(_ADMIN),
+    "/api/legal/reviews/{review_id:path}": Rule(_ADMIN),
+    "/api/legal/uploads": Rule(_ADMIN),
+    "/api/legal/uploads/{upload_id}": Rule(_ADMIN),
+    "/api/legal/uploads/{upload_id}/confirm-text": Rule(_ADMIN),
+    "/api/legal/uploads/{upload_id}/replace": Rule(_ADMIN),
+    "/api/legal/uploads/{upload_id}/fields": Rule(_ADMIN),
+    "/api/legal/uploads/{upload_id}/relookup": Rule(_ADMIN),
+    "/api/legal/uploads/{upload_id}/confirm-understanding": Rule(_ADMIN),
+    "/api/legal/uploads/{upload_id}/submit": Rule(_ADMIN),
+    "/api/legal/uploads/{upload_id}/retry": Rule(_ADMIN),
+    "/api/legal/uploads/{upload_id}/cancel": Rule(_ADMIN),
+    "/api/legal/uploads/{upload_id}/page_image/{page}": Rule(_ADMIN),
+    "/api/legal/jobs/{job_id}": Rule(_ADMIN),
+    "/api/legal/reindex": Rule(_ADMIN),
+    "/api/legal/pending-base-laws": Rule(_ADMIN),
+    "/api/legal/status": Rule(_ADMIN),
+    "/api/ingest": Rule(_ADMIN),
+    "/api/ingest_reports": Rule(_ADMIN),
+    "/api/ingest_reports/{doc_id:path}": Rule(_ADMIN),
+    "/api/index/{doc_id}": Rule(_ADMIN),
+    "/api/discard/{doc_id}": Rule(_ADMIN),
+    "/api/extracted/{doc_id}/download": Rule(_ADMIN),
+    "/api/page_image/{doc_id}/{page}": Rule(_ADMIN),
+    "/api/w05/detect": Rule(_ADMIN),
+    "/api/w05/releases": Rule(_ADMIN),
+    "/api/w05/releases/{release_id}/rollback": Rule(_ADMIN),
+    "/api/w05/releases/{release_id}/reprocess": Rule(_ADMIN),
+    "/api/w05/monitor": Rule(_ADMIN),
+    "/api/w05/alerts/{alert_id:int}/close": Rule(_ADMIN),
+    # chỉ User: trang và thao tác không gắn với một hợp đồng cụ thể
+    "/contracts": Rule(_USER, page=True),
+    "/contracts/ask": Rule(_USER, page=True),
+    "/contract_ask.js": Rule(_USER),
+    "/contract_qa.js": Rule(_USER),
+    "/contract-studio": Rule(_USER, page=True),
+    "/contract-studio/": Rule(_USER, page=True),
+    "/api/contracts": Rule(_USER),
+    "/api/contract-studio/upload/stream": Rule(_USER),
+    "/api/contract-studio/dossier/upload/stream": Rule(_USER),
+    "/api/contract-studio/dossier/meta": Rule(_USER),
+    # chỉ User và phải là chủ hợp đồng
+    "/api/contracts/{cid}": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/party": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/sign-date": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/save": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/layout": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/facts": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/concept-check": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/concept-check/answer": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/concept-check/last": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/concept-check/stream": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/ask/stream": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/studio": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/studio/analyze/stream": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/studio/report/stream": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/studio/compare": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/additions": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/additions/{aid}/prepare/stream": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/additions/analyze/stream": Rule(_USER, owner="cid"),
+    "/api/contracts/{cid}/versions": Rule(_USER, owner="cid"),
+    "/api/contract-studio/dossier/{did}/analyze/stream": Rule(_USER, owner="did"),
+    # W05: mục theo chủ (phụ lục thuộc User, mục luật / gói chỉ Admin); danh sách lọc ngay trong handler
+    "/api/w05/items": Rule(_BOTH),
+    "/api/w05/alerts": Rule(_BOTH),
+    "/api/w05/items/{item_id}": Rule(_BOTH, owner="item"),
+    "/api/w05/items/{item_id}/edit": Rule(_BOTH, owner="item"),
+    "/api/w05/items/{item_id}/approve": Rule(_BOTH, owner="item"),
+    "/api/w05/items/{item_id}/reject": Rule(_BOTH, owner="item"),
+    "/api/w05/items/{item_id}/answer": Rule(_BOTH, owner="item"),
+    "/api/w05/items/{item_id}/outline": Rule(_BOTH, owner="item"),
+    "/api/w05/items/{item_id}/draft": Rule(_BOTH, owner="item"),
+    "/api/w05/items/{item_id}/check": Rule(_BOTH, owner="item"),
+    "/api/w05/items/{item_id}/publish": Rule(_BOTH, owner="item"),
+    "/api/w05/items/{item_id}/download": Rule(_BOTH, owner="item"),
+}
+
+
+def _not_found(owner_kind: str) -> JSONResponse:
+    return _err(NOT_FOUND[owner_kind], 404)
+
+
+def _unauthenticated(scope, rule: Rule) -> Response:
+    if rule.page:
+        qs = scope.get("query_string", b"").decode("latin-1")
+        target = scope.get("root_path", "") + scope["path"] + (f"?{qs}" if qs else "")
+        return RedirectResponse("/login?" + urlencode({"next": target}), status_code=302)
+    return _err(_UNAUTHENTICATED, 401)
+
+
+def _wrong_role(principal: Principal, rule: Rule) -> Response:
+    if rule.page:
+        return RedirectResponse("/admin" if principal.role == "admin" else "/", status_code=302)
+    return _err(_FORBIDDEN, 403)
+
+
+async def _decide(scope, rule: Rule, owners: Mapping[str, Callable[[str], Owned]]) -> Response | None:
+    """None = cho qua; ngược lại là phản hồi từ chối (chưa gọi handler, chưa mở luồng nào)."""
+    principal: Principal | None = scope.get("principal")
+    if principal is None:
+        return _unauthenticated(scope, rule)
+    if principal.role not in rule.roles:
+        return _wrong_role(principal, rule)
+    if rule.owner is None:
+        return None
+    value = scope.get("path_params", {}).get(_OWNER_PARAM[rule.owner])
+    try:
+        owned = await run_in_threadpool(owners[rule.owner], value)
+    except LookupError:  # KeyError cũng là LookupError
+        return _not_found(rule.owner)
+    if principal.role == "admin":
+        if owned.kind == _AMENDMENT and scope["method"] not in _READ_METHODS:
+            return _err(_ADMIN_READ_ONLY, 403)
+        return None
+    if owned.owner != principal.username or owned.kind not in (None, _AMENDMENT):
+        return _not_found(rule.owner)
+    return None
+
+
+class _Guard:
+    """ASGI bọc ngoài app của một Route / Mount: quyết định trước, chỉ khi cho qua mới gọi app gốc."""
+
+    def __init__(self, app, rule: Rule, owners: Mapping[str, Callable[[str], Owned]]) -> None:
+        self.app, self.rule, self.owners = app, rule, owners
+
+    async def __call__(self, scope, receive, send) -> None:
+        denied = await _decide(scope, self.rule, self.owners)
+        if denied is not None:
+            return await denied(scope, receive, send)
+        await self.app(scope, receive, send)
+
+
+def secure(
+    routes, *, owners: Mapping[str, Callable[[str], Owned]], policy: Mapping[str, Rule | _Public] = POLICY
+) -> list:
+    """Bọc từng Route / Mount theo `policy` (giữ nguyên path, methods, name). Thiếu chính sách -> UnclassifiedRoute.
+
+    `owners` được tra tại thời điểm xử lý request (không chụp sẵn hàm) nên test / server thay được bộ tra chủ."""
+    routes = list(routes)
+    missing = [r.path for r in routes if getattr(r, "path", None) not in policy]
+    if missing:
+        raise UnclassifiedRoute("Route chưa có chính sách truy cập: " + ", ".join(map(str, missing)))
+    out = []
+    for r in routes:
+        rule = policy[r.path]
+        if rule is PUBLIC:
+            out.append(r)
+            continue
+        if rule.owner is not None and rule.owner not in owners:
+            raise ValueError(f"Route {r.path}: thiếu bộ tra chủ '{rule.owner}'")
+        guard = _Guard(r.app, rule, owners)
+        if isinstance(r, Mount):
+            out.append(Mount(r.path, app=guard, name=r.name))
+        elif isinstance(r, Route):
+            methods = sorted(r.methods) if r.methods is not None else None
+            out.append(Route(r.path, guard, methods=methods, name=r.name, include_in_schema=r.include_in_schema))
+        else:
+            raise UnclassifiedRoute(f"Loại route không được hỗ trợ: {r.path} ({type(r).__name__})")
+    return out

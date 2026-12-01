@@ -6,7 +6,6 @@
 - Chống lặp theo (document_key, checksum): đã có mục (kể cả bị từ chối) thì không tạo lại."""
 from __future__ import annotations
 
-import hashlib
 import json
 import time
 from collections.abc import Iterable
@@ -19,9 +18,9 @@ from rag.legal.keys import document_key, provision_id
 from rag.legal.models import AmendmentOperation, DocumentRelation, LegalDocument
 from rag.legal.snapshots import SnapshotManager
 from rag.legal.store import decode, encode
-from rag.legal.structure import parse_structure
 from rag.legal.upload.diff import diff_articles
 from rag.rules.loader import load_packs, packs_root
+from rag.watch.auto_gates import shrink_problem, text_problem
 from rag.watch.store import WorkflowStore
 
 __all__ = ["DEFAULT_SEEDS", "DiscoveryReport", "Found", "ReplaySource", "Source", "VbplSource", "classify_found", "run_detection",
@@ -108,26 +107,6 @@ class ReplaySource:
         return out, []
 
 
-def _text_problem(doc: LegalDocument) -> tuple[str | None, str | None]:
-    """(lý do lỗi nguồn hoặc None, text)."""
-    path = Path(doc.raw_text_path)
-    if not path.is_file():
-        return f"Không thấy file text {path}", None
-    raw = path.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != doc.raw_checksum:
-        return "Checksum file text không khớp metadata", None
-    text = raw.decode("utf-8")
-    if not text.strip():
-        return "Text tải về rỗng", text
-    if not any(p.kind == "article" for p in parse_structure(text, doc.document_key)):
-        return "Không đọc được Điều nào trong text (có thể trang lỗi hoặc định dạng lạ)", text
-    return None, text
-
-
-def _article_count(text: str, key: str) -> int:
-    return sum(1 for p in parse_structure(text, key) if p.kind == "article")
-
-
 def _addr(op: AmendmentOperation) -> str | None:
     if op.target is None or op.target_document_key is None:
         return op.target_document_key
@@ -159,18 +138,16 @@ def _op_preview(snapshots: SnapshotManager, found: Found) -> list[dict]:
 
 def classify_found(found: Found, snapshots: SnapshotManager) -> tuple[str, dict]:
     doc = found.document
-    problem, text = _text_problem(doc)
+    problem, text = text_problem(doc)
     if problem:
         return "source_error", {"document": encode(doc), "reason": problem}
     known = snapshots.store().document(doc.document_key)
     payload: dict = {"document": encode(doc), "relations": [encode(r) for r in found.relations]}
     if known is not None:
         old = Path(known.raw_text_path).read_text(encoding="utf-8")
-        n_old, n_new = _article_count(old, doc.document_key), _article_count(text, doc.document_key)
-        if n_new * 2 < n_old:                   # mất quá nửa số Điều: trang lỗi / cắt cụt, không phải luật đổi
-            return "source_error", {"document": encode(doc),
-                                    "reason": f"Bản tải lại chỉ có {n_new} Điều, bản trong kho có {n_old} Điều "
-                                              "(có thể trang lỗi hoặc bị cắt)"}
+        shrunk = shrink_problem(old, text, doc.document_key)
+        if shrunk:
+            return "source_error", {"document": encode(doc), "reason": shrunk}
         payload["text_changed"] = encode(diff_articles(old, text, doc.document_key))
         payload["op_preview"] = []
     else:

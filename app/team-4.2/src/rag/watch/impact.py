@@ -4,7 +4,7 @@ Khớp hai đường: `anchor` (pid bị đổi và pid neo cùng nhánh Điều
 mới nằm trong `value_sources` hoặc nguồn kỳ của giá trị luật)."""
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
 from datetime import date
 
@@ -12,11 +12,14 @@ from dateutil.relativedelta import relativedelta
 
 from rag.bridge.facts_map import contract_facts
 from rag.contracts.models import Contract, family_id, version_of
-from rag.legal.keys import parse_provision_id, provision_id
+from rag.legal.builder import applicable, op_base, touches as unit_touches
+from rag.legal.keys import parse_provision_id
+from rag.legal.models import AmendmentOperation, ProvisionVersion
 from rag.legal.store import LegalStore
 from rag.rules.loader import load_packs, packs_for_kind
 from rag.rules.model import Catalog
 from rag.watch import W05Context
+from rag.watch.diffs import differing_provisions
 from rag.watch.releases import Release
 from rag.watch.store import Item
 
@@ -49,27 +52,21 @@ class Touch:
                 "law_value": self.law_value, "change": ch}
 
 
-def _kind_of(address) -> str:
-    return "point" if address.point else "clause" if address.clause else "article"
-
-
 def changes_between(old: LegalStore, new: LegalStore) -> list[Change]:
-    """Thao tác (đã nhận / đã duyệt) có trong `new` mà không có trong `old`, cộng quan hệ thay thế / bãi bỏ mới."""
-    old_ops = {o.operation_id for o in old.operations()}
+    """Mỗi điều khoản có tập phiên bản khác nhau là một thay đổi, cộng quan hệ thay thế / bãi bỏ của văn bản mới."""
+    ops = {o.operation_id: o for o in new.operations()}
     out: list[Change] = []
-    for o in new.operations():
-        if o.operation_id in old_ops or o.review_status not in ("auto_accepted", "approved") or not o.target_document_key:
-            continue
-        pid = None
-        if o.operation_type != "REPEAL_DOCUMENT" and o.target is not None:
-            pid = provision_id(o.target_document_key, o.target, _kind_of(o.target))
-        out.append(Change(o.target_document_key, pid, o.operation_type, o.effective_from, o.source_document_key))
-    old_docs = {d.document_key: d for d in old.documents()}
+    for key, pid, before, after in differing_provisions(old, new):
+        day, introduced = _changed_on(before, after)
+        found = introduced.source_operations if introduced else ()
+        op = next((ops[i] for i in found if i in ops), None)
+        if op is None and not _in_force(after, day):
+            op = _ending_op(ops.values(), key, pid, day)
+        out.append(Change(key, pid, op.operation_type if op else "TEXT_CHANGED", day,
+                          op.source_document_key if op else key))
+    old_docs = {d.document_key for d in old.documents()}
     for d in new.documents():
-        prev = old_docs.get(d.document_key)
-        if prev is not None:
-            if prev.raw_checksum != d.raw_checksum and not d.is_consolidated:
-                out += _text_changes(prev, d)     # cùng văn bản, text đổi (review I7)
+        if d.document_key in old_docs:
             continue
         for r in new.relations(d.document_key):
             if r.source_key == d.document_key and r.relation in ("THAY_THE", "BAI_BO"):
@@ -77,17 +74,34 @@ def changes_between(old: LegalStore, new: LegalStore) -> list[Change]:
     return out
 
 
-def _text_changes(old_doc, new_doc) -> list[Change]:
-    """Mỗi Điều đổi / thêm / bớt giữa hai bản text của cùng một văn bản là một thay đổi cấp Điều."""
-    from pathlib import Path
-    from rag.legal.models import Address
-    from rag.legal.upload.diff import diff_articles
-    key = new_doc.document_key
-    diff = diff_articles(Path(old_doc.raw_text_path).read_text(encoding="utf-8"),
-                         Path(new_doc.raw_text_path).read_text(encoding="utf-8"), key)
-    articles = [c.article for c in diff.changed] + list(diff.added) + list(diff.removed)
-    return [Change(key, provision_id(key, Address(a), "article"), "TEXT_CHANGED", new_doc.vbpl_effective_from, key)
-            for a in articles]
+def _ending_op(ops: Iterable[AmendmentOperation], key: str, pid: str, day: date) -> AmendmentOperation | None:
+    """Thao tác bãi bỏ làm điều khoản hết text từ `day`: không phiên bản nào ghi nó trong `source_operations`."""
+    for o in ops:
+        if o.target_document_key != key or o.effective_from != day or not applicable(o):
+            continue
+        base = op_base(o)
+        if o.operation_type == "REPEAL_DOCUMENT" or (o.operation_type.startswith("DELETE_") and base is not None
+                                                     and unit_touches(base, pid)):
+            return o
+    return None
+
+
+def _in_force(versions: Sequence[ProvisionVersion], day: date) -> list[ProvisionVersion]:
+    return [v for v in versions if v.valid_from <= day and (v.valid_to is None or v.valid_to > day)]
+
+
+def _changed_on(before: Sequence[ProvisionVersion],
+                after: Sequence[ProvisionVersion]) -> tuple[date, ProvisionVersion | None]:
+    """(ngày đầu tiên text đang hiệu lực khác nhau, phiên bản mới bắt đầu đúng ngày đó hoặc None). Phiên bản mới chỉ bị
+    cắt / kéo dài không mang nguyên nhân: thao tác ghi trên nó là của lần sửa trước.
+    Text mọi ngày như nhau (chỉ tách / gộp khoảng): ngày bắt đầu muộn nhất của các khoảng khác nhau."""
+    days = {d for v in (*before, *after) for d in (v.valid_from, v.valid_to) if d is not None}
+    for day in sorted(days):
+        now = _in_force(after, day)
+        if sorted(v.text for v in _in_force(before, day)) != sorted(v.text for v in now):
+            return day, next((v for v in now if v.valid_from == day), None)
+    spans = {(v.valid_from, v.valid_to) for v in before} ^ {(v.valid_from, v.valid_to) for v in after}
+    return max(start for start, _ in spans), None
 
 
 def _path(pid: str) -> tuple[str, tuple[str, ...]]:
@@ -174,18 +188,48 @@ def _current_contracts(store) -> list[Contract]:
     return sorted(latest.values(), key=lambda c: c.contract_id)
 
 
-def compute_impact(ctx: W05Context, old: Release, new: Release) -> dict:
-    changes = changes_between(ctx.snapshots.store(old.legal_snapshot_id), ctx.snapshots.store(new.legal_snapshot_id))
+@dataclass(frozen=True)
+class _Hit:
+    """Một hợp đồng chưa hết hiệu lực có kết quả trên rule bị chạm."""
+    contract: Contract
+    kind: str
+    touches: list[Touch]
+    check_day: date
+    term_unknown: bool
+
+    @property
+    def rule_keys(self) -> list[str]:
+        return sorted({t.rule_key for t in self.touches})
+
+
+@dataclass(frozen=True)
+class _Plan:
+    hits: list[_Hit]
+    touches: dict[str, list[Touch]]          # theo loại văn bản của các hợp đồng đã xét
+    unchecked: list[str]
+    expired: list[str]
+    changes: int
+
+    @property
+    def unique_touches(self) -> list[Touch]:
+        every = (t for ts in self.touches.values() for t in ts)
+        return list({(t.concept_id, t.rule_id, t.via, t.change): t for t in every}.values())
+
+
+def _plan(ctx: W05Context, old_store: LegalStore, new_store: LegalStore, new_day: date) -> _Plan:
+    """Chọn hợp đồng bị ảnh hưởng, chỉ đọc. `new_day`: dùng khi các thay đổi chạm tới không có ngày hiệu lực."""
+    changes = changes_between(old_store, new_store)
     cache: dict = {}
-    created: list[str] = []
-    merged: list[str] = []
+    hits: list[_Hit] = []
     unchecked, expired, all_touches = [], [], {}
     for c in _current_contracts(ctx.contracts()):
         kind = (c.facts or {}).get("document_kind") or "labor_contract"
         cat = _catalog_for_kind(kind, cache)
         if cat is None:
             continue
-        touches = all_touches.setdefault(kind, touched_rules(changes, cat))
+        if kind not in all_touches:
+            all_touches[kind] = touched_rules(changes, cat)
+        touches = all_touches[kind]
         if not touches:
             continue
         if not c.concept_check:
@@ -196,14 +240,34 @@ def compute_impact(ctx: W05Context, old: Release, new: Release) -> dict:
         mine = [t for t in touches if t.rule_key in have]
         if not mine:
             continue
-        eff = min((t.change.effective_from for t in mine if t.change.effective_from), default=new.created_at.date())
+        eff = min((t.change.effective_from for t in mine if t.change.effective_from), default=new_day)
         day = max(eff, c.sign_date) if c.sign_date else eff
         active = active_on(c, day, cat)
         if active is False:
             expired.append(c.contract_id)
             continue
-        payload = {"touches": [t.to_json() for t in mine], "check_day": day.isoformat(), "term_unknown": active is None,
-                   "from_release": old.release_id, "document_kind": kind}
+        hits.append(_Hit(c, kind, mine, day, active is None))
+    return _Plan(hits, all_touches, unchecked, expired, len(changes))
+
+
+def plan_impact(ctx: W05Context, old: Release, new_store: LegalStore, new_day: date) -> dict:
+    """Chạy thử tác động của `new_store` so với bản phát hành `old`: không tạo / gộp mục nào."""
+    plan = _plan(ctx, ctx.snapshots.store(old.legal_snapshot_id), new_store, new_day)
+    return {"touches": [t.to_json() for t in plan.unique_touches],
+            "contracts": [{"contract_id": h.contract.contract_id, "filename": h.contract.filename,
+                           "rule_keys": h.rule_keys} for h in plan.hits],
+            "unchecked": plan.unchecked, "expired": plan.expired, "changes": plan.changes}
+
+
+def compute_impact(ctx: W05Context, old: Release, new: Release) -> dict:
+    plan = _plan(ctx, ctx.snapshots.store(old.legal_snapshot_id), ctx.snapshots.store(new.legal_snapshot_id),
+                 new.created_at.date())
+    created: list[str] = []
+    merged: list[str] = []
+    for h in plan.hits:
+        c = h.contract
+        payload = {"touches": [t.to_json() for t in h.touches], "check_day": h.check_day.isoformat(),
+                   "term_unknown": h.term_unknown, "from_release": old.release_id, "document_kind": h.kind}
         live = ctx.ws.list(kind="impact", states=("open", "action_needed", "info", "missing_facts"),
                            contract_id=c.contract_id)
         if live:                                # đã có mục đang mở cho hợp đồng này: gộp, không tạo mục / brief trùng
@@ -219,16 +283,15 @@ def compute_impact(ctx: W05Context, old: Release, new: Release) -> dict:
                                   reason=f"Gộp thay đổi của bản phát hành {new.release_id}")
                 merged.append(it.item_id)
             continue
-        rules = sorted({t.rule_key for t in mine})
-        it: Item | None = ctx.ws.create("impact", "open", f"{c.filename}: {len(rules)} quy định bị chạm", payload,
+        it: Item | None = ctx.ws.create("impact", "open", f"{c.filename}: {len(h.rule_keys)} quy định bị chạm", payload,
                                         actor="system", dedupe_key=f"impact:{new.release_id}:{c.contract_id}",
                                         release_id=new.release_id, contract_id=c.contract_id)
         if it is not None:
             created.append(it.item_id)
-    touches_json = {k: [t.to_json() for t in v] for k, v in all_touches.items()}
-    unique = list({(t.concept_id, t.rule_id, t.via, t.change): t for ts in all_touches.values() for t in ts}.values())
-    return {"items": created, "merged": merged, "unchecked": unchecked, "expired": expired, "touches": touches_json,
-            "touch_objs": unique, "changes": len(changes)}
+    touches_json = {k: [t.to_json() for t in v] for k, v in plan.touches.items()}
+    return {"items": created, "merged": merged, "unchecked": plan.unchecked, "expired": plan.expired,
+            "touches": touches_json, "touch_objs": plan.unique_touches, "changes": plan.changes}
 
 
-__all__ = ["Change", "Touch", "active_on", "changes_between", "compute_impact", "pid_related", "touched_rules"]
+__all__ = ["Change", "Touch", "active_on", "changes_between", "compute_impact", "pid_related", "plan_impact",
+           "touched_rules"]

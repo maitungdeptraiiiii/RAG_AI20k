@@ -7,10 +7,11 @@ from rag.contracts.store import ContractStore
 from rag.rules.loader import load_packs, use_packs_root
 from rag.watch import W05Context
 from rag.watch.gates import GateConfig
-from rag.watch.impact import Change, active_on, changes_between, compute_impact, pid_related, touched_rules
+from rag.watch.impact import (Change, active_on, changes_between, compute_impact, pid_related, plan_impact,
+                              touched_rules)
 from rag.watch.releases import ReleaseManager
 from rag.watch.store import WorkflowStore
-from tests.test_watch_detect import _replay
+from tests.test_watch_detect import NEW_KEY, _replay
 from tests.w05_helpers import KEY, make_contract, make_manager, result
 
 BLLD = "bo-luat:45/2019/QH14"
@@ -171,3 +172,59 @@ def test_changes_between_detects_rewritten_text_of_existing_document(tmp_path):
     new = mgr.write("text đổi", "tung", rewrite).snapshot.snapshot_id
     changes = changes_between(mgr.store(old), mgr.store(new))
     assert [(c.document_key, c.pid, c.kind, c.source_key) for c in changes] == [(KEY, f"{KEY}#d2", "TEXT_CHANGED", KEY)]
+
+
+def test_changes_between_sees_pending_becoming_approved(tmp_path):
+    """Cùng một thao tác (cùng id) `pending` ở kho cũ, `approved` ở kho mới -> vẫn là một thay đổi."""
+    from rag.legal.models import Address
+    from rag.watch.detect import ReplaySource
+    from tests.w05_helpers import NOW
+    mgr = make_manager(tmp_path / "legal")
+    found = ReplaySource(_replay(tmp_path)).find(mgr, set())[0][0]
+    ids: list[str] = []
+
+    def add_pending(svc):
+        svc.store.upsert_document(found.document)
+        for r in found.relations:
+            svc.store.add_relation(r)
+        svc.plan_operations(NEW_KEY)
+        [op] = [o for o in svc.store.operations(target_key=KEY) if o.target == Address("2")]
+        svc.store.set_review(op.operation_id, "pending", "tung", "chờ xem", NOW)
+        ids.append(op.operation_id)
+    a = mgr.write("pending", "tung", add_pending).snapshot.snapshot_id
+    b = mgr.write("approve", "tung", lambda svc: svc.store.set_review(
+        ids[0], "approved", "tung", "ok", NOW)).snapshot.snapshot_id
+    assert mgr.store(a).operation(ids[0]).review_status == "pending"
+    assert mgr.store(b).operation(ids[0]).review_status == "approved"
+    changes = changes_between(mgr.store(a), mgr.store(b))
+    assert [c for c in changes if c.pid == f"{KEY}#d2"] == [
+        Change(KEY, f"{KEY}#d2", "REPLACE_ARTICLE", date(2027, 1, 1), NEW_KEY)]
+
+
+def test_plan_impact_writes_nothing(ctx, monkeypatch):
+    wage_ok = [result(*WAGE, "PASS")]
+    _add(ctx, make_contract("demo-low", sign=date(2025, 6, 1), term="36 tháng", results=wage_ok))
+    _add(ctx, make_contract("demo-expired", sign=date(2024, 1, 1), term="12 tháng", results=wage_ok))
+    _add(ctx, make_contract("demo-unchecked", sign=date(2025, 6, 1), term="36 tháng", checked=False))
+    old = ctx.releases.current()
+    new_store = ctx.snapshots.store(old.legal_snapshot_id)
+    monkeypatch.setattr("rag.watch.impact.changes_between", lambda a, b: [REPLACED_74])
+    before = ctx.ws.list()
+    out = plan_impact(ctx, old, new_store, date(2026, 12, 2))
+    assert ctx.ws.list() == before
+    assert set(out) == {"touches", "contracts", "unchecked", "expired", "changes"}
+    assert [c["contract_id"] for c in out["contracts"]] == ["demo-low"]
+    assert out["contracts"][0]["filename"] == "demo-low.txt"
+    assert "wage.minimum_regional/r1" in out["contracts"][0]["rule_keys"]
+    assert any(t["rule_key"] == "wage.minimum_regional/r1" for t in out["touches"])
+    assert out["unchecked"] == ["demo-unchecked"] and out["expired"] == ["demo-expired"] and out["changes"] == 1
+
+
+def test_plan_impact_uses_new_day_when_change_has_no_date(ctx, monkeypatch):
+    _add(ctx, make_contract("demo-low", sign=date(2025, 6, 1), term="36 tháng", results=[result(*WAGE, "PASS")]))
+    old = ctx.releases.current()
+    store = ctx.snapshots.store(old.legal_snapshot_id)
+    undated = Change(REPLACED_74.document_key, None, "THAY_THE", None, REPLACED_74.source_key)
+    monkeypatch.setattr("rag.watch.impact.changes_between", lambda a, b: [undated])
+    assert plan_impact(ctx, old, store, date(2026, 1, 1))["expired"] == []
+    assert plan_impact(ctx, old, store, date(2030, 1, 1))["expired"] == ["demo-low"]

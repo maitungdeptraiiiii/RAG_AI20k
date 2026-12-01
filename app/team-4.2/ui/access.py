@@ -87,6 +87,10 @@ def _validate_username(name: str) -> None:
 def _validate_password(password: str) -> None:
     if not isinstance(password, str) or len(password) < _MIN_PASSWORD:
         raise ValueError(f"Mật khẩu phải có ít nhất {_MIN_PASSWORD} ký tự.")
+    try:
+        password.encode("utf-8")
+    except UnicodeError:  # không đưa ký tự / vị trí lỗi vào thông báo (có thể bị ghi log)
+        raise ValueError("Mật khẩu chứa ký tự không hợp lệ (cần mã hóa UTF-8).") from None
 
 
 class _Conn:
@@ -175,7 +179,7 @@ class UserStore:
         name = normalize_username(username)
         pw_hash = hash_password(password)
         with self._db() as db:
-            cur = db.execute("UPDATE users SET pw_hash = ? WHERE username = ?", (pw_hash, name))
+            cur = db.execute("UPDATE users SET pw_hash = ?, session_epoch = session_epoch + 1 WHERE username = ?", (pw_hash, name))
         if cur.rowcount == 0:
             raise ValueError(f"Không có người dùng '{name}'.")
 
@@ -183,7 +187,7 @@ class UserStore:
         name = normalize_username(username)
         with self._db() as db:
             cur = db.execute(
-                "UPDATE users SET disabled = ? WHERE username = ?", (1 if disabled else 0, name)
+                "UPDATE users SET disabled = ?, session_epoch = session_epoch + 1 WHERE username = ?", (1 if disabled else 0, name)
             )
         if cur.rowcount == 0:
             raise ValueError(f"Không có người dùng '{name}'.")

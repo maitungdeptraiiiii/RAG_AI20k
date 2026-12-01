@@ -186,3 +186,40 @@ def test_manage_users_cli_create_via_subprocess(tmp_path):
         cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", timeout=60,
     )
     assert r.returncode == 0 and store.verify("carol", PW) is None
+
+
+def test_set_password_and_set_disabled_bump_epoch(store):
+    store.create("alice", PW, "user")
+    e0 = store.epoch("alice")
+    store.set_password("alice", "mat-khau-moi-2")
+    e1 = store.epoch("alice")
+    assert e1 > e0
+    store.set_disabled("alice", True)
+    e2 = store.epoch("alice")
+    assert e2 > e1
+    store.set_disabled("alice", False)
+    assert store.epoch("alice") > e2
+    with pytest.raises(ValueError):
+        store.set_password("nobody", "mat-khau-moi-2")
+    with pytest.raises(ValueError):
+        store.set_disabled("nobody", True)
+    assert store.epoch("nobody") == 0
+
+
+def test_non_utf8_password_rejected_without_leaking_characters(store, caplog):
+    bad = "bimat\udcff\udcfeXYZ"  # surrogate như POSIX surrogateescape
+    with pytest.raises(ValueError) as ei:
+        store.create("alice", bad, "user")
+    msg = str(ei.value)
+    assert type(ei.value) is ValueError  # không phải UnicodeEncodeError (thông báo tiếng Anh, có vị trí)
+    assert "codec" not in msg and "position" not in msg and "bimat" not in msg and "XYZ" not in msg
+    with caplog.at_level(logging.DEBUG):
+        assert bootstrap_users(store, {"ADMIN_USERNAME": "root", "ADMIN_PASSWORD": bad}) == []
+    assert store.get("root") is None
+    assert caplog.records
+    for leak in ("bimat", "XYZ", "udcff", "udcfe", "codec", "position"):
+        assert leak not in caplog.text
+    store.create("root", PW, "user")
+    with pytest.raises(ValueError):
+        store.set_password("root", bad)
+    assert store.verify("root", PW) is not None

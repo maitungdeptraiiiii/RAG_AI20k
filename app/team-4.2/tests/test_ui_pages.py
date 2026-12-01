@@ -118,3 +118,20 @@ def test_contract_scripts_always_call_list_endpoint_without_stored_ids():
         js = (ui / name).read_text(encoding="utf-8")
         assert "?ids=" not in js, name
         assert "justice_saved_contracts_v1" not in js and "ctpage.saved" not in js, name
+
+
+def test_contract_qa_script_is_open_to_both_roles_but_not_anonymous(tmp_path, monkeypatch):
+    import server
+    for role in ("admin", "user"):
+        r = login_client(server.app, role, tmp_path, monkeypatch).get("/contract_qa.js")
+        assert r.status_code == 200 and "javascript" in r.headers["content-type"], role
+    anon = anonymous_client(server.app, tmp_path, monkeypatch)
+    assert anon.get("/contract_qa.js", follow_redirects=False).status_code in (401, 302)
+
+
+def test_chat_page_loads_contract_qa_for_every_role_and_wires_logout_first():
+    html = (APP / "ui" / "index.html").read_text(encoding="utf-8")
+    assert "loadScript('/contract_qa.js')" in html and "isAdmin()) await loadScript('/contract_qa.js')" not in html
+    body = html[html.index("async function initAuth()"):]
+    assert body.index("getElementById('logout')") < body.index("fetch('/api/auth/me')")   # đăng xuất nối trước khi gọi /me
+    assert "auth-error" in html                                                          # có chỗ báo lỗi khi /me hỏng

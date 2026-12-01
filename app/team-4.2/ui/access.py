@@ -673,6 +673,7 @@ POLICY: dict[str, Rule | _Public] = {
     # cả hai vai trò
     "/": Rule(_BOTH, page=True),
     "/contracts.js": Rule(_BOTH),
+    "/contract_qa.js": Rule(_BOTH),
     "/api/auth/logout": Rule(_BOTH),
     "/api/auth/me": Rule(_BOTH),
     "/api/info": Rule(_BOTH),
@@ -725,7 +726,6 @@ POLICY: dict[str, Rule | _Public] = {
     "/contracts": Rule(_USER, page=True),
     "/contracts/ask": Rule(_USER, page=True),
     "/contract_ask.js": Rule(_USER),
-    "/contract_qa.js": Rule(_USER),
     "/contract-studio": Rule(_USER, page=True),
     "/contract-studio/": Rule(_USER, page=True),
     "/api/contracts": Rule(_USER),

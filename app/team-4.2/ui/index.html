@@ -371,6 +371,8 @@
       </div>
     </header>
 
+    <div id="auth-error" role="alert" class="hidden mx-4 mt-2 rounded-lg bg-red-50 border border-red-200 text-red-800 text-[13px] px-3 py-2 flex-shrink-0"></div>
+
     <!-- Scrollable Chat / Conversation Container -->
     <div id="scroll-container" class="flex-1 overflow-y-auto px-4 py-6 flex flex-col h-full">
       <div id="main-content-wrapper" class="max-w-[760px] w-full mx-auto flex-1 flex flex-col justify-center">
@@ -828,7 +830,18 @@
       });
     }
 
+    function showAuthError(message) {
+      const box = document.getElementById('auth-error');
+      box.textContent = message;
+      box.classList.remove('hidden');
+    }
+
     async function initAuth() {
+      // Nối nút Đăng xuất trước, để vẫn thoát được kể cả khi /api/auth/me lỗi.
+      document.getElementById('logout').addEventListener('click', async () => {
+        try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) { /* vẫn về trang đăng nhập */ }
+        location.assign('/login');
+      });
       try {
         const res = await fetch('/api/auth/me');
         if (res.status === 401) { location.assign('/login?next=' + encodeURIComponent(location.pathname + location.search)); return false; }
@@ -836,18 +849,14 @@
         currentUser = await res.json();
       } catch (e) {
         console.warn('Không xác định được người đăng nhập:', e);
+        showAuthError('Không xác định được tài khoản đang đăng nhập (máy chủ không phản hồi). Hãy tải lại trang hoặc bấm Đăng xuất.');
         return false;
       }
       document.querySelectorAll('[data-role]').forEach(el => { el.hidden = el.dataset.role !== currentUser.role; });
       document.getElementById('who').textContent = currentUser.username;
       document.getElementById('who-avatar').textContent = currentUser.username.slice(0, 2).toUpperCase();
       document.getElementById('who-role').textContent = isAdmin() ? 'Quản trị viên' : 'Người dùng';
-      document.getElementById('logout').addEventListener('click', async () => {
-        try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) { /* vẫn về trang đăng nhập */ }
-        location.assign('/login');
-      });
-      // contract_qa.js chỉ mở cho User (Admin nhận 403 nên không nạp; trang vẫn chạy, chỉ thiếu phần đường đi pháp lý).
-      if (!isAdmin()) await loadScript('/contract_qa.js');
+      await loadScript('/contract_qa.js');
       await loadScript('/contracts.js');
       return true;
     }

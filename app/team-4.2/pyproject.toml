@@ -23,6 +23,7 @@ dependencies = [
     "filelock",          # rag.legal.snapshots: khoá ghi kho luật
     "ragas",
     "ruamel-yaml>=0.19.1",
+    "itsdangerous",      # ui/access: ký cookie phiên
 ]
 
 [project.optional-dependencies]

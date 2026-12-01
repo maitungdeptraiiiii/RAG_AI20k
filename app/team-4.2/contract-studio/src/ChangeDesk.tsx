@@ -28,6 +28,7 @@ type Run = (label: string, fn: () => Promise<unknown>) => Promise<void>;
 export default function ChangeDesk() {
   const [tab, setTab] = useState<DemoTab>("queue");
   const [actor, setActor] = useState("");
+  const [role, setRole] = useState<"admin" | "user">("admin");
   const [items, setItems] = useState<W05Item[]>([]);
   const [rels, setRels] = useState<W05Release[]>([]);
   const [alertCount, setAlertCount] = useState(0);
@@ -42,7 +43,7 @@ export default function ChangeDesk() {
 
   useEffect(() => {
     // Tên người thực hiện lấy từ phiên đăng nhập; chưa đăng nhập thì về trang đăng nhập.
-    fetchMe().then((me) => (me ? setActor(me.username) : goToLogin())).catch(() => setError("Không xác định được người đăng nhập"));
+    fetchMe().then((me) => (me ? (setActor(me.username), setRole(me.role)) : goToLogin())).catch(() => setError("Không xác định được người đăng nhập"));
   }, []);
   useEffect(() => {
     let live = true;
@@ -210,7 +211,7 @@ export default function ChangeDesk() {
                 </section>
                 <section>
                   {selected ? (
-                    <Detail key={selected} id={selected} actor={actor} tick={tick} run={run} busy={!!busy} />
+                    <Detail key={selected} id={selected} actor={actor} role={role} tick={tick} run={run} busy={!!busy} />
                   ) : (
                     <div className={`${card} p-8 text-center`}>
                       <p className="text-[14px] font-medium">Chọn một mục ở bên trái để xem và duyệt</p>
@@ -239,7 +240,7 @@ export default function ChangeDesk() {
   );
 }
 
-function Detail({ id, actor, tick, run, busy }: { id: string; actor: string; tick: number; run: Run; busy: boolean }) {
+function Detail({ id, actor, role, tick, run, busy }: { id: string; actor: string; role: "admin" | "user"; tick: number; run: Run; busy: boolean }) {
   const [data, setData] = useState<{ item: W05Item; audit: AuditRow[] } | null>(null);
   const [note, setNote] = useState("");
   const [draftEdit, setDraftEdit] = useState<any>(null);
@@ -253,7 +254,7 @@ function Detail({ id, actor, tick, run, busy }: { id: string; actor: string; tic
   }, [id, tick]);
   if (!data) return null;
   const { item, audit } = data;
-  const acts = api.allowedActions(item);
+  const acts = api.allowedActions(item, role);
   const can = (a: Action) => acts.includes(a);
   const v = item.content_version;
   const save = (body: Record<string, unknown>) =>

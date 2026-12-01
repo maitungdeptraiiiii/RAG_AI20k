@@ -79,7 +79,11 @@ const WAITING: Record<Kind, string[]> = {
   amendment: ["brief", "outline", "draft", "checked", "approved"],
 };
 
-export const allowedActions = (it: Pick<W05Item, "kind" | "state">): Action[] => ACTIONS[it.kind]?.[it.state] ?? [];
+/** Thao tác người xem được làm trên mục. Admin chỉ xem phụ lục (server trả 403 khi ghi), nên chỉ còn "tải về". */
+export const allowedActions = (it: Pick<W05Item, "kind" | "state">, role?: "admin" | "user"): Action[] => {
+  const acts = ACTIONS[it.kind]?.[it.state] ?? [];
+  return it.kind === "amendment" && role === "admin" ? acts.filter((a) => a === "download") : acts;
+};
 export const waiting = (it: Pick<W05Item, "kind" | "state">): boolean => (WAITING[it.kind] ?? []).includes(it.state);
 
 export const KIND_LABEL: Record<Kind, string> = {

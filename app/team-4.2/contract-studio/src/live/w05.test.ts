@@ -26,6 +26,16 @@ test("amendment: only checked can be approved, only approved can be published, o
   assert.deepEqual(allowedActions(item("amendment", "outline")), ["edit", "draft", "reject"]);
 });
 
+test("amendment: Admin is read-only (download only); other kinds keep full actions; no role keeps all", () => {
+  assert.deepEqual(allowedActions(item("amendment", "brief"), "admin"), []);
+  assert.deepEqual(allowedActions(item("amendment", "checked"), "admin"), []);
+  assert.deepEqual(allowedActions(item("amendment", "approved"), "admin"), []);
+  assert.deepEqual(allowedActions(item("amendment", "published"), "admin"), ["download"]);
+  assert.deepEqual(allowedActions(item("amendment", "approved"), "user"), ["edit", "publish"]);
+  assert.deepEqual(allowedActions(item("law_change", "detected"), "admin"), ["edit", "approve", "reject"]);
+  assert.deepEqual(allowedActions(item("impact", "missing_facts"), "admin"), ["answer"]);
+});
+
 test("impact: missing facts can be answered; source_error can be dismissed", () => {
   assert.deepEqual(allowedActions(item("impact", "missing_facts")), ["answer"]);
   assert.deepEqual(allowedActions(item("impact", "info")), []);

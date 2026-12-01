@@ -19,6 +19,10 @@ Endpoints:
     GET  /api/info   -> Danh sách bộ luật đã index, số chunk, thông tin mô hình
     POST /api/chat   -> Truy vấn RAG, trả lời + căn cứ pháp lý + thống kê ranking
     POST /api/ingest -> Tải lên file mới hoặc nạp URL luật vào kho
+    GET  /login, /admin, /api/auth/*  -> đăng nhập / trang Admin (ui/access.py)
+
+Mọi route đều qua bảng chính sách mặc định-từ-chối `access.POLICY`: thêm route mới mà quên khai báo thì server
+không khởi động (access.UnclassifiedRoute).
 """
 
 from __future__ import annotations
@@ -70,6 +74,8 @@ import contract_studio
 import contract_dossier
 import contract_versions
 import w05_api
+import access
+import manage_users
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 log = logging.getLogger("rag.ui.server")
@@ -84,6 +90,8 @@ REVIEW_HTML_PATH = UI_DIR / "review.html"
 CONTRACT_ASK_HTML_PATH = UI_DIR / "contract_ask.html"
 CONTRACT_ASK_JS_PATH = UI_DIR / "contract_ask.js"
 CONTRACT_QA_JS_PATH = UI_DIR / "contract_qa.js"
+LOGIN_HTML_PATH = UI_DIR / "login.html"
+ADMIN_HTML_PATH = UI_DIR / "admin.html"
 
 _pipeline: RAGPipeline | None = None
 _settings: Settings | None = None
@@ -1452,7 +1460,45 @@ async def handle_contract_qa_js(request: Request) -> Response:
     return _js(CONTRACT_QA_JS_PATH)
 
 
-routes = [
+async def handle_login_page(request: Request) -> HTMLResponse:
+    if not LOGIN_HTML_PATH.exists():
+        return HTMLResponse("<h1>login.html chưa được tạo</h1>", status_code=404)
+    return HTMLResponse(LOGIN_HTML_PATH.read_text(encoding="utf-8"), headers={"Cache-Control": "no-store"})
+
+
+async def handle_admin_page(request: Request) -> HTMLResponse:
+    if not ADMIN_HTML_PATH.exists():
+        return HTMLResponse("<h1>admin.html chưa được tạo</h1>", status_code=404)
+    return HTMLResponse(ADMIN_HTML_PATH.read_text(encoding="utf-8"), headers={"Cache-Control": "no-store"})
+
+
+# Bộ tra chủ cho chính sách truy cập (access.secure): mỗi hàm raise KeyError / LookupError khi không tồn tại.
+def _owner_of_contract(cid: str) -> access.Owned:
+    return access.Owned(contracts_api.store().owner(cid))
+
+
+def _owner_of_draft(did: str) -> access.Owned:
+    # Task 5 thêm chủ cho bản nháp hồ sơ; tới lúc đó bản nháp chưa có chủ -> User nhận 404.
+    with contract_dossier._guard:
+        draft = contract_dossier._drafts[did]
+    return access.Owned(draft.get("owner"))
+
+
+def _owner_of_item(item_id: str) -> access.Owned:
+    # Task 6 gắn chủ cho mục W05 (phụ lục). Tới lúc đó: W05 tắt -> chưa có chủ (User 404, Admin đi tiếp);
+    # W05 bật -> mục phải tồn tại (KeyError -> 404) và loại mục được báo cho quy tắc "Admin chỉ xem phụ lục".
+    if w05_api.CONFIG.context is None:
+        return access.Owned(None)
+    return access.Owned(None, w05_api.CONFIG.context().ws.get(item_id).kind)
+
+
+_OWNERS = {"cid": _owner_of_contract, "did": _owner_of_draft, "item": _owner_of_item}
+
+
+# Thư mục tài khoản: AUTH_DIR hoặc <data_dir>/auth — tra lười ở lần dùng đầu (import không dựng gì cả).
+access.configure(auth_dir=manage_users.auth_dir)
+
+routes = access.secure([
     Route("/api/index/{doc_id}", handle_index_doc, methods=["POST"]),
     Route("/api/discard/{doc_id}", handle_discard_doc, methods=["POST"]),
     Route("/api/extracted/{doc_id}/download", handle_download_extracted, methods=["GET"]),
@@ -1483,7 +1529,10 @@ routes = [
     *contract_dossier.routes,
     *contract_versions.routes,
     *w05_api.routes,
-]
+    *access.auth_routes(),
+    Route("/login", handle_login_page, methods=["GET"]),
+    Route("/admin", handle_admin_page, methods=["GET"]),
+], owners=_OWNERS)
 
 # CORS chỉ cho nguồn dev khai báo (Vite :5173); cùng nguồn (:8501) không cần CORS. Đổi bằng CORS_ORIGINS (phân tách dấu phẩy).
 _CORS_ORIGINS = [o.strip() for o in (os.environ.get("CORS_ORIGINS") or "http://127.0.0.1:5173,http://localhost:5173").split(",") if o.strip()]
@@ -1495,7 +1544,8 @@ middleware = [
         allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type"],
     ),
-    w05_api.ready_middleware(),        # W05 tắt: ensure_ready không làm gì
+    *access.session_middleware(),      # Origin / Host -> phiên ký -> scope["principal"]
+    w05_api.ready_middleware(),        # chỉ chạy khi đã đăng nhập; W05 tắt: ensure_ready không làm gì
 ]
 
 app = Starlette(debug=False, routes=routes, middleware=middleware)
@@ -1506,11 +1556,21 @@ def bind_address(env) -> tuple[str, int]:
     return env.get("HOST") or "127.0.0.1", int(env.get("PORT") or 8501)
 
 
+def startup_check() -> None:
+    """Dựng kho tài khoản + khóa phiên ngay: thư mục tài khoản hỏng thì dừng sớm, không đợi request đầu."""
+    access.ensure_ready()
+
+
 if __name__ == "__main__":
     import os
 
     import uvicorn
 
+    try:
+        startup_check()
+    except access.AccessSetupError as exc:
+        log.error("%s", exc)
+        raise SystemExit(1) from None
     host, port = bind_address(os.environ)
     log.info("Chạy server tại http://%s:%s ...", host, port)
     uvicorn.run(app, host=host, port=port, log_level="info")

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập — Just-ice</title>
+  <style>
+    :root {
+      --surface: #ffffff; --page: #f7f7f8; --ink: #0d0d0d; --ink-2: #525252; --hairline: #e5e5e5;
+      --critical-text: #b42318; --critical-bg: #fef3f2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
+           font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--page); color: var(--ink); font-size: 14px; }
+    .card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; padding: 28px 24px; }
+    h1 { margin: 0 0 4px; font-size: 20px; font-weight: 600; }
+    p.sub { margin: 0 0 20px; color: var(--ink-2); font-size: 13px; }
+    label { display: block; font-size: 12px; color: #737373; margin: 12px 0 4px; }
+    input { width: 100%; border: 1px solid #d4d4d4; border-radius: 8px; padding: 9px 10px; font-size: 14px; background: #fff; }
+    input:focus { outline: none; border-color: #737373; }
+    button { width: 100%; margin-top: 20px; border: 0; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-weight: 500;
+             background: var(--ink); color: #fff; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: default; }
+    #error { display: none; margin-top: 14px; padding: 8px 10px; border-radius: 8px; font-size: 13px; color: var(--critical-text); background: var(--critical-bg); }
+    #error.on { display: block; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Đăng nhập</h1>
+    <p class="sub">Just-ice — hỏi đáp pháp luật và soát hợp đồng</p>
+    <form id="form" autocomplete="on">
+      <label for="username">Tên đăng nhập</label>
+      <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+      <label for="password">Mật khẩu</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <div id="error" role="alert"></div>
+      <button id="submit" type="submit">Đăng nhập</button>
+    </form>
+  </main>
+  <script>
+    // safeNext:begin
+    // Chỉ nhận đường dẫn cùng site: bắt đầu bằng đúng một "/", không có "\" và không có ký tự điều khiển
+    // (trình duyệt bỏ tab / xuống dòng khỏi URL nên "/\t/host" sẽ thành "//host").
+    function safeNext(raw) {
+      if (typeof raw !== "string" || raw === "") return null;
+      if (raw[0] !== "/" || raw[1] === "/" || raw.indexOf("\\") !== -1) return null;
+      for (let i = 0; i < raw.length; i++) {
+        const c = raw.charCodeAt(i);
+        if (c < 32 || c === 127) return null;
+      }
+      return raw;
+    }
+    // safeNext:end
+
+    const form = document.getElementById("form");
+    const errorBox = document.getElementById("error");
+    const submit = document.getElementById("submit");
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.add("on");
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorBox.classList.remove("on");
+      submit.disabled = true;
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: document.getElementById("username").value,
+            password: document.getElementById("password").value,
+          }),
+        });
+        let data = {};
+        try { data = await res.json(); } catch (_) { /* không phải JSON */ }
+        if (!res.ok) {
+          showError(data.error || "Không đăng nhập được, vui lòng thử lại");
+          return;
+        }
+        const next = safeNext(new URLSearchParams(location.search).get("next"));
+        location.assign(next || (data.role === "admin" ? "/admin" : "/"));
+      } catch (_) {
+        showError("Không kết nối được máy chủ, vui lòng thử lại");
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

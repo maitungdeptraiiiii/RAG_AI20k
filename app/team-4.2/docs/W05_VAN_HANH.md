@@ -111,11 +111,69 @@ bản → từ chối (lý do ghi rollback).
 
 ## 6. Sao lưu, chép gói đã duyệt về repo
 
-- Sao lưu: `W05_DIR/` (workflow.sqlite, packs/, regression/, RELEASE), `legal/snapshots/` + `legal/CURRENT` +
+- Sao lưu: `W05_DIR/` (workflow.sqlite, packs/, regression/, RELEASE), `legal/snapshots/` + `legal/archive/` + `legal/CURRENT` +
   `legal/raw/`, `contracts/`.
 - Gói đã duyệt chỉ nằm ở `W05_DIR/packs/<set>/`. Muốn đưa vào repo: so `W05_DIR/packs/<set>/<gói>/` với
   `src/rag/rules/packs/<gói>/`, chép file, chạy `pytest tests/test_rules_*.py`, commit kèm mã mục `pack_change-…`.
 
-## 7. Giới hạn đã biết
+## 7. Lưu trữ lịch sử kho luật
+
+Áp dụng từ Đợt 0 (an toàn dữ liệu). Mã: `src/rag/legal/snapshots.py`.
+
+**Snapshot đã phát hành không bị xóa.** `cleanup` giữ 3 snapshot `published` mới nhất ở dạng đầy đủ (`legal/snapshots/<id>/`).
+Các bản `published` cũ hơn được **nén gzip** rồi mới dọn thư mục; không bao giờ xóa dữ liệu đã công bố. Ngoại lệ không bị
+nén: snapshot đang công bố (`CURRENT`), snapshot đã **ghim** (bản phát hành đang dùng) và snapshot đang được truy vấn
+(`in_use`). Staging `failed` quá 7 ngày vẫn bị xóa thật (chưa bao giờ công bố).
+
+**Bố cục lưu trữ:**
+
+```
+legal/archive/<snapshot_id>.sqlite.gz         # catalog.sqlite của snapshot, nén gzip
+legal/archive/<snapshot_id>.sqlite.gz.sha256  # sha256 của catalog.sqlite gốc
+```
+
+Mỗi bản nén được giải nén thử và so sha256 với bản gốc **trước khi** thư mục snapshot bị dọn. Nén lỗi (hoặc không khớp)
+thì giữ nguyên thư mục gốc, ghi cảnh báo log, thử lại ở lần dọn sau. Snapshot còn file phụ `catalog.sqlite-wal` /
+`catalog.sqlite-shm` (đang mở) bị **bỏ qua vòng đó**, không nén. Dòng trong `snapshots/index.sqlite` được giữ (lịch sử);
+`removed_at` nghĩa là thư mục đã dọn, không phải dữ liệu đã mất.
+
+**Truy vấn / khôi phục.** Khi cần một snapshot đã nén (`store()`, `service()`, `restore()`), hệ thống tự giải nén
+`<id>.sqlite.gz` về `legal/snapshots/<id>/catalog.sqlite`, kiểm sha256 rồi dùng; lần `cleanup` sau sẽ nén/dọn lại nếu bản
+đó vẫn nằm ngoài 3 bản mới nhất. Archive hỏng (sha256 lệch hoặc gz lỗi) thì báo `FileNotFoundError` "archive hỏng", không
+dùng dữ liệu sai.
+
+**Dung lượng: chưa đo.** Chưa có số đo tỉ lệ nén trên dữ liệu thật nên không ghi ước tính. Cách đo: sau lần `cleanup`
+đầu tiên chạy `ls -l data/team-4.2/legal/archive/` và so với kích thước `catalog.sqlite` của các snapshot trước khi dọn.
+Chưa có ngưỡng dung lượng và chưa có cơ chế dọn archive mồ côi (cố ý: không xóa gì).
+
+**Đã mất trước thay đổi này.** Trước Đợt 0, `cleanup` xóa hẳn thư mục snapshot cũ. Trên kho app đã có bản bị xóa trước
+thay đổi này: `legal/snapshots/index.sqlite` (kiểm ngày 01/12/2026) có 14 dòng đánh dấu `removed_at` (11 `published` +
+3 `failed`). Các bản đó **không khôi phục được** (không có archive); chỉ còn dòng lịch sử trong index. Kho khác có thể
+có số khác.
+
+**Docker (giới hạn đã biết, chưa xử lý).** `scripts/docker_prepare_data.py` (`src/rag/legal/portable.py`) chỉ chép snapshot
+đang công bố, đánh dấu `removed_at` cho các snapshot còn lại và **không chép `legal/archive/`**. Trong image, snapshot cũ
+không truy vấn lại được (store báo đã dọn, không có archive). Việc chép archive vào kho di động là việc làm tiếp.
+
+### Cứng hóa server (cùng đợt)
+
+- **CORS:** chỉ cho nguồn khai báo, mặc định `http://127.0.0.1:5173,http://localhost:5173` (Vite dev). Đổi bằng biến môi
+  trường `CORS_ORIGINS` (phân tách dấu phẩy), đọc lúc nạp module nên cần khởi động lại server. Chỉ cho phương thức
+  GET/POST/DELETE/OPTIONS và header `Content-Type`. Giao diện cùng nguồn (`:8501`) không cần CORS; chỉ khi đặt sau reverse
+  proxy / Docker với nguồn khác mới phải đặt `CORS_ORIGINS`.
+- **Debug:** server chạy `debug=False`; lỗi không bắt trả 500 không kèm traceback.
+- **`/doc`:** chỉ phục vụ file nguồn trong `raw/` (`<data_dir>/raw/`, và `data/team-4.2/raw/` theo thư mục chạy). Hợp đồng
+  (`contracts/`), file upload luật (`legal/uploads/`) và mọi file ngoài `raw/` không được phục vụ. Hệ quả: tài liệu có bản
+  gốc chỉ nằm ngoài `raw/` sẽ không mở được bản gốc (xem nội dung chunk thay thế).
+- **`/api/ingest` nhận URL:** chỉ `http`/`https` tới địa chỉ công khai. Từ chối đường dẫn cục bộ, URL có `user@`, và host
+  phân giải ra địa chỉ riêng/loopback/link-local/reserved/multicast/unspecified. **Chưa chặn:** chuyển hướng HTTP (một
+  máy chủ công khai có thể trả 3xx về địa chỉ nội bộ), DNS rebinding (phân giải lúc kiểm khác lúc tải), và dải CGNAT
+  `100.64.0.0/10`. Không nên coi đây là chặn SSRF kín.
+- **Upload trùng tên:** không ghi đè file đã có trong `raw/`. Cùng nội dung (sha256) thì dùng lại file cũ; khác nội
+  dung thì lưu thành `<tên>_<sha8>.<đuôi>` (8 ký tự đầu sha256), tên hiển thị `source` vẫn là tên upload gốc.
+- **Discovery:** từ chối ứng viên không còn xóa file text trong `raw/` (file có thể do văn bản khác dùng chung); file mồ
+  côi có thể còn lại trong `raw/`.
+
+## 8. Giới hạn đã biết
 
 Xem `reports/week-05/team-4.2/han_che/tung.md`.

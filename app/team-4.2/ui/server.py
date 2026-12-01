@@ -43,6 +43,7 @@ for _p in (_SRC_DIR, _REPO_ROOT, _HERE):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
+import hashlib
 import html
 import json
 import re
@@ -56,6 +57,8 @@ from starlette.responses import HTMLResponse, JSONResponse, Response, PlainTextR
 from starlette.routing import Route
 
 from rag.config import Settings
+from rag.ingest.loaders import is_url
+from rag.ingest.netguard import assert_public_http_url
 from rag.pipeline import AskTrace, IngestReport, RAGPipeline
 from rag.quality.pii import MaskState
 from rag.agent import AgentConfig, AgentPipeline
@@ -871,6 +874,17 @@ async def handle_get_report(request: Request) -> JSONResponse:
     return JSONResponse(row)
 
 
+def _unique_raw_path(raw_dir: Path, name: str, content: bytes) -> Path:
+    """Tên file lưu trong raw/: không ghi đè file cùng tên có nội dung khác (thêm hậu tố băm)."""
+    path = raw_dir / name
+    if not path.exists():
+        return path
+    digest = hashlib.sha256(content).hexdigest()
+    if hashlib.sha256(path.read_bytes()).hexdigest() == digest:
+        return path
+    return path.with_name(f"{path.stem}_{digest[:8]}{path.suffix}")
+
+
 async def handle_ingest(request: Request) -> JSONResponse:
     """Nạp file hoặc URL vào kho tài liệu."""
     pipeline, settings = get_pipeline()
@@ -902,8 +916,9 @@ async def handle_ingest(request: Request) -> JSONResponse:
     for f in files:
         if hasattr(f, "filename") and f.filename:
             content = await f.read()
-            target_path = raw_dir / Path(f.filename).name
-            target_path.write_bytes(content)
+            target_path = _unique_raw_path(raw_dir, Path(f.filename).name, content)
+            if not target_path.exists():
+                target_path.write_bytes(content)
             try:
                 r = await loop.run_in_executor(_executor, _do_ingest, target_path, f.filename)
                 results.append(_ingest_row(r, settings, origin=str(target_path)))
@@ -913,6 +928,9 @@ async def handle_ingest(request: Request) -> JSONResponse:
     if url and str(url).strip():
         u = str(url).strip()
         try:
+            if not is_url(u):
+                raise ValueError("Chỉ nhận URL http/https")
+            assert_public_http_url(u)
             r = await loop.run_in_executor(_executor, _do_ingest, u, None)
             results.append(_ingest_row(r, settings, origin=u))
         except Exception as e:

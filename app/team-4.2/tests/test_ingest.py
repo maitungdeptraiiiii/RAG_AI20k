@@ -186,3 +186,11 @@ def test_chunk_store_dedupes_by_doc_and_persists():
         assert reopened.has_doc("d") and reopened.docs()[0].n_chunks == len(chunks)
         assert len(path.read_text(encoding="utf-8").strip().splitlines()) == len(chunks)
         assert json.loads(path.read_text(encoding="utf-8").splitlines()[0])["doc_id"] == "d"
+
+
+def test_load_url_default_fetch_blocks_internal_address(monkeypatch):
+    import trafilatura
+
+    monkeypatch.setattr(trafilatura, "fetch_url", lambda u: pytest.fail("không được tải URL nội bộ"))
+    with pytest.raises(ValueError):
+        load_url("http://127.0.0.1:8501/")

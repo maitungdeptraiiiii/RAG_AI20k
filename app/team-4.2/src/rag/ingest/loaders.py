@@ -281,6 +281,10 @@ def load_url(
     extract: Callable[[str], str | None] | None = None,
 ) -> list[Page]:
     """`fetch`/`extract` cho phép thay trafilatura khi test."""
+    if fetch is None:
+        from rag.ingest.netguard import assert_public_http_url
+
+        assert_public_http_url(url)          # chỉ kiểm khi dùng trình tải mặc định (chống SSRF)
     if fetch is None or extract is None:
         import trafilatura
 

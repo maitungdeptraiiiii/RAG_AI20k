@@ -363,10 +363,9 @@ def _shared_legal_dense(settings: Settings):
     global _legal_dense
     with _legal_dense_lock:
         if _legal_dense is None:
-            from rag.index.vector_index import VectorIndex
             from rag.temporal import wiring
 
-            _legal_dense = VectorIndex.open_qdrant(wiring.legal_vector_dir(settings), wiring.legal_embedder(settings))
+            _legal_dense = wiring.open_legal_dense(settings)
         return _legal_dense
 
 
@@ -379,12 +378,24 @@ def _shared_legal_reranker(settings: Settings):
     return _legal_reranker
 
 
-def make_legal_runtime_factory(snapshots):
-    """`make_runtime(snapshot_id)`: service + VersionedIndex (BM25 + Dense dùng chung khi LEGAL_DENSE != "0", bộ tìm
-    kiếm của pipeline chính -> RRF -> rerank, lọc hiệu lực trước) + TemporalQA, tất cả từ CÙNG một snapshot.
-    `dense=False`: chỉ BM25 (runtime đầu, dựng nhanh; legal_api đưa việc nâng cấp Dense cùng snapshot vào hàng đợi)."""
+def _prepare_legal_index(snapshots, snapshot_id: str):
+    """Chỉ mục dense đã dựng cho `snapshot_id` (dùng vector chung) — cho cổng truy xuất của W05."""
+    from rag.temporal import wiring
 
-    def make_runtime(snapshot_id: str, dense: bool = True):
+    pipeline, settings = get_pipeline()
+    index = wiring.make_versioned_index(settings, pipeline.llm, snapshots.store(snapshot_id),
+                                        reranker=_shared_legal_reranker(settings), dense=_shared_legal_dense(settings),
+                                        snapshot_id=snapshot_id)
+    index.build()
+    return index
+
+
+def make_legal_runtime_factory(snapshots):
+    """`make_runtime(snapshot_id)`: service + VersionedIndex (chỉ dense, vector dùng chung khóa theo nội dung, bộ tìm
+    kiếm của pipeline chính -> rerank, lọc hiệu lực trước) + TemporalQA, tất cả từ CÙNG một snapshot.
+    Embed / Qdrant lỗi thì ném (không lùi về BM25)."""
+
+    def make_runtime(snapshot_id: str):
         import os
 
         from legal_runtime import LegalRuntime
@@ -395,27 +406,14 @@ def make_legal_runtime_factory(snapshots):
 
         pipeline, settings = get_pipeline()
         service = snapshots.service(snapshot_id)
-        want_dense, dense = dense, None
-        if want_dense and os.environ.get("LEGAL_DENSE", "1") != "0":
-            try:
-                dense = _shared_legal_dense(settings)
-            except Exception:  # noqa: BLE001 — Dense lỗi thì tiếp tục BM25 + rerank
-                log.exception("Không mở được Dense cho kho luật có phiên bản; dùng BM25 + rerank")
-        def build(dense_index):
-            idx = wiring.make_versioned_index(settings, pipeline.llm, service.store,
-                                              reranker=_shared_legal_reranker(settings), dense=dense_index,
-                                              snapshot_id=snapshot_id)
-            return idx, idx.build()
-
-        try:
-            index, n = build(dense)
-        except Exception:  # noqa: BLE001 — embed lỗi: chỉ mục BM25 của cùng snapshot (vẫn một cặp nhất quán)
-            if dense is None:
-                raise
-            log.exception("Embed Dense lỗi cho snapshot %s; dựng chỉ mục BM25 + rerank", snapshot_id)
-            index, n = build(None)
-        log.info("Chỉ mục kho luật snapshot %s: %d chunk (%s)", snapshot_id, n,
-                 "BM25 + Dense" if index.has_dense else "BM25")
+        if os.environ.get("LEGAL_DENSE") == "0":
+            log.warning("LEGAL_DENSE=0 không còn tác dụng: kho luật luôn dùng dense")
+        dense = _shared_legal_dense(settings)
+        index = wiring.make_versioned_index(settings, pipeline.llm, service.store,
+                                            reranker=_shared_legal_reranker(settings), dense=dense,
+                                            snapshot_id=snapshot_id)
+        n = index.build()
+        log.info("Chỉ mục kho luật snapshot %s: %d chunk (dense)", snapshot_id, n)
 
         # kho cũ chỉ còn tài liệu thường: 6 bộ luật (legacy_map) đã chuyển sang kho có phiên bản
         from rag.temporal.status import document_search
@@ -509,9 +507,11 @@ def _configure_w05() -> None:
     def context_for(snapshots, **kw):
         """Bối cảnh W05 duy nhất của server, mở cùng kho luật (kho hợp đồng thật: cổng cần nó để tính ảnh hưởng). Dữ liệu
         W05 nằm cạnh kho luật (mặc định `DATA_DIR/w05`), nên không cần dựng RAG pipeline chỉ để mở kho luật."""
-        return open_context(Path(snapshots.legal_dir).parent, llm_factory=lambda: contracts_api.CONFIG.llm_factory(),
-                            contracts=contracts_api.store, snapshots=snapshots,
-                            w05_dir=Path(os.environ["W05_DIR"]) if os.environ.get("W05_DIR") else None, **kw)
+        ctx = open_context(Path(snapshots.legal_dir).parent, llm_factory=lambda: contracts_api.CONFIG.llm_factory(),
+                           contracts=contracts_api.store, snapshots=snapshots,
+                           w05_dir=Path(os.environ["W05_DIR"]) if os.environ.get("W05_DIR") else None, **kw)
+        ctx.prepare_index = lambda sid: _prepare_legal_index(snapshots, sid)     # cổng truy xuất chỉ dense
+        return ctx
 
     legal_api.CONFIG.open_context = context_for
     w05_api.enable(data_dir=lambda: get_pipeline()[1].data_dir, snapshots=lambda: legal_api.get_backend().snapshots,
@@ -582,8 +582,7 @@ contracts_api.CONFIG.on_store = _adopt_legacy_contracts
 
 
 def _legal_holder():
-    """Gọi trong thread pool (không trên event loop): lần đầu dựng runtime BM25 đồng bộ (Dense nâng cấp sau trên luồng
-    ghi). None -> pipeline cũ."""
+    """Gọi trong thread pool (không trên event loop): lần đầu dựng runtime đồng bộ. None -> pipeline cũ."""
     return legal_api.chat_holder()
 
 
@@ -643,7 +642,7 @@ def _sync_temporal(query: str, qa, as_of, mask_state: MaskState) -> dict[str, An
         "citations": citations,
         "sources": sources,
         "trace": {"context_mode": "temporal", "n_context_blocks": len(sources),
-                  "retrieval": "hybrid" if getattr(getattr(qa, "index", None), "has_dense", False) else "bm25",
+                  "retrieval": "dense",
                   "reranked": bool(first.reranked) if first else False, "errors": arm_errors,
                   "arms": arms_data, "final_hits": final_hits},
         "timeline": {"anchors": timeline["anchors"], "primary": timeline["primary"], "warnings": timeline["warnings"]},

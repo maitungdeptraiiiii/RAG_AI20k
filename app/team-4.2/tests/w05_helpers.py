@@ -88,3 +88,15 @@ def result(concept: str, rule: str, status: str, **kw) -> dict:
     return {"concept_id": concept, "rule_id": rule, "status": status, "object": None, "finding": kw.get("finding", ""),
             "law_values": kw.get("law_values", {}), "facts_used": kw.get("facts_used", {}),
             "missing_facts": kw.get("missing_facts", []), "evidence": [], "reasons": []}
+
+
+def hash_prepare_index(snapshots: SnapshotManager, dim: int = 64):
+    """`W05Context.prepare_index` cho test: chỉ mục dense (HashEmbedder) đã dựng trên snapshot `sid`."""
+    from rag.index.embedder import HashEmbedder
+    from rag.temporal.index import VersionedIndex
+
+    def prepare(sid: str):
+        index = VersionedIndex(snapshots.store(sid), HashEmbedder(dim=dim), snapshot_id=sid)
+        index.build()
+        return index
+    return prepare

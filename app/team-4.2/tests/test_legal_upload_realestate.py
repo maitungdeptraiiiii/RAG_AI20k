@@ -28,6 +28,7 @@ from rag.legal.store import LegalStore, decode
 from rag.legal.text import html_to_legal_text
 from rag.legal.upload.drafts import DraftStore
 from rag.legal.upload.flow import UploadService
+from rag.index.embedder import HashEmbedder
 from rag.temporal.index import VersionedIndex
 from rag.temporal.qa import TemporalQA
 from rag.watch import open_context
@@ -304,7 +305,7 @@ def test_build_failure_at_nth_law_chat_unchanged(tmp_path, monkeypatch):
 
     def make_runtime(sid):
         svc = env.snapshots.service(sid)
-        index = VersionedIndex(svc.store, snapshot_id=sid)
+        index = VersionedIndex(svc.store, HashEmbedder(dim=16), snapshot_id=sid)
         index.build()
         return LegalRuntime(sid, svc, index, TemporalQA(svc, index, llm, now=lambda: NOW))
 

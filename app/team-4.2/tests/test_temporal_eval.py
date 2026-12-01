@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from rag.index.embedder import HashEmbedder
 from rag.temporal.index import VersionedIndex
 from tests.test_temporal_index import realestate_service
 
@@ -23,7 +24,7 @@ def load_runner():
 def report(tmp_path_factory):
     runner = load_runner()
     svc = realestate_service(tmp_path_factory.mktemp("teval"))
-    index = VersionedIndex(svc.store)
+    index = VersionedIndex(svc.store, HashEmbedder(dim=64))
     index.build()
     return runner.evaluate(runner.load_dataset(DATASET), index, k=10)
 

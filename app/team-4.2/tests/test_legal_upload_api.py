@@ -66,7 +66,9 @@ def seed(legal_dir: Path, *, review: bool = False) -> None:
 def _client(tmp_path, monkeypatch, *, review=False):
     seed(tmp_path / "legal", review=review)
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
-    monkeypatch.setenv("LEGAL_DENSE", "0")
+    from rag.index.embedder import HashEmbedder
+    from rag.index.vector_index import VectorIndex
+    monkeypatch.setattr(server, "_shared_legal_dense", lambda settings: VectorIndex(HashEmbedder(dim=16)))
     settings = Settings(data_dir=tmp_path)
     monkeypatch.setattr(server, "get_pipeline", lambda: (NS(llm=None, retriever=None), settings))
     fake = FakeVbplClient({"171234": DETAIL_43})
@@ -398,25 +400,20 @@ def test_cli_build_publishes_snapshot_and_report_reads_it(tmp_path, monkeypatch,
     assert LAND in capsys.readouterr().out
 
 
-# --- review toàn nhánh: runtime BM25 trước, finalizing, đối soát bản nháp, seq, giới hạn upload, kho cũ ------------
+# --- review toàn nhánh: runtime dense, finalizing, đối soát bản nháp, seq, giới hạn upload, kho cũ ------------
 
 
-def _bm25_first_factory(gate, calls):
-    """make_runtime giả: dense=False dựng BM25 ngay; dense=True (Dense) chờ cổng `gate` (embed chậm)."""
+def _dense_factory(calls):
+    """make_runtime giả: một tham số, luôn dense."""
     from legal_runtime import LegalRuntime
     from rag.index.embedder import HashEmbedder
-    from rag.index.vector_index import VectorIndex
     from rag.temporal.index import VersionedIndex
 
     def factory(snaps):
-        def make(sid, dense=True):
-            calls.append((sid, dense))
+        def make(sid):
+            calls.append(sid)
             svc = snaps.service(sid)
-            if dense:
-                assert gate.wait(10), "Dense build chặn"
-                idx = VersionedIndex(svc.store, dense=VectorIndex(HashEmbedder(dim=16)), snapshot_id=sid)
-            else:
-                idx = VersionedIndex(svc.store, snapshot_id=sid)
+            idx = VersionedIndex(svc.store, HashEmbedder(dim=16), snapshot_id=sid)
             idx.build()
             return LegalRuntime(sid, svc, idx, qa=object())
         return make
@@ -431,39 +428,15 @@ def legal_dir(tmp_path, monkeypatch):
     return tmp_path / "legal"
 
 
-def test_first_runtime_is_bm25_then_same_snapshot_dense_upgrade(legal_dir, monkeypatch):
-    monkeypatch.setenv("LEGAL_DENSE", "1")
-    gate, calls = threading.Event(), []
-    monkeypatch.setattr(legal_api.CONFIG, "make_runtime_for", _bm25_first_factory(gate, calls))
-    backend = legal_api.LegalBackend(legal_dir)
-    try:
-        start = time.monotonic()
-        holder, worker = backend.runtime()
-        assert time.monotonic() - start < 5                  # không chờ Dense
-        rt = holder.get()
-        assert rt is not None and not rt.index.has_dense
-        sid = rt.snapshot_id
-        gate.set()
-        assert worker.wait_idle(30)
-        up = holder.get()
-        assert up.index.has_dense and up.snapshot_id == sid == up.index.snapshot_id
-        assert calls == [(sid, False), (sid, True)]
-        assert [j.kind for j in worker.jobs()] == ["upgrade"]
-    finally:
-        gate.set()
-        if backend.worker is not None:
-            backend.worker.wait_idle(30)
-
-
-def test_legal_dense_off_keeps_bm25_only_without_upgrade(legal_dir, monkeypatch):
-    monkeypatch.setenv("LEGAL_DENSE", "0")
-    gate, calls = threading.Event(), []
-    gate.set()
-    monkeypatch.setattr(legal_api.CONFIG, "make_runtime_for", _bm25_first_factory(gate, calls))
+def test_first_runtime_is_dense_without_upgrade_job(legal_dir, monkeypatch):
+    calls = []
+    monkeypatch.setattr(legal_api.CONFIG, "make_runtime_for", _dense_factory(calls))
     backend = legal_api.LegalBackend(legal_dir)
     holder, worker = backend.runtime()
+    rt = holder.get()
+    assert rt is not None and rt.index.has_dense and rt.index.snapshot_id == rt.snapshot_id
     assert worker.wait_idle(10)
-    assert len(calls) == 1 and worker.jobs() == []
+    assert calls == [rt.snapshot_id] and worker.jobs() == []
 
 
 def test_job_view_reports_finalizing_until_draft_updated(client, monkeypatch):

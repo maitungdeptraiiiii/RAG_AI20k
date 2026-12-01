@@ -20,7 +20,7 @@ from rag.watch import W05Context
 from rag.watch.auto_gates import GateFinding, check_mode, check_ops, check_size, check_source
 from rag.watch.changeset import ChangeSet, build_fn
 from rag.watch.diffs import digest_of, version_diff
-from rag.watch.gates import cached_base_probes, probe_gate, run_probes, write_report
+from rag.watch.gates import NO_INDEX_REASON, cached_base_probes, probe_gate, run_probes, write_report
 from rag.watch.impact import plan_impact
 from rag.watch.releases import DriftError, Release
 from rag.watch.store import BusyError, Item, StaleItemError
@@ -253,10 +253,16 @@ def _run_gates(ctx: W05Context, run: _Run, staged: Snapshot, diff: list[dict], d
     found.append(check_ops(old, new))
     found.append(check_source(old, new, changed | loaded))
     found.append(check_size(diff, new, old))
-    base = cached_base_probes(ctx, staged.parent_id)
-    cand = run_probes(new, ctx.probes, ctx.gates.probe_k)
-    probes = probe_gate(base, cand, ctx.probes, changed)
-    if probes["passed"]:
+    if ctx.prepare_index is None:
+        base = cand = {}
+        probes = {"passed": False, "regressed": [], "related_missed": [], "changed_docs": sorted(changed)}
+    else:
+        base = cached_base_probes(ctx, staged.parent_id)
+        cand = run_probes(ctx.prepare_index(staged.snapshot_id), ctx.probes, ctx.gates.probe_k)
+        probes = probe_gate(base, cand, ctx.probes, changed)
+    if ctx.prepare_index is None:
+        why = NO_INDEX_REASON
+    elif probes["passed"]:
         why = f"Cổng truy xuất đạt ({len(ctx.probes)} câu)"
     else:
         why = ("Cổng truy xuất: câu không liên quan bị đổi: " + (", ".join(probes["regressed"]) or "không")

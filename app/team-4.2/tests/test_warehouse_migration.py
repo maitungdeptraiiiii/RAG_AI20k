@@ -17,6 +17,7 @@ from rag.legal.migrate import migrate
 from rag.legal.service import LegalService
 from rag.legal.store import LegalStore
 from rag.schema import Chunk
+from rag.index.embedder import HashEmbedder
 from rag.temporal.index import VersionedIndex
 from rag.temporal.qa import TemporalQA
 from tests.auth_helpers import login_cookies
@@ -64,7 +65,7 @@ def test_reference_source_is_shared_and_can_never_be_promoted_to_firm(tmp_path):
     mapping = source_store(tmp_path)
     migrate(tmp_path, mapping, apply=True)
     service = LegalService(LegalStore(tmp_path / "legal/catalog.sqlite"))
-    index = VersionedIndex(service.store)
+    index = VersionedIndex(service.store, HashEmbedder(dim=64))
     index.build()
     assert len(index.chunks) == 2
     assert all(c.valid_from is None and c.verification_status == "needs_review" for c in index.chunks.values())
@@ -131,7 +132,7 @@ def test_temporal_review_repairs_format_once_without_weakening_source_certainty(
     mapping = source_store(tmp_path)
     migrate(tmp_path, mapping, apply=True)
     service = LegalService(LegalStore(tmp_path / "legal/catalog.sqlite"))
-    index = VersionedIndex(service.store)
+    index = VersionedIndex(service.store, HashEmbedder(dim=64))
     index.build()
     model = Model()
     base, _ = build_agent(model)

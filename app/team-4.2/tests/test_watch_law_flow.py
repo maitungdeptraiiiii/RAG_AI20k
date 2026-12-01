@@ -15,7 +15,7 @@ from rag.watch.law_flow import apply_law_change, edit_law_change, reject_law_cha
 from rag.watch.releases import ReleaseManager
 from rag.watch.store import BusyError, WorkflowStore
 from tests.test_watch_detect import NEW_KEY, SAME_DAY_TEXT, _replay, _replay_both
-from tests.w05_helpers import KEY, make_manager
+from tests.w05_helpers import KEY, hash_prepare_index, make_manager
 
 PROBES = [Probe("doi-tuong", "Luật này áp dụng cho tổ chức", date(2027, 3, 1), f"{KEY}#d2", (KEY,)),
           Probe("pham-vi", "Luật này quy định về thử nghiệm", date(2027, 3, 1), f"{KEY}#d1", ("khac",))]
@@ -45,6 +45,7 @@ def ctx(tmp_path):
                    llm_factory=lambda: None, contracts=lambda: contracts,
                    on_published=lambda old, new: published.append((old.release_id, new.release_id)))
     c.published = published
+    c.prepare_index = hash_prepare_index(mgr)
     c.builders.update(default_builders(c))
     c.releases.current()
     yield c

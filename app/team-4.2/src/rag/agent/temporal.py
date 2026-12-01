@@ -209,12 +209,12 @@ class TemporalScope:
             meta["document_status"] = ("unversioned" if meta["store"] == "reference" else
                                        versioned_status(by_doc[meta["document_key"]]))
         allowed = set(rows)
-        bm25 = ValidityFilteredArm(pinned.bm25, allowed, "bm25")
+        bm25 = ValidityFilteredArm(_EmptyArm(), allowed, "bm25")      # đường luật chỉ dense
         dense = ValidityFilteredArm(pinned.dense or _EmptyArm(), allowed, "dense")
         original_dense = baseline.retriever.arms["dense"]
         if pinned.dense is not None and isinstance(original_dense, HydeRetriever):
             dense = HydeRetriever(gateway, dense, include_query=original_dense.include_query, fallback=False)
-        self.retrieval_mode = config.retrieval_mode if pinned.dense is not None else "bm25"
+        self.retrieval_mode = "dense"
         original = baseline.retriever
         self.retriever = TemporalRetriever(
             bm25, dense, allowed_by_anchor={aid: {cid for cid, meta in self.metadata.items() if aid in meta["anchor_ids"]}

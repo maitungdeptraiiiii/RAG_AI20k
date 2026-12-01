@@ -8,7 +8,7 @@ from collections import Counter
 from datetime import timedelta
 
 from rag.watch import W05Context
-from rag.watch.gates import cached_base_probes, run_probes
+from rag.watch.gates import NO_INDEX_REASON, cached_base_probes, run_probes
 
 # Trạng thái đang chờ NGƯỜI làm gì đó, theo loại mục.
 WAITING = {
@@ -89,14 +89,17 @@ def _rollback_and_verify_locked(ctx: W05Context, to_release_id: str, *, actor: s
     Kho bị ghi ngoài cổng không chặn rollback (đây là cách xử lý lệch); thay đổi bị gỡ được ghi vào audit."""
     target = ctx.releases.get(to_release_id)
     drift = ctx.releases.drift()
-    expected = cached_base_probes(ctx, target.legal_snapshot_id)
+    expected = cached_base_probes(ctx, target.legal_snapshot_id) if ctx.prepare_index is not None else None
     old = ctx.releases.current()
     new = ctx.releases.rollback(to_release_id, actor=actor, reason=reason)
     ctx.on_published(old, new)
-    got = run_probes(ctx.snapshots.store(new.legal_snapshot_id), ctx.probes, ctx.gates.probe_k)
-    diff = [{"probe": pid, "expected": bool(e.get("hit")), "got": bool(got.get(pid, {}).get("hit"))}
-            for pid, e in expected.items() if bool(e.get("hit")) != bool(got.get(pid, {}).get("hit"))]
-    probes = {"passed": not diff, "diff": diff, "checked": len(expected)}
+    if expected is None:        # không có chỉ mục vector: không tự đạt
+        probes = {"passed": False, "diff": [], "checked": 0, "error": NO_INDEX_REASON}
+    else:
+        got = run_probes(ctx.prepare_index(new.legal_snapshot_id), ctx.probes, ctx.gates.probe_k)
+        diff = [{"probe": pid, "expected": bool(e.get("hit")), "got": bool(got.get(pid, {}).get("hit"))}
+                for pid, e in expected.items() if bool(e.get("hit")) != bool(got.get(pid, {}).get("hit"))]
+        probes = {"passed": not diff, "diff": diff, "checked": len(expected)}
     new = ctx.releases.annotate(new.release_id, verification={**probes, "target": to_release_id})
     ctx.ws.log_event(f"release:{new.release_id}", actor=actor, action="rollback", from_state=old.release_id,
                      to_state=new.release_id, reason=reason,

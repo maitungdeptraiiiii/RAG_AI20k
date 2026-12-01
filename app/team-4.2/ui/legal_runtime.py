@@ -2,10 +2,10 @@
 
 - `LegalRuntime`: một cặp dựng từ CÙNG một snapshot (service + chỉ mục + TemporalQA).
 - `RuntimeHolder`: giữ runtime hiện tại; đổi sang runtime mới bằng một phép gán duy nhất, chỉ khi snapshot của nó mới
-  hơn (theo `seq` tăng dần của index snapshot, không theo đồng hồ) — không bao giờ lùi. Ngoại lệ duy nhất: nâng cấp
-  CÙNG snapshot từ chỉ mục BM25 lên BM25 + Dense (runtime đầu dựng BM25 trước để chat có ngay). Mỗi request chat
+  hơn (theo `seq` tăng dần của index snapshot, không theo đồng hồ) — không bao giờ lùi; cùng snapshot thì không đổi.
+  Mỗi request chat
   `lease()` một runtime và dùng nó đến hết; snapshot của runtime còn lease không bị dọn.
-- `WriteWorker`: một luồng daemon chạy FIFO mọi lần ghi (upload / quyết định duyệt / dựng lại chỉ mục / nâng cấp Dense):
+- `WriteWorker`: một luồng daemon chạy FIFO mọi lần ghi (upload / quyết định duyệt / dựng lại chỉ mục):
   `apply_change` (cổng: dựng -> phân tích -> cổng tự động -> công bố + bản phát hành) -> khi `applied` mới dựng chỉ mục
   cho snapshot vừa công bố -> `holder.offer`. Cổng giữ lại -> việc `held` (Admin xử lý ở trang Thay đổi luật), không
   dựng chỉ mục. Chỉ mục lỗi -> `index_failed`: kho đã công bố nhưng chat giữ cặp cũ.
@@ -33,12 +33,8 @@ from rag.watch.store import BusyError
 log = logging.getLogger(__name__)
 
 JobState = Literal["queued", "building", "validating", "publishing", "indexing", "done", "failed", "index_failed", "held"]
-JobKind = Literal["upload", "review", "reindex", "upgrade"]
+JobKind = Literal["upload", "review", "reindex"]
 _TERMINAL = ("done", "failed", "index_failed", "held")
-
-
-def has_dense(rt: LegalRuntime | None) -> bool:
-    return bool(getattr(getattr(rt, "index", None), "has_dense", False))
 
 
 @dataclass(eq=False)
@@ -129,9 +125,8 @@ class RuntimeHolder:
             cur, cur_snap = self._current, self._current_snap
             if cur is not None and cur_snap is not None:
                 if cur.snapshot_id == rt.snapshot_id:
-                    if not (has_dense(rt) and not has_dense(cur)):
-                        return False            # cùng snapshot: chỉ nhận nâng cấp BM25 -> BM25 + Dense
-                elif not self._newer(cand, cur_snap):
+                    return False                # cùng snapshot: giữ runtime đang dùng
+                if not self._newer(cand, cur_snap):
                     return False
             with self._lock:
                 self._current_snap = cand
@@ -205,11 +200,6 @@ class WriteWorker:
         đã dùng đúng snapshot đó (hook sau mỗi bản phát hành gọi kiểu này nên không dựng hai lần)."""
         return self._enqueue("reindex", "force" if force else "", "system", None)
 
-    def upgrade(self, snapshot_id: str) -> Job:
-        """Dựng runtime đầy đủ (BM25 + Dense) cho `snapshot_id` rồi `offer` (nâng cấp cùng snapshot). Bỏ qua nếu khi
-        tới lượt chat đã chuyển sang snapshot khác hoặc đã có Dense."""
-        return self._enqueue("upgrade", snapshot_id, "system", None)
-
     def job(self, job_id: str) -> Job:
         with self._cond:
             return replace(self._jobs[job_id])
@@ -266,13 +256,6 @@ class WriteWorker:
             cur = self._holder.get()
             if job.ref != "force" and cur is not None and cur.snapshot_id == sid:
                 log.info("Bỏ dựng lại chỉ mục: chat đã dùng snapshot %s", sid)
-                self._update(job, state="done")
-                return
-        elif job.kind == "upgrade":
-            cur = self._holder.get()
-            self._update(job, snapshot_id=job.ref)
-            if cur is None or cur.snapshot_id != job.ref or has_dense(cur):
-                log.info("Bỏ nâng cấp Dense cho snapshot %s: chat đã dùng runtime khác", job.ref)
                 self._update(job, state="done")
                 return
         else:

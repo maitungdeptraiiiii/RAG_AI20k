@@ -32,7 +32,9 @@ def client(tmp_path, monkeypatch):
                                          None, ("operation.manual_check",), "open", svc.now(),
                                          {"source_excerpt": "5. Sửa đổi, bổ sung khoản 1 và khoản 2 Điều 148 như sau:"}))
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
-    monkeypatch.setenv("LEGAL_DENSE", "0")
+    from rag.index.embedder import HashEmbedder
+    from rag.index.vector_index import VectorIndex
+    monkeypatch.setattr(server, "_shared_legal_dense", lambda settings: VectorIndex(HashEmbedder(dim=16)))
     settings = Settings(data_dir=tmp_path)
     monkeypatch.setattr(server, "get_pipeline", lambda: (NS(llm=None, retriever=None), settings))
     monkeypatch.setattr(legal_api.CONFIG, "legal_dir", lambda: tmp_path / "legal")

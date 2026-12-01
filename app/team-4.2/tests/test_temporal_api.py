@@ -148,7 +148,7 @@ def test_temporal_qa_is_resolved_off_the_event_loop(monkeypatch, tmp_path):
 
 
 def test_make_runtime_shares_one_dense_index(monkeypatch, tmp_path):
-    # LEGAL_DENSE != 0: mọi snapshot dùng chung MỘT VectorIndex mở một lần; LEGAL_DENSE=0: chỉ BM25
+    # LEGAL_DENSE != 0: mọi snapshot dùng chung MỘT VectorIndex mở một lần; LEGAL_DENSE=0 bị bỏ qua
     from rag.index.embedder import HashEmbedder
     from rag.index.vector_index import VectorIndex
     from rag.legal.snapshots import SnapshotManager
@@ -172,5 +172,5 @@ def test_make_runtime_shares_one_dense_index(monkeypatch, tmp_path):
     a, b = make_runtime(sid), make_runtime(sid)
     assert len(opened) == 1 and a.index.dense is b.index.dense is not None
     assert a.snapshot_id == a.index.snapshot_id == sid and a.qa.index is a.index and a.qa.service is a.service
-    monkeypatch.setenv("LEGAL_DENSE", "0")
-    assert make_runtime(sid).index.dense is None
+    monkeypatch.setenv("LEGAL_DENSE", "0")           # bị bỏ qua: vẫn dense, không BM25
+    assert make_runtime(sid).index.dense is a.index.dense

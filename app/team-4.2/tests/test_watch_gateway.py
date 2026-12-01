@@ -18,7 +18,7 @@ from rag.watch.law_flow import edit_law_change
 from rag.watch.store import BusyError, StaleItemError, WorkflowStore
 from tests.test_legal_supplement import report
 from tests.test_watch_detect import NEW_KEY, NEW_TEXT, _replay
-from tests.w05_helpers import KEY, KEY2, LAW_TEXT, add_second_law, doc_keys, law_doc, make_manager
+from tests.w05_helpers import KEY, KEY2, LAW_TEXT, add_second_law, doc_keys, law_doc, hash_prepare_index, make_manager
 
 PROBES = [Probe("doi-tuong", "Luật này áp dụng cho tổ chức", date(2027, 3, 1), f"{KEY}#d2", (KEY,)),
           Probe("pham-vi", "Luật này quy định về thử nghiệm", date(2027, 3, 1), f"{KEY}#d1", ("khac",))]
@@ -43,6 +43,7 @@ def ctx(tmp_path):
     published = []
     c = W05Context(ws, mgr, ReleaseManager(w05, mgr, ws), w05, GateConfig("t", "network", 3, 2), PROBES,
                    llm_factory=lambda: None, contracts=lambda: contracts)
+    c.prepare_index = hash_prepare_index(mgr)
     c.on_published = lambda old, new: published.append((old.release_id, new.release_id))
     c.published = published
     c.builders.update(default_builders(c))

@@ -9,17 +9,14 @@ mục -> đổi cặp chat. Cổng giữ lại thì việc ở trạng thái `he
 - nhẹ (dựng ngay): `SnapshotManager`, `DraftStore`, `UploadService` và `W05Context` (bối cảnh W05 DUY NHẤT của server;
   mở ngay khi dựng backend, tức là gắn cổng vào kho TRƯỚC khi có việc ghi nào) — không cần RAG pipeline;
 - nặng (lần đầu cần, luôn ngoài event loop): `RuntimeHolder` + `WriteWorker`, dựng runtime đầu bằng
-  `CONFIG.make_runtime_for(snapshots)` (server.py cấu hình: BM25 + Dense dùng chung + TemporalQA). Runtime đầu dựng
-  BM25 trước (đồng bộ, nhanh) rồi đưa việc nâng cấp Dense cho CÙNG snapshot vào hàng đợi ghi (khi `make_runtime` nhận
-  tham số `dense` và LEGAL_DENSE != "0"): chat / /review không phải chờ embed toàn kho.
+  `CONFIG.make_runtime_for(snapshots)` (server.py cấu hình: chỉ dense, vector dùng chung + TemporalQA); embed / Qdrant
+  lỗi thì không có runtime (không còn lùi về BM25), `maybe_retry_index` thử lại.
 """
 
 from __future__ import annotations
 
 import asyncio
-import inspect
 import logging
-import os
 import re
 import tempfile
 import threading
@@ -107,17 +104,6 @@ def _now_iso() -> str:
 def _job_dict(job: Job, state: str | None = None) -> dict[str, Any]:
     return {"job_id": job.job_id, "kind": job.kind, "ref": job.ref, "actor": job.actor, "state": state or job.state,
             "progress": job.progress, "snapshot_id": job.snapshot_id, "error": job.error}
-
-
-def _dense_enabled() -> bool:
-    return os.environ.get("LEGAL_DENSE", "1") != "0"
-
-
-def _accepts_dense(make_runtime: Callable[..., Any]) -> bool:
-    try:
-        return "dense" in inspect.signature(make_runtime).parameters
-    except (TypeError, ValueError):
-        return False
 
 
 def _version_sets(store: LegalStore, key: str) -> dict[str, set]:
@@ -218,23 +204,17 @@ class LegalBackend:
     # --- runtime + hàng đợi ghi ------------------------------------------------------------
 
     def runtime(self) -> tuple[RuntimeHolder, WriteWorker]:
-        """Dựng holder + worker lần đầu cần. Gọi ngoài event loop. Runtime đầu: chỉ BM25 (đồng bộ, nhanh), rồi việc
-        nâng cấp Dense cho CÙNG snapshot vào hàng đợi ghi; các snapshot sau do worker dựng có Dense luôn."""
+        """Dựng holder + worker lần đầu cần. Gọi ngoài event loop. Runtime đầu dựng đồng bộ (chỉ dense)."""
         with self._rt_lock:
             if self.worker is None:
                 if CONFIG.make_runtime_for is None:
                     raise RuntimeError("legal_api.CONFIG.make_runtime_for chưa được cấu hình")
                 make_runtime = CONFIG.make_runtime_for(self.snapshots)
-                upgrade = _dense_enabled() and _accepts_dense(make_runtime)
-                first = (lambda sid: make_runtime(sid, dense=False)) if upgrade else make_runtime
-                holder = RuntimeHolder(self.snapshots, first, releases=self.ctx.releases)
+                holder = RuntimeHolder(self.snapshots, make_runtime, releases=self.ctx.releases)
                 self.worker = WriteWorker(self.snapshots, holder, ctx=self.ctx, make_runtime=make_runtime,
                                           on_upload_done=self._on_upload_done)
                 self.holder = holder
                 self._index_retry_at = time.monotonic() + RETRY_S
-                rt = holder.get()
-                if upgrade and rt is not None:
-                    self.worker.upgrade(rt.snapshot_id)
             assert self.holder is not None
             return self.holder, self.worker
 

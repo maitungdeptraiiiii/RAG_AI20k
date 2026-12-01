@@ -20,6 +20,7 @@ from rag.contracts.store import ContractStore
 from rag.schema import Chunk
 from rag.temporal.index import VersionedIndex
 from rag.watch import open_context
+from tests.w05_helpers import hash_prepare_index
 from rag.watch.changeset import ChangeSet
 
 UI = Path(__file__).resolve().parents[1] / "ui"
@@ -90,6 +91,7 @@ class Env:
         self.ctx = open_context(legal_dir.parent, llm_factory=lambda: None, contracts=lambda: ContractStore(legal_dir.parent / "contracts"),
                                 snapshots=self.snapshots, builders={k: self._builder for k in ("upload", "review")})
         self.ctx.probes = []                         # không đo truy xuất trên kho thử
+        self.ctx.prepare_index = hash_prepare_index(self.snapshots, 16)
         self.holder = RuntimeHolder(self.snapshots, self.make_runtime)
         self.worker = WriteWorker(self.snapshots, self.holder, ctx=self.ctx, make_runtime=self.make_runtime,
                                   on_upload_done=lambda job: self.done.append((job.job_id, job.state)))
@@ -116,7 +118,7 @@ class Env:
             raise RuntimeError("index boom")
         time.sleep(self._slow)
         svc = self.snapshots.service(snapshot_id)
-        index = VersionedIndex(svc.store, snapshot_id=snapshot_id)
+        index = VersionedIndex(svc.store, HashEmbedder(dim=16), snapshot_id=snapshot_id)
         index.build()
         return LegalRuntime(snapshot_id, svc, index, qa=object())
 
@@ -167,10 +169,10 @@ def test_versioned_index_shares_dense_and_records_snapshot(env):
 
 
 def test_versioned_index_defaults_unchanged(env):
-    idx = VersionedIndex(env.snapshots.store())
+    idx = VersionedIndex(env.snapshots.store(), HashEmbedder(dim=16))
     assert idx.snapshot_id is None
     idx.build()
-    assert not idx.has_dense
+    assert idx.has_dense
 
 
 # --- Brief ----------------------------------------------------------------------------------
@@ -391,7 +393,7 @@ def test_holder_without_runtime_when_initial_index_fails(tmp_path):
         assert rt is None
 
 
-# --- nâng cấp Dense cho CÙNG snapshot (BM25 trước) -----------------------------------------------------------
+# --- cùng snapshot: không đổi runtime (không còn nâng cấp BM25 -> Dense) --------------------------------------
 
 
 def _dense_runtime(env: Env, snapshot_id: str) -> LegalRuntime:
@@ -401,19 +403,15 @@ def _dense_runtime(env: Env, snapshot_id: str) -> LegalRuntime:
     return LegalRuntime(snapshot_id, svc, index, qa=object())
 
 
-def test_offer_accepts_same_snapshot_dense_upgrade_only(env):
-    bm25 = env.holder.get()
-    assert not bm25.index.has_dense
-    assert env.holder.offer(env.make_runtime(bm25.snapshot_id)) is False      # cùng snapshot, không nâng cấp
-    up = _dense_runtime(env, bm25.snapshot_id)
-    assert env.holder.offer(up) is True and env.holder.get() is up
-    assert env.holder.offer(_dense_runtime(env, bm25.snapshot_id)) is False   # đã có Dense
-    bad = _dense_runtime(env, bm25.snapshot_id)
-    bad.index.snapshot_id = "s-khac"
-    assert env.holder.offer(bad) is False                                   # cặp lệch vẫn bị từ chối
+def test_offer_same_snapshot_is_always_rejected(env):
+    cur = env.holder.get()
+    assert cur.index.has_dense
+    assert env.holder.offer(env.make_runtime(cur.snapshot_id)) is False
+    assert env.holder.offer(_dense_runtime(env, cur.snapshot_id)) is False
+    assert env.holder.get() is cur
 
 
-def test_dense_upgrade_for_older_snapshot_is_rejected(env):
+def test_offer_older_snapshot_is_rejected(env):
     first = env.holder.get().snapshot_id
     env.submit("upload", "u1", "An", add_law)
     assert env.worker.wait_idle(10)
@@ -423,25 +421,9 @@ def test_dense_upgrade_for_older_snapshot_is_rejected(env):
     assert env.holder.get() is newer
 
 
-def test_worker_upgrade_job_swaps_to_dense_runtime_of_same_snapshot(env):
-    sid = env.holder.get().snapshot_id
-    env.make_runtime = lambda s: _dense_runtime(env, s)      # việc nâng cấp dựng bản đầy đủ (Dense)
-    env.worker._make_runtime = env.make_runtime
-    job = env.worker.upgrade(sid)
-    assert job.kind == "upgrade" and job.state == "queued"
-    assert env.worker.wait_idle(10)
-    assert env.worker.job(job.job_id).state == "done"
-    rt = env.holder.get()
-    assert rt.snapshot_id == sid and rt.index.has_dense and rt.index.snapshot_id == sid
-
-
-def test_worker_upgrade_job_skips_superseded_snapshot(env):
-    first = env.holder.get().snapshot_id
-    env.submit("upload", "u1", "An", add_law)
-    job = env.worker.upgrade(first)
-    assert env.worker.wait_idle(10)
-    assert env.worker.job(job.job_id).state == "done"
-    assert env.holder.get().snapshot_id != first and env.index_calls.count(first) == 1   # không dựng lại snapshot cũ
+def test_worker_has_no_upgrade_job():
+    from legal_runtime import WriteWorker
+    assert not hasattr(WriteWorker, "upgrade")
 
 
 # --- "mới hơn" theo seq của index, không theo đồng hồ ---------------------------------------------------------
@@ -458,7 +440,7 @@ def test_offer_orders_by_seq_not_wall_clock(tmp_path):
 
     def make(sid):
         svc = snaps.service(sid)
-        idx = VersionedIndex(svc.store, snapshot_id=sid)
+        idx = VersionedIndex(svc.store, HashEmbedder(dim=16), snapshot_id=sid)
         idx.build()
         return LegalRuntime(sid, svc, idx, qa=object())
     holder = RuntimeHolder(snaps, make)
@@ -477,7 +459,7 @@ def test_offer_with_equal_published_at_uses_seq(tmp_path):
 
     def make(sid):
         svc = snaps.service(sid)
-        idx = VersionedIndex(svc.store, snapshot_id=sid)
+        idx = VersionedIndex(svc.store, HashEmbedder(dim=16), snapshot_id=sid)
         idx.build()
         return LegalRuntime(sid, svc, idx, qa=object())
     holder = RuntimeHolder(snaps, make)

@@ -2,7 +2,7 @@
 
 - Cổng rule: chạy bộ mẫu `tests/fixtures/rete` + ca lịch sử `config/history_cases.yaml` trên bộ gói cũ và bộ gói ứng viên.
   Rule bị chạm (`expected`: rule -> ngày từ đó được đổi) chỉ được đổi kết quả ở ca có ngày >= ngày đó; mọi đổi khác chặn.
-- Cổng truy xuất: bộ câu cố định `config/probes.yaml` (BM25 trên chỉ mục có phiên bản). Câu không liên quan văn bản
+- Cổng truy xuất: bộ câu cố định `config/probes.yaml` (chỉ dense trên chỉ mục có phiên bản, dựng qua `ctx.prepare_index`). Câu không liên quan văn bản
   vừa đổi phải giữ nguyên `hit`; câu liên quan phải `hit`."""
 from __future__ import annotations
 
@@ -115,9 +115,11 @@ def rule_gate(base_root: Path, cand_root: Path, expected: Mapping[str, date | No
             "expected": {k: (v.isoformat() if v else None) for k, v in expected.items()}, "engine": engine}
 
 
-def run_probes(store: LegalStore, probes: list[Probe], k: int) -> dict[str, dict]:
-    index = VersionedIndex(store)
-    index.build()
+NO_INDEX_REASON = "Không có chỉ mục vector để chạy cổng truy xuất"
+
+
+def run_probes(index: VersionedIndex, probes: list[Probe], k: int) -> dict[str, dict]:
+    """Chạy bộ câu cố định trên chỉ mục đã dựng (`ctx.prepare_index(snapshot_id)`)."""
     out = {}
     for p in probes:
         top = [chunk.article_id for chunk, _ in index.search(p.query, p.day, p.day, k)]
@@ -128,10 +130,12 @@ def run_probes(store: LegalStore, probes: list[Probe], k: int) -> dict[str, dict
 
 def cached_base_probes(ctx: W05Context, snapshot_id: str) -> dict:
     """Kết quả bộ truy xuất cố định trên một snapshot đã công bố (nội dung không đổi nên lưu lại dùng tiếp)."""
-    cache = ctx.w05_dir / "probe_cache" / f"{snapshot_id}-{ctx.gates.version}.json"
+    cache = ctx.w05_dir / "probe_cache" / f"{snapshot_id}-{ctx.gates.version}-dense.json"
     if cache.is_file():
         return json.loads(cache.read_text(encoding="utf-8"))
-    out = run_probes(ctx.snapshots.store(snapshot_id), ctx.probes, ctx.gates.probe_k)
+    if ctx.prepare_index is None:
+        raise RuntimeError(NO_INDEX_REASON)
+    out = run_probes(ctx.prepare_index(snapshot_id), ctx.probes, ctx.gates.probe_k)
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     return out
@@ -174,5 +178,5 @@ def write_report(directory: Path, tag: str, report: dict) -> Path:
     return path
 
 
-__all__ = ["CONFIG_DIR", "GateConfig", "Probe", "cached_base_probes", "history_cases", "load_gates", "load_probes",
+__all__ = ["CONFIG_DIR", "NO_INDEX_REASON", "GateConfig", "Probe", "cached_base_probes", "history_cases", "load_gates", "load_probes",
            "probe_gate", "rule_gate", "run_probes", "write_report"]

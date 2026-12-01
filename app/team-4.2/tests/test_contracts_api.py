@@ -11,6 +11,7 @@ from starlette.applications import Starlette
 from starlette.testclient import TestClient
 
 from rag.legal.snapshots import SnapshotManager
+from rag.index.embedder import HashEmbedder
 from rag.temporal.index import VersionedIndex
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -33,7 +34,7 @@ def runtime(tmp_path_factory):
     legal_dir = tmp_path_factory.mktemp("legal")
     sid = mod.seed(legal_dir, FIXTURES)
     service = SnapshotManager(legal_dir).service(sid)
-    index = VersionedIndex(service.store, snapshot_id=sid)
+    index = VersionedIndex(service.store, HashEmbedder(dim=16), snapshot_id=sid)
     index.build()
     return SimpleNamespace(snapshot_id=sid, service=service, index=index)
 

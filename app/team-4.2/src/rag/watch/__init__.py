@@ -27,6 +27,8 @@ class W05Context:
     on_published: Callable[[Release, Release], None] = field(default=lambda old, new: None)
     # loại change set -> trình dựng (args -> hàm ghi kho), xem `rag.watch.changeset`
     builders: dict[str, Callable[[dict], Callable[[LegalService], Any]]] = field(default_factory=dict)
+    # snapshot_id -> VersionedIndex đã dựng (chỉ dense) cho cổng truy xuất; None: cổng truy xuất không chạy được
+    prepare_index: Callable[[str], Any] | None = None
 
 
 def open_context(data_dir: Path, *, llm_factory: Callable[[], Any], contracts: Callable[[], Any],

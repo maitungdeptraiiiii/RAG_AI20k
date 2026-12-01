@@ -9,7 +9,7 @@ import yaml
 from rag.rules.loader import PACKS_ROOT
 from rag.watch.gates import (Probe, history_cases, load_gates, load_probes, probe_gate, rule_gate, run_probes,
                              write_report)
-from tests.w05_helpers import KEY, make_manager
+from tests.w05_helpers import KEY, hash_prepare_index, make_manager
 
 RULE = "wage.minimum_regional/r1"
 
@@ -78,7 +78,7 @@ def test_run_probes_on_small_store(tmp_path):
     mgr = make_manager(tmp_path / "legal")
     probes = [Probe("pv", "Luật này áp dụng cho mọi tổ chức", date(2025, 1, 1), f"{KEY}#d2", (KEY,)),
               Probe("miss", "Luật này áp dụng cho mọi tổ chức", date(2025, 1, 1), f"{KEY}#d9", (KEY,))]
-    out = run_probes(mgr.store(), probes, 3)
+    out = run_probes(hash_prepare_index(mgr)(mgr.current().snapshot_id), probes, 3)
     assert out["pv"]["hit"] and out["pv"]["rank"] == 1 and out["miss"]["hit"] is False
 
 

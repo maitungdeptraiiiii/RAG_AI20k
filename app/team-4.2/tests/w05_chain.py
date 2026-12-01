@@ -22,6 +22,7 @@ from rag.watch.demo import labor_contract
 from rag.watch.pack_change import remove_period
 from rag.watch.releases import ReleaseManager
 from rag.watch.store import WorkflowStore
+from tests.w05_helpers import hash_prepare_index
 
 FIX = Path(__file__).parent / "fixtures" / "w05"
 NOW = datetime(2026, 11, 30, tzinfo=timezone.utc)
@@ -92,6 +93,7 @@ def build_chain(tmp_path: Path, *, after_release=True) -> W05Context:
     ctx = W05Context(ws, mgr, ReleaseManager(w05, mgr, ws, default_packs=base_packs), w05,
                      GateConfig("t", "network", 3, 2), PROBES, llm_factory=lambda: llm, contracts=lambda: contracts)
     ctx.builders.update(default_builders(ctx))       # như `open_context`
+    ctx.prepare_index = hash_prepare_index(mgr)
     ctx.llm = llm
     ctx.replay = replay
     ctx.releases.activate()

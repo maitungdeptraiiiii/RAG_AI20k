@@ -917,9 +917,15 @@
     let allLegalDocs = [];
     let allLoadedDocs = [];
 
+    // Phiên hết hạn giữa chừng: mọi lời gọi /api trả 401 thì về trang đăng nhập, quay lại đúng trang này.
+    function redirectIf401(res) {
+      if (res.status === 401) location.assign('/login?next=' + encodeURIComponent(location.pathname + location.search));
+    }
+
     async function fetchAppInfo() {
       try {
         const res = await fetch('/api/info');
+        redirectIf401(res);
         if (!res.ok) return;
         const data = await res.json();
         appConfig = data.settings || {};
@@ -1240,6 +1246,7 @@
             document.getElementById('as-of-input').value ? { as_of: document.getElementById('as-of-input').value } : {})),
         });
 
+        redirectIf401(response);
         if (!response.ok) {
           const errData = await response.json().catch(() => ({}));
           throw new Error(errData.error || `Lỗi server (${response.status})`);
@@ -1783,6 +1790,7 @@
       } else {
         try {
           const resp = await fetch(`/api/doc_content/${encodeURIComponent(filename)}`);
+          redirectIf401(resp);
           if (resp.ok) {
             const data = await resp.json();
             const fullContent = data.content || '';
@@ -2393,6 +2401,7 @@
           method: 'POST',
           body: formData,
         });
+        redirectIf401(res);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Lỗi nạp tài liệu');
 

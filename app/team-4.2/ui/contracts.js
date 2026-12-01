@@ -15,6 +15,7 @@
 
   async function api(path, opts = {}) {
     const res = await fetch(API + path, opts);
+    if (res.status === 401) location.assign('/login?next=' + encodeURIComponent(location.pathname + location.search));  // phiên hết hạn giữa chừng
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { const err = new Error(data.error || `Lỗi server (${res.status})`); err.status = res.status; throw err; }
     return data;

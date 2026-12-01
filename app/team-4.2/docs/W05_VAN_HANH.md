@@ -47,7 +47,7 @@ server.
 
 ### Tài khoản (bắt buộc từ Đợt 1)
 
-App có đăng nhập: trang `/thay-doi-luat` và mọi thao tác duyệt chỉ dành cho **Admin**; User chỉ thấy phụ lục và cảnh báo của hợp đồng mình. Không có mật khẩu mặc định. Tạo tài khoản đầu tiên bằng cách đặt trong `.env` (hoặc môi trường) trước khi khởi động server:
+App có đăng nhập: trang `/thay-doi-luat` và mọi thao tác duyệt chỉ dành cho **Admin**; API chỉ trả cho User phụ lục và cảnh báo của hợp đồng mình. **Giao diện phụ lục cho User đến cùng hộp thông báo ở Đợt 5**; cho tới lúc đó demo đi theo chuỗi phát hiện → duyệt / áp dụng → hợp đồng bị ảnh hưởng → cảnh báo, và Admin chỉ xem phụ lục (nút tải về), không sửa / duyệt / xuất bản. Không có mật khẩu mặc định. Tạo tài khoản đầu tiên bằng cách đặt trong `.env` (hoặc môi trường) trước khi khởi động server:
 
 ```
 ADMIN_USERNAME=<tên>   ADMIN_PASSWORD=<mật khẩu, tối thiểu 8 ký tự>

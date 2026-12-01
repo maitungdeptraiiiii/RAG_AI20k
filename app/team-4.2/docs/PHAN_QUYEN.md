@@ -8,8 +8,8 @@ Mọi lệnh chạy từ `app/team-4.2`. Mã: `ui/access.py` (tài khoản, phi�
 
 | Vai trò | Làm được | Không làm được |
 |---|---|---|
-| **User** | Contract Studio: tải lên và soát hợp đồng **của mình**, hồ sơ nhiều văn bản, bổ sung văn bản, hỏi đáp trên hợp đồng; chat hỏi đáp luật (kho luật + tài liệu thường Admin đã đánh dấu "dùng cho User"); xem cảnh báo và **phụ lục** của hợp đồng mình trên trang Thay đổi luật | Nạp / xóa tài liệu, duyệt kho luật, duyệt văn bản luật hay gói luật; xem hợp đồng của người khác; xem danh sách tài liệu thường chưa đánh dấu |
-| **Admin** | Quản lý kho luật và tài liệu (`/upload`, `/review`, `/admin`), trang **Thay đổi luật** (`/thay-doi-luat`: duyệt văn bản luật, gói luật, bản phát hành, đóng cảnh báo), đánh dấu tài liệu "dùng cho User", xem phụ lục của mọi người (chỉ đọc) | **Không đọc nội dung hợp đồng** của User (cố ý, theo thiết kế); không sửa / duyệt phụ lục của User |
+| **User** | Contract Studio: tải lên và soát hợp đồng **của mình**, hồ sơ nhiều văn bản, bổ sung văn bản, hỏi đáp trên hợp đồng; chat hỏi đáp luật (kho luật + tài liệu thường Admin đã đánh dấu "dùng cho User"); API trả cảnh báo và **phụ lục** của hợp đồng mình, nhưng **giao diện phụ lục dành cho User chưa có**: nó đến cùng hộp thông báo ở Đợt 5 (trang Thay đổi luật chỉ dành cho Admin) | Nạp / xóa tài liệu, duyệt kho luật, duyệt văn bản luật hay gói luật; xem hợp đồng của người khác; xem danh sách tài liệu thường chưa đánh dấu |
+| **Admin** | Quản lý kho luật và tài liệu (`/upload`, `/review`, `/admin`), trang **Thay đổi luật** (`/thay-doi-luat`: duyệt văn bản luật, gói luật, bản phát hành, đóng cảnh báo), đánh dấu tài liệu "dùng cho User", xem phụ lục của mọi người (chỉ đọc: giao diện chỉ còn nút tải về, ghi thì server trả 403) | **Không đọc nội dung hợp đồng** của User (cố ý, theo thiết kế); không sửa / duyệt phụ lục của User |
 
 Mỗi tài khoản có đúng một vai trò. Một người cần cả hai thì dùng hai tài khoản.
 
@@ -82,7 +82,7 @@ Mọi route đều phải khai báo trong `access.POLICY` (mặc định-từ-ch
 | Chỉ Admin | Admin | `/admin`, `/upload`, `/review`, `/thay-doi-luat`, `/api/ingest`, `/api/legal/*`, `/api/admin/docs/{id}/user-visible`, thao tác quản lý trên `/api/w05/*` (detect, releases, rollback, đóng cảnh báo) |
 | Chỉ User | User | `/contract-studio/`, `/contracts`, `/api/contracts/*`, `/api/contract-studio/*`. Route theo hợp đồng / hồ sơ còn kiểm chủ: không phải chủ hoặc không tồn tại thì 404 |
 
-Phụ lục W05 (`/api/w05/items/{id}...` loại `amendment`): User thao tác trên phụ lục của hợp đồng mình; Admin chỉ GET, ghi thì 403. Các mục khác (văn bản luật, gói luật...) chỉ Admin.
+Phụ lục W05 (`/api/w05/items/{id}...` loại `amendment`): API cho phép User thao tác trên phụ lục của hợp đồng mình (giao diện cho User đến cùng hộp thông báo ở Đợt 5; đến lúc đó demo đi theo chuỗi phát hiện văn bản luật → duyệt / áp dụng → hợp đồng bị ảnh hưởng → cảnh báo); Admin chỉ GET, ghi thì 403. Các mục khác (văn bản luật, gói luật...) chỉ Admin.
 
 Mã trạng thái: chưa đăng nhập 401 (API) hoặc 302 `/login?next=...` (trang); sai vai trò 403 (API) hoặc 302 về trang của vai trò đó.
 
@@ -93,7 +93,12 @@ Mã trạng thái: chưa đăng nhập 401 (API) hoặc 302 `/login?next=...` (t
 - Chống đoán mật khẩu nằm **trong bộ nhớ của từng tiến trình** (mất khi khởi động lại; nhiều tiến trình đếm riêng) và tính theo địa chỉ client. **Sau reverse proxy mọi người dùng chung một địa chỉ IP** nên dùng chung bộ đếm; chưa có tùy chọn tin `X-Forwarded-For`. Chưa có giới hạn tải cho việc thử liên tục với nhiều tên lạ.
 - Kiểm Host là tùy chọn: chỉ có tác dụng khi đặt `ALLOWED_HOSTS`. Kiểm Origin (chống CSRF) luôn bật cho phương thức ghi.
 - `SESSION_SECRET` chỉ đặt trong `.env` sẽ **không có tác dụng nếu khởi động bằng `uvicorn server:app`** thay vì `python ui/server.py` (lệnh sau nạp `.env` và dựng kho tài khoản trước khi đọc khóa; lệnh trước thì biến phải có sẵn trong môi trường tiến trình). Khi đó cookie ký bằng khóa tự sinh.
-- Trang chat (`/`) không tự chuyển về `/login` khi phiên hết hạn **giữa chừng**: lời gọi API trả 401, người dùng phải tải lại trang.
+- Phiên hết hạn **giữa chừng**: các lời gọi API của trang chat (`/`) và Contract hỏi đáp chuyển về `/login?next=...` khi gặp 401; các trang khác (Contract Studio React, `/upload`, `/review`) có thể chỉ báo lỗi, tải lại trang để được chuyển.
+- `ui/legal_api.py` (duyệt kho luật, nạp văn bản luật) vẫn lấy `by` / `reviewer` từ nội dung request, chưa thay bằng danh tính phiên đăng nhập (chỉ Admin vào được, hiện có một Admin).
+- Trả lời dữ kiện còn thiếu cho mục ảnh hưởng (impact) hiện chỉ Admin làm được; sẽ xem lại ở Đợt 4 / 5.
+- `/doc/...` và `/api/doc_content/...` mở cho cả User: User biết tên tệp thì đọc được tài liệu thường chưa đánh dấu trong `raw/`. Dấu "dùng cho User" chỉ quyết định tài liệu nào được dùng để trả lời, không chặn tải tệp.
+- Chặn đoán mật khẩu tính theo cặp (địa chỉ IP, tên đăng nhập): sai 5 lần thì tài khoản đó bị khóa 300 giây (kẻ lạ có thể khóa tài khoản người khác nếu cùng IP). Sau NAT của Docker mọi máy chung một IP nên cũng chung bộ đếm.
+- Đăng xuất tăng "đợt phiên" của tài khoản: đăng xuất ở một thẻ / trình duyệt sẽ đăng xuất mọi phiên của tài khoản đó. Khi demo, dùng tài khoản riêng cho mỗi trình duyệt.
 - Thư mục `contract-studio/dist/` không nằm trong git: mỗi máy phải `npm run build` (trong `contract-studio/`) sau khi clone hoặc đổi mã giao diện; thiếu thì `/contract-studio/` không có giao diện. Image Docker đã build sẵn.
 - Admin không đọc được nội dung hợp đồng là chủ ý; hệ thống không có chế độ "đăng nhập thay" để hỗ trợ User.
 - Tệp tài khoản (`users.sqlite`, `session.key`) chỉ được chặn quyền (chmod 600/700) trên hệ điều hành hỗ trợ; trên Windows dựa vào quyền thư mục của người dùng.

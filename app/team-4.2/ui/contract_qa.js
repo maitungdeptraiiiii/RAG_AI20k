@@ -37,6 +37,7 @@
     const res = await fetch(`${API}/${encodeURIComponent(cid)}/ask/stream`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question, history: history || [], user_facts: userFacts || {} }) });
+    if (res.status === 401) location.assign('/login?next=' + encodeURIComponent(location.pathname + location.search));  // phiên hết hạn giữa chừng
     return readSse(res, onEvent);
   }
 

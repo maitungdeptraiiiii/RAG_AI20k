@@ -40,6 +40,8 @@ Image **không có mật khẩu mặc định**. Đặt trong `.env` trước l�
 | `DEMO_USER_USERNAME`, `DEMO_USER_PASSWORD` | Không | User dùng thử: soát hợp đồng, chat |
 | `SESSION_SECRET` | Không | Khóa ký cookie, ít nhất 32 ký tự; trống thì app tự sinh và giữ trong volume |
 
+`SESSION_SECRET` ngắn hơn 32 ký tự làm container thoát ngay lúc khởi động, và `restart: unless-stopped` khiến nó khởi động lại liên tục: đọc `docker compose logs app` (dòng báo lỗi nêu tên biến) rồi sửa `.env`.
+
 Thiếu `ADMIN_USERNAME` / `ADMIN_PASSWORD` thì app vẫn chạy nhưng **không ai đăng nhập được**: log báo cảnh báo; đặt biến rồi
 `docker compose up -d` lại. Tài khoản đã có không bị đổi mật khẩu khi khởi động lại. Thêm / đặt lại / khóa tài khoản sau đó:
 

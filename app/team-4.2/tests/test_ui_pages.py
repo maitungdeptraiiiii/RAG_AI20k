@@ -135,3 +135,14 @@ def test_chat_page_loads_contract_qa_for_every_role_and_wires_logout_first():
     body = html[html.index("async function initAuth()"):]
     assert body.index("getElementById('logout')") < body.index("fetch('/api/auth/me')")   # đăng xuất nối trước khi gọi /me
     assert "auth-error" in html                                                          # có chỗ báo lỗi khi /me hỏng
+
+
+def test_ui_fetch_helpers_redirect_to_login_on_401():
+    """Phiên hết hạn giữa chừng: mọi hàm gọi /api trong trang chat và Contract hỏi đáp chuyển về /login?next=..."""
+    redirect = "location.assign('/login?next=' + encodeURIComponent(location.pathname + location.search))"
+    for name in ("index.html", "contracts.js", "contract_ask.js", "contract_qa.js"):
+        text = (APP / "ui" / name).read_text(encoding="utf-8")
+        assert redirect in text, name
+        assert "401" in text, name
+    index = (APP / "ui" / "index.html").read_text(encoding="utf-8")
+    assert index.count("redirectIf401(") >= 5          # định nghĩa + /api/info, /api/chat, doc_content, /api/ingest

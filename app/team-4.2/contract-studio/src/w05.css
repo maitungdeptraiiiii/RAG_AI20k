@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* Tông trang chính / Duyệt kho luật (ui/review.html) — không dùng font, nền của Contract Studio. */
+@layer base {
+  :root {
+    --surface: #ffffff; --page: #f7f7f8; --ink: #0d0d0d; --ink-2: #525252; --hairline: #e5e5e5;
+    --good-text: #006300; --warning-text: #8a5a00; --critical-text: #b42318;
+  }
+  body {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background: var(--page);
+    color: var(--ink);
+    font-size: 14px;
+  }
+}

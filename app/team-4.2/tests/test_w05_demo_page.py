@@ -28,3 +28,14 @@ def test_main_sidebar_links_demo_page():
 def test_docker_ships_demo_entry():
     assert "contract-studio/thay-doi-luat.html" in (APP / "docker" / "Dockerfile").read_text(encoding="utf-8")
     assert "!contract-studio/thay-doi-luat.html" in (APP / ".dockerignore").read_text(encoding="utf-8").splitlines()
+
+
+def test_demo_page_built():
+    """Sau `npm run build`: dist có entry riêng, route trả 200 và tải được JS của trang."""
+    import server
+    assert (APP / "contract-studio" / "dist" / "thay-doi-luat.html").is_file()
+    client = TestClient(server.app)
+    r = client.get("/thay-doi-luat")
+    assert r.status_code == 200
+    src = re.search(r'src="([^"]+\.js)"', r.text)[1]
+    assert src.startswith("/contract-studio/assets/") and client.get(src).status_code == 200

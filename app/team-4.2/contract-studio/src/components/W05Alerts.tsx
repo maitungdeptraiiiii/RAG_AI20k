@@ -15,7 +15,7 @@ export function W05Alerts({ contractId, refresh = 0, onOpen }: { contractId?: st
   if (!list.length) return null;
   const urgent = list.some((a) => a.level === "action");
   const cls = urgent ? "bg-red-50 border-red-200 text-red-900" : "bg-amber-50 border-amber-200 text-amber-900";
-  const open = onOpen ?? (() => { window.location.hash = "#w05"; });
+  const open = onOpen ?? (() => { window.location.href = "/thay-doi-luat"; });
   return (
     <div className={`mx-5 mt-3 border rounded px-3 py-2 text-xs flex items-start gap-2 ${cls}`}>
       <AlertTriangle size={14} className="mt-0.5 shrink-0" />

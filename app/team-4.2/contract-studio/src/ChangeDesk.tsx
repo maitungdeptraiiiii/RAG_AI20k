@@ -31,7 +31,7 @@ function Badge({ state }: { state: string }) {
   );
 }
 
-export default function ChangeDesk({ onExit }: { onExit: () => void }) {
+export default function ChangeDesk() {
   const [tab, setTab] = useState<"queue" | "alerts" | "releases" | "monitor">("queue");
   const [actor, setActor] = useState(() => localStorage.getItem("w05.actor") || "");
   const [items, setItems] = useState<W05Item[]>([]);
@@ -65,9 +65,9 @@ export default function ChangeDesk({ onExit }: { onExit: () => void }) {
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900">
       <header className="flex items-center gap-3 px-5 py-3 border-b border-stone-200 bg-white">
-        <button onClick={onExit} className={plain} title="Về trang soát hợp đồng">
+        <a href="/" className={plain} title="Quay lại chat">
           <ArrowLeft size={14} />
-        </button>
+        </a>
         <h1 className="font-semibold text-sm">Thay đổi luật · duyệt và giám sát</h1>
         <nav className="flex gap-1 ml-4">
           {(["queue", "alerts", "releases", "monitor"] as const).map((t) => (

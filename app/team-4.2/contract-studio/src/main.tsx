@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import DossierStudio from './DossierStudio.tsx';
-import ChangeDesk from './ChangeDesk.tsx';
 import './index.css';
 
-// #ho-so: soát hồ sơ nhiều văn bản; #w05: thay đổi luật (duyệt, giám sát); còn lại: soát một hợp đồng.
+// #ho-so: soát hồ sơ nhiều văn bản; #w05 (link cũ): chuyển sang trang /thay-doi-luat; còn lại: soát một hợp đồng.
 function Root() {
   const [hash, setHash] = useState(window.location.hash);
   useEffect(() => {
@@ -14,7 +13,7 @@ function Root() {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   const exit = () => { window.location.hash = ''; };
-  if (hash === '#w05') return <ChangeDesk onExit={exit} />;
+  if (hash === '#w05') { window.location.replace('/thay-doi-luat'); return null; }
   return hash === '#ho-so' ? <DossierStudio onExit={exit} /> : <App />;
 }
 

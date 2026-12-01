@@ -15,6 +15,7 @@ from starlette.responses import FileResponse, JSONResponse
 from starlette.routing import Route, Mount
 from starlette.staticfiles import StaticFiles
 
+import access
 import contracts_api as api
 from rag.contracts import verify
 from rag.contracts.graph.build import build_graph, graph_mask_state
@@ -92,8 +93,9 @@ async def upload(request):
     if len(data) > api.MAX_BYTES:
         return JSONResponse({"error": "File quá lớn: tối đa 50 MB"}, status_code=413)
     persist = str(form.get("persist") or "0") in ("1", "true", "on")
+    owner = access.require_principal(request).username        # đọc trước khi vào luồng nền, truyền tường minh
     def run(emit):
-        card = api.create(data, file.filename, persist, on_event=emit)
+        card = api.create(data, file.filename, persist, on_event=emit, owner_id=owner)
         return snapshot(card["contract_id"])
     return stream_work(run)
 

@@ -1,17 +1,18 @@
 """HTTP cho phần 4 — đính kèm hợp đồng trong chat (spec 2026-11-11-contract-review-design.md).
 
     POST   /api/contracts                      multipart file + persist=0|1 -> thẻ hợp đồng
-    GET    /api/contracts?ids=a,b              các hợp đồng đã lưu mà trình duyệt đang giữ id
+    GET    /api/contracts                      các hợp đồng đã lưu của người đăng nhập (mỗi họ phiên bản một thẻ)
     GET    /api/contracts/{id}                 thẻ hợp đồng
     POST   /api/contracts/{id}/party           {"party": "neutral" | vai trò}
-    POST   /api/contracts/{id}/sign-date       {"date": "YYYY-MM-DD", "by"?} (nguồn: người dùng nhập)
-    POST   /api/contracts/{id}/layout          {"parts": [{"start", "kind": "appendix", "title"}], "by"?} -> thẻ
-    POST   /api/contracts/{id}/facts           {"answers": {key: {"action": confirm|set|unknown, "value"?}},
-                                               "by"?} -> thẻ (bảng xác minh, spec 2026-11-13)
+    POST   /api/contracts/{id}/sign-date       {"date": "YYYY-MM-DD"} (nguồn: người dùng nhập)
+    POST   /api/contracts/{id}/layout          {"parts": [{"start", "kind": "appendix", "title"}]} -> thẻ
+    POST   /api/contracts/{id}/facts           {"answers": {key: {"action": confirm|set|unknown, "value"?}}}
+                                               -> thẻ (bảng xác minh, spec 2026-11-13)
     POST   /api/contracts/{id}/save            chuyển sang "Lưu lại"
     DELETE /api/contracts/{id}                 gỡ / xoá hẳn
 
-Hợp đồng không bao giờ đi /api/ingest hay vào kho tra cứu. Mỗi thao tác giữ một LegalRuntime (lease) suốt request.
+Người tạo là chủ sở hữu (`Contract.owner_id`); quyền theo chủ do `access.secure` kiểm trước handler. Người sửa ghi vào nhật ký
+thao tác là tên người đăng nhập, không lấy từ body. Hợp đồng không bao giờ đi /api/ingest hay vào kho tra cứu. Mỗi thao tác giữ một LegalRuntime (lease) suốt request.
 Mọi thay đổi (tạo, bên, ngày ký, bố cục, chuyển đổi bản Phần 4) ghi vào nhật ký thao tác rồi dựng lại đồ thị trong
 khóa ghi của hợp đồng; đồ thị lỗi chỉ báo trong thẻ (card["graph"]), không thành lỗi 5xx.
 """
@@ -39,6 +40,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response, StreamingResponse
 from starlette.routing import Route
 
+import access
 from rag.bridge.basis import AnchorLawBasis
 from rag.bridge.catalog import load_catalog
 from rag.bridge.check import check_contract, report_json, report_markdown
@@ -66,7 +68,7 @@ GONE = "Hợp đồng này đã hết phiên — hãy đính kèm lại"
 MAX_PAGES = 150
 TOO_LONG = "Hợp đồng dài hơn 150 trang — chưa hỗ trợ"
 BAD_LAYOUT = "Vị trí phần không hợp lệ"
-USER = "người dùng"            # người sửa mặc định khi request không ghi "by"
+USER = "người dùng"            # người sửa mặc định khi gọi trực tiếp (không qua HTTP, không có người đăng nhập)
 CONVERTED = "chuyển đổi"       # người sửa của thao tác chuyển từ bản Phần 4
 FAILED = "Không cập nhật được hợp đồng — hãy thử lại"
 
@@ -91,6 +93,7 @@ CONFIG = SimpleNamespace(
     legal_graph=None,          # () -> LegalGraph | None; None -> _default_legal_graph
     release_id=lambda: None,   # () -> id bản phát hành luật W05 hiện hành | None (server đặt khi bật W05)
     prepare=lambda: None,      # () -> None, gọi trước mỗi lần soát (W05: kích hoạt bộ gói của bản phát hành)
+    on_store=None,             # (ContractStore) -> None, gọi một lần khi kho hợp đồng được dựng (server: gán hợp đồng cũ)
 )
 FIRST_RELEASE = "r-0001"       # kết quả soát trước W05 (không ghi release_id) coi như soát trên bản phát hành đầu
 _store: ContractStore | None = None
@@ -108,7 +111,13 @@ def store() -> ContractStore:
     global _store
     if _store is None:
         root = CONFIG.root() if callable(CONFIG.root) else CONFIG.root
-        _store = ContractStore(Path(root))
+        built = ContractStore(Path(root))
+        if CONFIG.on_store is not None:
+            try:
+                CONFIG.on_store(built)
+            except Exception:  # noqa: BLE001 — không gán được hợp đồng cũ thì vẫn chạy, hợp đồng cũ chỉ chưa hiện
+                log.exception("Không gán được hợp đồng cũ chưa có chủ")
+        _store = built
     return _store
 
 
@@ -300,13 +309,14 @@ def _change(c: Contract, apply) -> None:
 
 # --- đồng bộ (chạy ngoài event loop) -------------------------------------------------------------
 
-def create(data: bytes, filename: str, persist: bool, *, on_event=None) -> dict[str, Any]:
+def create(data: bytes, filename: str, persist: bool, *, on_event=None, owner_id: str | None = None) -> dict[str, Any]:
     emit = on_event or (lambda event: None)
     emit({"type": "stage", "stage": "read", "status": "start"})
     pages, texts = _load_pages(data, filename)
     emit({"type": "document", "pages": [{"page": t.page, "text": t.text} for t in texts]})
     now = _now()
     c = Contract(secrets.token_urlsafe(18), Path(filename).name, persist, now, "", [], 0)
+    c.owner_id = owner_id
     _set_pages(c, data, pages, texts)
     c.oplog.add(_layout_op(c, now))
     c.units = to_contract_units(parse_contract(c.page_texts, [PartSpec(**p) for p in c.oplog.layout()]))
@@ -837,37 +847,32 @@ async def handle_create(request: Request) -> Response:
     if len(data) > MAX_BYTES:
         return _error("File quá lớn: tối đa 50 MB", 413)
     persist = str(form.get("persist") or "0") in ("1", "true", "on")
-    return await _call(create, data, upload.filename, persist)
+    owner = access.require_principal(request).username        # đọc trước khi vào luồng nền, truyền tường minh
+    return await _call(lambda: create(data, upload.filename, persist, owner_id=owner))
 
 
 async def handle_list(request: Request) -> Response:
-    ids = [i for i in str(request.query_params.get("ids") or "").split(",") if i][:50]
+    """Thẻ các hợp đồng đã lưu của người đăng nhập, mỗi họ phiên bản một thẻ (bản mới nhất). Không nhận `ids`: danh sách
+    chỉ theo chủ sở hữu. Hợp đồng chưa có chủ không hiện cho ai; hợp đồng chỉ-trong-phiên (persist=False) không bao giờ hiện."""
+    owner = access.require_principal(request).username
 
     def listed():
-        out = []
-        seen: dict[str, dict] = {}      # mã thẻ -> thẻ đã thêm
-        for cid in ids:                 # chỉ đọc thẻ: không chuyển bản Phần 4 (chuyển khi mở từng hợp đồng)
+        cards: dict[str, dict] = {}
+        for cid in store().ids():       # chỉ đọc thẻ: không chuyển bản Phần 4 (chuyển khi mở từng hợp đồng)
             try:
                 c = store().get(cid)
-                if c.lineage.get("status", "ready") != "ready":
-                    continue            # nháp và hợp đồng thành viên không hiện thành mục riêng
+                if c.owner_id != owner or c.lineage.get("status", "ready") != "ready":
+                    continue            # của người khác / chưa có chủ; nháp và hợp đồng thành viên không hiện thành mục riêng
                 family = store().family(family_id(c))
-                if len(family) > 1:     # một họ phiên bản hiện một thẻ: bản mới nhất
-                    c = family[-1]
-                entry = seen.get(c.contract_id)
-                if entry is None:
-                    entry = seen[c.contract_id] = card(c)
-                    out.append(entry)
-                if cid != c.contract_id:
-                    entry.setdefault("replaces", []).append(cid)
-            except KeyError:
-                continue
+                latest = family[-1] if len(family) > 1 else c      # một họ phiên bản hiện một thẻ: bản mới nhất
+                if not latest.persist or latest.contract_id in cards:
+                    continue
+                entry = cards[latest.contract_id] = card(latest)
+                if len(family) > 1:     # mã các bản cũ của họ: trình duyệt đổi mã đã lưu sang bản mới nhất
+                    entry["replaces"] = [x.contract_id for x in family[:-1]]
             except Exception:  # noqa: BLE001 — một file hỏng không làm hỏng cả danh sách
                 log.warning("Bỏ qua hợp đồng không đọc được: %s", cid)
-        for entry in out:               # id được hỏi đã có sẵn bản mới nhất thì không cần đổi
-            if entry["contract_id"] in ids:
-                entry.pop("replaces", None)
-        return {"contracts": out}
+        return {"contracts": sorted(cards.values(), key=lambda e: e["created_at"], reverse=True)}
     return await _call(listed)
 
 
@@ -875,28 +880,29 @@ async def handle_get(request: Request) -> Response:
     return await _call(lambda: card(get(request.path_params["cid"])))
 
 
-def _by(body: dict) -> str:
-    return str(body.get("by") or "").strip() or USER
+def _by(request: Request) -> str:
+    """Người sửa ghi vào nhật ký thao tác: tên người đăng nhập; `by` client gửi trong body bị bỏ qua (không giả danh được)."""
+    return access.require_principal(request).username
 
 
 async def handle_party(request: Request) -> Response:
     body = await _json(request)
-    return await _call(set_party, request.path_params["cid"], str(body.get("party") or ""), _by(body))
+    return await _call(set_party, request.path_params["cid"], str(body.get("party") or ""), _by(request))
 
 
 async def handle_sign_date(request: Request) -> Response:
     body = await _json(request)
-    return await _call(set_sign_date, request.path_params["cid"], str(body.get("date") or ""), _by(body))
+    return await _call(set_sign_date, request.path_params["cid"], str(body.get("date") or ""), _by(request))
 
 
 async def handle_layout(request: Request) -> Response:
     body = await _json(request)
-    return await _call(set_layout, request.path_params["cid"], body.get("parts"), _by(body))
+    return await _call(set_layout, request.path_params["cid"], body.get("parts"), _by(request))
 
 
 async def handle_facts(request: Request) -> Response:
     body = await _json(request)
-    return await _call(set_facts, request.path_params["cid"], body.get("answers"), _by(body))
+    return await _call(set_facts, request.path_params["cid"], body.get("answers"), _by(request))
 
 
 async def handle_save(request: Request) -> Response:

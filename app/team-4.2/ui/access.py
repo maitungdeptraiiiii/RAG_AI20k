@@ -400,6 +400,16 @@ def _secret() -> str:
         return _state["secret"]
 
 
+def demo_user() -> Principal | None:
+    """Tài khoản User dùng thử đặt bởi `DEMO_USER_USERNAME`, nếu biến có đặt và tài khoản đó tồn tại, chưa khóa, vai `user`.
+    Dùng để gán hợp đồng cũ chưa có chủ; không tạo tài khoản."""
+    name = (_env().get("DEMO_USER_USERNAME") or "").strip()
+    if not name:
+        return None
+    found = _store().get(name)
+    return found if found is not None and found.role == "user" else None
+
+
 def ensure_ready() -> None:
     """Dựng kho + khóa phiên ngay (server gọi lúc khởi động để lỗi cấu hình hiện sớm, rõ ràng)."""
     _store()

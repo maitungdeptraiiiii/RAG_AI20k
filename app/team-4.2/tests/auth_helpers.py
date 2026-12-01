@@ -60,3 +60,24 @@ def login_cookies(app, role, tmp_path, monkeypatch) -> dict[str, str]:
     """Cookie phiên cho các test dùng httpx.AsyncClient / ASGITransport."""
     client = login_client(app, role, tmp_path, monkeypatch)
     return dict(client.cookies)
+
+
+class AsPrincipal:
+    """ASGI nhỏ đặt `scope["principal"]` cho test module riêng lẻ (dựng `Starlette(routes=module.routes)`, không qua
+    `server.app`): handler đã đọc người đăng nhập từ scope nên cần có sẵn. Không dùng để thay phép kiểm của `secure()`."""
+
+    def __init__(self, app, username: str = "nguoi-dung", role: str = "user") -> None:
+        self.app, self.principal = app, access.Principal(username, role)
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] in ("http", "websocket"):
+            scope = {**scope, "principal": self.principal}
+        await self.app(scope, receive, send)
+
+
+def login_named(app, username: str, password: str = TEST_PASSWORD, **kwargs) -> TestClient:
+    """Client mới đăng nhập bằng tài khoản có tên (đã tạo trong kho tài khoản của test); mỗi client một cookie riêng."""
+    client = TestClient(app, base_url=kwargs.pop("base_url", "http://localhost"), **kwargs)
+    r = client.post("/api/auth/login", json={"username": username, "password": password})
+    assert r.status_code == 200, r.text
+    return client

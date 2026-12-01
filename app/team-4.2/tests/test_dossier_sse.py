@@ -10,10 +10,11 @@ UI = Path(__file__).resolve().parents[1] / "ui"
 if str(UI) not in sys.path:
     sys.path.insert(0, str(UI))
 import contracts_api  # noqa: E402
+from tests.auth_helpers import AsPrincipal  # noqa: E402
 
 
 def _client():
-    return TestClient(Starlette(routes=contracts_api.routes))
+    return TestClient(AsPrincipal(Starlette(routes=contracts_api.routes)))
 
 
 def _events(text):

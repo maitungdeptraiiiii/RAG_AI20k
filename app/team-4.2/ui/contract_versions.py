@@ -94,6 +94,7 @@ def prepare(cid: str, aid: str, kind: str, *, on_event=None) -> dict:
     up = _upload_of(cid, aid)
     now = api._now()
     draft = copy_for_version(parent, secrets.token_urlsafe(18), now)
+    draft.owner_id = parent.owner_id                     # bản nháp thừa chủ của bản cha (bản sao sâu đã mang sẵn)
     other_id = None
     try:
         if kind == "appendix":
@@ -110,7 +111,8 @@ def prepare(cid: str, aid: str, kind: str, *, on_event=None) -> dict:
             eff = effective_date(draft, part)
             day = eff.isoformat() if eff else None
         else:
-            other_id = api.create(up["data"], up["filename"], False, on_event=on_event)["contract_id"]
+            other_id = api.create(up["data"], up["filename"], False, on_event=on_event,
+                                  owner_id=parent.owner_id)["contract_id"]
             other = api.get(other_id)
             other.lineage = {"family_id": family_id(parent), "status": "member"}
             if other.facts.get("error") or _unread(other.facts.get("warnings")):

@@ -11,6 +11,7 @@ UI = Path(__file__).resolve().parents[1] / "ui"
 sys.path.insert(0, str(UI))
 import contracts_api as api
 import contract_studio as studio
+from tests.auth_helpers import AsPrincipal
 from tests.test_contracts_api import client, runtime, verify_all
 from tests.test_bridge_check import ScriptLLM, PAGES
 
@@ -36,7 +37,7 @@ def studio_client(client, monkeypatch):
     monkeypatch.setattr(api.CONFIG, "llm_factory", ClassifyingScriptLLM)
     monkeypatch.setattr(api.CONFIG, "tag_llm", lambda *args: None)
     monkeypatch.setattr(api.CONFIG, "legal_graph", lambda: None)
-    return TestClient(Starlette(routes=[*studio.routes, *api.routes]))
+    return TestClient(AsPrincipal(Starlette(routes=[*studio.routes, *api.routes])))
 
 
 def upload(studio_client):

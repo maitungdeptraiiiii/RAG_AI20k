@@ -10,6 +10,7 @@ import contract_studio as studio
 import contract_versions as versions_api
 import contracts_api as api
 from rag.contracts.store import _dump
+from tests.auth_helpers import AsPrincipal
 from tests.test_bridge_check import PAGES
 from tests.test_contracts_api import client, runtime, verify_all  # noqa: F401
 from tests.versions_helpers import APPENDIX_TEXT, AppendixLLM
@@ -32,7 +33,7 @@ def vclient(client, monkeypatch):
     monkeypatch.setattr(api.CONFIG, "llm_factory", VersionLLM)
     monkeypatch.setattr(api.CONFIG, "tag_llm", lambda *args: None)
     monkeypatch.setattr(api.CONFIG, "legal_graph", lambda: None)
-    return TestClient(Starlette(routes=[*studio.routes, *versions_api.routes, *api.routes]))
+    return TestClient(AsPrincipal(Starlette(routes=[*studio.routes, *versions_api.routes, *api.routes])))
 
 
 def analyzed(c, persist=False):
@@ -148,7 +149,7 @@ OTHER = PAGES[0].text + "\nĐiều 3. Bản thứ hai."
 
 
 def test_other_contract_flow_has_cross_section_and_same_party_is_required(vclient):
-    cid = analyzed(vclient)
+    cid = analyzed(vclient, persist=True)          # danh sách chỉ hiện hợp đồng đã lưu
     got = add(vclient, cid, OTHER, "hd2.txt").json()
     assert got["suggested_kind"] == "contract"
     done = prepare(vclient, cid, got["addition_id"], "contract")
@@ -162,7 +163,7 @@ def test_other_contract_flow_has_cross_section_and_same_party_is_required(vclien
     assert out["type"] == "done", out
     assert out["compare"]["contract"] is None
     assert out["compare"]["cross"]["supported"] and out["compare"]["cross"]["total"] > 0
-    listed = vclient.get(f"/api/contracts?ids={cid},{draft},{other}").json()["contracts"]
+    listed = vclient.get("/api/contracts").json()["contracts"]
     assert [x["contract_id"] for x in listed] == [draft]
 
 

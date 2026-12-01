@@ -18,6 +18,7 @@ UI = Path(__file__).resolve().parents[1] / "ui"
 if str(UI) not in sys.path:
     sys.path.insert(0, str(UI))
 import contracts_api  # noqa: E402
+from tests.auth_helpers import AsPrincipal  # noqa: E402
 
 LIMIT_MSG = "Hợp đồng dài hơn 150 trang — chưa hỗ trợ"
 
@@ -80,7 +81,7 @@ def client(tmp_path, svc):
     contracts_api.CONFIG.agent_config = None
     contracts_api.CONFIG.graph = lambda: svc
     contracts_api.reset()
-    yield TestClient(Starlette(routes=contracts_api.routes))
+    yield TestClient(AsPrincipal(Starlette(routes=contracts_api.routes), "Lan"))
     contracts_api.CONFIG.graph = None
     contracts_api.reset()
 
@@ -238,7 +239,7 @@ def _write_part4(root, cid):
         "contract_id": cid, "filename": "hd.txt", "persist": True, "created_at": "2026-11-01T00:00:00+00:00",
         "text": PART4_TEXT, "units": [{"uid": "u1", "label": "Điều 1", "text": PART4_TEXT, "page": None}],
         "total_units": 1, "facts": {}, "sign_date": "2023-04-01", "sign_date_source": "user",
-        "reports": {"r1": report}}, ensure_ascii=False), encoding="utf-8")
+        "reports": {"r1": report}, "owner_id": "Lan"}, ensure_ascii=False), encoding="utf-8")
     return folder
 
 
@@ -264,7 +265,7 @@ def test_list_does_not_convert_and_skips_broken(client, tmp_path):
     folder = _write_part4(root, "old4")
     (root / "bad1").mkdir()
     (root / "bad1" / "contract.json").write_text("{không phải json", encoding="utf-8")
-    r = client.get("/api/contracts?ids=old4,bad1,khongco")
+    r = client.get("/api/contracts")
     assert r.status_code == 200
     listed = r.json()["contracts"]
     assert [c["contract_id"] for c in listed] == ["old4"] and listed[0]["units"][0]["uid"] == "u1"

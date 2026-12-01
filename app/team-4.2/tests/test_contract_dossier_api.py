@@ -14,6 +14,7 @@ UI = Path(__file__).resolve().parents[1] / "ui"
 sys.path.insert(0, str(UI))
 import contract_dossier as dossier_api
 import contracts_api as api
+from tests.auth_helpers import AsPrincipal
 from tests.test_contracts_api import client, runtime  # noqa: F401 — fixture
 from tests.test_dossier_objects import fake_facts
 
@@ -28,7 +29,7 @@ def events(response):
 @pytest.fixture
 def dclient(client, monkeypatch):
     monkeypatch.setattr(api.CONFIG, "llm_factory", lambda: None)
-    return TestClient(Starlette(routes=dossier_api.routes))
+    return TestClient(AsPrincipal(Starlette(routes=dossier_api.routes)))
 
 
 def _fixture(did):

@@ -15,6 +15,7 @@ from rag.contracts.llm_json import ContractAIError
 from rag.contracts.models import Contract
 from rag.contracts.structure import parse_contract, to_contract_units
 from rag.contracts.doc import PageText
+from tests.auth_helpers import AsPrincipal
 from tests.test_contracts_api import contracts_api
 
 NOW = datetime(2026, 11, 13, tzinfo=timezone.utc)
@@ -273,7 +274,7 @@ def client(tmp_path):
     contracts_api.CONFIG.agent_config = None
     contracts_api.CONFIG.graph = None
     contracts_api.reset()
-    return TestClient(Starlette(routes=contracts_api.routes))
+    return TestClient(AsPrincipal(Starlette(routes=contracts_api.routes), "Lan"))
 
 
 def test_api_gate_and_answers(client):

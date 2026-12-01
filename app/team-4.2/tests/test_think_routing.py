@@ -12,6 +12,8 @@ import pytest
 from types import SimpleNamespace
 from starlette.requests import Request
 
+from tests.auth_helpers import access  # handle_chat đọc người đăng nhập từ scope (do secure() đặt)
+
 
 @pytest.fixture
 def server():
@@ -23,7 +25,8 @@ def server():
 
 
 def request_for(body):
-    request = Request({"type": "http", "method": "POST", "headers": []})
+    request = Request({"type": "http", "method": "POST", "headers": [],
+                       "principal": access.Principal("nguoi-dung", "user")})
 
     async def read_body():
         return body

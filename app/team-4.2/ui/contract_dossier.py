@@ -23,6 +23,7 @@ from typing import Any
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
+import access
 import contracts_api as api
 from contract_studio import stream_work
 from rag.bridge.user_form import question_payload, user_fact_fields
@@ -53,6 +54,12 @@ def _draft(did: str) -> dict:
     if d is None:
         raise UnknownDraft("Hồ sơ này đã hết phiên — hãy tải lại các văn bản")
     return d
+
+
+def draft_owner(did: str) -> str | None:
+    """Chủ của bản nháp hồ sơ (None = chưa có chủ); KeyError nếu không có bản nháp. Không tạo / sửa gì."""
+    with _guard:
+        return _drafts[did].get("owner")
 
 
 def _kinds() -> dict[str, str]:
@@ -107,7 +114,7 @@ def _contract_of(name: str, text: str) -> Contract:
     return Contract(secrets.token_urlsafe(8), name, False, datetime.now(timezone.utc), text, units, len(units), doc=doc)
 
 
-def create_draft(files: list[tuple[str, bytes]], *, on_event=None) -> dict:
+def create_draft(files: list[tuple[str, bytes]], *, on_event=None, owner: str | None = None) -> dict:
     emit = on_event or (lambda e: None)
     if not files:
         raise ValueError("Hãy chọn ít nhất một văn bản")
@@ -132,7 +139,7 @@ def create_draft(files: list[tuple[str, bytes]], *, on_event=None) -> dict:
         d["refs"] = {"contract": mains[0]["doc_id"]} if d["kind"] == AMENDMENT and len(mains) == 1 else {}
     did = secrets.token_urlsafe(12)
     with _guard:
-        _drafts[did] = {"docs": {d["doc_id"]: d for d in docs}, "facts": {}}
+        _drafts[did] = {"docs": {d["doc_id"]: d for d in docs}, "facts": {}, "owner": owner}
     return draft_payload(did)
 
 
@@ -267,7 +274,8 @@ async def upload(request):
         files.append((f.filename, data))
     if not files:
         return JSONResponse({"error": "Hãy chọn các văn bản của hồ sơ"}, status_code=400)
-    return stream_work(lambda emit: create_draft(files, on_event=emit))
+    owner = access.require_principal(request).username          # đọc trước khi vào luồng nền, truyền tường minh
+    return stream_work(lambda emit: create_draft(files, on_event=emit, owner=owner))
 
 
 async def get_meta(request):

@@ -113,6 +113,9 @@ async def test_server_handle_chat_backward_compat_and_stream(monkeypatch):
     import importlib.util
     from pathlib import Path
 
+    from tests.auth_helpers import access
+    Principal = access.Principal
+
     server_path = Path(__file__).resolve().parent.parent / "ui" / "server.py"
     spec = importlib.util.spec_from_file_location("server_module", server_path)
     server_module = importlib.util.module_from_spec(spec)
@@ -135,6 +138,7 @@ async def test_server_handle_chat_backward_compat_and_stream(monkeypatch):
         "type": "http",
         "method": "POST",
         "headers": [(b"content-type", b"application/json")],
+        "principal": Principal("nguoi-dung", "user"),
     })
     async def json_body():
         return {"query": "thời giờ làm việc?", "stream": False}
@@ -152,6 +156,7 @@ async def test_server_handle_chat_backward_compat_and_stream(monkeypatch):
         "type": "http",
         "method": "POST",
         "headers": [(b"content-type", b"application/json")],
+        "principal": Principal("nguoi-dung", "user"),
     })
     async def stream_body():
         return {"query": "thời giờ làm việc?", "stream": True}

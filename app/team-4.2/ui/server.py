@@ -55,6 +55,7 @@ import re
 import time
 from contextlib import contextmanager
 from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
@@ -107,6 +108,8 @@ _pii_lock = threading.Lock()
 
 
 def get_mask_state(session_id: str | None) -> MaskState:
+    """Bảng PII theo khóa phiên. Người gọi (handle_chat) khóa theo `tên người dùng:session_id` để hai người dùng có cùng
+    session_id không bao giờ dùng chung bảng; không có session_id thì mỗi lần một bảng mới."""
     if not session_id:
         return RAGPipeline.new_query_mask_state()
     with _pii_lock:
@@ -486,6 +489,21 @@ def _contract_graph_service():
 contracts_api.CONFIG.graph = _contract_graph_service
 
 
+def _adopt_legacy_contracts(store) -> None:
+    """Chạy một lần khi kho hợp đồng được dựng (lần dùng đầu, không phải lúc import; kho tài khoản đã sẵn sàng): gán hợp đồng
+    cũ chưa có chủ cho tài khoản User dùng thử `DEMO_USER_USERNAME`. Không có biến / tài khoản thì giữ nguyên: hợp đồng cũ
+    không hiện cho ai. Chỉ ghi log số lượng."""
+    demo = access.demo_user()
+    if demo is None:
+        return
+    adopted = store.adopt_unowned(demo.username)
+    if adopted:
+        log.info("Đã gán %d hợp đồng cũ chưa có chủ cho tài khoản dùng thử", len(adopted))
+
+
+contracts_api.CONFIG.on_store = _adopt_legacy_contracts
+
+
 def _legal_holder():
     """Gọi trong thread pool (không trên event loop): lần đầu dựng runtime BM25 đồng bộ (Dense nâng cấp sau trên luồng
     ghi). None -> pipeline cũ."""
@@ -690,8 +708,20 @@ async def _contract_chat(contract_id: str, query: str, history: list, think: boo
         return JSONResponse({"error": f"Lỗi hệ thống: {e}"}, status_code=500)
 
 
+async def _owns_contract(principal: access.Principal, contract_id: str) -> bool:
+    """Chỉ User là chủ hợp đồng mới hỏi với hợp đồng đó; Admin không đọc nội dung hợp đồng. Không tồn tại = không phải chủ."""
+    if principal.role != "user":
+        return False
+    try:
+        owned = await run_in_threadpool(_OWNERS["cid"], contract_id)
+    except LookupError:
+        return False
+    return owned.owner == principal.username
+
+
 async def handle_chat(request: Request) -> Response:
     """Xử lý câu hỏi trong thread pool để không block event loop. ``stream: true`` -> SSE, không thì JSON."""
+    principal = access.require_principal(request)       # đọc ở đây, trước mọi luồng nền
     try:
         body = await request.json()
     except Exception:
@@ -722,10 +752,12 @@ async def handle_chat(request: Request) -> Response:
             as_of = _date.fromisoformat(str(body["as_of"]))
         except ValueError:
             return JSONResponse({"error": "as_of phải là ngày hợp lệ dạng YYYY-MM-DD"}, status_code=400)
-    mask_state = get_mask_state(session_id)
     contract_id = str(body.get("contract_id") or "").strip()
     if contract_id:                            # Hỏi với hợp đồng (phần 4): hợp đồng + luật tại ngày ký
+        if not await _owns_contract(principal, contract_id):
+            return JSONResponse({"error": contracts_api.GONE}, status_code=404)   # như hợp đồng không tồn tại, chưa chạy gì
         return await _contract_chat(contract_id, query, history, think, is_stream)
+    mask_state = get_mask_state(f"{principal.username}:{session_id}" if session_id else None)
     if think:                                  # Think = agent multi-hop trên kho cũ (không qua kho có phiên bản)
         try:
             agent = get_agent_pipeline()
@@ -1478,10 +1510,7 @@ def _owner_of_contract(cid: str) -> access.Owned:
 
 
 def _owner_of_draft(did: str) -> access.Owned:
-    # Task 5 thêm chủ cho bản nháp hồ sơ; tới lúc đó bản nháp chưa có chủ -> User nhận 404.
-    with contract_dossier._guard:
-        draft = contract_dossier._drafts[did]
-    return access.Owned(draft.get("owner"))
+    return access.Owned(contract_dossier.draft_owner(did))
 
 
 def _owner_of_item(item_id: str) -> access.Owned:

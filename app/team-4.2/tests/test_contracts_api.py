@@ -17,7 +17,9 @@ ROOT = Path(__file__).resolve().parents[3]
 UI = Path(__file__).resolve().parents[1] / "ui"
 if str(UI) not in sys.path:
     sys.path.insert(0, str(UI))
+import access  # noqa: E402
 import contracts_api  # noqa: E402
+from tests.auth_helpers import AsPrincipal  # noqa: E402
 
 FIXTURES = Path(__file__).parent / "fixtures" / "legal" / "realestate"
 DEMO = ROOT / "data" / "team-4.2" / "contracts_demo" / "hop_dong_thue_nha_2023.txt"
@@ -80,7 +82,7 @@ def client(tmp_path, runtime):
     contracts_api.CONFIG.agent_config = None
     contracts_api.CONFIG.graph = None          # đồ thị của server dựng pipeline thật + nạp .env
     contracts_api.reset()
-    return TestClient(Starlette(routes=contracts_api.routes))
+    return TestClient(AsPrincipal(Starlette(routes=contracts_api.routes)))
 
 
 def upload(client, persist=False, name="hop_dong.txt", data=None):
@@ -211,7 +213,7 @@ def _server():
 def _request(body):
     from starlette.requests import Request
 
-    req = Request({"type": "http", "method": "POST", "headers": []})
+    req = Request({"type": "http", "method": "POST", "headers": [], "principal": access.Principal("nguoi-dung", "user")})
 
     async def read():
         return body
@@ -219,11 +221,17 @@ def _request(body):
     return req
 
 
+def _own_abc(monkeypatch, server):
+    """Hợp đồng "abc" thuộc người đang gọi (hỏi với hợp đồng chỉ cho chủ)."""
+    monkeypatch.setitem(server._OWNERS, "cid", lambda cid: access.Owned("nguoi-dung"))
+
+
 @pytest.mark.parametrize("stream", [False, True])
 def test_server_routes_contract_questions_to_contract_path(monkeypatch, stream):
     import asyncio
 
     server = _server()
+    _own_abc(monkeypatch, server)
     seen = []
     monkeypatch.setattr(server.contracts_api, "chat_answer",
                         lambda cid, q, h: seen.append((cid, q)) or {"answer": "ok", "contract_id": cid})
@@ -252,6 +260,7 @@ def test_think_with_contract_uses_contract_agent(monkeypatch, stream):
     import asyncio
 
     server = _server()
+    _own_abc(monkeypatch, server)
     seen = []
 
     def fake_think(cid, q, h, stream=False):

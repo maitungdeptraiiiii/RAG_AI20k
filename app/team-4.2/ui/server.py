@@ -471,7 +471,9 @@ contracts_api.CONFIG.lease = _lease_legal_runtime
 contracts_api.CONFIG.legacy_search = None          # căn cứ pháp lý chỉ từ kho có phiên bản (kho cũ = tài liệu thường)
 
 
-# --- W05: theo dõi thay đổi luật, duyệt, phụ lục (bật bằng W05_ENABLED=1) --------------------------------------
+# --- W05: cổng thay đổi luật, bản phát hành, duyệt, phụ lục -------------------------------------------------
+# Bản phát hành và cổng LUÔN bật: mọi lần ghi kho luật đi qua cổng nên server luôn có bối cảnh W05 (mở cùng kho luật,
+# xem `legal_api.LegalBackend`). `W05_ENABLED=1` chỉ còn điều khiển luồng quét nguồn theo lịch (`W05_WATCH_EVERY_MIN`).
 def _contract_owner(cid: str) -> str | None:
     """Chủ của hợp đồng (kho dựng lười ở lần gọi đầu); hợp đồng không còn -> None (không ai là chủ)."""
     try:
@@ -485,19 +487,27 @@ w05_api.CONFIG.owner_of_contract = _contract_owner
 
 def _configure_w05() -> None:
     import os
-    if os.environ.get("W05_ENABLED") != "1":
-        return
+    from rag.watch import open_context
     if os.environ.get("W05_LEGAL_DIR"):
         legal_api.CONFIG.legal_dir = lambda: Path(os.environ["W05_LEGAL_DIR"])
     if os.environ.get("W05_CONTRACTS_DIR"):
         contracts_api.CONFIG.root = lambda: Path(os.environ["W05_CONTRACTS_DIR"])
+
+    def context_for(snapshots, **kw):
+        """Bối cảnh W05 duy nhất của server, mở cùng kho luật (kho hợp đồng thật: cổng cần nó để tính ảnh hưởng). Dữ liệu
+        W05 nằm cạnh kho luật (mặc định `DATA_DIR/w05`), nên không cần dựng RAG pipeline chỉ để mở kho luật."""
+        return open_context(Path(snapshots.legal_dir).parent, llm_factory=lambda: contracts_api.CONFIG.llm_factory(),
+                            contracts=contracts_api.store, snapshots=snapshots,
+                            w05_dir=Path(os.environ["W05_DIR"]) if os.environ.get("W05_DIR") else None, **kw)
+
+    legal_api.CONFIG.open_context = context_for
     w05_api.enable(data_dir=lambda: get_pipeline()[1].data_dir, snapshots=lambda: legal_api.get_backend().snapshots,
                    contracts=contracts_api.store, llm_factory=lambda: contracts_api.CONFIG.llm_factory(),
-                   reindex=lambda: legal_api.get_backend().runtime()[1].reindex(),
-                   w05_dir=os.environ.get("W05_DIR") or None)
+                   reindex=lambda: legal_api.get_backend().request_reindex(),
+                   w05_dir=os.environ.get("W05_DIR") or None, context=lambda: legal_api.get_backend().ctx)
     contracts_api.CONFIG.release_id = w05_api.current_release_id
     contracts_api.CONFIG.prepare = w05_api.ensure_ready
-    if os.environ.get("W05_WATCH_EVERY_MIN"):
+    if os.environ.get("W05_ENABLED") == "1" and os.environ.get("W05_WATCH_EVERY_MIN"):
         w05_api.CONFIG.cycle_minutes = int(float(os.environ["W05_WATCH_EVERY_MIN"]))
         w05_api.start_watcher(float(os.environ["W05_WATCH_EVERY_MIN"]), os.environ.get("W05_REPLAY") == "1")
 
@@ -1630,7 +1640,7 @@ middleware = [
         allow_headers=["Content-Type"],
     ),
     *access.session_middleware(),      # Origin / Host -> phiên ký -> scope["principal"]
-    w05_api.ready_middleware(),        # chỉ chạy khi đã đăng nhập; W05 tắt: ensure_ready không làm gì
+    w05_api.ready_middleware(),        # chỉ chạy khi đã đăng nhập: kích hoạt bộ gói của bản phát hành hiện hành
 ]
 
 app = Starlette(debug=False, routes=routes, middleware=middleware)

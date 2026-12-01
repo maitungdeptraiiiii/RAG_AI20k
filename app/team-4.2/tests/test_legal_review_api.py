@@ -9,7 +9,7 @@ from urllib.parse import quote
 import pytest
 
 from rag.config import Settings
-from tests.auth_helpers import login_client
+from tests.auth_helpers import USERNAMES, login_client
 from tests.test_legal_service import make_service
 
 UI = Path(__file__).resolve().parents[1] / "ui"
@@ -50,7 +50,7 @@ def wait_job(c, job_id, timeout=120):
     end = time.monotonic() + timeout
     while time.monotonic() < end:
         job = c.get(f"/api/legal/jobs/{job_id}").json()
-        if job["state"] in ("done", "failed", "index_failed"):
+        if job["state"] in ("done", "failed", "index_failed", "held"):
             return job
         time.sleep(0.05)
     raise AssertionError("job chưa xong")
@@ -96,7 +96,8 @@ def test_decision_is_queued_then_closes_item(client):
     r = c.post(url(item.review_id, "/decision"), json={"action": "reject", "reviewer": "Tùng", "note": "luật đích chưa có"})
     assert r.status_code == 202
     job = wait_job(c, r.json()["job_id"])
-    assert job["state"] == "done" and job["kind"] == "review" and job["actor"] == "Tùng"
+    # người duyệt là người đăng nhập (body `reviewer` chỉ dự phòng)
+    assert job["state"] == "done" and job["kind"] == "review" and job["actor"] == USERNAMES["admin"]
     assert item.review_id not in [i["review_id"] for i in c.get("/api/legal/reviews").json()["items"]]
     assert server.get_legal_service().store.review_item(item.review_id).status == "resolved"
     assert svc.store.review_item(item.review_id).status == "open"          # snapshot cũ không bị sửa tại chỗ

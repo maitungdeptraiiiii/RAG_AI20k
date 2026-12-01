@@ -33,7 +33,7 @@ TXT_43 = _fixture_text("luat_43_2024_QH15.txt")
 TXT_UPLOADED_V2 = UPLOADED_V2
 TXT_UPLOADED_V3 = UPLOADED_V1.replace("thử nghiệm.", "thử nghiệm, bản ba.")
 RID = "discovery:manual-check"
-TERMINAL = ("done", "failed", "index_failed")
+TERMINAL = ("done", "failed", "index_failed", "held")
 
 
 # --- dựng môi trường --------------------------------------------------------------------------------
@@ -79,13 +79,28 @@ def _client(tmp_path, monkeypatch, *, review=False):
 
 
 @pytest.fixture
+def strict_client(tmp_path, monkeypatch):
+    """Cổng thật: thay đổi có thao tác chờ duyệt bị giữ."""
+    yield _client(tmp_path, monkeypatch)
+    legal_api.reset()
+
+
+@pytest.fixture
 def client(tmp_path, monkeypatch):
+    """Các test về hàng đợi ghi / chỉ mục / bản nháp không xét cổng thao tác: văn bản mẫu 43/2024 có thao tác chờ duyệt
+    nên cổng thật sẽ giữ nó (xem `strict_client`)."""
+    from rag.watch.auto_gates import GateFinding
+
+    monkeypatch.setattr("rag.watch.gateway.check_ops", lambda old, new: GateFinding("ops", True, "mở cổng cho test", {}))
     yield _client(tmp_path, monkeypatch)
     legal_api.reset()
 
 
 @pytest.fixture
 def client_with_open_review(tmp_path, monkeypatch):
+    from rag.watch.auto_gates import GateFinding
+
+    monkeypatch.setattr("rag.watch.gateway.check_ops", lambda old, new: GateFinding("ops", True, "mở cổng cho test", {}))
     yield _client(tmp_path, monkeypatch, review=True)
     legal_api.reset()
 
@@ -146,7 +161,7 @@ def wait_job(client, job_id, state, timeout=180):
     while time.monotonic() < end:
         job = client.get(f"/api/legal/jobs/{job_id}").json()
         if job["state"] in TERMINAL:
-            assert job["state"] == state, job
+            assert job["state"] == state, f"{job['state']}: {job['error']}"
             return job
         time.sleep(0.05)
     raise AssertionError(f"job {job_id} chưa xong sau {timeout}s")
@@ -377,7 +392,7 @@ def test_cli_build_publishes_snapshot_and_report_reads_it(tmp_path, monkeypatch,
     before = snaps.current().snapshot_id
     assert main(["build"]) == 0
     after = snaps.current()
-    assert after.snapshot_id != before and after.reason == "cli:build"
+    assert after.snapshot_id != before and after.reason.startswith("gateway:cli:build:")   # qua cổng
     capsys.readouterr()
     assert main(["report"]) == 0
     assert LAND in capsys.readouterr().out

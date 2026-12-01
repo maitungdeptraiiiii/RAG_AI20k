@@ -6,8 +6,9 @@
   CÙNG snapshot từ chỉ mục BM25 lên BM25 + Dense (runtime đầu dựng BM25 trước để chat có ngay). Mỗi request chat
   `lease()` một runtime và dùng nó đến hết; snapshot của runtime còn lease không bị dọn.
 - `WriteWorker`: một luồng daemon chạy FIFO mọi lần ghi (upload / quyết định duyệt / dựng lại chỉ mục / nâng cấp Dense):
-  `snapshots.write` (staging -> kiểm tra -> công bố) -> dựng chỉ mục cho snapshot vừa công bố -> `holder.offer`.
-  Chỉ mục lỗi -> `index_failed`: kho đã công bố nhưng chat giữ cặp cũ.
+  `apply_change` (cổng: dựng -> phân tích -> cổng tự động -> công bố + bản phát hành) -> khi `applied` mới dựng chỉ mục
+  cho snapshot vừa công bố -> `holder.offer`. Cổng giữ lại -> việc `held` (Admin xử lý ở trang Thay đổi luật), không
+  dựng chỉ mục. Chỉ mục lỗi -> `index_failed`: kho đã công bố nhưng chat giữ cặp cũ.
 """
 
 from __future__ import annotations
@@ -21,16 +22,19 @@ from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from typing import Any, Literal
 
-from rag.legal.service import LegalService
-from rag.legal.snapshots import Snapshot, SnapshotManager
+from rag.legal.snapshots import Snapshot, SnapshotManager, WriteLockedError
 from rag.temporal.index import VersionedIndex
 from rag.temporal.qa import TemporalQA
+from rag.watch import W05Context
+from rag.watch.changeset import ChangeSet
+from rag.watch.releases import DriftError
+from rag.watch.store import BusyError
 
 log = logging.getLogger(__name__)
 
-JobState = Literal["queued", "building", "validating", "publishing", "indexing", "done", "failed", "index_failed"]
+JobState = Literal["queued", "building", "validating", "publishing", "indexing", "done", "failed", "index_failed", "held"]
 JobKind = Literal["upload", "review", "reindex", "upgrade"]
-_TERMINAL = ("done", "failed", "index_failed")
+_TERMINAL = ("done", "failed", "index_failed", "held")
 
 
 def has_dense(rt: LegalRuntime | None) -> bool:
@@ -130,27 +134,32 @@ class Job:
     progress: dict | None
     snapshot_id: str | None
     error: str | None
-    result: dict | None            # kết quả cho UI (Task 8 định nghĩa nội dung)
+    result: dict | None            # `{"item_id", "release_id"}` khi áp dụng; `{"item_id", "reasons"}` khi bị giữ / lỗi
 
 
 def _describe(exc: BaseException) -> str:
     return f"{type(exc).__name__}: {exc}"
 
 
+def _held_message(item_id: str, reasons: list[str]) -> str:
+    return f"Đang chờ Admin xử lý (mục {item_id}): " + "; ".join(reasons)
+
+
 class WriteWorker:
     """Một luồng daemon, FIFO. Khởi tạo đánh dấu `failed` các staging còn sót do tiến trình trước chết giữa chừng.
     `job()`/`jobs()` trả bản sao (đọc nhất quán, không bị luồng ghi sửa dở)."""
 
-    def __init__(self, snapshots: SnapshotManager, holder: RuntimeHolder, *,
+    def __init__(self, snapshots: SnapshotManager, holder: RuntimeHolder, *, ctx: W05Context,
                  make_runtime: Callable[[str], LegalRuntime],
                  on_upload_done: Callable[[Job], None] | None = None) -> None:
         self._snapshots = snapshots
+        self._ctx = ctx
         self._holder = holder
         self._make_runtime = make_runtime
         self._on_upload_done = on_upload_done
         self._cond = threading.Condition()
         self._jobs: dict[str, Job] = {}
-        self._queue: deque[tuple[Job, Callable[[LegalService], Any] | None]] = deque()
+        self._queue: deque[tuple[Job, ChangeSet | None]] = deque()
         self._busy = False
         try:
             interrupted = snapshots.mark_interrupted()
@@ -163,14 +172,16 @@ class WriteWorker:
 
     # --- API ---------------------------------------------------------------------------
 
-    def submit(self, kind: str, ref: str, actor: str, fn: Callable[[LegalService], Any]) -> Job:
+    def submit(self, kind: str, ref: str, actor: str, change_set: ChangeSet) -> Job:
+        """Đưa thay đổi vào hàng đợi: tới lượt sẽ đi qua cổng (`apply_change`, nguồn = `kind`)."""
         if kind not in ("upload", "review"):
             raise ValueError(f"Loại việc ghi không hợp lệ: {kind}")
-        return self._enqueue(kind, ref, actor, fn)
+        return self._enqueue(kind, ref, actor, change_set)
 
-    def reindex(self) -> Job:
-        """Dựng chỉ mục cho snapshot published mới nhất (vd. sau `index_failed`)."""
-        return self._enqueue("reindex", "", "system", None)
+    def reindex(self, force: bool = False) -> Job:
+        """Dựng chỉ mục cho snapshot published mới nhất (vd. sau `index_failed`). Không `force`: bỏ qua (`done`) nếu chat
+        đã dùng đúng snapshot đó (hook sau mỗi bản phát hành gọi kiểu này nên không dựng hai lần)."""
+        return self._enqueue("reindex", "force" if force else "", "system", None)
 
     def upgrade(self, snapshot_id: str) -> Job:
         """Dựng runtime đầy đủ (BM25 + Dense) cho `snapshot_id` rồi `offer` (nâng cấp cùng snapshot). Bỏ qua nếu khi
@@ -193,11 +204,11 @@ class WriteWorker:
 
     # --- nội bộ ------------------------------------------------------------------------
 
-    def _enqueue(self, kind: str, ref: str, actor: str, fn: Callable[[LegalService], Any] | None) -> Job:
+    def _enqueue(self, kind: str, ref: str, actor: str, change_set: ChangeSet | None) -> Job:
         job = Job(uuid.uuid4().hex, kind, ref, actor, "queued", None, None, None, None)  # type: ignore[arg-type]
         with self._cond:
             self._jobs[job.job_id] = job
-            self._queue.append((job, fn))
+            self._queue.append((job, change_set))
             self._cond.notify_all()
             return replace(job)
 
@@ -210,10 +221,10 @@ class WriteWorker:
         while True:
             with self._cond:
                 self._cond.wait_for(lambda: bool(self._queue))
-                job, fn = self._queue.popleft()
+                job, change_set = self._queue.popleft()
                 self._busy = True
             try:
-                self._process(job, fn)
+                self._process(job, change_set)
             except BaseException as exc:       # noqa: BLE001 - luồng ghi không bao giờ chết
                 log.exception("Việc ghi %s lỗi ngoài dự kiến", job.job_id)
                 if job.state not in _TERMINAL:
@@ -226,9 +237,15 @@ class WriteWorker:
                     self._busy = False
                     self._cond.notify_all()
 
-    def _process(self, job: Job, fn: Callable[[LegalService], Any] | None) -> None:
+    def _process(self, job: Job, change_set: ChangeSet | None) -> None:
         if job.kind == "reindex":
-            self._update(job, snapshot_id=self._snapshots.current().snapshot_id)
+            sid = self._snapshots.current().snapshot_id
+            self._update(job, snapshot_id=sid)
+            cur = self._holder.get()
+            if job.ref != "force" and cur is not None and cur.snapshot_id == sid:
+                log.info("Bỏ dựng lại chỉ mục: chat đã dùng snapshot %s", sid)
+                self._update(job, state="done")
+                return
         elif job.kind == "upgrade":
             cur = self._holder.get()
             self._update(job, snapshot_id=job.ref)
@@ -237,9 +254,10 @@ class WriteWorker:
                 self._update(job, state="done")
                 return
         else:
-            self._write(job, fn)
-        if job.state != "failed":
-            self._index(job)
+            self._write(job, change_set)
+            if job.state in _TERMINAL:      # bị giữ / lỗi: không có snapshot mới để dựng chỉ mục
+                return
+        self._index(job)
 
     def _after(self, job: Job) -> None:
         """Chạy trên luồng ghi khi việc đã ở trạng thái cuối, TRƯỚC khi worker rảnh (nên `wait_idle` trả True nghĩa
@@ -254,23 +272,46 @@ class WriteWorker:
         except BaseException:                  # noqa: BLE001
             log.exception("Dọn snapshot cũ lỗi")
 
-    def _write(self, job: Job, fn: Callable[[LegalService], Any] | None) -> None:
-        assert fn is not None
+    def _write(self, job: Job, change_set: ChangeSet | None) -> None:
+        from rag.watch.gateway import apply_change
+
+        assert change_set is not None
         self._update(job, state="building")
 
         def progress(stage: str, i: int, n: int) -> None:
             fields: dict[str, Any] = {"progress": {"stage": stage, "done": i, "total": n}}
             if stage == "build" and i >= n:
-                fields["state"] = "validating"     # dựng xong luật cuối -> SnapshotManager kiểm tra rồi công bố
+                fields["state"] = "validating"     # dựng xong luật cuối -> cổng phân tích, kiểm tra rồi mới công bố
             self._update(job, **fields)
 
         try:
-            res = self._snapshots.write(f"{job.kind}:{job.ref}", job.actor, fn, progress=progress)
-        except BaseException as exc:           # noqa: BLE001
-            self._update(job, state="failed", error=_describe(exc))
+            res = apply_change(self._ctx, change_set, source=job.kind, actor=job.actor, progress=progress)
+        except BaseException as exc:           # noqa: BLE001 - BusyError / DriftError / WriteLockedError đều có thông điệp tiếng Việt
+            self._update(job, state="failed", error=str(exc) if isinstance(exc, (BusyError, DriftError, WriteLockedError))
+                         else _describe(exc))
             return
-        # SnapshotManager.write kiểm tra + công bố trong một lời gọi, không báo riêng giai đoạn "publishing"
-        self._update(job, snapshot_id=res.snapshot.snapshot_id, result={"value": res.value})
+        item_id = res.item.item_id
+        if res.status == "applied":
+            self._update(job, snapshot_id=res.snapshot_id,
+                         result={"item_id": item_id, "release_id": res.release.release_id if res.release else None})
+        elif res.status == "held":
+            reasons = self._reasons(res)
+            self._update(job, state="held", error=_held_message(item_id, reasons),
+                         result={"item_id": item_id, "reasons": reasons})
+        else:
+            self._update(job, state="failed", error=res.error or "Thay đổi bị lỗi khi qua cổng",
+                         result={"item_id": item_id, "reasons": [res.error] if res.error else []})
+
+    def _reasons(self, res: Any) -> list[str]:
+        """Lý do bị giữ: các cổng không đạt; không có (vd. chế độ duyệt tay) -> lý do của lần chuyển trạng thái cuối."""
+        reasons = [f.reason for f in res.findings if not f.ok]
+        if reasons:
+            return reasons
+        try:
+            last = [a.reason for a in self._ctx.ws.audit(res.item.item_id) if a.reason]
+        except Exception:                       # noqa: BLE001 - chỉ để hiển thị
+            last = []
+        return last[-1:] or ["Cần Admin xử lý"]
 
     def _index(self, job: Job) -> None:
         sid = job.snapshot_id

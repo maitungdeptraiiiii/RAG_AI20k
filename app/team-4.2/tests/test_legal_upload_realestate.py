@@ -16,6 +16,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from rag.contracts.store import ContractStore
 from rag.legal.crawl import save_detail
 from rag.legal.effectivity import parse_effectivity
 from rag.legal.keys import unit_sort_key
@@ -29,6 +30,8 @@ from rag.legal.upload.drafts import DraftStore
 from rag.legal.upload.flow import UploadService
 from rag.temporal.index import VersionedIndex
 from rag.temporal.qa import TemporalQA
+from rag.watch import open_context
+from rag.watch.changeset import ChangeSet
 from tests.test_extraction_check import ARIAL, _pdf
 from tests.test_legal_upload_flow import FakeVbplClient
 from tests.test_legal_upload_normalize import wrap_like_pdf
@@ -306,7 +309,10 @@ def test_build_failure_at_nth_law_chat_unchanged(tmp_path, monkeypatch):
         return LegalRuntime(sid, svc, index, TemporalQA(svc, index, llm, now=lambda: NOW))
 
     holder = RuntimeHolder(env.snapshots, make_runtime)
-    worker = WriteWorker(env.snapshots, holder, make_runtime=make_runtime)
+    ctx = open_context(tmp_path / "data", llm_factory=lambda: None, contracts=lambda: ContractStore(tmp_path / "contracts"),
+                       snapshots=env.snapshots,
+                       builders={"upload": lambda args: (lambda s: env.upload.apply_to(s, args["upload_id"]))})
+    worker = WriteWorker(env.snapshots, holder, ctx=ctx, make_runtime=make_runtime)
     old = holder.get()
     question = "Ký hợp đồng mua nhà ngày 15/06/2025, điều kiện làm chủ đầu tư dự án nhà ở thương mại là gì?"
     before = old.qa.ask(question)
@@ -323,7 +329,7 @@ def test_build_failure_at_nth_law_chat_unchanged(tmp_path, monkeypatch):
         return real_build_law(self, key)
     monkeypatch.setattr(LegalService, "build_law", flaky)
 
-    job = worker.submit("upload", d.upload_id, "An", lambda s: env.upload.apply_to(s, d.upload_id))
+    job = worker.submit("upload", d.upload_id, "An", ChangeSet("upload", {"upload_id": d.upload_id}))
     assert worker.wait_idle(120)
     j = worker.job(job.job_id)
     assert j.state == "failed" and "luật thứ 3" in j.error and len(calls) == 3

@@ -545,7 +545,7 @@ class UploadService:
 
     def apply_to(self, svc: LegalService, upload_id: str) -> None:
         with self._lock:
-            d = self._load(upload_id, "queued", "building")
+            d = self._load(upload_id, "queued", "building", "held")      # held: Admin áp dụng mục bị giữ
             if d.state == "queued":
                 d.state, d.error = "building", None
                 self._save(d)

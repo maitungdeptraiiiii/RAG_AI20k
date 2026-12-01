@@ -14,9 +14,9 @@
     step1: ['Bước ① chờ xác nhận text', 'warning'], step2: ['Bước ② chờ xác nhận', 'warning'],
     step3: ['Bước ③ chờ đưa vào kho', 'warning'], queued: ['Chờ lượt ghi', 'warning'], building: ['Đang dựng kho', 'warning'],
     published: ['Đã vào kho', 'good'], failed: ['Lỗi', 'critical'], stale: ['Kho đã thay đổi', 'critical'],
-    duplicate: ['Đã có trong kho', 'good'], cancelled: ['Đã huỷ', 'neutral'],
+    duplicate: ['Đã có trong kho', 'good'], cancelled: ['Đã huỷ', 'neutral'], held: ['Chờ Admin xử lý', 'warning'],
   };
-  const DRAFT_STEP = { step1: 1, duplicate: 1, step2: 2, step3: 3, queued: 3, building: 3, published: 3, failed: 3, stale: 3, cancelled: 1 };
+  const DRAFT_STEP = { step1: 1, duplicate: 1, step2: 2, step3: 3, queued: 3, building: 3, published: 3, failed: 3, stale: 3, cancelled: 1, held: 3 };
   const EDITABLE = ['step1', 'step2', 'step3', 'duplicate', 'failed', 'stale', 'queued'];
   const FIELD_LABEL = {
     doc_type: 'Loại văn bản', doc_number: 'Số hiệu', title: 'Tên văn bản', issuer: 'Cơ quan ban hành', issued_on: 'Ngày ban hành',
@@ -520,7 +520,7 @@
     }
     if (st === 'cancelled') { $('legal-step').innerHTML = banner('info', 'Bản nháp đã huỷ.'); return; }
 
-    // queued / building / published / failed / stale
+    // queued / building / published / held / failed / stale
     const job = d.job || (st === 'published' ? { state: d.index_failed ? 'index_failed' : 'done' } : { state: 'queued' });
     let html = '';
     if (st === 'queued' || st === 'building') {
@@ -533,6 +533,8 @@
     } else if (st === 'failed') {
       html = `${banner('critical', `<b>Không đưa vào kho được.</b> Chat vẫn dùng dữ liệu cũ.<div class="mt-1 break-words">${esc(d.error || 'Lỗi không rõ')}</div>`)}
         <div class="flex flex-wrap gap-2"><button id="b-retry" class="btn-primary">Thử lại</button><button id="b-cancel" class="btn-ghost" style="color:var(--critical-text)">Huỷ</button></div>`;
+    } else if (st === 'held') {
+      html = `${banner('warning', `<b>Cổng kiểm tra chưa cho vào kho tự động — đang chờ Admin xử lý.</b> Chat vẫn dùng dữ liệu cũ.<div class="mt-1 break-words">${esc(d.error || '')}</div><div class="mt-1">Admin xem và áp dụng ở trang <a class="underline" href="/thay-doi-luat">Thay đổi luật</a>; bản nháp này sẽ tự cập nhật khi mục được xử lý.</div>`)}`;
     } else if (st === 'stale') {
       html = `${banner('critical', `<b>${esc(d.error || 'Kho đã thay đổi từ lúc bạn so sánh — hãy xem lại bước ①')}</b><div class="mt-1">Hãy huỷ bản nháp này và tải văn bản lên lại để so sánh với kho mới.</div>`)}
         <div class="flex flex-wrap gap-2"><button id="b-view1" class="btn-ghost">Xem lại bước ①</button><button id="b-cancel" class="btn-ghost" style="color:var(--critical-text)">Huỷ bản nháp</button></div>`;
@@ -559,7 +561,7 @@
         if (jobId) {
           try { job = await api('GET', '/api/legal/jobs/' + encodeURIComponent(jobId)); } catch (e) { job = null; }
         }
-        const terminal = job && ['done', 'failed', 'index_failed'].includes(job.state);
+        const terminal = job && ['done', 'failed', 'index_failed', 'held'].includes(job.state);
         if (!job || terminal) {            // việc đã kết thúc (hoặc server khởi động lại): đọc lại bản nháp
           const nd = await api('GET', `/api/legal/uploads/${uid}`);
           if (!job && (nd.state === 'queued' || nd.state === 'building')) {

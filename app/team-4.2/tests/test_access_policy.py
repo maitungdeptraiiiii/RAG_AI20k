@@ -358,12 +358,13 @@ def test_w05_item_routes_use_the_item_resolver(tmp_path, monkeypatch):
     assert a.post("/api/w05/items/a/approve").status_code == 403       # Admin chỉ xem phụ lục
 
 
-def test_item_resolver_default_is_closed_for_user_when_w05_is_off(tmp_path, monkeypatch):
-    assert w05_api.CONFIG.context is None
+def test_item_resolver_default_is_closed_for_user_when_no_w05_context(tmp_path, monkeypatch):
+    """Bối cảnh W05 luôn có trên server thật (kho luật mở nó); chưa cấu hình thì User vẫn bị đóng cổng."""
+    monkeypatch.setattr(w05_api.CONFIG, "context", None)
     u = login_client(server.app, "user", tmp_path, monkeypatch)
     assert u.get("/api/w05/items/bat-ky").status_code == 404
     a = login_client(server.app, "admin", tmp_path, monkeypatch)
-    assert a.get("/api/w05/items/bat-ky").status_code != 401          # Admin đi qua cổng, W05 tắt tự trả lỗi của nó
+    assert a.get("/api/w05/items/bat-ky").status_code != 401          # Admin đi qua cổng, W05 chưa cấu hình tự trả lỗi của nó
 
 
 def test_public_routes_need_no_login(tmp_path, monkeypatch):

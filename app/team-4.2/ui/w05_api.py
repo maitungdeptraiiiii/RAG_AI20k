@@ -3,7 +3,7 @@
 Văn bản luật phát hiện được đi qua cổng và tự áp dụng; "duyệt" chỉ dành cho mục bị giữ và cần `digest` của bản đã xem.
 
 Lỗi: dữ liệu sai / sai bước -> 400; mục đã bị người khác sửa -> 409; không thấy -> 404; AI lỗi -> 502.
-`CONFIG.context` () -> W05Context (server đặt khi bật W05); `CONFIG.watched` () -> danh sách theo dõi | None (mặc định
+`CONFIG.context` () -> W05Context (server đặt: bối cảnh của kho luật); `CONFIG.watched` () -> danh sách theo dõi | None (mặc định
 theo gói); `CONFIG.owner_of_contract` (mã hợp đồng) -> chủ sở hữu | None (server nối vào kho hợp đồng).
 
 Danh tính: người thực hiện (`actor`) luôn là người đăng nhập, không lấy từ body. User chỉ thấy phụ lục và cảnh báo của hợp
@@ -33,23 +33,45 @@ CONFIG = SimpleNamespace(context=None, watched=lambda: None, cycle_minutes=60, o
 _CTX = None
 _CTX_LOCK = threading.Lock()
 _SEEN = None            # (release_id, legal_snapshot_id) server đã kích hoạt lần cuối
+_FOLLOWED = None        # bối cảnh `_SEEN` thuộc về (chế độ `context`)
 
 
-def enable(*, data_dir, snapshots, contracts, llm_factory, reindex, w05_dir=None, sync_graph=None) -> None:
-    """Bật W05 trên server: bối cảnh dựng lười (lần gọi đầu), dùng CHUNG SnapshotManager của kho luật chat; sau mỗi bản
-    phát hành: nối chuỗi W05 -> đồng bộ đồ thị luật -> dựng lại chỉ mục chat cho snapshot mới."""
-    from rag.watch import after_release, open_context
+def default_sync_graph(snaps) -> dict:
+    from rag.legal.graph.service import open_store, sync_legal_graph
+    store = open_store()
+    if store is None:
+        return {"status": "disabled"}
+    try:
+        return sync_legal_graph(snaps, store)
+    finally:
+        store.close()
 
-    def sync_default(snaps) -> dict:
-        from rag.legal.graph.service import open_store, sync_legal_graph
-        store = open_store()
-        if store is None:
-            return {"status": "disabled"}
+
+def publish_hook(ctx, *, reindex, sync_graph=None):
+    """Việc sau mỗi bản phát hành: nối chuỗi W05 -> đồng bộ đồ thị luật -> dựng lại chỉ mục chat (`reindex` không ép)."""
+    from rag.watch import after_release
+    sync = sync_graph or default_sync_graph
+
+    def hook(old, new) -> None:
+        global _SEEN
+        after_release(ctx, old, new)
+        _SEEN = (new.release_id, new.legal_snapshot_id)
         try:
-            return sync_legal_graph(snaps, store)
-        finally:
-            store.close()
-    sync = sync_graph or sync_default
+            graph = sync(ctx.snapshots)
+        except Exception as exc:  # noqa: BLE001 — đồ thị là phần phụ
+            log.exception("Chưa đồng bộ được đồ thị luật sau bản phát hành %s", new.release_id)
+            graph = {"status": "error", "error": f"{type(exc).__name__}: {exc}"}
+        ctx.releases.record_graph(new.release_id, graph)
+        reindex()
+    return hook
+
+
+def enable(*, data_dir, snapshots, contracts, llm_factory, reindex, w05_dir=None, sync_graph=None,
+           context=None) -> None:
+    """Bật API W05 trên server. `context` () -> W05Context: bối cảnh DUY NHẤT của server, do kho luật mở sẵn (đã gắn cổng
+    và hook sau phát hành); không có thì dựng lười ở lần gọi đầu với CHUNG SnapshotManager của kho luật chat: sau mỗi bản
+    phát hành: nối chuỗi W05 -> đồng bộ đồ thị luật -> dựng lại chỉ mục chat cho snapshot mới."""
+    from rag.watch import open_context
 
     def follow(ctx) -> None:
         """Bản phát hành có thể do tiến trình khác tạo (CLI): đọc lại con trỏ RELEASE; đổi thì kích hoạt bộ gói, đổi
@@ -62,30 +84,23 @@ def enable(*, data_dir, snapshots, contracts, llm_factory, reindex, w05_dir=None
         _SEEN = seen
 
     def build():
-        global _CTX, _SEEN
+        global _CTX, _SEEN, _FOLLOWED
         with _CTX_LOCK:
+            if context is not None:
+                ctx = context()                 # không giữ lại: server dựng lại kho luật (backend) thì ctx đổi theo
+                if ctx is not _FOLLOWED:
+                    _FOLLOWED, _SEEN = ctx, None
+                follow(ctx)
+                return ctx
             if _CTX is not None:
                 follow(_CTX)
                 return _CTX
-            if _CTX is None:
-                ctx = open_context(Path(data_dir()), llm_factory=llm_factory, contracts=contracts,
-                                   snapshots=snapshots(), w05_dir=Path(w05_dir) if w05_dir else None)
-
-                def hook(old, new) -> None:
-                    global _SEEN
-                    after_release(ctx, old, new)
-                    _SEEN = (new.release_id, new.legal_snapshot_id)
-                    try:
-                        graph = sync(ctx.snapshots)
-                    except Exception as exc:  # noqa: BLE001 — đồ thị là phần phụ
-                        log.exception("Chưa đồng bộ được đồ thị luật sau bản phát hành %s", new.release_id)
-                        graph = {"status": "error", "error": f"{type(exc).__name__}: {exc}"}
-                    ctx.releases.record_graph(new.release_id, graph)
-                    reindex()
-                ctx.on_published = hook
-                _CTX = ctx
-                rel = ctx.releases.current()
-                _SEEN = (rel.release_id, rel.legal_snapshot_id)
+            ctx = open_context(Path(data_dir()), llm_factory=llm_factory, contracts=contracts,
+                               snapshots=snapshots(), w05_dir=Path(w05_dir) if w05_dir else None,
+                               on_published=lambda c: publish_hook(c, reindex=reindex, sync_graph=sync_graph))
+            _CTX = ctx
+            rel = ctx.releases.current()
+            _SEEN = (rel.release_id, rel.legal_snapshot_id)
             return _CTX
     CONFIG.context = build
 
@@ -138,7 +153,7 @@ def start_watcher(every_minutes: float, replay: bool) -> threading.Thread:
 
 def _ctx():
     if CONFIG.context is None:
-        raise LookupError("W05 chưa bật trên server (đặt W05_ENABLED=1)")
+        raise LookupError("W05 chưa bật trên server")
     return CONFIG.context()
 
 
@@ -187,7 +202,7 @@ def _actor(body: dict) -> str:
 
 def item_owner(item_id: str) -> access.Owned:
     """Bộ tra chủ cho cổng truy cập: chủ của hợp đồng mà mục gắn vào + loại mục; KeyError nếu mục không có.
-    W05 tắt: chưa có chủ, chưa biết loại (User 404, Admin đi tiếp tới lỗi "chưa bật" của chính W05)."""
+    Chưa cấu hình bối cảnh: chưa có chủ, chưa biết loại (User 404, Admin đi tiếp tới lỗi của chính W05)."""
     if CONFIG.context is None:
         return access.Owned(None, None)
     it = CONFIG.context().ws.get(item_id)

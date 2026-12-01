@@ -1,11 +1,13 @@
 """API kho luật có phiên bản cho server (spec §4.3–4.4): upload 3 bước, quyết định duyệt, hàng đợi ghi, chỉ mục chat.
 
 Quy tắc: chat không bao giờ trả lời từ kho nửa cũ nửa mới. Mọi lần ghi (upload, quyết định duyệt, dựng lại chỉ mục)
-đi qua `WriteWorker` -> `SnapshotManager.write` (staging -> kiểm tra -> công bố) -> dựng chỉ mục -> đổi cặp chat.
+đi qua `WriteWorker` -> cổng `apply_change` (dựng -> phân tích -> cổng tự động -> công bố + bản phát hành) -> dựng chỉ
+mục -> đổi cặp chat. Cổng giữ lại thì việc ở trạng thái `held` và Admin xử lý ở trang Thay đổi luật.
 Đọc (`/review`, so sánh trùng, xem trước) dùng snapshot đang công bố.
 
 `LegalBackend` có hai phần:
-- nhẹ (dựng ngay): `SnapshotManager`, `DraftStore`, `UploadService` — không cần RAG pipeline;
+- nhẹ (dựng ngay): `SnapshotManager`, `DraftStore`, `UploadService` và `W05Context` (bối cảnh W05 DUY NHẤT của server;
+  mở ngay khi dựng backend, tức là gắn cổng vào kho TRƯỚC khi có việc ghi nào) — không cần RAG pipeline;
 - nặng (lần đầu cần, luôn ngoài event loop): `RuntimeHolder` + `WriteWorker`, dựng runtime đầu bằng
   `CONFIG.make_runtime_for(snapshots)` (server.py cấu hình: BM25 + Dense dùng chung + TemporalQA). Runtime đầu dựng
   BM25 trước (đồng bộ, nhanh) rồi đưa việc nâng cấp Dense cho CÙNG snapshot vào hàng đợi ghi (khi `make_runtime` nhận
@@ -33,6 +35,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
+import w05_api
 from legal_runtime import Job, RuntimeHolder, WriteWorker
 from rag.legal.keys import document_key, normalize_number
 from rag.legal.snapshots import SnapshotManager
@@ -40,10 +43,11 @@ from rag.legal.store import LegalStore, encode
 from rag.legal.targets import law_name
 from rag.legal.upload.drafts import Draft, DraftStore
 from rag.legal.upload.flow import STALE_MESSAGE, StaleDraftError, StepError, UploadService
+from rag.watch.changeset import ChangeSet
 
 log = logging.getLogger("rag.ui.legal_api")
 
-TERMINAL = ("done", "failed", "index_failed")
+TERMINAL = ("done", "failed", "index_failed", "held")
 RETRY_S = 300.0                 # kho mới lỗi khởi tạo / chưa có chỉ mục: chờ bấy lâu mới thử lại (chat dùng pipeline cũ)
 # việc upload đã ở trạng thái cuối nhưng bản nháp chưa cập nhật xong (callback trên luồng ghi): UI thấy "finalizing"
 FINALIZING = "finalizing"
@@ -66,12 +70,33 @@ def _default_client_factory() -> Any:
     return VbplClient()
 
 
-# server.py gán `make_runtime_for` (và `ocr_factory`); test thay `client_factory` bằng client giả.
+def _default_open_context(snapshots: SnapshotManager, **kw: Any) -> Any:
+    """Bối cảnh W05 khi server chưa cấu hình: dữ liệu W05 / hợp đồng cạnh thư mục kho luật, không có mô hình ngôn ngữ."""
+    from rag.contracts.store import ContractStore
+    from rag.watch import open_context
+
+    data_dir = Path(snapshots.legal_dir).parent
+    box: list[ContractStore] = []
+
+    def contracts() -> ContractStore:
+        if not box:
+            box.append(ContractStore(data_dir / "contracts"))
+        return box[0]
+
+    def no_llm() -> Any:
+        raise RuntimeError("Chưa cấu hình mô hình ngôn ngữ cho W05")
+
+    return open_context(data_dir, llm_factory=no_llm, contracts=contracts, snapshots=snapshots, **kw)
+
+
+# server.py gán `make_runtime_for` (và `ocr_factory`, `open_context`); test thay `client_factory` bằng client giả.
 CONFIG = SimpleNamespace(
     legal_dir=_default_legal_dir,
     make_runtime_for=None,          # Callable[[SnapshotManager], Callable[[str], LegalRuntime]]
     client_factory=_default_client_factory,
     ocr_factory=None,               # Callable[[], OCR engine | None]
+    open_context=None,              # Callable[[SnapshotManager, **kw], W05Context]; kw: builders, on_published
+    sync_graph=None,                # Callable[[SnapshotManager], dict] | None: đồng bộ đồ thị sau mỗi bản phát hành
 )
 
 
@@ -112,6 +137,25 @@ class LegalBackend:
     def __init__(self, legal_dir: Path) -> None:
         self.snapshots = SnapshotManager(legal_dir)
         self.drafts = DraftStore(Path(legal_dir) / "uploads")
+        self.holder: RuntimeHolder | None = None
+        self.worker: WriteWorker | None = None
+        self.ctx: Any = None                    # gán xong khi mở bối cảnh (hook sau phát hành bỏ qua việc dựng lại chỉ mục)
+        self._rt_lock = threading.Lock()
+        self._index_retry_at = 0.0
+        self._lock = threading.Lock()
+        self._finished: dict[str, threading.Event] = {}
+        self._stale: set[str] = set()
+        ocr = None
+        if CONFIG.ocr_factory is not None:
+            try:
+                ocr = CONFIG.ocr_factory()
+            except Exception:                   # noqa: BLE001 - không có OCR thì file scan báo lỗi ở bước ①
+                log.exception("Không khởi tạo được OCR cho upload văn bản pháp luật")
+        self.upload = UploadService(self.snapshots, self.drafts, client_factory=CONFIG.client_factory, ocr=ocr)
+        # Mở bối cảnh W05 = gắn cổng vào kho: PHẢI trước mọi thứ có thể ghi (worker, upload, quyết định duyệt) và là bối
+        # cảnh duy nhất của server (`w05_api` dùng đúng cái này)
+        self.ctx = (CONFIG.open_context or _default_open_context)(
+            self.snapshots, builders=self._builders(), on_published=self._publish_hook)
         # tiến trình trước chết giữa lúc công bố và lúc cập nhật bản nháp: snapshot của bản nháp đã công bố -> published
         reconciled = self.drafts.reconcile_published(self._published_uploads())
         if reconciled:
@@ -121,32 +165,53 @@ class LegalBackend:
             ids = mark()
             if ids:
                 log.warning("%s bị dừng giữa chừng -> failed: %s", what, ids)
-        ocr = None
-        if CONFIG.ocr_factory is not None:
-            try:
-                ocr = CONFIG.ocr_factory()
-            except Exception:                   # noqa: BLE001 - không có OCR thì file scan báo lỗi ở bước ①
-                log.exception("Không khởi tạo được OCR cho upload văn bản pháp luật")
-        self.upload = UploadService(self.snapshots, self.drafts, client_factory=CONFIG.client_factory, ocr=ocr)
-        self.holder: RuntimeHolder | None = None
-        self.worker: WriteWorker | None = None
-        self._rt_lock = threading.Lock()
-        self._index_retry_at = 0.0
-        self._lock = threading.Lock()
-        self._finished: dict[str, threading.Event] = {}
-        self._stale: set[str] = set()
         for uid in reconciled:                  # bảng kết quả cho bản nháp vừa đối soát (không bắt buộc)
             try:
                 self.upload.mutate(uid, lambda d: setattr(d, "result", self.result(d.snapshot_id or "", d)))
             except Exception:                   # noqa: BLE001 - snapshot cha đã dọn...: thiếu bảng kết quả thôi
                 log.exception("Không tính được kết quả cho bản nháp đối soát %s", uid)
 
+    def _builders(self) -> dict[str, Callable[[dict], Callable[[Any], Any]]]:
+        """Trình dựng thay đổi của server (change set `upload` / `review` -> hàm ghi kho)."""
+        def upload(args: dict) -> Callable[[Any], None]:
+            return self._apply_fn(args["upload_id"])
+
+        def review(args: dict) -> Callable[[Any], Any]:
+            from rag.legal.models import ReviewDecision
+
+            decision = ReviewDecision(args["review_id"], args["action"], args["reviewer"], args["note"],
+                                      dict(args.get("corrected_fields") or {}), datetime.now(timezone.utc))
+            return lambda svc: svc.decide(decision)
+
+        return {"upload": upload, "review": review}
+
+    def _publish_hook(self, ctx: Any) -> Callable[[Any, Any], None]:
+        """Sau mỗi bản phát hành: nối chuỗi W05 -> đồ thị luật -> dựng lại chỉ mục chat (không ép: bỏ qua nếu chat đã
+        dùng snapshot đó)."""
+        return w05_api.publish_hook(ctx, reindex=self.request_reindex, sync_graph=CONFIG.sync_graph)
+
+    def request_reindex(self, force: bool = False) -> Job | None:
+        """Đưa việc dựng lại chỉ mục vào hàng đợi ghi. Chưa mở xong bối cảnh (đang dọn việc dở lúc khởi động) -> bỏ qua:
+        runtime đầu sẽ dựng đúng snapshot đang công bố."""
+        if self.ctx is None:
+            return None
+        return self.runtime()[1].reindex(force=force)
+
     def _published_uploads(self) -> dict[str, str]:
-        """upload_id -> snapshot_id đã công bố mới nhất (theo seq) có reason `upload:<upload_id>`."""
+        """upload_id -> snapshot_id đã công bố mới nhất (theo seq): reason `upload:<upload_id>` (kho cũ) hoặc mục
+        `law_change` đã áp dụng của change set `upload` (qua cổng; snapshot lấy từ bản phát hành của mục)."""
         out: dict[str, str] = {}
         for s in reversed(self.snapshots.list()):           # cũ -> mới: bản mới nhất ghi đè
             if s.status == "published" and s.reason.startswith("upload:"):
                 out[s.reason.split(":", 1)[1]] = s.snapshot_id
+        for item in self.ctx.ws.list(kind="law_change", states=("applied",)):
+            change = item.payload.get("change_set") or {}
+            if change.get("type") != "upload" or not item.release_id:
+                continue
+            try:
+                out[change["args"]["upload_id"]] = self.ctx.releases.get(item.release_id).legal_snapshot_id
+            except KeyError:
+                continue
         return out
 
     # --- runtime + hàng đợi ghi ------------------------------------------------------------
@@ -162,7 +227,7 @@ class LegalBackend:
                 upgrade = _dense_enabled() and _accepts_dense(make_runtime)
                 first = (lambda sid: make_runtime(sid, dense=False)) if upgrade else make_runtime
                 holder = RuntimeHolder(self.snapshots, first)
-                self.worker = WriteWorker(self.snapshots, holder, make_runtime=make_runtime,
+                self.worker = WriteWorker(self.snapshots, holder, ctx=self.ctx, make_runtime=make_runtime,
                                           on_upload_done=self._on_upload_done)
                 self.holder = holder
                 self._index_retry_at = time.monotonic() + RETRY_S
@@ -236,7 +301,8 @@ class LegalBackend:
     def _enqueue(self, d: Draft, worker: WriteWorker) -> None:
         """Gọi bên trong `upload.mutate` (giữ khoá bản nháp): việc ghi không chạm tới bản nháp trước khi `job_id` được
         ghi lại, nên callback luôn khớp đúng việc."""
-        job = worker.submit("upload", d.upload_id, d.confirmations["step3"]["by"], self._apply_fn(d.upload_id))
+        job = worker.submit("upload", d.upload_id, d.confirmations["step3"]["by"],
+                            ChangeSet("upload", {"upload_id": d.upload_id}))
         d.job_id, d.progress = job.job_id, None
 
     def submit_upload(self, upload_id: str, by: str, note: str) -> str:
@@ -255,6 +321,8 @@ class LegalBackend:
                 d.confirmations["step3"] = {"by": by.strip(), "at": _now_iso(), "note": note}
                 d.state, d.error = "queued", None
                 self._enqueue(d, worker)
+            elif d.state == "held":
+                raise StepError("Thay đổi này đang chờ Admin xử lý ở trang Thay đổi luật, chưa thử lại được")
             elif d.state == "published" and d.index_error and not self.served(d.snapshot_id):
                 d.job_id = worker.reindex().job_id          # kho đã công bố: chỉ cần dựng lại chỉ mục
             else:
@@ -280,7 +348,10 @@ class LegalBackend:
                 if d.job_id != job.job_id:
                     return
                 d.progress = None
-                if job.state in ("done", "index_failed"):
+                d.gateway_item = (job.result or {}).get("item_id") or d.gateway_item
+                if job.state == "held":
+                    d.state, d.error = "held", job.error
+                elif job.state in ("done", "index_failed"):
                     d.state, d.snapshot_id, d.error = "published", job.snapshot_id, None
                     d.index_error = job.error if job.state == "index_failed" else None
                     if result is not None:
@@ -319,7 +390,34 @@ class LegalBackend:
         laws.sort(key=lambda law: (law["document_key"] != uploaded, law["document_key"]))
         return {"laws": laws}
 
+    def _sync_held(self, d: Draft) -> Draft:
+        """Bản nháp `held`: Admin đã áp dụng mục (ở trang Thay đổi luật) -> `published`; đã từ chối -> `cancelled`."""
+        try:
+            item = self.ctx.ws.get(d.gateway_item or "")
+        except KeyError:
+            return d
+        if item.state == "applied":
+            sid = self.ctx.releases.get(item.release_id or item.payload["release_id"]).legal_snapshot_id
+            try:
+                result = self.result(sid, d)
+            except Exception:                   # noqa: BLE001 - kho đã công bố; thiếu bảng kết quả không làm hỏng nó
+                log.exception("Không tính được kết quả upload %s", d.upload_id)
+                result = None
+
+            def published(x: Draft) -> None:
+                if x.state == "held":
+                    x.state, x.snapshot_id, x.error, x.result = "published", sid, None, result
+            return self.upload.mutate(d.upload_id, published)
+        if item.state == "rejected":
+            def cancelled(x: Draft) -> None:
+                if x.state == "held":
+                    x.state, x.error = "cancelled", "Admin đã từ chối thay đổi này"
+            return self.upload.mutate(d.upload_id, cancelled)
+        return d
+
     def draft_view(self, d: Draft, *, text: bool = True) -> dict[str, Any]:
+        if d.state == "held" and d.gateway_item:
+            d = self._sync_held(d)
         data = encode(d)
         if not text:
             data.pop("text", None)
@@ -390,6 +488,10 @@ def reset() -> None:
         _chat_failed_at = None
     if old is not None and old.worker is not None:
         old.worker.wait_idle(120)
+    if old is not None:
+        from rag.rules.loader import use_packs_root
+
+        use_packs_root(None)                    # bộ gói của bản phát hành đang kích hoạt thuộc về bối cảnh vừa bỏ
 
 
 def chat_holder() -> RuntimeHolder | None:
@@ -551,7 +653,7 @@ async def handle_job(request: Request) -> Response:
 
 
 async def handle_reindex(request: Request) -> Response:
-    return await _call(lambda: {"job_id": get_backend().runtime()[1].reindex().job_id}, 202)
+    return await _call(lambda: {"job_id": get_backend().runtime()[1].reindex(force=True).job_id}, 202)
 
 
 async def handle_pending_base_laws(request: Request) -> Response:
@@ -596,19 +698,20 @@ async def handle_page_image(request: Request) -> Response:
 async def handle_review_decision(request: Request) -> Response:
     """Kiểm đồng bộ (body; mục có và đang `open` trên snapshot đang công bố) rồi đưa quyết định vào hàng đợi ghi.
     Lỗi nghiệp vụ của `decide` (vd. bản sửa không hợp lệ) hiện ở việc ghi (`failed`, `error`)."""
-    from rag.legal.models import ReviewDecision
-
     body = await _body(request)
     if body is None:
         return _error("Body JSON không hợp lệ", 400)
-    reviewer, note = str(body.get("reviewer") or "").strip(), str(body.get("note") or "").strip()
+    principal = request.scope.get("principal")      # người đăng nhập là người duyệt; body chỉ để dự phòng
+    reviewer = (getattr(principal, "username", None) or str(body.get("reviewer") or "")).strip()
+    note = str(body.get("note") or "").strip()
     if not reviewer or not note:
         return _error("Cần tên người duyệt và ghi chú", 400)
     corrected = body.get("corrected_fields") or {}
     if not isinstance(corrected, dict):
         return _error("'corrected_fields' phải là object", 400)
     review_id = request.path_params["review_id"]
-    decision = ReviewDecision(review_id, body.get("action"), reviewer, note, corrected, datetime.now(timezone.utc))
+    change = ChangeSet("review", {"review_id": review_id, "action": body.get("action"), "reviewer": reviewer,
+                                  "note": note, "corrected_fields": corrected})
 
     def run() -> Response:
         backend = get_backend()
@@ -618,7 +721,7 @@ async def handle_review_decision(request: Request) -> Response:
         if item.status != "open":
             return _error("Mục duyệt đã đóng", 409)
         _, worker = backend.runtime()
-        job = worker.submit("review", review_id, reviewer, lambda svc: svc.decide(decision))
+        job = worker.submit("review", review_id, reviewer, change)
         return JSONResponse({"job_id": job.job_id}, status_code=202)
     return await _call(run)
 

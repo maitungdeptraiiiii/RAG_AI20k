@@ -16,8 +16,11 @@ from rag.legal.rawfiles import write_text
 from rag.legal.service import LegalService
 from rag.legal.snapshots import SnapshotManager
 from rag.legal.store import LegalStore
+from rag.contracts.store import ContractStore
 from rag.schema import Chunk
 from rag.temporal.index import VersionedIndex
+from rag.watch import open_context
+from rag.watch.changeset import ChangeSet
 
 UI = Path(__file__).resolve().parents[1] / "ui"
 SRC = Path(__file__).resolve().parents[1] / "src"
@@ -82,9 +85,23 @@ class Env:
         self.index_calls: list[str] = []
         self.done: list[tuple[str, str]] = []
         self.snapshots = SnapshotManager(legal_dir)
+        self.raw = SnapshotManager(legal_dir)       # chưa gắn cổng: để test ghi thẳng vào kho
+        self.fns: dict[str, object] = {}
+        self.ctx = open_context(legal_dir.parent, llm_factory=lambda: None, contracts=lambda: ContractStore(legal_dir.parent / "contracts"),
+                                snapshots=self.snapshots, builders={k: self._builder for k in ("upload", "review")})
+        self.ctx.probes = []                         # không đo truy xuất trên kho thử
         self.holder = RuntimeHolder(self.snapshots, self.make_runtime)
-        self.worker = WriteWorker(self.snapshots, self.holder, make_runtime=self.make_runtime,
+        self.worker = WriteWorker(self.snapshots, self.holder, ctx=self.ctx, make_runtime=self.make_runtime,
                                   on_upload_done=lambda job: self.done.append((job.job_id, job.state)))
+
+    def _builder(self, args: dict):
+        return self.fns[args["k"]]
+
+    def submit(self, kind: str, ref: str, actor: str, fn):
+        """Đưa hàm ghi qua cổng như server: change set chỉ mang khóa, trình dựng tra ra hàm."""
+        key = f"{kind}:{ref}:{len(self.fns)}"
+        self.fns[key] = fn
+        return self.worker.submit(kind, ref, actor, ChangeSet(kind, {"k": key}))
 
     def fail_next_index(self) -> None:
         self._fail_next = True
@@ -133,7 +150,7 @@ def env(env_factory):
 
 def test_versioned_index_shares_dense_and_records_snapshot(env):
     first = env.snapshots.current().snapshot_id
-    second = env.snapshots.write("cli:build", "t", add_law).snapshot.snapshot_id
+    second = env.raw.write("cli:build", "t", add_law).snapshot.snapshot_id
     dense = VectorIndex(HashEmbedder(dim=64))
     old = VersionedIndex(env.snapshots.store(first), dense=dense, snapshot_id=first)
     new = VersionedIndex(env.snapshots.store(second), dense=dense, snapshot_id=second)
@@ -160,20 +177,21 @@ def test_versioned_index_defaults_unchanged(env):
 
 def test_publish_then_switch_after_index(env):
     old = env.holder.get().snapshot_id
-    job = env.worker.submit("upload", "u1", "An", add_law)
+    job = env.submit("upload", "u1", "An", add_law)
     assert env.worker.wait_idle(10)
     j = env.worker.job(job.job_id)
     assert j.state == "done" and env.holder.get().snapshot_id != old
     assert env.holder.get().snapshot_id == j.snapshot_id == env.snapshots.current().snapshot_id
     assert env.holder.get().index.snapshot_id == j.snapshot_id
     assert j.progress and j.progress["stage"] == "build"
-    assert env.snapshots.get(j.snapshot_id).reason == "upload:u1" and env.snapshots.get(j.snapshot_id).actor == "An"
+    assert env.snapshots.get(j.snapshot_id).reason == f"gateway:upload:{j.result['item_id']}"
+    assert env.snapshots.get(j.snapshot_id).actor == "An" and env.ctx.releases.current().legal_snapshot_id == j.snapshot_id
     assert env.done == [(job.job_id, "done")]
 
 
 def test_build_failure_keeps_runtime(env):
     old = env.holder.get()
-    job = env.worker.submit("upload", "u1", "An", add_law_that_breaks_build)
+    job = env.submit("upload", "u1", "An", add_law_that_breaks_build)
     env.worker.wait_idle(10)
     j = env.worker.job(job.job_id)
     assert j.state == "failed" and env.holder.get() is old
@@ -184,7 +202,7 @@ def test_build_failure_keeps_runtime(env):
 def test_index_failure_keeps_pair(env):
     env.fail_next_index()
     old = env.holder.get()
-    job = env.worker.submit("upload", "u1", "An", add_law)
+    job = env.submit("upload", "u1", "An", add_law)
     env.worker.wait_idle(10)
     j = env.worker.job(job.job_id)
     assert j.state == "index_failed" and env.snapshots.current().snapshot_id == j.snapshot_id
@@ -194,7 +212,7 @@ def test_index_failure_keeps_pair(env):
 
 def test_reindex_after_index_failure_switches(env):
     env.fail_next_index()
-    job = env.worker.submit("upload", "u1", "An", add_law)
+    job = env.submit("upload", "u1", "An", add_law)
     env.worker.wait_idle(10)
     re = env.worker.reindex()
     assert re.kind == "reindex" and re.state == "queued"
@@ -206,8 +224,8 @@ def test_reindex_after_index_failure_switches(env):
 
 def test_two_uploads_while_indexing_never_mix_or_go_back(env):
     env.slow_index(seconds=0.5)
-    a = env.worker.submit("upload", "u1", "An", add_law_a)
-    b = env.worker.submit("upload", "u2", "Bình", add_law_b)
+    a = env.submit("upload", "u1", "An", add_law_a)
+    b = env.submit("upload", "u2", "Bình", add_law_b)
     seen: list[str] = []
     violations: list[str] = []
     stop = threading.Event()
@@ -241,18 +259,18 @@ def test_lease_survives_switch_and_cleanup(env):
     with env.holder.lease() as rt:
         assert rt.leases == 1
         for i in range(5):
-            env.worker.submit("upload", f"u{i}", "An", add_law_n(i))
+            env.submit("upload", f"u{i}", "An", add_law_n(i))
         env.worker.wait_idle(30)
         assert rt.snapshot_id in env.holder.in_use()
         assert rt.service.store.documents() is not None          # file snapshot còn đọc được
         assert env.holder.get() is not rt
     assert rt.leases == 0
     assert env.holder.in_use() == {env.holder.get().snapshot_id}
-    env.worker.submit("upload", "u9", "An", add_law_n(9))
+    env.submit("upload", "u9", "An", add_law_n(9))
     env.worker.wait_idle(30)
-    assert not rt.service.store.path.exists()                      # hết lease -> thư mục được dọn (đã nén lại)
-    assert (env.snapshots.archive_dir / f"{rt.snapshot_id}.sqlite.gz").is_file()
-    assert env.snapshots.store(rt.snapshot_id).documents() is not None   # giải nén lại khi cần
+    # mỗi snapshot đã công bố qua cổng có bản phát hành ghim nó (quay lại được): hết lease cũng không bị dọn mất
+    assert any(r.legal_snapshot_id == rt.snapshot_id for r in env.ctx.releases.list())
+    assert env.snapshots.store(rt.snapshot_id).documents() is not None
 
 
 def test_restart_marks_interrupted(env_factory):
@@ -266,7 +284,7 @@ def test_restart_marks_interrupted(env_factory):
 def test_offer_never_goes_backwards(env):
     first = env.holder.get()
     old_rt = env.make_runtime(first.snapshot_id)
-    env.worker.submit("upload", "u1", "An", add_law)
+    env.submit("upload", "u1", "An", add_law)
     env.worker.wait_idle(10)
     newer = env.holder.get()
     assert newer is not first
@@ -276,7 +294,7 @@ def test_offer_never_goes_backwards(env):
 
 
 def test_offer_rejects_mismatched_pair(env):
-    sid = env.snapshots.write("cli:build", "t", add_law).snapshot.snapshot_id
+    sid = env.raw.write("cli:build", "t", add_law).snapshot.snapshot_id
     rt = env.make_runtime(sid)
     rt.index.snapshot_id = env.holder.get().snapshot_id          # chỉ mục của snapshot khác
     assert env.holder.offer(rt) is False
@@ -285,9 +303,9 @@ def test_offer_rejects_mismatched_pair(env):
 def test_worker_survives_errors_and_runs_fifo(env):
     def boom(svc):
         raise RuntimeError("fn boom")
-    jobs = [env.worker.submit("review", "r1", "An", lambda svc: (_ for _ in ()).throw(ValueError("bad"))),
-            env.worker.submit("review", "r2", "An", boom),
-            env.worker.submit("upload", "u1", "An", add_law)]
+    jobs = [env.submit("review", "r1", "An", lambda svc: (_ for _ in ()).throw(ValueError("bad"))),
+            env.submit("review", "r2", "An", boom),
+            env.submit("upload", "u1", "An", add_law)]
     assert env.worker.wait_idle(10)
     states = [env.worker.job(j.job_id).state for j in jobs]
     assert states == ["failed", "failed", "done"]
@@ -300,8 +318,8 @@ def test_worker_survives_errors_and_runs_fifo(env):
 
 def test_on_upload_done_error_does_not_kill_worker(env):
     env.worker._on_upload_done = lambda job: (_ for _ in ()).throw(RuntimeError("cb"))
-    a = env.worker.submit("upload", "u1", "An", add_law_a)
-    b = env.worker.submit("upload", "u2", "An", add_law_b)
+    a = env.submit("upload", "u1", "An", add_law_a)
+    b = env.submit("upload", "u2", "An", add_law_b)
     assert env.worker.wait_idle(10)
     assert env.worker.job(a.job_id).state == "done" and env.worker.job(b.job_id).state == "done"
 
@@ -310,7 +328,7 @@ def test_unexpected_error_gives_terminal_state_to_callback(env):
     def broken_index(job):
         raise RuntimeError("trước try của _index")
     env.worker._index = broken_index
-    job = env.worker.submit("upload", "u1", "An", add_law)
+    job = env.submit("upload", "u1", "An", add_law)
     assert env.worker.wait_idle(10)
     assert env.done == [(job.job_id, "failed")]
     assert "trước try" in env.worker.job(job.job_id).error
@@ -326,7 +344,7 @@ def test_wait_idle_from_callback_is_refused_not_deadlocked(env):
             errors.append(exc)
     env.worker._on_upload_done = cb
     start = time.monotonic()
-    env.worker.submit("upload", "u1", "An", add_law)
+    env.submit("upload", "u1", "An", add_law)
     assert env.worker.wait_idle(10) and time.monotonic() - start < 4
     assert len(errors) == 1
 
@@ -397,7 +415,7 @@ def test_offer_accepts_same_snapshot_dense_upgrade_only(env):
 
 def test_dense_upgrade_for_older_snapshot_is_rejected(env):
     first = env.holder.get().snapshot_id
-    env.worker.submit("upload", "u1", "An", add_law)
+    env.submit("upload", "u1", "An", add_law)
     assert env.worker.wait_idle(10)
     newer = env.holder.get()
     assert newer.snapshot_id != first
@@ -419,7 +437,7 @@ def test_worker_upgrade_job_swaps_to_dense_runtime_of_same_snapshot(env):
 
 def test_worker_upgrade_job_skips_superseded_snapshot(env):
     first = env.holder.get().snapshot_id
-    env.worker.submit("upload", "u1", "An", add_law)
+    env.submit("upload", "u1", "An", add_law)
     job = env.worker.upgrade(first)
     assert env.worker.wait_idle(10)
     assert env.worker.job(job.job_id).state == "done"
@@ -466,3 +484,44 @@ def test_offer_with_equal_published_at_uses_seq(tmp_path):
     first = holder.get().snapshot_id
     second = snaps.write("cli:build", "t", add_law).snapshot.snapshot_id
     assert holder.offer(make(second)) is True and holder.offer(make(first)) is False
+
+
+# --- cổng: bị giữ, dựng chỉ mục chỉ khi đã áp dụng, reindex không ép / ép ----------------------------------------
+
+
+def test_held_change_is_a_held_job_without_index_build(env, monkeypatch):
+    monkeypatch.setenv("LAW_AUTO_APPLY", "0")                      # chế độ duyệt tay: cổng giữ mọi thay đổi
+    before, calls = env.snapshots.current().snapshot_id, len(env.index_calls)
+    job = env.submit("upload", "u1", "An", add_law)
+    assert env.worker.wait_idle(20)
+    j = env.worker.job(job.job_id)
+    item_id = j.result["item_id"]
+    assert j.state == "held" and j.snapshot_id is None and j.result["reasons"]
+    assert j.error.startswith(f"Đang chờ Admin xử lý (mục {item_id}): ")
+    assert env.snapshots.current().snapshot_id == before and env.ctx.releases.current().legal_snapshot_id == before
+    assert len(env.index_calls) == calls and env.done == [(job.job_id, "held")]
+    assert env.ctx.ws.get(item_id).state == "held"
+
+
+def test_gateway_error_is_a_failed_job_with_item_held(env):
+    job = env.submit("review", "r1", "An", lambda svc: (_ for _ in ()).throw(ValueError("không hợp lệ")))
+    assert env.worker.wait_idle(20)
+    j = env.worker.job(job.job_id)
+    assert j.state == "failed" and j.error == "không hợp lệ" and env.ctx.ws.get(j.result["item_id"]).state == "held"
+
+
+def test_hook_reindex_is_skipped_when_runtime_already_current(env):
+    job = env.submit("upload", "u1", "An", add_law)
+    assert env.worker.wait_idle(20) and env.worker.job(job.job_id).state == "done"
+    builds = len(env.index_calls)
+    hook = env.worker.reindex()                                    # như hook sau bản phát hành: không ép
+    assert env.worker.wait_idle(10)
+    j = env.worker.job(hook.job_id)
+    assert j.state == "done" and j.snapshot_id == env.snapshots.current().snapshot_id
+    assert len(env.index_calls) == builds                          # không dựng hai lần
+
+
+def test_manual_reindex_force_rebuilds(env):
+    job = env.worker.reindex(force=True)
+    assert env.worker.wait_idle(10) and env.worker.job(job.job_id).state == "done"
+    assert env.index_calls.count(env.snapshots.current().snapshot_id) == 2     # lần đầu của holder + lần ép

@@ -244,12 +244,18 @@
         // quyết định vào hàng đợi ghi: staging -> kiểm tra -> công bố -> dựng chỉ mục
         result.textContent = 'Đang áp dụng quyết định…';
         let job = { state: 'queued' };
-        while (!['done', 'failed', 'index_failed'].includes(job.state)) {
+        while (!['done', 'failed', 'index_failed', 'held'].includes(job.state)) {
           await new Promise(r => setTimeout(r, 1500));
           job = await (await fetch('/api/legal/jobs/' + encodeURIComponent(data.job_id))).json();
           if (job.error && !job.state) throw new Error(job.error);
         }
         if (job.state === 'failed') throw new Error(job.error || 'không áp dụng được');
+        if (job.state === 'held') {            // cổng giữ lại: kho chưa đổi, Admin xử lý ở trang Thay đổi luật
+          result.style.color = 'var(--warning-text, var(--ink-2))';
+          result.textContent = job.error || 'Quyết định đang chờ Admin xử lý ở trang Thay đổi luật.';
+          await loadList();
+          return;
+        }
         result.style.color = 'var(--good-text)';
         result.textContent = job.state === 'done' ? 'Đã áp dụng quyết định.'
           : 'Kho đã cập nhật nhưng chỉ mục hỏi đáp lỗi, chat đang dùng dữ liệu trước đó (cần "Dựng lại chỉ mục").';

@@ -104,6 +104,8 @@ def _confirm(relation: str, text: str, key: str, title: str, base: LegalDocument
 
 def discover(client: Any, store: LegalStore, seeds: Sequence[Seed], raw_dir: Path, *, max_depth: int = 2,
              max_pages: int = 3, page_size: int = 50, now: Callable[[], datetime] = _now) -> DiscoveryReport:
+    """Tìm văn bản sửa đổi/thay thế/hợp nhất. File text của ứng viên bị loại được giữ lại trong raw/ (tên theo checksum,
+    có thể đang được snapshot khác dùng chung)."""
     report = DiscoveryReport()
     queue: deque[tuple[str, int]] = deque()
     texts: dict[str, str] = {}
@@ -145,8 +147,6 @@ def discover(client: Any, store: LegalStore, seeds: Sequence[Seed], raw_dir: Pat
                 text = text_of(doc)
             evidence = _confirm("SUA_DOI_BO_SUNG", text, doc.document_key, doc.title, target)
             if evidence is None:
-                if fetched:
-                    Path(doc.raw_text_path).unlink(missing_ok=True)
                 seen_titles.append(doc.title)
                 continue
             if fetched:
@@ -244,7 +244,6 @@ def discover(client: Any, store: LegalStore, seeds: Sequence[Seed], raw_dir: Pat
             doc, text = got
             evidence = _confirm(relation, text, doc.document_key, doc.title, base)
             if evidence is None:
-                Path(doc.raw_text_path).unlink(missing_ok=True)
                 report.rejected.append((title, "discovery.not_confirmed_by_content"))
                 continue
             doc = replace(doc, discovered_via=f"{key} | {relation} | {evidence}")

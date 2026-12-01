@@ -89,10 +89,36 @@ def test_amendment_confirmed_by_content(tmp_path):
     assert any(t.startswith("Luật sửa đổi, bổ sung Luật Doanh nghiệp và Luật Khác") and r == "discovery.not_confirmed_by_content"
                for t, r in report.rejected)
     assert store.document("luat:99/2023/QH15") is None
+    assert all(Path(d.raw_text_path).exists() for d in store.documents())
     rel = store.relations("luat:59/2020/QH14")[0]
     assert (rel.source_key, rel.target_key, rel.status) == ("luat:03/2022/QH15", "luat:59/2020/QH14", "confirmed")
     assert "luat:59/2020/QH14" in store.document("luat:03/2022/QH15").discovered_via
     assert report.suspicious == []
+
+
+class AliasDetailClient(FakeClient):
+    """Mục danh sách mang số hiệu khác, nhưng detail trả đúng nội dung (cùng khóa + checksum) của một văn bản đã có."""
+
+    def __init__(self, docs, alias_id, real):
+        super().__init__(docs)
+        self.alias_id, self.real = alias_id, real
+
+    def detail(self, doc_id):
+        return self.real if doc_id == self.alias_id else super().detail(doc_id)
+
+
+def test_unconfirmed_candidate_does_not_delete_raw_file(tmp_path):
+    raw = tmp_path / "raw"
+    store = LegalStore(tmp_path / "c.sqlite")
+    stored, _ = fetch_document(FakeClient([FAKE_AMEND]), "Luật", "99/2023/QH15", raw, now=NOW)
+    store.upsert_document(stored)                       # văn bản A đã nằm trong kho, file text dùng chung theo checksum
+    listed = {**FAKE_AMEND, "id": "9", "docNum": "98/2023/QH15"}      # ứng viên khác số hiệu, detail lại trả nội dung A
+    client = AliasDetailClient([ENTERPRISE, listed], "9", FAKE_AMEND)
+    report = discover(client, store, [Seed("Luật", "59/2020/QH14")], raw, now=NOW)
+    assert any(r == "discovery.not_confirmed_by_content" for _, r in report.rejected)
+    assert Path(stored.raw_text_path).exists()
+    assert store.document("luat:99/2023/QH15").raw_text_path == stored.raw_text_path
+    assert "Điều 1. Sửa đổi" in Path(stored.raw_text_path).read_text(encoding="utf-8")
 
 
 def test_replacement_found_from_repeal_clause(tmp_path):

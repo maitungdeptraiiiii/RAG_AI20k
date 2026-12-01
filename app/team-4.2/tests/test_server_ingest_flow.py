@@ -116,19 +116,37 @@ def test_ingest_url_field_http_error_not_called_for_internal(env, monkeypatch):
     assert row.get("error")
 
 
-def test_upload_same_name_different_content_does_not_overwrite(env):
+CONFLICT = "Đã có tài liệu cùng tên với nội dung khác — hãy đổi tên file rồi nạp lại"
+
+
+def test_ingest_same_name_different_content_is_409_and_keeps_old_file(env):
     raw = env.data / "raw"
-    first = _upload(env, name="a.txt", text=LAW)
-    second = _upload(env, name="a.txt", text=LAW + "\nĐiều 3. Hiệu lực\nCó hiệu lực từ ngày ký.")
-    files = sorted(p.name for p in raw.iterdir())
-    assert len(files) == 2 and "a.txt" in files
-    other = next(n for n in files if n != "a.txt")
-    assert other.startswith("a_") and other.endswith(".txt") and len(other) == len("a_") + 8 + len(".txt")
+    _upload(env, name="a.txt", text=LAW)
+    other = LAW + "\nĐiều 3. Hiệu lực\nCó hiệu lực từ ngày ký."
+    r = env.client.post("/api/ingest", data={"mode": "prepare"}, files={"files": ("a.txt", other.encode("utf-8"), "text/plain")})
+    assert r.status_code == 409 and r.json() == {"error": CONFLICT}
+    assert [p.name for p in raw.iterdir()] == ["a.txt"]                          # không tạo bản đổi tên
     assert (raw / "a.txt").read_text(encoding="utf-8") == LAW                    # file đầu còn nguyên
-    assert first["doc_id"] != second["doc_id"]
 
 
-def test_upload_same_name_same_content_reuses_file(env):
+def test_ingest_conflict_in_one_file_ingests_nothing(env):
+    _upload(env, name="a.txt", text=LAW)
+    files = [("files", ("b.txt", LAW.replace("Điều 2", "Điều 7").encode("utf-8"), "text/plain")),
+             ("files", ("a.txt", b"noi dung khac hoan toan", "text/plain"))]
+    r = env.client.post("/api/ingest", data={"mode": "prepare"}, files=files)
+    assert r.status_code == 409
+    assert [p.name for p in (env.data / "raw").iterdir()] == ["a.txt"]            # b.txt chưa được ghi
+
+
+def test_ingest_same_name_twice_in_one_request_with_different_content_is_409(env):
+    files = [("files", ("a.txt", LAW.encode("utf-8"), "text/plain")),
+             ("files", ("a.txt", b"noi dung khac hoan toan", "text/plain"))]
+    r = env.client.post("/api/ingest", data={"mode": "prepare"}, files=files)
+    assert r.status_code == 409 and r.json() == {"error": CONFLICT}
+    assert not (env.data / "raw" / "a.txt").exists()
+
+
+def test_ingest_same_name_same_content_reuses_file(env):
     _upload(env, name="a.txt", text=LAW)
     _upload(env, name="a.txt", text=LAW)
     assert [p.name for p in (env.data / "raw").iterdir()] == ["a.txt"]

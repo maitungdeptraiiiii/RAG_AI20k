@@ -331,6 +331,11 @@ def _auth_dir() -> Path:
     return Path(_state["auth_dir"]())
 
 
+def auth_dir() -> Path:
+    """Thư mục tài khoản đang dùng (AUTH_DIR hoặc <data_dir>/auth) — cho các file trạng thái xác thực khác dùng chung."""
+    return _auth_dir()
+
+
 def _setup_error(d: Path | None, exc: Exception) -> AccessSetupError:
     log.error("Không khởi tạo được kho tài khoản: %s: %s", type(exc).__name__, exc)
     where = f" tại thư mục '{d}'" if d is not None else ""
@@ -703,6 +708,7 @@ POLICY: dict[str, Rule | _Public] = {
     "/api/legal/pending-base-laws": Rule(_ADMIN),
     "/api/legal/status": Rule(_ADMIN),
     "/api/ingest": Rule(_ADMIN),
+    "/api/admin/docs/{doc_id}/user-visible": Rule(_ADMIN),
     "/api/ingest_reports": Rule(_ADMIN),
     "/api/ingest_reports/{doc_id:path}": Rule(_ADMIN),
     "/api/index/{doc_id}": Rule(_ADMIN),

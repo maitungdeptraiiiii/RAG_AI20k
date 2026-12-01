@@ -115,9 +115,10 @@ def test_documents_panel_has_two_groups():
     assert "Văn bản pháp luật" in page and "Tài liệu thường" in page and "legal_docs" in page
 
 
-def test_api_info_returns_legal_docs_and_only_ordinary_documents(seeded_store, monkeypatch):
+def test_api_info_returns_legal_docs_and_only_ordinary_documents(seeded_store, monkeypatch, tmp_path):
     import asyncio
     import json as _json
+    from starlette.requests import Request
     import sys
     ui = Path(__file__).resolve().parents[1] / "ui"
     if str(ui) not in sys.path:
@@ -140,7 +141,9 @@ def test_api_info_returns_legal_docs_and_only_ordinary_documents(seeded_store, m
                                context_min_p=0.5, top_k=5, ocr_engine="none", ocr_model="")
     monkeypatch.setattr(server, "get_pipeline", lambda: (pipeline, settings))
     monkeypatch.setattr(server, "_legal_store", lambda: seeded_store)
-    resp = asyncio.run(server.handle_info(None))
+    monkeypatch.setenv("AUTH_DIR", str(tmp_path / "auth"))        # file "dùng cho User" nằm trong thư mục tài khoản
+    admin = Request({"type": "http", "method": "GET", "headers": [], "principal": server.access.Principal("quan-tri", "admin")})
+    resp = asyncio.run(server.handle_info(admin))
     data = _json.loads(resp.body)
     assert [d["source"] for d in data["docs"]] == ["quy_trinh_noi_bo.pdf"]
     assert data["legal_total"] == len(data["legal_docs"]) > 0

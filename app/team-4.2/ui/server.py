@@ -65,6 +65,7 @@ from starlette.routing import Route
 from rag.config import Settings
 from rag.ingest.loaders import is_url
 from rag.ingest.netguard import assert_public_http_url
+from rag.ingest.user_docs import UserVisibleDocs
 from rag.pipeline import AskTrace, IngestReport, RAGPipeline
 from rag.quality.pii import MaskState
 from rag.agent import AgentConfig, AgentPipeline
@@ -166,9 +167,17 @@ def _legal_store():
         return None
 
 
+def _user_docs() -> UserVisibleDocs:
+    """Tập tài liệu thường Admin đánh dấu "dùng cho User" (file nằm cạnh kho tài khoản; đọc lại mỗi lần gọi)."""
+    return UserVisibleDocs(access.auth_dir() / "user_visible_docs.json")
+
+
 async def handle_info(request: Request) -> JSONResponse:
-    """Thông tin hai kho: văn bản pháp luật (kho có phiên bản) và tài liệu thường (kho cũ, bỏ 6 bộ luật đã chuyển)."""
+    """Thông tin hai kho: văn bản pháp luật (kho có phiên bản) và tài liệu thường (kho cũ, bỏ 6 bộ luật đã chuyển).
+    User chỉ nhận kho luật; danh sách tài liệu thường, số chunk và cấu hình mô hình chỉ dành cho Admin."""
     from datetime import date as _date
+
+    principal = access.require_principal(request)
 
     from rag.temporal.status import legacy_documents, legal_overview
 
@@ -179,6 +188,15 @@ async def handle_info(request: Request) -> JSONResponse:
         store = _legal_store()
         return legal_overview(store, _date.today()) if store is not None else None
     legal_docs = await asyncio.get_running_loop().run_in_executor(_executor, legal)
+    overview = {
+        "status": "ready",
+        "legal_docs": legal_docs or [],
+        "legal_total": len(legal_docs or []),
+        "legal_ready": legal_docs is not None,
+    }
+    if principal.role != "admin":
+        return JSONResponse(overview)
+    visible = _user_docs().visible_ids()
     adv_parts = []
     if settings.decomp_enabled:
         adv_parts.append("Decomposition")
@@ -189,16 +207,14 @@ async def handle_info(request: Request) -> JSONResponse:
     advanced_str = " + ".join(adv_parts) if adv_parts else "None"
 
     return JSONResponse({
-        "status": "ready",
+        **overview,
         "total_chunks": sum(d.n_chunks for d in docs),
-        "legal_docs": legal_docs or [],
-        "legal_total": len(legal_docs or []),
-        "legal_ready": legal_docs is not None,
         "docs": [
             {
                 "doc_id": d.doc_id,
                 "source": d.source,
                 "n_chunks": d.n_chunks,
+                "user_visible": d.doc_id in visible,
             }
             for d in docs
         ],
@@ -217,6 +233,29 @@ async def handle_info(request: Request) -> JSONResponse:
             "ocr": settings.ocr_model if settings.ocr_engine.lower() == "gemini" else None,
         },
     })
+
+
+def _ordinary_doc_ids() -> set[str]:
+    """doc_id của tài liệu thường trong kho cũ (bỏ các bộ luật đã chuyển) — cùng cách tra với `docs` của /api/info."""
+    from rag.temporal.status import legacy_documents
+
+    pipeline, _ = get_pipeline()
+    return {d.doc_id for d in legacy_documents(pipeline.store.docs(), _legacy_map())}
+
+
+async def handle_mark_user_visible(request: Request) -> JSONResponse:
+    """Admin đánh dấu (hoặc bỏ) một tài liệu thường là "dùng cho User": chỉ tài liệu đã đánh dấu mới vào Think của User."""
+    doc_id = request.path_params["doc_id"]
+    try:
+        body = await request.json()
+    except Exception:
+        body = None
+    if not isinstance(body, dict) or not isinstance(body.get("visible"), bool):
+        return JSONResponse({"error": "Cần gửi {\"visible\": true} hoặc {\"visible\": false}"}, status_code=400)
+    if doc_id not in _ordinary_doc_ids():
+        return JSONResponse({"error": "Không tìm thấy tài liệu"}, status_code=404)
+    await run_in_threadpool(_user_docs().set_visible, doc_id, body["visible"])
+    return JSONResponse({"doc_id": doc_id, "visible": body["visible"]})
 
 
 def _format_hits(hits: list, chunks_map: dict, limit: int = 5) -> list[dict[str, Any]]:
@@ -388,11 +427,14 @@ def _legacy_map():
     return load_legacy_map(_LEGACY_MAP_PATH) if _LEGACY_MAP_PATH.exists() else {}
 
 
-def _document_source():
-    """(chunk_id -> Chunk, tìm(query, k) -> [Hit]) của tài liệu thường trong kho cũ (bỏ 6 bộ luật) — nguồn cho agent."""
+def _document_source(role: str):
+    """(chunk_id -> Chunk, tìm(query, k) -> [Hit]) của tài liệu thường trong kho cũ (bỏ 6 bộ luật) — nguồn cho agent.
+    Admin thấy mọi tài liệu thường; mọi vai trò khác (User) chỉ thấy tài liệu Admin đã đánh dấu "dùng cho User"."""
     pipeline, _ = get_pipeline()
     legacy = _legacy_map()
-    chunks = {cid: c for cid, c in pipeline.retriever.chunks.items() if c.source not in legacy}
+    allowed = None if role == "admin" else _user_docs().visible_ids()
+    chunks = {cid: c for cid, c in pipeline.retriever.chunks.items()
+              if c.source not in legacy and (allowed is None or c.doc_id in allowed)}
 
     def hits(query: str, k: int):
         return [h for h in pipeline.retriever.retrieve(query, k * 3).hits if h.chunk_id in chunks][:k]
@@ -461,7 +503,7 @@ def _configure_w05() -> None:
 
 
 _configure_w05()
-contracts_api.CONFIG.document_source = _document_source
+contracts_api.CONFIG.document_source = lambda: _document_source("user")    # route hợp đồng chỉ mở cho User
 contracts_api.CONFIG.ocr_factory = _make_upload_ocr
 contracts_api.CONFIG.agent_baseline = lambda: get_pipeline()[0]
 contracts_api.CONFIG.agent_config = lambda: AgentConfig.from_settings(get_pipeline()[1])
@@ -643,7 +685,7 @@ def _sync_stream(query: str, as_of, mask_state: MaskState, history: list[dict[st
 
 
 def _think_json(query: str, agent: AgentPipeline, mask_state: MaskState, history: list[dict[str, Any]] | None,
-                as_of) -> dict[str, Any]:
+                as_of, role: str) -> dict[str, Any]:
     """Think tự do: agent multi-hop trên luật có phiên bản tại mốc (ngày chọn, không có thì hôm nay) + tài liệu thường;
     câu hỏi che PII bằng bảng tra của phiên chat."""
     from datetime import date as _date
@@ -653,13 +695,13 @@ def _think_json(query: str, agent: AgentPipeline, mask_state: MaskState, history
     with _lease_legal_runtime() as rt:
         if rt is None:
             raise LegalStoreNotReady(LEGAL_NOT_READY)
-        chunks, hits = _document_source()
+        chunks, hits = _document_source(role)
         return run_store_agent(agent.baseline, agent.config, rt, chunks, hits, query, history or [],
                                anchor=as_of or _date.today(), mask_state=mask_state)
 
 
 def _think_stream(query: str, agent: AgentPipeline, mask_state: MaskState, history: list[dict[str, Any]] | None,
-                  as_of):
+                  as_of, role: str):
     from datetime import date as _date
 
     from rag.contracts.agent_view import run_store_agent
@@ -669,7 +711,7 @@ def _think_stream(query: str, agent: AgentPipeline, mask_state: MaskState, histo
             if rt is None:
                 yield _sse({"type": "error", "error": LEGAL_NOT_READY})
                 return
-            chunks, hits = _document_source()
+            chunks, hits = _document_source(role)
             for event in run_store_agent(agent.baseline, agent.config, rt, chunks, hits, query, history or [],
                                          anchor=as_of or _date.today(), mask_state=mask_state, stream=True):
                 yield _sse(event)
@@ -780,13 +822,14 @@ async def handle_chat(request: Request) -> Response:
             return JSONResponse({"error": "Chế độ Think chưa sẵn sàng. Bạn có thể tắt Think để tra cứu thông thường.",
                                  "code": "agent_unavailable"}, status_code=503)
         if is_stream:
-            return StreamingResponse(_think_stream(query, agent, mask_state, history, as_of),
+            return StreamingResponse(_think_stream(query, agent, mask_state, history, as_of, principal.role),
                                      media_type="text/event-stream",
                                      headers={"Cache-Control": "no-cache", "Connection": "keep-alive",
                                               "X-Accel-Buffering": "no"})
         loop = asyncio.get_running_loop()
         try:
-            data = await loop.run_in_executor(_executor, _think_json, query, agent, mask_state, history, as_of)
+            data = await loop.run_in_executor(_executor, _think_json, query, agent, mask_state, history, as_of,
+                                              principal.role)
             return JSONResponse(data)
         except LegalStoreNotReady as e:
             return JSONResponse({"error": str(e)}, status_code=503)
@@ -926,15 +969,15 @@ async def handle_get_report(request: Request) -> JSONResponse:
     return JSONResponse(row)
 
 
-def _unique_raw_path(raw_dir: Path, name: str, content: bytes) -> Path:
-    """Tên file lưu trong raw/: không ghi đè file cùng tên có nội dung khác (thêm hậu tố băm)."""
+CONFLICT_SAME_NAME = "Đã có tài liệu cùng tên với nội dung khác — hãy đổi tên file rồi nạp lại"
+
+
+def _raw_path_for(raw_dir: Path, name: str, content: bytes) -> Path | None:
+    """Đường dẫn file trong raw/: chưa có -> đường dẫn mới; cùng nội dung -> dùng lại file cũ; khác nội dung -> None."""
     path = raw_dir / name
-    if not path.exists():
-        return path
-    digest = hashlib.sha256(content).hexdigest()
-    if hashlib.sha256(path.read_bytes()).hexdigest() == digest:
-        return path
-    return path.with_name(f"{path.stem}_{digest[:8]}{path.suffix}")
+    if path.exists() and hashlib.sha256(path.read_bytes()).digest() != hashlib.sha256(content).digest():
+        return None
+    return path
 
 
 async def handle_ingest(request: Request) -> JSONResponse:
@@ -965,17 +1008,26 @@ async def handle_ingest(request: Request) -> JSONResponse:
 
     loop = asyncio.get_running_loop()
 
+    # Đọc và kiểm hết tên file trước: một file trùng tên khác nội dung thì cả yêu cầu bị từ chối, chưa nạp gì.
+    uploads: list[tuple[str, Path, bytes]] = []
+    pending: dict[str, bytes] = {}
     for f in files:
         if hasattr(f, "filename") and f.filename:
             content = await f.read()
-            target_path = _unique_raw_path(raw_dir, Path(f.filename).name, content)
-            if not target_path.exists():
-                target_path.write_bytes(content)
-            try:
-                r = await loop.run_in_executor(_executor, _do_ingest, target_path, f.filename)
-                results.append(_ingest_row(r, settings, origin=str(target_path)))
-            except Exception as e:
-                results.append({"source": f.filename, "error": str(e)})
+            name = Path(f.filename).name
+            target_path = _raw_path_for(raw_dir, name, content)
+            if target_path is None or pending.setdefault(name, content) != content:
+                return JSONResponse({"error": CONFLICT_SAME_NAME}, status_code=409)
+            uploads.append((f.filename, target_path, content))
+
+    for filename, target_path, content in uploads:
+        if not target_path.exists():
+            target_path.write_bytes(content)
+        try:
+            r = await loop.run_in_executor(_executor, _do_ingest, target_path, filename)
+            results.append(_ingest_row(r, settings, origin=str(target_path)))
+        except Exception as e:
+            results.append({"source": filename, "error": str(e)})
 
     if url and str(url).strip():
         u = str(url).strip()
@@ -1551,6 +1603,7 @@ routes = access.secure([
     Route("/api/ingest_reports", handle_list_reports, methods=["GET"]),
     Route("/api/ingest_reports/{doc_id:path}", handle_get_report, methods=["GET"]),
     Route("/api/info", handle_info, methods=["GET"]),
+    Route("/api/admin/docs/{doc_id}/user-visible", handle_mark_user_visible, methods=["POST"]),
     Route("/api/chat", handle_chat, methods=["POST"]),
     Route("/api/ingest", handle_ingest, methods=["POST"]),
     Route("/api/doc_content/{filename:path}", handle_doc_content, methods=["GET"]),

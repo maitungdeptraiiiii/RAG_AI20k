@@ -52,7 +52,7 @@ def test_selects_only_requested_backend(server, monkeypatch, stream, think):
         executed.append((query, baseline, received_history))
         return {"answer": "ok"}
 
-    def ask(query, pipeline, mask_state, received_history, as_of):
+    def ask(query, pipeline, mask_state, received_history, as_of, role):
         executed.append((query, pipeline, received_history))
         return {"answer": "ok"}
 
@@ -60,7 +60,7 @@ def test_selects_only_requested_backend(server, monkeypatch, stream, think):
         chat(query, as_of, mask_state, received_history)
         yield 'data: {"type": "done", "answer": "ok"}\n\n'
 
-    def agent_events(query, pipeline, mask_state, received_history, as_of):
+    def agent_events(query, pipeline, mask_state, received_history, as_of, role):
         executed.append((query, pipeline, received_history))
         yield 'data: {"type": "done", "answer": "ok"}\n\n'
 
@@ -140,4 +140,4 @@ def test_think_without_legal_store_is_reported(server, monkeypatch):
     monkeypatch.setattr(server, "_legal_holder", lambda: None)
     agent = SimpleNamespace(baseline=None, config=None)
     with pytest.raises(server.LegalStoreNotReady):
-        server._think_json("Câu hỏi", agent, None, [], None)
+        server._think_json("Câu hỏi", agent, None, [], None, "user")

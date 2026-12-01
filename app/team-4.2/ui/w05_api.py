@@ -2,7 +2,10 @@
 
 Lỗi: dữ liệu sai / sai bước -> 400; mục đã bị người khác sửa -> 409; không thấy -> 404; AI lỗi -> 502.
 `CONFIG.context` () -> W05Context (server đặt khi bật W05); `CONFIG.watched` () -> danh sách theo dõi | None (mặc định
-theo gói)."""
+theo gói); `CONFIG.owner_of_contract` (mã hợp đồng) -> chủ sở hữu | None (server nối vào kho hợp đồng).
+
+Danh tính: người thực hiện (`actor`) luôn là người đăng nhập, không lấy từ body. User chỉ thấy phụ lục và cảnh báo của hợp
+đồng mình; Admin thấy tất cả (cổng truy cập chặn Admin sửa phụ lục)."""
 from __future__ import annotations
 
 import asyncio
@@ -17,12 +20,13 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
+import access
 from rag.contracts.llm_json import ContractAIError
 from rag.watch.store import InvalidTransition, StaleItemError
 
 log = logging.getLogger(__name__)
 
-CONFIG = SimpleNamespace(context=None, watched=lambda: None, cycle_minutes=60)
+CONFIG = SimpleNamespace(context=None, watched=lambda: None, cycle_minutes=60, owner_of_contract=lambda cid: None)
 _CTX = None
 _CTX_LOCK = threading.Lock()
 _SEEN = None            # (release_id, legal_snapshot_id) server đã kích hoạt lần cuối
@@ -160,11 +164,13 @@ async def _call(fn, *args) -> Response:
 
 
 async def _body(request: Request) -> dict:
+    """Body JSON; `actor` luôn là người đăng nhập (giá trị client gửi bị bỏ)."""
+    actor = access.require_principal(request).username
     try:
         data = await request.json()
     except Exception:  # noqa: BLE001
-        return {}
-    return data if isinstance(data, dict) else {}
+        data = {}
+    return {**(data if isinstance(data, dict) else {}), "actor": actor}
 
 
 def _actor(body: dict) -> str:
@@ -176,8 +182,31 @@ def _actor(body: dict) -> str:
 
 # --- thao tác ----------------------------------------------------------------------------
 
-def list_items(kind: str | None, state: str | None) -> list:
-    return [_item(i) for i in _ctx().ws.list(kind=kind or None, states=[state] if state else None)]
+def item_owner(item_id: str) -> access.Owned:
+    """Bộ tra chủ cho cổng truy cập: chủ của hợp đồng mà mục gắn vào + loại mục; KeyError nếu mục không có.
+    W05 tắt: chưa có chủ, chưa biết loại (User 404, Admin đi tiếp tới lỗi "chưa bật" của chính W05)."""
+    if CONFIG.context is None:
+        return access.Owned(None, None)
+    it = CONFIG.context().ws.get(item_id)
+    return access.Owned(CONFIG.owner_of_contract(it.contract_id) if it.contract_id else None, it.kind)
+
+
+def list_items(kind: str | None, state: str | None, viewer: access.Principal) -> list:
+    items = _ctx().ws.list(kind=kind or None, states=[state] if state else None)
+    if viewer.role != "admin":
+        items = [i for i in items if i.kind == "amendment" and i.contract_id
+                 and CONFIG.owner_of_contract(i.contract_id) == viewer.username]
+    return [_item(i) for i in items]
+
+
+def list_alerts(open_only: bool, contract_id: str | None, viewer: access.Principal) -> list:
+    alerts = _ctx().ws.alerts(open_only=open_only, contract_id=contract_id)
+    if viewer.role == "admin":
+        return alerts
+    owners = {}
+    for cid in {a["contract_id"] for a in alerts}:
+        owners[cid] = CONFIG.owner_of_contract(cid)
+    return [a for a in alerts if owners[a["contract_id"]] == viewer.username]
 
 
 def item_detail(item_id: str) -> dict:
@@ -321,7 +350,7 @@ def monitor() -> dict:
 
 async def h_items(request: Request) -> Response:
     q = request.query_params
-    return await _call(list_items, q.get("kind"), q.get("state"))
+    return await _call(list_items, q.get("kind"), q.get("state"), access.require_principal(request))
 
 
 async def h_item(request: Request) -> Response:
@@ -371,7 +400,7 @@ async def h_reprocess(request: Request) -> Response:
 
 async def h_alerts(request: Request) -> Response:
     q = request.query_params
-    return await _call(lambda: _ctx().ws.alerts(open_only=q.get("all") != "1", contract_id=q.get("contract_id") or None))
+    return await _call(list_alerts, q.get("all") != "1", q.get("contract_id") or None, access.require_principal(request))
 
 
 async def h_close_alert(request: Request) -> Response:

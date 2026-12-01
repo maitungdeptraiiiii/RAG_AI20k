@@ -430,6 +430,17 @@ contracts_api.CONFIG.legacy_search = None          # căn cứ pháp lý chỉ t
 
 
 # --- W05: theo dõi thay đổi luật, duyệt, phụ lục (bật bằng W05_ENABLED=1) --------------------------------------
+def _contract_owner(cid: str) -> str | None:
+    """Chủ của hợp đồng (kho dựng lười ở lần gọi đầu); hợp đồng không còn -> None (không ai là chủ)."""
+    try:
+        return contracts_api.store().owner(cid)
+    except KeyError:
+        return None
+
+
+w05_api.CONFIG.owner_of_contract = _contract_owner
+
+
 def _configure_w05() -> None:
     import os
     if os.environ.get("W05_ENABLED") != "1":
@@ -1513,15 +1524,7 @@ def _owner_of_draft(did: str) -> access.Owned:
     return access.Owned(contract_dossier.draft_owner(did))
 
 
-def _owner_of_item(item_id: str) -> access.Owned:
-    # Task 6 gắn chủ cho mục W05 (phụ lục). Tới lúc đó: W05 tắt -> chưa có chủ (User 404, Admin đi tiếp);
-    # W05 bật -> mục phải tồn tại (KeyError -> 404) và loại mục được báo cho quy tắc "Admin chỉ xem phụ lục".
-    if w05_api.CONFIG.context is None:
-        return access.Owned(None)
-    return access.Owned(None, w05_api.CONFIG.context().ws.get(item_id).kind)
-
-
-_OWNERS = {"cid": _owner_of_contract, "did": _owner_of_draft, "item": _owner_of_item}
+_OWNERS = {"cid": _owner_of_contract, "did": _owner_of_draft, "item": w05_api.item_owner}
 
 
 # Thư mục tài khoản: AUTH_DIR hoặc <data_dir>/auth — tra lười ở lần dùng đầu (import không dựng gì cả).

@@ -9,6 +9,7 @@ from starlette.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ui"))
 import w05_api  # noqa: E402
 from rag.rules.loader import use_packs_root  # noqa: E402
+from tests.auth_helpers import AsPrincipal  # noqa: E402
 from tests.w05_chain import GOLD, K74, build_chain  # noqa: E402
 
 
@@ -22,9 +23,14 @@ def ctx(tmp_path, monkeypatch):
     use_packs_root(None)
 
 
+def _client_as(username: str) -> TestClient:
+    """Ứng dụng W05 riêng lẻ (không qua cổng truy cập) với người đăng nhập `username` (Admin: thấy mọi mục)."""
+    return TestClient(AsPrincipal(Starlette(routes=w05_api.routes), username, "admin"))
+
+
 @pytest.fixture
 def client(ctx):
-    return TestClient(Starlette(routes=w05_api.routes))
+    return _client_as("tung")
 
 
 def _detect_and_approve_law(client):
@@ -74,8 +80,8 @@ def test_pack_approve_then_amendment_flow_and_download(client):
     assert r.json()["state"] == "checked"
     assert client.post(f"/api/w05/items/{iid}/approve", json={"actor": "tung", "note": "ok"}).json()["state"] == "approved"
     assert client.get(f"/api/w05/items/{iid}/download").status_code == 400         # duyệt rồi nhưng chưa xuất bản
-    assert client.post(f"/api/w05/items/{iid}/publish", json={}).status_code == 400  # thiếu người thực hiện
-    assert client.post(f"/api/w05/items/{iid}/publish", json={"actor": "huy"}).json()["state"] == "published"
+    huy = _client_as("huy")                                                          # người xuất bản khác người duyệt
+    assert huy.post(f"/api/w05/items/{iid}/publish", json={"actor": "tung"}).json()["state"] == "published"
     d = client.get(f"/api/w05/items/{iid}/download")
     assert d.status_code == 200 and "attachment" in d.headers["content-disposition"] and "5.400.000" in d.text
     audit = client.get(f"/api/w05/items/{iid}").json()["audit"]
@@ -189,7 +195,7 @@ def test_ready_middleware_runs_before_contract_requests(monkeypatch):
                             R("/api/rules/dossiers", lambda r: PlainTextResponse("ok")),
                             R("/api/info", lambda r: PlainTextResponse("ok"))],
                     middleware=[w05_api.ready_middleware()])
-    c = TestClient(app)
+    c = TestClient(AsPrincipal(app))                   # bộ đệm chỉ chạy cho người đã đăng nhập
     c.get("/api/contracts/x"); c.get("/api/rules/dossiers"); c.get("/api/info")
     assert len(calls) == 2
 
@@ -223,7 +229,15 @@ def test_reprocess_endpoint(client):
     r = client.post("/api/w05/releases/r-0002/reprocess", json={"actor": "tung"})
     assert r.status_code == 200 and "moved" in r.json()
     assert client.post("/api/w05/releases/r-0001/reprocess", json={"actor": "tung"}).status_code == 400
-    assert client.post("/api/w05/releases/r-0002/reprocess", json={}).status_code == 400
+
+
+def test_actor_comes_from_session_not_body(client):
+    """Không còn "thiếu người thực hiện": tên trong body (có / không) đều bị bỏ, audit ghi người đăng nhập."""
+    client.post("/api/w05/detect", json={"replay": True})
+    iid = client.get("/api/w05/items").json()[0]["item_id"]
+    assert client.post(f"/api/w05/items/{iid}/reject", json={"actor": "giả", "reason": "ngoài phạm vi"}).status_code == 200
+    audit = client.get(f"/api/w05/items/{iid}").json()["audit"]
+    assert audit[-1]["action"] == "reject" and audit[-1]["actor"] == "tung"
 
 
 def test_detect_conflict_reads_conflict_file(client, ctx):

@@ -27,7 +27,7 @@ from rag.watch import W05Context
 from rag.watch.gates import rule_gate, write_report
 from rag.watch.impact import Touch
 from rag.watch.llm import metered
-from rag.watch.releases import Release
+from rag.watch.releases import DriftError, Release
 from rag.watch.store import Item, WorkflowStore
 
 PROMPT_VERSION = "w05-pack-period-1"
@@ -303,8 +303,9 @@ def _approve_pack_change_locked(ctx: W05Context, item_id: str, *, actor: str, no
     p = item.payload
     if p.get("proposal") is None or p.get("errors"):
         raise ValueError("Đề xuất còn lỗi tự kiểm, hãy sửa trước khi duyệt: " + "; ".join(p.get("errors") or ["trống"]))
-    from rag.watch import adopt_external
-    adopt_external(ctx)
+    drift = ctx.releases.drift()
+    if drift:
+        raise DriftError(drift)
     item = ctx.ws.transition(item_id, "approved", actor=actor, action="approve", reason=note)
     old = ctx.releases.current()
     work: dict = {}

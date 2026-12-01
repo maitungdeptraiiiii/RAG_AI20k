@@ -4,6 +4,7 @@ from datetime import date
 
 import pytest
 
+from rag.legal.snapshots import SnapshotManager
 from rag.rules.loader import use_packs_root
 from rag.watch import after_release
 from rag.watch.appendix import (approve_amendment, check_draft, propose_outline, publish_amendment,
@@ -12,7 +13,9 @@ from rag.watch.detect import ReplaySource, run_detection
 from rag.watch.law_flow import approve_law_change
 from rag.watch.monitor import monitor_summary, rollback_and_verify
 from rag.watch.pack_change import approve_pack_change
+from rag.watch.releases import DriftError
 from tests.w05_chain import GOLD, K74, K293, RULE_KEY, build_chain
+from tests.w05_helpers import KEY2, add_second_law, doc_keys
 
 
 @pytest.fixture
@@ -162,21 +165,71 @@ def test_pack_approval_and_rollback_respect_release_lock(ctx):
     assert ctx.ws.get(pack).state == "proposed" and ctx.releases.current().release_id == "r-0002"
 
 
-def test_upload_outside_w05_is_adopted_before_next_release(ctx):
-    """Review I6: luật upload qua luồng cũ ghi thẳng CURRENT. Lần duyệt W05 kế tiếp phải nhận snapshot đó thành bản
-    phát hành `external` (có tính ảnh hưởng), không âm thầm gỡ luật vừa upload."""
-    from tests.w05_helpers import add_second_law, KEY2
+def _write_outside_gateway(ctx) -> str:
+    """Tiến trình khác chưa gắn cổng ghi thẳng cùng thư mục kho (CLI `rag.legal`, luồng upload cũ)."""
+    other = SnapshotManager(ctx.snapshots.legal_dir)
+    return other.write("upload:luồng cũ", "khanh", add_second_law).snapshot.snapshot_id
+
+
+def test_write_outside_gateway_blocks_next_release_until_rollback(ctx):
+    """Đợt 2: ghi ngoài cổng không được tự nhận. Duyệt kế tiếp bị từ chối kèm cách xử lý; rollback đưa kho về trạng
+    thái nhất quán và ghi lại thay đổi bị gỡ; sau đó duyệt được như thường."""
     run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
     approve_law_change(ctx, ctx.ws.list(kind="law_change")[0].item_id, actor="tung", note="ok")
-    uploaded = ctx.snapshots.write("upload:luồng cũ", "khanh", add_second_law).snapshot.snapshot_id
+    outside = _write_outside_gateway(ctx)
     pack = ctx.ws.list(kind="pack_change")[0].item_id
-    approve_pack_change(ctx, pack, actor="tung", note="ok")
-    rels = ctx.releases.list()
-    external = [r for r in rels if r.reason.startswith("external:")]
-    assert len(external) == 1 and external[0].legal_snapshot_id == uploaded
-    assert rels[-1].legal_snapshot_id == ctx.snapshots.current().snapshot_id == uploaded
-    assert KEY2 in {d.document_key for d in ctx.snapshots.store(rels[-1].legal_snapshot_id).documents()}
-    assert "impact" in external[0].notes
+    with pytest.raises(DriftError, match="rollback"):
+        approve_pack_change(ctx, pack, actor="tung", note="ok")
+    assert ctx.ws.get(pack).state == "proposed"
+    assert [r.release_id for r in ctx.releases.list()] == ["r-0001", "r-0002"]
+    assert ctx.releases.drift()["current"] == ctx.snapshots.current().snapshot_id == outside
+    out = rollback_and_verify(ctx, "r-0002", actor="tung", reason="gỡ luật ghi ngoài cổng")
+    assert out["probes"]["passed"] and ctx.releases.drift() is None
+    assert KEY2 not in doc_keys(ctx.snapshots) and K293 in doc_keys(ctx.snapshots)
+    assert ctx.ws.audit("release:r-0003")[0].diff["drift"]["current"] == outside
+    assert approve_pack_change(ctx, pack, actor="tung", note="ok").state == "published"
+
+
+def test_law_approval_refused_while_store_drifted(ctx):
+    run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
+    law = ctx.ws.list(kind="law_change")[0].item_id
+    outside = _write_outside_gateway(ctx)
+    count = len(ctx.snapshots.list())
+    with pytest.raises(DriftError):
+        approve_law_change(ctx, law, actor="tung", note="ok")
+    assert ctx.ws.get(law).state == "detected" and len(ctx.snapshots.list()) == count
+    assert ctx.snapshots.current().snapshot_id == outside and len(ctx.releases.list()) == 1
+
+
+def test_drift_is_reported_by_cli_and_api(ctx, monkeypatch, capsys):
+    """Lệch kho là lỗi người dùng xử lý được: CLI in lỗi (exit 1), API trả 409 kèm cách xử lý."""
+    import asyncio
+    import sys
+    from pathlib import Path
+    from rag.watch import __main__ as cli
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ui"))
+    import w05_api
+    run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
+    law = ctx.ws.list(kind="law_change")[0].item_id
+    _write_outside_gateway(ctx)
+    monkeypatch.setattr(cli, "_context", lambda: ctx)
+    monkeypatch.setenv("USERNAME", "tung")
+    assert cli.main(["approve", law, "--note", "ok"]) == 1
+    assert "DriftError" in capsys.readouterr().out
+    response = asyncio.run(w05_api._call(lambda: approve_law_change(ctx, law, actor="tung", note="ok")))
+    assert response.status_code == 409 and "rollback" in response.body.decode("utf-8")
+
+
+def test_law_approval_failing_between_publish_and_release_changes_nothing(ctx, monkeypatch):
+    run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
+    law = ctx.ws.list(kind="law_change")[0].item_id
+    before = ctx.snapshots.current().snapshot_id
+    monkeypatch.setattr(ctx.releases, "create", lambda **k: (_ for _ in ()).throw(RuntimeError("đứt")))
+    it = approve_law_change(ctx, law, actor="tung", note="ok")
+    assert it.state == "held" and "chưa công bố gì" in ctx.ws.audit(law)[-1].reason
+    assert ctx.snapshots.current().snapshot_id == before and ctx.releases.drift() is None
+    assert [r.release_id for r in ctx.releases.list()] == ["r-0001"]
+    assert not [s for s in ctx.snapshots.list() if s.status == "validated"]
 
 
 def test_deleted_contract_does_not_break_the_chain(ctx):

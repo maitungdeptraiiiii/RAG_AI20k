@@ -44,20 +44,6 @@ def open_context(data_dir: Path, *, llm_factory: Callable[[], Any], contracts: C
     return ctx
 
 
-def adopt_external(ctx: W05Context) -> Release | None:
-    """Kho luật bị ghi ngoài W05 (upload / duyệt ở luồng cũ) làm CURRENT lệch bản phát hành: nhận snapshot đó thành bản
-    phát hành `external` (giữ bộ gói) và nối chuỗi như mọi bản khác, để lần duyệt / rollback sau không âm thầm gỡ nó
-    (review I6). Gọi dưới khóa phát hành."""
-    current = ctx.snapshots.current().snapshot_id
-    rel = ctx.releases.current()
-    if current == rel.legal_snapshot_id:
-        return None
-    new = ctx.releases.create(legal_snapshot_id=current, pack_set_id=rel.pack_set_id, gate_report=None,
-                              reason=f"external:{current}", actor="system")
-    ctx.on_published(rel, new)
-    return new
-
-
 def after_release(ctx: W05Context, old: Release, new: Release) -> dict:
     """Nối chuỗi sau mỗi bản phát hành (spec §5.3–5.5). Không bao giờ ném lỗi ra ngoài (bản phát hành đã ghi):
     kết quả / lỗi ghi vào `notes["after_release"]`, chạy lại bằng `reprocess_release` (review I5).
@@ -118,4 +104,4 @@ def reprocess_release(ctx: W05Context, release_id: str, *, actor: str) -> dict:
         return out
 
 
-__all__ = ["W05Context", "adopt_external", "after_release", "open_context", "reprocess_release"]
+__all__ = ["W05Context", "after_release", "open_context", "reprocess_release"]

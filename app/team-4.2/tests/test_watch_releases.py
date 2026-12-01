@@ -22,6 +22,12 @@ def rm(tmp_path, mgr):
     use_packs_root(None)
 
 
+def publish_second_law(mgr) -> str:
+    """Thêm văn bản thứ hai qua cổng (kho đã gắn cổng: không còn `write`)."""
+    staged = mgr.stage("add", "tung", add_second_law).snapshot.snapshot_id
+    return mgr.publish(staged, mgr.issue_record("add", "digest")).snapshot_id
+
+
 def bump_labor(d: Path) -> None:
     p = d / "labor" / "pack.yaml"
     p.write_text(p.read_text(encoding="utf-8").replace('version: "0.1"', 'version: "0.2"'), encoding="utf-8")
@@ -48,7 +54,7 @@ def test_new_pack_set_validates(rm):
 
 def test_create_activates_and_pins(rm, mgr):
     r1 = rm.current()
-    sid = mgr.write("add", "tung", add_second_law).snapshot.snapshot_id
+    sid = publish_second_law(mgr)
     ps = rm.new_pack_set(r1.pack_set_id, bump_labor)
     r2 = rm.create(legal_snapshot_id=sid, pack_set_id=ps, gate_report={"passed": True}, reason="test", actor="tung")
     assert r2.parent_release_id == r1.release_id and r2.packs["labor"] == "0.2"
@@ -58,7 +64,7 @@ def test_create_activates_and_pins(rm, mgr):
 
 def test_rollback_restores_snapshot_content_and_packs(rm, mgr):
     r1 = rm.current()
-    sid = mgr.write("add", "tung", add_second_law).snapshot.snapshot_id
+    sid = publish_second_law(mgr)
     ps = rm.new_pack_set(r1.pack_set_id, bump_labor)
     rm.create(legal_snapshot_id=sid, pack_set_id=ps, gate_report={}, reason="t", actor="tung")
     assert KEY2 in doc_keys(mgr)

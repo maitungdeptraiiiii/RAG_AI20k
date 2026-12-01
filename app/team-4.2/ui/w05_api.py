@@ -22,6 +22,7 @@ from starlette.routing import Route
 
 import access
 from rag.contracts.llm_json import ContractAIError
+from rag.watch.releases import DriftError
 from rag.watch.store import InvalidTransition, StaleItemError
 
 log = logging.getLogger(__name__)
@@ -148,7 +149,7 @@ def _item(it) -> dict:
 async def _call(fn, *args) -> Response:
     try:
         out = await asyncio.get_running_loop().run_in_executor(None, fn, *args)
-    except StaleItemError as e:
+    except (StaleItemError, DriftError) as e:
         return JSONResponse({"error": str(e)}, status_code=409)
     except LookupError as e:
         return JSONResponse({"error": str(e) or "Không tìm thấy"}, status_code=404)

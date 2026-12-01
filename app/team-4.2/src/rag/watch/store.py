@@ -325,6 +325,11 @@ class WorkflowStore:
         with self._db() as c:
             c.execute("INSERT INTO releases (release_id, data) VALUES (?, ?)", (release_id, _dump(data)))
 
+    def delete_release(self, release_id: str) -> None:
+        """Chỉ cho bản phát hành tạo dở (chưa từng thành bản hiện hành)."""
+        with self._db() as c:
+            c.execute("DELETE FROM releases WHERE release_id=?", (release_id,))
+
     def update_release(self, release_id: str, data: dict) -> None:
         with self._db() as c:
             if c.execute("UPDATE releases SET data=? WHERE release_id=?", (_dump(data), release_id)).rowcount != 1:

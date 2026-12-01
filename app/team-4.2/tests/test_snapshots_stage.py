@@ -140,3 +140,46 @@ def test_store_removed_before_open_without_archive_raises(mgr, monkeypatch):
     with pytest.raises(FileNotFoundError):
         mgr.store(first)
     assert not path.exists()
+
+
+# --- race giữa `restore()` và `cleanup` --------------------------------------------------
+
+def _cleanup_just_before_copy(monkeypatch, source, remove):
+    """Giả lập `cleanup` (không giữ khoá ghi) dọn snapshot nguồn ngay trước khi `restore` chép nó (một lần)."""
+    real = snapshots_mod._copy_sqlite
+    done = []
+
+    def racing(src, dst):
+        if src == source and not done:
+            done.append(True)
+            remove()
+        return real(src, dst)
+    monkeypatch.setattr(snapshots_mod, "_copy_sqlite", racing)
+    return done
+
+
+@pytest.mark.parametrize("whole_folder", [False, True])
+def test_restore_never_publishes_empty_catalog_when_source_is_cleaned(mgr, monkeypatch, whole_folder):
+    first = _old_archived(mgr)
+    path = mgr.get(first).catalog_path
+    done = _cleanup_just_before_copy(monkeypatch, path,
+                                     lambda: shutil.rmtree(path.parent) if whole_folder else path.unlink())
+    restored = mgr.restore(first, "rollback:test", "tung")
+    assert done and mgr.current().snapshot_id == restored.snapshot_id
+    assert doc_keys(mgr) == {KEY}                           # giải nén lại rồi chép, không phải kho rỗng
+
+
+def test_restore_source_gone_for_good_raises_and_keeps_current(mgr, monkeypatch):
+    first = _old_archived(mgr)
+    path = mgr.get(first).catalog_path
+    current = mgr.current().snapshot_id
+
+    def remove():
+        path.unlink()
+        for f in mgr.archive_dir.glob(f"{first}.*"):
+            f.unlink()
+    _cleanup_just_before_copy(monkeypatch, path, remove)
+    with pytest.raises(FileNotFoundError):
+        mgr.restore(first, "rollback:test", "tung")
+    assert mgr.current().snapshot_id == current and not path.exists()
+    assert mgr.list()[0].status == "failed"

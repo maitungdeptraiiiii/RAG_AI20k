@@ -10,6 +10,10 @@ Bố cục trong `legal_dir`:
 - `raw/`                             text nguồn theo nội dung, dùng chung mọi snapshot (không sao chép)
 - `catalog.sqlite`                   kho cũ (trước snapshot): chỉ đọc, sao chép một lần khi bootstrap
 
+Cổng ghi: sau `bind_gateway()` kho chỉ đổi qua `stage` -> `publish(..., record)` / `restore(..., record)` với bản ghi do
+chính đối tượng này cấp (`issue_record`); `write` bị từ chối. Chưa gắn cổng (công cụ, test) thì như cũ. Bootstrap và
+chuyển đổi kho cũ (lúc khởi tạo, trước khi gắn) là thay đổi của hệ thống.
+
 Khởi tạo: bootstrap (nếu chưa có CURRENT) -> chuyển đổi file text của kho crawl cũ (snapshot `migration` nếu cần)
 -> cảnh báo nếu kho cũ có dữ liệu chưa được nhập (`legacy_catalog_warning`).
 """
@@ -24,6 +28,7 @@ import secrets
 import shutil
 import sqlite3
 import tempfile
+import threading
 import time
 import zlib
 from collections.abc import Callable, Collection, Iterator
@@ -53,7 +58,8 @@ CREATE TABLE IF NOT EXISTS pins (snapshot_id TEXT NOT NULL, pinned_by TEXT NOT N
     PRIMARY KEY (snapshot_id, pinned_by));
 """
 _COLUMNS = "snapshot_id, parent_id, status, reason, actor, created_at, published_at, error"
-_SELECT = _COLUMNS + ", seq"
+_LEDGER_COLUMNS = ("gateway_item", "gateway_digest")     # bản ghi cổng đã công bố snapshot (thêm sau: `_add_ledger`)
+_SELECT = _COLUMNS + ", seq, " + ", ".join(_LEDGER_COLUMNS)
 _LEGACY_MTIME = "legacy_catalog_mtime_ns"     # mtime kho cũ lúc bootstrap ("" = lúc đó chưa có kho cũ)
 _FAILED_RETENTION = timedelta(days=7)
 _BOOTSTRAP_LOCK_TIMEOUT = 60.0
@@ -83,6 +89,16 @@ class Snapshot:
     error: str | None
     catalog_path: Path          # legal_dir/snapshots/<id>/catalog.sqlite
     seq: int = 0                # thứ tự tạo trong index, tăng dần (không phụ thuộc đồng hồ): so "mới hơn" bằng seq
+    gateway_item: str | None = None     # mục đã đưa snapshot qua cổng (None: hệ thống / ghi khi chưa gắn cổng)
+    gateway_digest: str | None = None
+
+
+@dataclass(frozen=True)
+class GatewayRecord:
+    """Giấy phép công bố một snapshot; chỉ `SnapshotManager.issue_record` cấp (token của đúng đối tượng đó)."""
+    item_id: str
+    digest: str
+    token: object
 
 
 @dataclass(frozen=True)
@@ -100,6 +116,11 @@ class StaleStagingError(RuntimeError):
     """Staging không công bố được: không ở trạng thái `validated`, hoặc kho đã đổi sau khi dựng (cha khác CURRENT)."""
 
 
+class GatewayRequiredError(RuntimeError):
+    def __init__(self, message: str = "Kho luật chỉ được thay đổi qua cổng: thiếu bản ghi cổng hợp lệ") -> None:
+        super().__init__(message)
+
+
 class SnapshotValidationError(RuntimeError):
     def __init__(self, problems: list[str]) -> None:
         super().__init__("Kho dựng không hợp lệ: " + "; ".join(problems))
@@ -111,12 +132,17 @@ def _utcnow() -> datetime:
 
 
 def _copy_sqlite(src: Path, dst: Path) -> None:
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    s, d = sqlite3.connect(src), sqlite3.connect(dst)
+    """Chép kho sqlite. Nguồn mở `mode=rw`: không còn file -> `sqlite3.OperationalError`, không bao giờ tạo file rỗng
+    (nếu tạo, bản chép là một kho rỗng vẫn qua được kiểm tra)."""
+    s = sqlite3.connect(src.resolve().as_uri() + "?mode=rw", uri=True)
     try:
-        s.backup(d)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        d = sqlite3.connect(dst)
+        try:
+            s.backup(d)
+        finally:
+            d.close()
     finally:
-        d.close()
         s.close()
 
 
@@ -177,8 +203,11 @@ class SnapshotManager:
         self._index = self._snapshots_dir / "index.sqlite"
         self._pointer = self.legal_dir / "CURRENT"
         self._lock_path = self.legal_dir / "write.lock"
+        self._gateway_token: object | None = None
+        self._held = threading.local()              # luồng này có đang giữ `write_lock` không
         with self._db() as c:
             c.executescript(_INDEX_SCHEMA)
+        self._add_ledger()
         if not self._pointer.exists():
             self._bootstrap()
         self._migrate_legacy_text()
@@ -197,6 +226,20 @@ class SnapshotManager:
         finally:
             conn.close()
 
+    def _add_ledger(self) -> None:
+        """Index tạo bởi phiên bản trước chưa có cột sổ cổng: thêm (an toàn khi đã có / tiến trình khác vừa thêm)."""
+        with self._db() as c:
+            have = {r[1] for r in c.execute("PRAGMA table_info(snapshots)").fetchall()}
+        for name in _LEDGER_COLUMNS:
+            if name in have:
+                continue
+            try:
+                with self._db() as c:
+                    c.execute(f"ALTER TABLE snapshots ADD COLUMN {name} TEXT")
+            except sqlite3.OperationalError as exc:
+                if "duplicate column" not in str(exc):
+                    raise
+
     def _catalog(self, snapshot_id: str) -> Path:
         return self._snapshots_dir / snapshot_id / "catalog.sqlite"
 
@@ -204,9 +247,10 @@ class SnapshotManager:
         return self.archive_dir / f"{snapshot_id}.sqlite.gz"
 
     def _row(self, row: tuple) -> Snapshot:
-        sid, parent, status, reason, actor, created, published, error, seq = row
+        sid, parent, status, reason, actor, created, published, error, seq, item, digest = row
         return Snapshot(sid, parent, status, reason, actor, datetime.fromisoformat(created),
-                        datetime.fromisoformat(published) if published else None, error, self._catalog(sid), seq)
+                        datetime.fromisoformat(published) if published else None, error, self._catalog(sid), seq,
+                        item, digest)
 
     def _new_id(self) -> str:
         return "s" + self.now().strftime("%Y%m%d%H%M%S") + "-" + secrets.token_hex(3)
@@ -256,6 +300,26 @@ class SnapshotManager:
             self._set_status(sid, "published", published_at=now)
             self._write_pointer(sid)
 
+    # --- cổng ghi ------------------------------------------------------------------------
+
+    def bind_gateway(self) -> None:
+        """Bật chế độ chặn: từ đây chỉ công bố được bằng bản ghi cổng. Gọi lại không đổi token."""
+        if self._gateway_token is None:
+            self._gateway_token = object()
+
+    @property
+    def gateway_bound(self) -> bool:
+        return self._gateway_token is not None
+
+    def issue_record(self, item_id: str, digest: str) -> GatewayRecord:
+        if self._gateway_token is None:
+            raise GatewayRequiredError("Chưa gắn cổng: không cấp được bản ghi cổng")
+        return GatewayRecord(item_id, digest, self._gateway_token)
+
+    def _require_record(self, record: GatewayRecord | None) -> None:
+        if self._gateway_token is not None and (record is None or record.token is not self._gateway_token):
+            raise GatewayRequiredError()
+
     # --- đọc ---------------------------------------------------------------------------
 
     def current(self) -> Snapshot:
@@ -303,11 +367,10 @@ class SnapshotManager:
 
     def write(self, reason: str, actor: str, fn: Callable[[LegalService], T], *,
               progress: Callable[[str, int, int], None] | None = None) -> WriteResult[T]:
-        lock = FileLock(self._lock_path, timeout=self.lock_timeout)
-        try:
-            lock.acquire()
-        except Timeout:
-            raise WriteLockedError() from None
+        """Dựng và công bố trong một bước. Đã gắn cổng -> `GatewayRequiredError`, không dựng gì."""
+        if self.gateway_bound:
+            raise GatewayRequiredError("Ghi thẳng vào kho luật bị chặn: thay đổi phải đi qua cổng")
+        lock = self._locked()
         try:
             return self._write_locked(reason, actor, fn, progress)
         finally:
@@ -315,7 +378,7 @@ class SnapshotManager:
 
     def _write_locked(self, reason: str, actor: str, fn: Callable[[LegalService], T],
                       progress: Callable[[str, int, int], None] | None) -> WriteResult[T]:
-        """Thân của `write`: người gọi đang giữ khoá ghi."""
+        """Thân của `write` (cũng là đường của chuyển đổi hệ thống lúc khởi tạo): người gọi đang giữ khoá ghi."""
         sid, value = self._build_locked(reason, actor, fn, progress)
         try:
             self._publish_locked(sid)
@@ -335,7 +398,7 @@ class SnapshotManager:
         path = self._catalog(sid)
         self._insert(sid, parent.snapshot_id, "building", reason, actor)
         try:
-            _copy_sqlite((source or parent).catalog_path, path)
+            self._copy_snapshot(source or parent, path)
             svc = self.service_factory(LegalStore(path))
             try:
                 value = fn(svc)
@@ -353,16 +416,36 @@ class SnapshotManager:
             raise
         return sid, value
 
-    def _publish_locked(self, snapshot_id: str) -> Snapshot:
+    def _copy_snapshot(self, source: Snapshot, dst: Path) -> None:
+        """Chép kho của `source` sang `dst`. `cleanup` không giữ khoá ghi nên có thể dọn thư mục nguồn bất cứ lúc nào:
+        giải nén lại rồi chép; không còn dữ liệu -> `FileNotFoundError` (không bao giờ ra bản chép rỗng)."""
+        for _ in range(2):
+            self.store(source.snapshot_id)      # bảo đảm file nguồn đang có (giải nén từ archive nếu cần)
+            try:
+                _copy_sqlite(source.catalog_path, dst)
+                return
+            except sqlite3.OperationalError:
+                if source.catalog_path.is_file():
+                    raise                       # file còn: lỗi khác, không phải do dọn
+        raise FileNotFoundError(f"Snapshot {source.snapshot_id} bị dọn trong lúc đang chép: {source.catalog_path}")
+
+    def _publish_locked(self, snapshot_id: str, record: GatewayRecord | None = None) -> Snapshot:
         snap = self.get(snapshot_id)
         if snap.status != "validated":
             raise StaleStagingError(f"Snapshot {snapshot_id} đang ở trạng thái {snap.status}, không công bố được")
         current = self.current().snapshot_id
         if snap.parent_id != current:
             raise StaleStagingError(f"Kho luật đã đổi sau khi dựng {snapshot_id} (đang công bố {current})")
-        # dòng index trước, con trỏ sau: lỗi khi đổi con trỏ -> người gọi đánh `failed`, CURRENT không đổi
-        self._set_status(snapshot_id, "published", published_at=self.now())
-        self._write_pointer(snapshot_id)
+        # dòng index trước, con trỏ sau: lỗi khi đổi con trỏ -> `failed`, CURRENT không đổi
+        with self._db() as c:
+            c.execute("UPDATE snapshots SET status='published', published_at=?, gateway_item=?, gateway_digest=? "
+                      "WHERE snapshot_id=?", (self.now().isoformat(), record.item_id if record else None,
+                                              record.digest if record else None, snapshot_id))
+        try:
+            self._write_pointer(snapshot_id)
+        except BaseException as exc:
+            self._set_status(snapshot_id, "failed", error=f"{type(exc).__name__}: {exc}")
+            raise
         return self.get(snapshot_id)
 
     def _locked(self) -> FileLock:
@@ -385,13 +468,40 @@ class SnapshotManager:
             lock.release()
         return WriteResult(self.get(sid), value)
 
-    def publish(self, snapshot_id: str) -> Snapshot:
-        """Công bố staging `validated` có cha là snapshot đang công bố; khác -> StaleStagingError (CURRENT không đổi)."""
+    @contextmanager
+    def write_lock(self) -> Iterator[None]:
+        """Khoá ghi cho một chuỗi bước (công bố -> việc đi kèm -> hoàn tác). Luồng đang giữ thì `publish` / `restore`
+        dùng lại; người ghi khác -> `WriteLockedError`."""
+        if getattr(self._held, "yes", False):
+            yield
+            return
         lock = self._locked()
+        self._held.yes = True
         try:
-            return self._publish_locked(snapshot_id)
+            yield
         finally:
+            self._held.yes = False
             lock.release()
+
+    def publish(self, snapshot_id: str, record: GatewayRecord | None = None) -> Snapshot:
+        """Công bố staging `validated` có cha là snapshot đang công bố; khác -> StaleStagingError (CURRENT không đổi).
+        Đã gắn cổng mà thiếu / sai bản ghi cổng -> `GatewayRequiredError`."""
+        self._require_record(record)
+        with self.write_lock():
+            return self._publish_locked(snapshot_id, record)
+
+    def unpublish(self, snapshot_id: str, back_to: str, reason: str) -> None:
+        """Hoàn tác lần công bố vừa xong: `CURRENT` về `back_to` (cha của `snapshot_id`), `snapshot_id` thành `failed`.
+        Chỉ gọi khi đang giữ `write_lock` (cùng lần khoá với lúc công bố), và chỉ cho snapshot đang công bố."""
+        if not getattr(self._held, "yes", False):
+            raise RuntimeError("unpublish chỉ được gọi khi đang giữ khóa ghi (write_lock)")
+        current = self.current().snapshot_id
+        if current != snapshot_id or self.get(snapshot_id).parent_id != back_to:
+            raise ValueError(f"Chỉ hoàn tác được lần công bố cuối: đang công bố {current}, không đưa {snapshot_id} "
+                             f"về {back_to}")
+        # con trỏ trước, dòng index sau: lỗi khi đổi con trỏ -> snapshot đang công bố không bị đánh `failed`
+        self._write_pointer(back_to)
+        self._set_status(snapshot_id, "failed", error=reason)
 
     def discard(self, snapshot_id: str, reason: str) -> None:
         """Bỏ một staging chưa công bố (vd. bị cổng regression chặn): `failed` kèm lý do; thư mục dọn theo `cleanup`."""
@@ -400,21 +510,19 @@ class SnapshotManager:
             raise ValueError(f"Snapshot {snapshot_id} đã công bố, không bỏ được")
         self._set_status(snapshot_id, "failed", error=reason)
 
-    def restore(self, target_id: str, reason: str, actor: str) -> Snapshot:
+    def restore(self, target_id: str, reason: str, actor: str, record: GatewayRecord | None = None) -> Snapshot:
         """Snapshot MỚI (seq lớn hơn, cha = đang công bố) mang nguyên kho của `target_id`, kiểm tra rồi công bố.
-        Không lùi CURRENT về snapshot cũ: runtime chat chỉ nhận snapshot mới hơn."""
+        Không lùi CURRENT về snapshot cũ: runtime chat chỉ nhận snapshot mới hơn. Cần bản ghi cổng như `publish`."""
+        self._require_record(record)
         target = self.get(target_id)
         self.store(target_id)                   # snapshot đã dọn / mất file -> lỗi trước khi tạo gì
-        lock = self._locked()
-        try:
+        with self.write_lock():
             sid, _ = self._build_locked(reason, actor, lambda svc: None, None, source=target)
             try:
-                return self._publish_locked(sid)
+                return self._publish_locked(sid, record)
             except BaseException as exc:
                 self._set_status(sid, "failed", error=f"{type(exc).__name__}: {exc}")
                 raise
-        finally:
-            lock.release()
 
     def pin(self, snapshot_id: str, by: str) -> None:
         self.get(snapshot_id)
@@ -694,5 +802,5 @@ class SnapshotManager:
         return problems
 
 
-__all__ = ["Snapshot", "SnapshotManager", "SnapshotStatus", "SnapshotValidationError", "StaleStagingError", "WriteLockedError",
-           "WriteResult"]
+__all__ = ["GatewayRecord", "GatewayRequiredError", "Snapshot", "SnapshotManager", "SnapshotStatus",
+           "SnapshotValidationError", "StaleStagingError", "WriteLockedError", "WriteResult"]

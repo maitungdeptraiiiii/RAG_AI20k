@@ -1,9 +1,16 @@
 """Bản phát hành W05 (spec §7): snapshot luật + bộ gói luật có phiên bản. Con trỏ `w05_dir/RELEASE`.
 
 Bộ gói = bản sao đầy đủ thư mục gói dưới `w05_dir/packs/<set_id>/`; không sửa gói trong repo lúc chạy.
-Rollback = bản phát hành MỚI: snapshot luật mới chép nội dung snapshot đích (`SnapshotManager.restore`) + bộ gói đích."""
+Rollback = bản phát hành MỚI: snapshot luật mới chép nội dung snapshot đích (`SnapshotManager.restore`) + bộ gói đích.
+
+Bộ quản lý này gắn cổng vào kho luật: công bố snapshot và tạo bản phát hành là MỘT bước (`publish_release`,
+`rollback`), lỗi giữa chừng thì `CURRENT` trở lại như trước. Kho lệch bản phát hành do hệ thống (bootstrap, migration,
+`system:*`) thành "release hệ thống"; lệch do ghi ngoài cổng chỉ được báo (`drift`), không bao giờ tự nhận."""
 from __future__ import annotations
 
+import hashlib
+import json
+import logging
 import os
 import shutil
 import tempfile
@@ -16,10 +23,30 @@ from pathlib import Path
 import yaml
 from filelock import FileLock, Timeout
 
-from rag.legal.snapshots import SnapshotManager
+from rag.legal.snapshots import GatewayRecord, Snapshot, SnapshotManager
 from rag.rules.loader import PACKS_ROOT, load_pack, load_packs, use_packs_root
 from rag.rules.model import CatalogError
 from rag.watch.store import BusyError, WorkflowStore
+
+log = logging.getLogger(__name__)
+
+_SYSTEM_REASONS = ("bootstrap", "migration")       # lý do snapshot do chính hệ thống ghi (cùng tiền tố `system:`)
+
+
+class DriftError(RuntimeError):
+    """Kho luật lệch bản phát hành do ghi ngoài cổng. `drift` = kết quả `ReleaseManager.drift`."""
+
+    def __init__(self, drift: dict) -> None:
+        super().__init__(
+            f"Kho luật đang lệch bản phát hành: snapshot {drift['current']} có thay đổi ghi ngoài cổng (lý do "
+            f"\"{drift['reason']}\", người ghi {drift['actor']}), trong khi bản phát hành hiện hành dùng snapshot "
+            f"{drift['release_snapshot']}. Hệ thống không tự nhận thay đổi này. Cách xử lý: rollback về một bản phát "
+            f"hành để quay lại trạng thái nhất quán.")
+        self.drift = drift
+
+
+def _is_system(reason: str) -> bool:
+    return reason in _SYSTEM_REASONS or reason.startswith("system:")
 
 
 @dataclass(frozen=True)
@@ -71,6 +98,7 @@ class ReleaseManager:
         self.default_packs = Path(default_packs)
         self._pointer = self.w05_dir / "RELEASE"
         (self.w05_dir / "packs").mkdir(parents=True, exist_ok=True)
+        snapshots.bind_gateway()
 
     # --- bộ gói ------------------------------------------------------------------------
 
@@ -173,24 +201,116 @@ class ReleaseManager:
         rel = Release(rid, legal_snapshot_id, pack_set_id, _pack_versions(self.pack_dir(pack_set_id)), gate_report,
                       reason, actor, self.store.now(), parent, rolled_back_to)
         self.store.put_release(rid, rel.to_json())
-        self.snapshots.pin(legal_snapshot_id, f"release:{rid}")
-        self._write_pointer(rid)
+        try:
+            self.snapshots.pin(legal_snapshot_id, f"release:{rid}")
+            self._write_pointer(rid)
+        except BaseException:
+            self.store.delete_release(rid)      # chưa từng có hiệu lực: không để lại trong lịch sử
+            raise
         use_packs_root(self.pack_dir(pack_set_id))
         return rel
 
     def activate(self) -> Release:
-        """Đặt thư mục gói của tiến trình theo bản phát hành hiện hành (gọi khi khởi động server / CLI)."""
+        """Đặt thư mục gói của tiến trình theo bản phát hành hiện hành (gọi khi khởi động server / CLI). Kho đã được hệ
+        thống đổi (migration...) -> ghi thành release hệ thống trước."""
         rel = self.current()
+        if self.snapshots.current().snapshot_id != rel.legal_snapshot_id and self.drift() is None:
+            try:
+                with self.lock():
+                    reason = self.snapshots.current().reason.removeprefix("system:")
+                    rel = self.record_system(reason) or self.current()
+            except BusyError:
+                pass                            # đang có thao tác phát hành khác: lần kích hoạt sau ghi
         use_packs_root(self.pack_dir(rel.pack_set_id))
         return rel
 
+    # --- công bố một bước, lệch bản phát hành ---------------------------------------------
+
+    def publish_release(self, staged_id: str, *, pack_set_id: str, gate_report: dict | None, reason: str, actor: str,
+                        record: GatewayRecord) -> Release:
+        """Công bố staging `staged_id` và tạo bản phát hành của nó trong một bước (gọi dưới `lock()`). Lỗi giữa chừng:
+        `CURRENT` về snapshot trước, staging đã công bố thành `failed`, `RELEASE` không đổi, lỗi được ném lại. Staging
+        dựng trên một kho bị ghi ngoài cổng -> `DriftError` (công bố nó là tự nhận thay đổi đó)."""
+        self.current()                          # bản gốc (nếu chưa có) phải gắn với kho TRƯỚC khi công bố
+
+        def publish() -> Snapshot:
+            if self.snapshots.get(staged_id).parent_id == self.snapshots.current().snapshot_id:
+                drift = self.drift()            # staging cũ hơn CURRENT: để `publish` báo StaleStagingError
+                if drift:
+                    raise DriftError(drift)
+            return self.snapshots.publish(staged_id, record)
+        return self._publish_and_create(publish, pack_set_id=pack_set_id, gate_report=gate_report, reason=reason,
+                                        actor=actor)
+
+    def _publish_and_create(self, publish: Callable[[], Snapshot], **release) -> Release:
+        with self.snapshots.write_lock():       # không người ghi nào chen giữa công bố và hoàn tác
+            before = self.snapshots.current().snapshot_id
+            try:
+                snap = publish()
+                return self.create(legal_snapshot_id=snap.snapshot_id, **release)
+            except BaseException as exc:
+                self._undo_publish(before, exc)
+                raise
+
+    def _undo_publish(self, before: str, exc: BaseException) -> None:
+        """`CURRENT` đã rời `before` mà chưa có bản phát hành cho nó -> đưa về. Hoàn tác lỗi thì chỉ ghi log (lỗi gốc
+        vẫn được ném; `drift` sẽ báo kho lệch)."""
+        try:
+            now = self.snapshots.current().snapshot_id
+            if now != before and self.current().legal_snapshot_id != now:
+                self.snapshots.unpublish(now, back_to=before,
+                                         reason=f"hoàn tác phát hành: {type(exc).__name__}: {exc}")
+        except Exception:                       # noqa: BLE001
+            log.exception("Không hoàn tác được lần công bố sau lỗi; kho luật có thể lệch bản phát hành")
+
+    def _foreign_write(self, rel: Release, current: Snapshot) -> Snapshot | None:
+        """Snapshot ghi ngoài cổng mới nhất nằm giữa `current` và snapshot của bản phát hành (đi theo cha); None nếu mọi
+        bước lệch đều do hệ thống. Xét cả chuỗi: migration đè lên một lần ghi ngoài không biến nó thành của hệ thống."""
+        snap = current
+        while snap.snapshot_id != rel.legal_snapshot_id:
+            if not _is_system(snap.reason):
+                return snap
+            if snap.parent_id is None:
+                break
+            snap = self.snapshots.get(snap.parent_id)
+        return None
+
+    def drift(self) -> dict | None:
+        """Kho đang công bố lệch bản phát hành KHÔNG do hệ thống -> mô tả; không lệch -> None. Không tạo gì."""
+        if not self._pointer.exists():
+            return None
+        rel = self.current()
+        current = self.snapshots.current()
+        foreign = self._foreign_write(rel, current)
+        if foreign is None:
+            return None
+        return {"current": current.snapshot_id, "release_snapshot": rel.legal_snapshot_id, "reason": foreign.reason,
+                "actor": foreign.actor}
+
+    def record_system(self, reason: str) -> Release | None:
+        """Kho lệch bản phát hành chỉ do hệ thống -> release `system:<reason>` (giữ bộ gói). Không lệch, hoặc có ghi
+        ngoài cổng -> None."""
+        if not self._pointer.exists():
+            return None
+        rel = self.current()
+        current = self.snapshots.current()
+        if current.snapshot_id == rel.legal_snapshot_id or self._foreign_write(rel, current) is not None:
+            return None
+        return self.create(legal_snapshot_id=current.snapshot_id, pack_set_id=rel.pack_set_id, gate_report=None,
+                           reason=f"system:{reason}", actor="system")
+
     def rollback(self, to_release_id: str, *, actor: str, reason: str) -> Release:
+        """Bản phát hành mới mang nội dung bản đích (gọi dưới `lock()`). Cũng là cách xử lý kho lệch bản phát hành."""
         if not reason.strip():
             raise ValueError("Rollback phải có lý do")
         target = self.get(to_release_id)
-        snap = self.snapshots.restore(target.legal_snapshot_id, f"rollback:{to_release_id}", actor)
-        return self.create(legal_snapshot_id=snap.snapshot_id, pack_set_id=target.pack_set_id, gate_report=None,
-                           reason=f"rollback:{to_release_id}: {reason}", actor=actor, rolled_back_to=to_release_id)
+        spec = {"rollback_to": to_release_id, "snapshot": target.legal_snapshot_id, "pack_set": target.pack_set_id}
+        digest = hashlib.sha256(json.dumps(spec, sort_keys=True).encode("utf-8")).hexdigest()
+        record = self.snapshots.issue_record(f"rollback:{to_release_id}", digest)
+        return self._publish_and_create(
+            lambda: self.snapshots.restore(target.legal_snapshot_id, f"rollback:{to_release_id}", actor, record),
+            pack_set_id=target.pack_set_id, gate_report=None, reason=f"rollback:{to_release_id}: {reason}",
+            actor=actor, rolled_back_to=to_release_id)
 
 
-__all__ = ["Release", "ReleaseManager"]
+__all__ = ["DriftError", "Release", "ReleaseManager"]

@@ -132,9 +132,10 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("monitor")
     p.add_argument("--cycle", type=int, default=60)
     args = parser.parse_args(argv)
+    from rag.watch.releases import DriftError
     try:
         out, code = _run(args)
-    except (KeyError, ValueError) as exc:
+    except (KeyError, ValueError, DriftError) as exc:
         print(json.dumps({"error": f"{type(exc).__name__}: {exc}"}, ensure_ascii=False))
         return 1
     print(json.dumps(out, ensure_ascii=False, indent=2, default=str))

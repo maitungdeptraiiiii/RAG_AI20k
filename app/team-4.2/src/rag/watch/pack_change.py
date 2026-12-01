@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import difflib
 import io
+import logging
 import shutil
 import tempfile
 from collections.abc import Sequence
@@ -24,13 +25,17 @@ from rag.legal.structure import parse_structure
 from rag.rules.loader import load_packs
 from rag.rules.model import CatalogError
 from rag.watch import W05Context
+from rag.watch.auto_gates import auto_apply_enabled
 from rag.watch.gates import rule_gate, write_report
 from rag.watch.impact import Touch
 from rag.watch.llm import metered
 from rag.watch.releases import DriftError, Release
-from rag.watch.store import Item, WorkflowStore
+from rag.watch.store import BusyError, Item, WorkflowStore
 
+log = logging.getLogger(__name__)
 PROMPT_VERSION = "w05-pack-period-1"
+AUTO_LABEL = "tự động, chưa người xem"
+AUTO_NOTE = "Tự động áp dụng: tự kiểm không lỗi và qua cổng rule"
 _MAX_TEXT = 30_000
 
 _SYSTEM = """Bạn đọc một văn bản pháp luật tiếng Việt mới ban hành để cập nhật MỘT giá trị luật có thay đổi theo thời kỳ.
@@ -236,7 +241,11 @@ def _checked(ctx: W05Context, payload: dict, proposal: dict | None) -> dict:
     return {**payload, "proposal": proposal, **res}
 
 
-def create_pack_changes(ctx: W05Context, touches: Sequence[Touch], release: Release) -> list[Item]:
+def create_pack_changes(ctx: W05Context, touches: Sequence[Touch], release: Release, *,
+                        auto: bool = True) -> list[Item]:
+    """Tạo đề xuất gói (`proposed`) cho các khớp qua nguồn giá trị. `auto` + `LAW_AUTO_APPLY` bật: đề xuất hợp lệ được
+    tự áp dụng qua cổng rule. Gọi trong khóa phát hành (`after_release` luôn chạy trong khóa); `after_release` truyền
+    `auto=False` rồi tự áp dụng sau khi nối chuỗi của bản này xong (xem `auto_apply_pack_changes`)."""
     rel_dir = ctx.releases.pack_dir(release.pack_set_id)
     out: list[Item] = []
     seen: set[tuple] = set()
@@ -273,7 +282,13 @@ def create_pack_changes(ctx: W05Context, touches: Sequence[Touch], release: Rele
                            release_id=release.release_id)
         if it is not None:
             out.append(it)
-    return out
+    return auto_apply_pack_changes(ctx, out) if auto else out
+
+
+def auto_apply_pack_changes(ctx: W05Context, items: Sequence[Item]) -> list[Item]:
+    """Tự áp dụng lần lượt các đề xuất (đã ở trong khóa phát hành); trả mục ở trạng thái mới nhất. Mỗi lần áp dụng tạo
+    bản phát hành MỚI cùng snapshot luật nên `after_release` của nó không tạo thêm đề xuất: không lặp vô hạn."""
+    return [auto_apply_pack_change_locked(ctx, it.item_id) for it in items]
 
 
 def edit_pack_change(ctx: W05Context, item_id: str, *, actor: str, proposal: dict, expected_version: int) -> Item:
@@ -297,6 +312,37 @@ def approve_pack_change(ctx: W05Context, item_id: str, *, actor: str, note: str)
 def _approve_pack_change_locked(ctx: W05Context, item_id: str, *, actor: str, note: str) -> Item:
     if not note.strip():
         raise ValueError("Ghi chú duyệt là bắt buộc")
+    return _apply_proposal_locked(ctx, item_id, actor=actor, note=note, auto=False)
+
+
+def auto_apply_pack_change(ctx: W05Context, item_id: str) -> Item:
+    """Tự áp dụng một đề xuất NGOÀI khóa phát hành: lấy khóa rồi như bản `_locked`. Khóa bận -> giữ `proposed`."""
+    try:
+        with ctx.releases.lock():
+            return auto_apply_pack_change_locked(ctx, item_id)
+    except BusyError:
+        return ctx.ws.get(item_id)
+
+
+def auto_apply_pack_change_locked(ctx: W05Context, item_id: str) -> Item:
+    """Tự áp dụng khi ĐÃ giữ khóa phát hành (nối chuỗi `after_release` chạy trong khóa, khóa không lồng được). Chỉ mục
+    `proposed` đã tự kiểm không lỗi, khi `LAW_AUTO_APPLY` bật; cổng rule không đạt -> `blocked` như nút Admin; lệch
+    kho / lỗi bất ngờ -> giữ nguyên cho Admin."""
+    item = ctx.ws.get(item_id)
+    p = item.payload
+    if not auto_apply_enabled() or item.state != "proposed" or p.get("proposal") is None or p.get("errors"):
+        return item
+    try:
+        return _apply_proposal_locked(ctx, item_id, actor="system", note=AUTO_NOTE, auto=True)
+    except DriftError:
+        return ctx.ws.get(item_id)
+    except Exception:                       # noqa: BLE001 — đề xuất vẫn còn đó cho Admin, không làm hỏng nối chuỗi
+        log.exception("Tự áp dụng đề xuất gói %s lỗi", item_id)
+        return ctx.ws.get(item_id)
+
+
+def _apply_proposal_locked(ctx: W05Context, item_id: str, *, actor: str, note: str, auto: bool) -> Item:
+    """Phần chung của nút Admin và tự áp dụng: kiểm đề xuất -> bộ gói mới -> cổng rule -> bản phát hành. Đã giữ khóa."""
     item = ctx.ws.get(item_id)
     if item.state != "proposed":
         raise ValueError(f"Mục đang ở trạng thái {item.state}, không duyệt được")
@@ -306,11 +352,12 @@ def _approve_pack_change_locked(ctx: W05Context, item_id: str, *, actor: str, no
     drift = ctx.releases.drift()
     if drift:
         raise DriftError(drift)
-    item = ctx.ws.transition(item_id, "approved", actor=actor, action="approve", reason=note)
+    item = ctx.ws.transition(item_id, "approved", actor=actor, action="approve", reason=note,
+                             payload={**p, "auto": True} if auto else None)
     old = ctx.releases.current()
     work: dict = {}
     try:
-        result = _build_gate_release(ctx, item, old, actor, work)
+        result = _build_gate_release(ctx, item, old, actor, work, extra={"label": AUTO_LABEL} if auto else None)
     except Exception as exc:                 # noqa: BLE001 — không để mục kẹt ở `approved` (review I1)
         if work.get("new_set") and not work.get("released"):
             ctx.releases.discard_pack_set(work["new_set"])
@@ -319,12 +366,19 @@ def _approve_pack_change_locked(ctx: W05Context, item_id: str, *, actor: str, no
     if isinstance(result, Item):
         return result
     new, item = result
-    ctx.on_published(old, new)
-    return item
+    if not auto:
+        ctx.on_published(old, new)
+        return item
+    try:                                     # bản phát hành đã ghi: việc nối tiếp lỗi chỉ ghi audit
+        ctx.on_published(old, new)
+    except Exception as exc:                 # noqa: BLE001
+        log.exception("Việc sau bản phát hành %s lỗi", new.release_id)
+        ctx.ws.log_event(item_id, actor="system", action="on_published_error", from_state="published",
+                         to_state="published", reason=f"{type(exc).__name__}: {exc}")
+    return ctx.ws.get(item_id)
 
 
-
-def _build_gate_release(ctx: W05Context, item: Item, old, actor: str, work: dict):
+def _build_gate_release(ctx: W05Context, item: Item, old, actor: str, work: dict, extra: dict | None = None):
     """Bộ gói mới -> cổng rule -> bản phát hành. Trả Item (`blocked`) nếu cổng chặn, không thì (bản mới, mục)."""
     item_id, p = item.item_id, item.payload
     base_dir = ctx.releases.pack_dir(old.pack_set_id)
@@ -353,9 +407,10 @@ def _build_gate_release(ctx: W05Context, item: Item, old, actor: str, work: dict
     work["released"] = True
     item = ctx.ws.transition(item_id, "published", actor="system", action="publish",
                              payload={**p, "release_id": new.release_id, "pack_set_id": new_set,
-                                      "gate_report": str(path)}, release_id=new.release_id)
+                                      "gate_report": str(path), **(extra or {})}, release_id=new.release_id)
     return new, item
 
 
-__all__ = ["PROMPT_VERSION", "apply_period", "approve_pack_change", "create_pack_changes", "edit_pack_change",
+__all__ = ["AUTO_LABEL", "PROMPT_VERSION", "apply_period", "approve_pack_change", "auto_apply_pack_change",
+           "auto_apply_pack_change_locked", "auto_apply_pack_changes", "create_pack_changes", "edit_pack_change",
            "propose_period", "reject_pack_change", "remove_period", "self_check"]

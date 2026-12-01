@@ -47,9 +47,12 @@ def open_context(data_dir: Path, *, llm_factory: Callable[[], Any], contracts: C
 def after_release(ctx: W05Context, old: Release, new: Release) -> dict:
     """Nối chuỗi sau mỗi bản phát hành (spec §5.3–5.5). Không bao giờ ném lỗi ra ngoài (bản phát hành đã ghi):
     kết quả / lỗi ghi vào `notes["after_release"]`, chạy lại bằng `reprocess_release` (review I5).
-    - rollback: mục ảnh hưởng -> stale, phụ lục dở -> từ chối, cảnh báo -> đóng;
+    - rollback: mục ảnh hưởng -> stale, phụ lục dở -> từ chối, cảnh báo -> đóng, mục luật đã áp dụng sau bản đích
+      -> `rolled_back`;
     - mục ảnh hưởng còn mở của bản cũ chuyển sang bản mới và được soát lại;
-    - luật đổi: tính ảnh hưởng mới, tạo đề xuất sửa gói cho các khớp qua nguồn giá trị, soát lại mục mới."""
+    - luật đổi: tính ảnh hưởng mới, tạo đề xuất sửa gói cho các khớp qua nguồn giá trị, soát lại mục mới, rồi (bật
+      `LAW_AUTO_APPLY`) tự áp dụng các đề xuất đạt cổng rule.
+    Luôn chạy trong khóa phát hành (`on_published` do chính bước phát hành gọi), nên tự áp dụng dùng bản `_locked`."""
     try:
         out = _after_release(ctx, old, new)
     except Exception as exc:  # noqa: BLE001
@@ -63,9 +66,10 @@ def after_release(ctx: W05Context, old: Release, new: Release) -> dict:
 
 def _after_release(ctx: W05Context, old: Release, new: Release) -> dict:
     from rag.watch import impact as impact_mod
-    from rag.watch.pack_change import create_pack_changes
+    from rag.watch.pack_change import auto_apply_pack_changes, create_pack_changes
     from rag.watch.recheck import mark_stale, recheck_all
     if new.rolled_back_to is not None:
+        undone = _mark_rolled_back(ctx, new)
         closed = 0
         for a in ctx.ws.list(kind="amendment", states=("brief", "outline", "draft", "checked", "approved")):
             ctx.ws.transition(a.item_id, "rejected", actor="system", action="reject",
@@ -75,17 +79,36 @@ def _after_release(ctx: W05Context, old: Release, new: Release) -> dict:
         for a in alerts:                        # luật gây cảnh báo đã bị gỡ: cảnh báo không còn đúng
             ctx.ws.close_alert(a["alert_id"], "system")
         return {"stale": mark_stale(ctx.ws, new.release_id), "amendments_closed": closed,
-                "alerts_closed": len(alerts)}
+                "alerts_closed": len(alerts), "rolled_back": undone}
     out: dict = {"moved": recheck_all(ctx, old.release_id, move_to=new.release_id)}
     if old.legal_snapshot_id != new.legal_snapshot_id:
         impact = impact_mod.compute_impact(ctx, old, new)
         vs = [t for t in impact["touch_objs"] if t.via == "value_source" and t.law_value]
-        out["pack_changes"] = [i.item_id for i in create_pack_changes(ctx, vs, new)] if vs else []
+        # Tự áp dụng để SAU CÙNG: nó tạo bản phát hành mới (và chạy lại `on_published`), nên mọi việc của bản `new` phải
+        # xong trước, không thì mục ảnh hưởng của bản này bị ghi theo bản đã bị thay.
+        proposals = create_pack_changes(ctx, vs, new, auto=False) if vs else []
+        out["pack_changes"] = [i.item_id for i in proposals]
         out["new"] = recheck_all(ctx, new.release_id)
         out["unchecked"], out["expired"] = impact["unchecked"], impact["expired"]
         ctx.releases.annotate(new.release_id, impact={"unchecked": impact["unchecked"], "expired": impact["expired"],
                                                       "changes": impact["changes"]})
+        out["pack_applied"] = [i.item_id for i in auto_apply_pack_changes(ctx, proposals) if i.state == "published"]
     return out
+
+
+def _mark_rolled_back(ctx: W05Context, new: Release) -> list[str]:
+    """Mục luật đã áp dụng ở bản phát hành MỚI HƠN bản đích -> `rolled_back` (luật đó đã bị gỡ khỏi kho)."""
+    order = [r.release_id for r in ctx.releases.list()]
+    if new.rolled_back_to not in order:
+        return []
+    target = order.index(new.rolled_back_to)
+    done = []
+    for it in ctx.ws.list(kind="law_change", states=("applied", "published")):
+        if it.release_id in order and order.index(it.release_id) > target:
+            ctx.ws.transition(it.item_id, "rolled_back", actor="system", action="rollback",
+                              reason=f"Đã rollback về {new.rolled_back_to}: luật này không còn trong kho")
+            done.append(it.item_id)
+    return done
 
 
 def reprocess_release(ctx: W05Context, release_id: str, *, actor: str) -> dict:

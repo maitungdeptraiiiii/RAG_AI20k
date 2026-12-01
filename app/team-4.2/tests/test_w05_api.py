@@ -22,6 +22,8 @@ def _env(monkeypatch):
 @pytest.fixture
 def ctx(tmp_path, monkeypatch):
     c = build_chain(tmp_path)
+    # Luật tự áp dụng; đề xuất gói giữ `proposed` để test nút Admin (tự áp dụng gói: `test_detect_auto_applies_pack`).
+    monkeypatch.setattr("rag.watch.pack_change.auto_apply_enabled", lambda: False)
     (c.w05_dir / "replay.json").write_text(c.replay.read_text(encoding="utf-8"), encoding="utf-8")
     monkeypatch.setattr(w05_api.CONFIG, "context", lambda: c)
     monkeypatch.setattr(w05_api.CONFIG, "watched", lambda: {K74})
@@ -51,6 +53,18 @@ def _detect_held(client, monkeypatch) -> dict:
     monkeypatch.setenv("LAW_AUTO_APPLY", "0")
     (iid,) = client.post("/api/w05/detect", json={"actor": "tung", "replay": True}).json()["held"]
     return client.get(f"/api/w05/items/{iid}").json()["item"]
+
+
+def test_detect_auto_applies_pack_proposal(client, ctx, monkeypatch):
+    """Quét -> luật tự áp dụng -> đề xuất gói đạt cổng rule cũng tự áp dụng (nhãn "tự động, chưa người xem")."""
+    from rag.watch.auto_gates import auto_apply_enabled
+    monkeypatch.setattr("rag.watch.pack_change.auto_apply_enabled", auto_apply_enabled)
+    out = client.post("/api/w05/detect", json={"actor": "tung", "replay": True}).json()
+    assert len(out["applied"]) == 1 and ctx.releases.current().release_id == "r-0003"
+    (pack,) = client.get("/api/w05/items", params={"kind": "pack_change"}).json()
+    assert pack["state"] == "published" and pack["payload"]["label"] == "tự động, chưa người xem"
+    m = client.get("/api/w05/monitor").json()
+    assert m["auto_applied"] == 1 and m["held"] == 0 and m["drift"] is None
 
 
 def test_detect_list_detail(client):

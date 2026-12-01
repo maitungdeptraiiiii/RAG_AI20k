@@ -49,11 +49,21 @@ def _held_law(ctx, monkeypatch):
 
 
 def _run_to_pack_approved(ctx):
+    """Luật sạch tự áp dụng; đề xuất gói qua cổng rule nên cũng tự áp dụng (r-0002 luật, r-0003 gói)."""
     law = _apply_law(ctx)
     assert law.payload["watched_targets"] == [K74]
     packs = ctx.ws.list(kind="pack_change")
     assert len(packs) == 1 and packs[0].payload["proposal"]["values"] == GOLD and not packs[0].payload["errors"]
-    approve_pack_change(ctx, packs[0].item_id, actor="tung", note="khớp bảng Vùng")
+    assert packs[0].state == "published", ctx.ws.audit(packs[0].item_id)[-1].reason
+
+
+def _apply_law_keep_pack_proposal(ctx, monkeypatch):
+    """Luật tự áp dụng nhưng đề xuất gói giữ `proposed` (chỉ phía gói tắt tự áp dụng) để test nút Admin."""
+    monkeypatch.setattr("rag.watch.pack_change.auto_apply_enabled", lambda: False)
+    _apply_law(ctx)
+    (pack,) = ctx.ws.list(kind="pack_change")
+    assert pack.state == "proposed"
+    return pack.item_id
 
 
 def test_full_chain_replay(ctx):
@@ -172,11 +182,10 @@ def test_rollback_closes_open_alerts(ctx):
     assert {a["closed_by"] for a in ctx.ws.alerts(open_only=False)} == {"system"}
 
 
-def test_pack_approval_and_rollback_respect_release_lock(ctx):
+def test_pack_approval_and_rollback_respect_release_lock(ctx, monkeypatch):
     """Review I3: duyệt gói và rollback cũng chờ khóa phát hành."""
     from rag.watch.store import BusyError
-    _apply_law(ctx)
-    pack = ctx.ws.list(kind="pack_change")[0].item_id
+    pack = _apply_law_keep_pack_proposal(ctx, monkeypatch)
     with ctx.releases.lock():
         with pytest.raises(BusyError):
             approve_pack_change(ctx, pack, actor="tung", note="ok")
@@ -191,12 +200,11 @@ def _write_outside_gateway(ctx) -> str:
     return other.write("upload:luồng cũ", "khanh", add_second_law).snapshot.snapshot_id
 
 
-def test_write_outside_gateway_blocks_next_release_until_rollback(ctx):
+def test_write_outside_gateway_blocks_next_release_until_rollback(ctx, monkeypatch):
     """Đợt 2: ghi ngoài cổng không được tự nhận. Duyệt kế tiếp bị từ chối kèm cách xử lý; rollback đưa kho về trạng
     thái nhất quán và ghi lại thay đổi bị gỡ; sau đó duyệt được như thường."""
-    _apply_law(ctx)
+    pack = _apply_law_keep_pack_proposal(ctx, monkeypatch)
     outside = _write_outside_gateway(ctx)
-    pack = ctx.ws.list(kind="pack_change")[0].item_id
     with pytest.raises(DriftError, match="rollback"):
         approve_pack_change(ctx, pack, actor="tung", note="ok")
     assert ctx.ws.get(pack).state == "proposed"
@@ -250,12 +258,12 @@ def test_law_apply_failing_between_publish_and_release_changes_nothing(ctx, monk
     assert not [s for s in ctx.snapshots.list() if s.status == "validated"]
 
 
-def test_deleted_contract_does_not_break_the_chain(ctx):
+def test_deleted_contract_does_not_break_the_chain(ctx, monkeypatch):
     """Review I5: hợp đồng có mục ảnh hưởng đang mở bị xóa -> bản phát hành sau vẫn nối chuỗi; mục đó thành `stale`."""
-    _apply_law(ctx)
+    pack = _apply_law_keep_pack_proposal(ctx, monkeypatch)
     gone = next(i for i in ctx.ws.list(kind="impact") if i.contract_id == "demo-low")
     ctx.contracts().delete("demo-low")
-    approve_pack_change(ctx, ctx.ws.list(kind="pack_change")[0].item_id, actor="tung", note="ok")
+    approve_pack_change(ctx, pack, actor="tung", note="ok")
     assert ctx.ws.get(gone.item_id).state == "stale"
     assert "không còn" in ctx.ws.audit(gone.item_id)[-1].reason
     states = {i.contract_id: i.state for i in ctx.ws.list(kind="impact") if i.state != "stale"}
@@ -277,3 +285,56 @@ def test_after_release_error_is_recorded_and_reprocessable(ctx, monkeypatch):
     out = reprocess_release(ctx, rel.release_id, actor="tung")
     assert ctx.releases.current().notes["after_release"]["ok"] is True and out["pack_changes"]
     assert len(ctx.ws.list(kind="pack_change")) == 1
+
+
+# --- Đợt 2 Task 7: chuỗi tự áp dụng, rollback đánh dấu, monitor ------------------------------------
+
+def test_pack_proposal_auto_applies_through_whole_chain(ctx):
+    """`apply_change -> on_published -> after_release -> create_pack_changes -> tự áp dụng gói` trong CÙNG khóa phát
+    hành, không BusyError; áp dụng gói tạo release mới và gọi lại `on_published` đúng một lần, không lặp vô hạn."""
+    law = _apply_law(ctx)
+    assert [r.release_id for r in ctx.releases.list()] == ["r-0001", "r-0002", "r-0003"]
+    (pack,) = ctx.ws.list(kind="pack_change")
+    assert pack.state == "published" and pack.release_id == "r-0003"
+    assert pack.payload["auto"] is True and pack.payload["label"] == "tự động, chưa người xem"
+    r2, r3 = ctx.releases.get("r-0002"), ctx.releases.get("r-0003")
+    assert r2.legal_snapshot_id == r3.legal_snapshot_id and r2.pack_set_id != r3.pack_set_id
+    assert r3.parent_release_id == "r-0002" and r3.actor == "system"
+    assert r2.notes["after_release"]["ok"] and r3.notes["after_release"]["ok"]
+    assert ctx.releases.drift() is None
+    assert {i.release_id for i in ctx.ws.list(kind="impact") if i.state != "stale"} == {"r-0003"}
+    assert ctx.ws.get(law.item_id).state == "applied" and ctx.ws.get(law.item_id).release_id == "r-0002"
+    with ctx.releases.lock():                          # khóa đã nhả sau chuỗi
+        pass
+
+
+def test_rollback_marks_applied_law_changes_rolled_back(ctx):
+    law = _apply_law(ctx)
+    rollback_and_verify(ctx, "r-0001", actor="tung", reason="diễn tập")
+    it = ctx.ws.get(law.item_id)
+    assert it.state == "rolled_back"
+    last = ctx.ws.audit(law.item_id)[-1]
+    assert (last.action, last.to_state) == ("rollback", "rolled_back") and "r-0001" in last.reason
+    assert last.actor == "system"
+
+
+def test_rollback_keeps_law_changes_not_newer_than_target(ctx):
+    law = _apply_law(ctx)
+    rollback_and_verify(ctx, "r-0002", actor="tung", reason="chỉ gỡ gói")
+    assert ctx.ws.get(law.item_id).state == "applied"
+
+
+def test_monitor_summary_reports_held_and_drift(ctx, monkeypatch):
+    law = _held_law(ctx, monkeypatch)
+    m = monitor_summary(ctx, cycle_minutes=60)
+    assert m["held"] == 1 and m["drift"] is None and m["auto_applied"] == 0
+    outside = _write_outside_gateway(ctx)
+    m = monitor_summary(ctx, cycle_minutes=60)
+    assert m["drift"]["current"] == outside and m["held"] == 1
+    assert ctx.ws.get(law.item_id).state == "held"
+
+
+def test_monitor_summary_counts_auto_applied_last_7_days(ctx):
+    _apply_law(ctx)
+    m = monitor_summary(ctx, cycle_minutes=60)
+    assert m["auto_applied"] == 1 and m["held"] == 0 and m["drift"] is None

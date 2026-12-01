@@ -15,9 +15,10 @@ from rag.watch.impact import Change, Touch
 from rag.watch.llm import metered
 from rag.watch.pack_change import (apply_period, approve_pack_change, create_pack_changes, edit_pack_change,
                                    propose_period, reject_pack_change, remove_period, self_check)
+from rag.legal.snapshots import SnapshotManager
 from rag.watch.releases import ReleaseManager
 from rag.watch.store import InvalidTransition, WorkflowStore
-from tests.w05_helpers import make_manager
+from tests.w05_helpers import add_second_law, make_manager
 
 ND293 = (Path(__file__).parent / "fixtures" / "w05" / "nd293_trich.txt").read_text(encoding="utf-8")
 GOLD = {"I": 5310000, "II": 4730000, "III": 4140000, "IV": 3700000}
@@ -145,6 +146,7 @@ TOUCH = Touch(CONCEPT, RULE, "value_source",
 
 @pytest.fixture
 def pack_item(ctx, monkeypatch):
+    monkeypatch.setenv("LAW_AUTO_APPLY", "0")               # đề xuất giữ `proposed` cho Admin
     monkeypatch.setattr("rag.watch.pack_change._law_text", lambda ctx, key: ND293)
     items = create_pack_changes(ctx, [TOUCH, TOUCH], ctx.releases.current())
     assert len(items) == 1
@@ -250,3 +252,105 @@ def test_pack_apply_failure_blocks_instead_of_stuck_approved(ctx, pack_item, mon
     it = approve_pack_change(ctx, pack_item, actor="tung", note="ok")
     assert it.state == "blocked" and "Đã có kỳ" in ctx.ws.audit(pack_item)[-1].reason
     assert ctx.releases.current().release_id == "r-0001"
+
+
+# --- tự áp dụng qua cổng rule (Đợt 2 Task 7) ------------------------------------------------------
+
+AUTO_LABEL = "tự động, chưa người xem"
+
+
+@pytest.fixture
+def auto_ctx(ctx, monkeypatch):
+    monkeypatch.delenv("LAW_AUTO_APPLY", raising=False)
+    monkeypatch.setattr("rag.watch.pack_change._law_text", lambda c, key: ND293)
+    return ctx
+
+
+def test_pack_proposal_auto_applies_when_rule_gate_passes_and_is_labeled(auto_ctx):
+    """`after_release` chạy trong khóa phát hành: tự áp dụng phải chạy được ngay trong khóa đó (không BusyError)."""
+    ctx, old = auto_ctx, auto_ctx.releases.current()
+    with ctx.releases.lock():
+        (made,) = create_pack_changes(ctx, [TOUCH, TOUCH], old)
+    it = ctx.ws.get(made.item_id)
+    new = ctx.releases.current()
+    assert it.state == "published" and made.state == "published"
+    assert it.payload["auto"] is True and it.payload["label"] == AUTO_LABEL
+    assert it.payload["release_id"] == new.release_id == it.release_id and new.pack_set_id != old.pack_set_id
+    assert new.legal_snapshot_id == old.legal_snapshot_id and new.actor == "system"
+    assert new.gate_report["passed"] is True and new.reason == f"pack:{it.item_id}"
+    assert ctx.events == [(old.release_id, new.release_id)]
+    periods = load_packs(["labor"]).concepts[CONCEPT].rules[0].law[LAW]["periods"]
+    assert periods[-1]["valid_from"] == "2026-01-01"
+    assert [(a.action, a.actor) for a in ctx.ws.audit(it.item_id)] == [
+        ("create", "system"), ("approve", "system"), ("publish", "system")]
+
+
+def test_pack_proposal_blocked_when_rule_gate_fails_no_release(auto_ctx):
+    """Ngày áp dụng sai (kết quả ngày đã qua đổi) chỉ là cảnh báo của tự kiểm; cổng rule chặn: không tạo release."""
+    ctx, old = auto_ctx, auto_ctx.releases.current()
+    ctx.fake_llm.reply = {"valid_from": "2025-01-01", "values": GOLD, "quotes": QUOTES}
+    with ctx.releases.lock():
+        (made,) = create_pack_changes(ctx, [TOUCH], old)
+    it = ctx.ws.get(made.item_id)
+    assert it.state == "blocked" and made.state == "blocked" and "Cổng rule chặn" in ctx.ws.audit(it.item_id)[-1].reason
+    assert "label" not in it.payload and it.payload["gate_report"]
+    assert ctx.releases.current() == old and ctx.events == []
+    assert ctx.releases.drift() is None
+
+
+def test_auto_off_leaves_proposal_for_admin(auto_ctx, monkeypatch):
+    ctx, old = auto_ctx, auto_ctx.releases.current()
+    monkeypatch.setenv("LAW_AUTO_APPLY", "0")
+    with ctx.releases.lock():
+        (made,) = create_pack_changes(ctx, [TOUCH], old)
+    assert made.state == "proposed" and "auto" not in ctx.ws.get(made.item_id).payload
+    assert ctx.releases.current() == old and ctx.events == []
+    it = approve_pack_change(ctx, made.item_id, actor="tung", note="đã xem")       # nút Admin vẫn chạy
+    assert it.state == "published" and "label" not in it.payload and ctx.releases.current() != old
+
+
+def test_proposal_with_errors_is_not_auto_applied(auto_ctx):
+    ctx, old = auto_ctx, auto_ctx.releases.current()
+    ctx.fake_llm.reply = {"valid_from": "2026-01-01", "values": {**GOLD, "I": 5400000}, "quotes": QUOTES}
+    (made,) = create_pack_changes(ctx, [TOUCH], old)
+    assert made.state == "proposed" and made.payload["errors"] and ctx.releases.current() == old
+
+
+def test_auto_apply_with_drift_keeps_proposal(auto_ctx):
+    ctx, old = auto_ctx, auto_ctx.releases.current()
+    other = SnapshotManager(ctx.snapshots.legal_dir)
+    other.write("upload:ngoài cổng", "khanh", add_second_law)
+    assert ctx.releases.drift()
+    (made,) = create_pack_changes(ctx, [TOUCH], old)
+    assert made.state == "proposed" and ctx.releases.current() == old
+
+
+def test_auto_apply_failure_does_not_stick_in_approved(auto_ctx, monkeypatch):
+    import rag.watch.pack_change as pc
+    ctx, old = auto_ctx, auto_ctx.releases.current()
+    (made,) = create_pack_changes(ctx, [TOUCH], old, auto=False)
+    assert made.state == "proposed"
+    monkeypatch.setattr(pc, "apply_period", lambda *a, **k: (_ for _ in ()).throw(ValueError("đứt")))
+    with ctx.releases.lock():
+        made = pc.auto_apply_pack_change_locked(ctx, made.item_id)
+    assert made.state == "blocked" and ctx.releases.current() == old
+
+
+def test_auto_apply_survives_failing_on_published(auto_ctx):
+    """Việc nối tiếp lỗi không làm hỏng lần tự áp dụng (bản phát hành đã ghi): chỉ ghi audit."""
+    ctx = auto_ctx
+    ctx.on_published = lambda old, new: (_ for _ in ()).throw(RuntimeError("chỉ mục đứt"))
+    (made,) = create_pack_changes(ctx, [TOUCH], ctx.releases.current())
+    assert made.state == "published"
+    assert ctx.ws.audit(made.item_id)[-1].action == "on_published_error"
+
+
+def test_auto_apply_outside_the_lock_takes_it_and_busy_keeps_proposal(auto_ctx):
+    from rag.watch.pack_change import auto_apply_pack_change
+    ctx, old = auto_ctx, auto_ctx.releases.current()
+    (made,) = create_pack_changes(ctx, [TOUCH], old, auto=False)
+    with ctx.releases.lock():
+        assert auto_apply_pack_change(ctx, made.item_id).state == "proposed"      # khóa bận: giữ nguyên
+    assert ctx.releases.current() == old
+    assert auto_apply_pack_change(ctx, made.item_id).state == "published"
+    assert ctx.releases.current() != old

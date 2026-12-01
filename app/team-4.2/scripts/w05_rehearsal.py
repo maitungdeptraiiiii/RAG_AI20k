@@ -67,14 +67,17 @@ def main() -> int:
     impacts = {i.contract_id: i.state for i in ctx.ws.list(kind="impact")}
     step("ảnh hưởng trước khi duyệt gói", impacts=impacts)
 
-    wrong = edit_pack_change(ctx, pack.item_id, actor="rehearsal", proposal={**prop, "valid_from": "2025-01-01"},
-                             expected_version=pack.content_version)
-    blocked = approve_pack_change(ctx, pack.item_id, actor="rehearsal", note="thử ngày sai")
-    step("cổng rule với ngày sai", warnings=wrong.payload["warnings"], state=blocked.state,
-         reason=ctx.ws.audit(pack.item_id)[-1].reason)
-    fixed = edit_pack_change(ctx, pack.item_id, actor="rehearsal", proposal=prop, expected_version=blocked.content_version)
-    ok = approve_pack_change(ctx, pack.item_id, actor="rehearsal", note="khớp bảng Vùng")
-    step("duyệt gói", state=ok.state, release=ok.payload.get("release_id"), errors=fixed.payload["errors"])
+    if pack.state == "published":                 # đề xuất đạt cổng rule: tự áp dụng, nhãn "tự động, chưa người xem"
+        step("duyệt gói", state=pack.state, release=pack.payload.get("release_id"), label=pack.payload.get("label"))
+    else:
+        wrong = edit_pack_change(ctx, pack.item_id, actor="rehearsal", proposal={**prop, "valid_from": "2025-01-01"},
+                                 expected_version=pack.content_version)
+        blocked = approve_pack_change(ctx, pack.item_id, actor="rehearsal", note="thử ngày sai")
+        step("cổng rule với ngày sai", warnings=wrong.payload["warnings"], state=blocked.state,
+             reason=ctx.ws.audit(pack.item_id)[-1].reason)
+        fixed = edit_pack_change(ctx, pack.item_id, actor="rehearsal", proposal=prop, expected_version=blocked.content_version)
+        ok = approve_pack_change(ctx, pack.item_id, actor="rehearsal", note="khớp bảng Vùng")
+        step("duyệt gói", state=ok.state, release=ok.payload.get("release_id"), errors=fixed.payload["errors"])
     impacts = {i.contract_id: (i.state, [(d["before"], d["after"]) for d in i.payload.get("diff", [])])
                for i in ctx.ws.list(kind="impact")}
     step("soát lại", impacts=impacts, alerts=[(a["contract_id"], a["level"]) for a in ctx.ws.alerts()],

@@ -17,6 +17,8 @@ def _env(monkeypatch):
 @pytest.fixture
 def ctx(tmp_path, monkeypatch):
     c = build_chain(tmp_path)
+    # Đề xuất gói giữ `proposed` (tự áp dụng gói do test_watch_chain / test_w05_api kiểm).
+    monkeypatch.setattr("rag.watch.pack_change.auto_apply_enabled", lambda: False)
     monkeypatch.setattr(cli, "_context", lambda: c)
     monkeypatch.setenv("USERNAME", "tung")
     yield c

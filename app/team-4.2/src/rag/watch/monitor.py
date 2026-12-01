@@ -54,7 +54,12 @@ def monitor_summary(ctx: W05Context, *, cycle_minutes: int) -> dict:
         undecided = set(_undecided(i))
         if any(op.get("conflicted") and op["operation_id"] in undecided for op in i.payload.get("op_preview") or []):
             conflicts.append(i.item_id)
+    held = ctx.ws.list(kind="law_change", states=("held",))
+    since = now - timedelta(days=7)
+    auto_applied = [i for i in ctx.ws.list(kind="law_change", states=("applied",)) if i.updated_at >= since
+                    and not any(a.action == "admin_apply" for a in ctx.ws.audit(i.item_id))]
     return {
+        "held": len(held), "drift": ctx.releases.drift(), "auto_applied": len(auto_applied),
         "last_run": last, "late": late, "cycle_minutes": cycle_minutes,
         "source_errors": len(ctx.ws.list(kind="source_error", states=("open",))),
         "queue": queue, "last_gate": _last_gate(ctx),

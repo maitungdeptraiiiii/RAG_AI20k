@@ -6,6 +6,7 @@ Bố cục trong `legal_dir`:
 - `write.lock`                       khoá ghi toàn kho (một người ghi tại một thời điểm)
 - `snapshots/index.sqlite`           metadata các snapshot (bảng `snapshots`)
 - `snapshots/<id>/catalog.sqlite`    kho của từng snapshot
+- `archive/<id>.sqlite.gz`           snapshot cũ đã nén (+ `.sha256` của catalog gốc); tự giải nén khi cần, không bao giờ xóa
 - `raw/`                             text nguồn theo nội dung, dùng chung mọi snapshot (không sao chép)
 - `catalog.sqlite`                   kho cũ (trước snapshot): chỉ đọc, sao chép một lần khi bootstrap
 
@@ -15,6 +16,7 @@ Khởi tạo: bootstrap (nếu chưa có CURRENT) -> chuyển đổi file text c
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import logging
 import os
@@ -23,6 +25,7 @@ import shutil
 import sqlite3
 import tempfile
 import time
+import zlib
 from collections.abc import Callable, Collection, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
@@ -121,6 +124,23 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _gunzip_sha256(path: Path) -> str:
+    """sha256 của nội dung SAU khi giải nén file `.gz` (đọc theo luồng, không nạp hết vào RAM)."""
+    h = hashlib.sha256()
+    with gzip.open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def _legacy_text_fix(path: Path, checksum: str) -> str | None:
     """Text đúng checksum của một file crawl cũ (ghi `text + "\\n"` ở chế độ text: CRLF trên Windows và một "\\n"
     cuối), hoặc None nếu không khôi phục được."""
@@ -153,6 +173,7 @@ class SnapshotManager:
         self.lock_timeout = lock_timeout
         self._snapshots_dir = self.legal_dir / "snapshots"
         self._snapshots_dir.mkdir(parents=True, exist_ok=True)
+        self.archive_dir = self.legal_dir / "archive"      # tạo lười, khi có snapshot đầu tiên cần nén
         self._index = self._snapshots_dir / "index.sqlite"
         self._pointer = self.legal_dir / "CURRENT"
         self._lock_path = self.legal_dir / "write.lock"
@@ -178,6 +199,9 @@ class SnapshotManager:
 
     def _catalog(self, snapshot_id: str) -> Path:
         return self._snapshots_dir / snapshot_id / "catalog.sqlite"
+
+    def _archive_path(self, snapshot_id: str) -> Path:
+        return self.archive_dir / f"{snapshot_id}.sqlite.gz"
 
     def _row(self, row: tuple) -> Snapshot:
         sid, parent, status, reason, actor, created, published, error, seq = row
@@ -250,15 +274,20 @@ class SnapshotManager:
         return [self._row(r) for r in rows]
 
     def store(self, snapshot_id: str | None = None) -> LegalStore:
-        """Kho của snapshot (mặc định: đang công bố). Không bao giờ tạo kho: snapshot đã dọn hoặc mất file ->
-        `FileNotFoundError` (thay vì một kho rỗng khiến chat trả lời "không có dữ liệu"); id lạ -> `KeyError`."""
+        """Kho của snapshot (mặc định: đang công bố). Không bao giờ tạo kho rỗng: snapshot đã nén được giải nén
+        lại từ `archive/` (kiểm sha256); không còn catalog lẫn archive -> `FileNotFoundError` (thay vì một kho rỗng
+        khiến chat trả lời "không có dữ liệu"); archive hỏng -> `FileNotFoundError`; id lạ -> `KeyError`."""
         snap = self.get(snapshot_id) if snapshot_id is not None else self.current()
-        with self._db() as c:
-            removed = c.execute("SELECT removed_at FROM snapshots WHERE snapshot_id=?", (snap.snapshot_id,)).fetchone()
-        if removed and removed[0]:
-            raise FileNotFoundError(f"Snapshot {snap.snapshot_id} đã được dọn lúc {removed[0]}")
         if not snap.catalog_path.is_file():
-            raise FileNotFoundError(f"Snapshot {snap.snapshot_id} không còn file kho: {snap.catalog_path}")
+            if not self._archive_path(snap.snapshot_id).is_file():
+                with self._db() as c:
+                    removed = c.execute("SELECT removed_at FROM snapshots WHERE snapshot_id=?",
+                                        (snap.snapshot_id,)).fetchone()
+                if removed and removed[0]:
+                    raise FileNotFoundError(f"Snapshot {snap.snapshot_id} đã được dọn lúc {removed[0]} "
+                                            f"và không có archive")
+                raise FileNotFoundError(f"Snapshot {snap.snapshot_id} không còn file kho: {snap.catalog_path}")
+            self._unarchive(snap.snapshot_id)
         return LegalStore(snap.catalog_path)
 
     def service(self, snapshot_id: str | None = None) -> LegalService:
@@ -533,9 +562,67 @@ class SnapshotManager:
         finally:
             lock.release()
 
+    def _archive(self, snapshot_id: str) -> bool:
+        """Nén `catalog.sqlite` của snapshot vào `archive/<id>.sqlite.gz` (+ `.sha256` của file gốc). Nén ra file tạm,
+        giải nén thử và so sha256 với file gốc rồi mới đổi tên; lỗi bất kỳ -> dọn file tạm, trả False, file gốc
+        còn nguyên. Đã có archive -> True (không nén lại)."""
+        gz = self._archive_path(snapshot_id)
+        if gz.is_file():
+            return True
+        src = self._catalog(snapshot_id)
+        if not src.is_file():
+            return True                         # không có gì để nén (thư mục đã mất file kho): như cách dọn cũ
+        if any(src.with_name(src.name + suffix).exists() for suffix in ("-wal", "-shm")):
+            log.warning("Bỏ qua nén snapshot %s: còn file -wal/-shm cạnh catalog (đang có người mở kho)", snapshot_id)
+            return False
+        sha_file = gz.with_name(gz.name + ".sha256")
+        tmp = gz.with_name(gz.name + ".tmp")
+        try:
+            self.archive_dir.mkdir(parents=True, exist_ok=True)
+            expected = _file_sha256(src)
+            with open(src, "rb") as fi, gzip.open(tmp, "wb", compresslevel=6) as fo:
+                shutil.copyfileobj(fi, fo, 1 << 20)
+            if _gunzip_sha256(tmp) != expected:
+                raise ValueError("giải nén thử không khớp sha256 của file gốc")
+            sha_file.write_text(expected, encoding="utf-8")
+            os.replace(tmp, gz)
+        except (OSError, EOFError, zlib.error, ValueError) as exc:
+            log.warning("Không nén được snapshot %s, giữ nguyên thư mục: %s", snapshot_id, exc)
+            tmp.unlink(missing_ok=True)
+            sha_file.unlink(missing_ok=True)
+            return False
+        return True
+
+    def _unarchive(self, snapshot_id: str) -> None:
+        """Giải nén `archive/<id>.sqlite.gz` về `snapshots/<id>/catalog.sqlite` (file tạm + `os.replace`, kiểm
+        sha256 ghi lúc nén). Hỏng -> `FileNotFoundError`, không để lại catalog dở."""
+        gz = self._archive_path(snapshot_id)
+        path = self._catalog(snapshot_id)
+        tmp = path.with_name(f"catalog.sqlite.{secrets.token_hex(4)}.tmp")
+        try:
+            expected = gz.with_name(gz.name + ".sha256").read_text(encoding="utf-8").strip()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with gzip.open(gz, "rb") as fi, open(tmp, "wb") as fo:
+                shutil.copyfileobj(fi, fo, 1 << 20)
+            if _file_sha256(tmp) != expected:
+                raise ValueError("sha256 không khớp")
+            os.replace(tmp, path)
+        except (OSError, EOFError, zlib.error, ValueError) as exc:
+            tmp.unlink(missing_ok=True)
+            if path.is_file():
+                return                          # tiến trình khác vừa giải nén xong
+            try:
+                path.parent.rmdir()             # thư mục rỗng vừa tạo
+            except OSError:
+                pass
+            raise FileNotFoundError(f"Snapshot {snapshot_id} có archive hỏng ({gz}): {exc}") from exc
+        with self._db() as c:                   # thư mục đã có lại: cleanup lần sau sẽ dọn tiếp
+            c.execute("UPDATE snapshots SET removed_at=NULL WHERE snapshot_id=?", (snapshot_id,))
+
     def cleanup(self, keep: int = 3, in_use: Collection[str] = ()) -> list[str]:
-        """Xoá thư mục snapshot `published` cũ hơn `keep` bản mới nhất và staging `failed` cũ hơn 7 ngày,
-        trừ snapshot đang công bố và `in_use`. Dòng index được giữ (lịch sử), đánh dấu `removed_at`."""
+        """Snapshot `published` cũ hơn `keep` bản mới nhất được NÉN vào `archive/` (không bao giờ xoá dữ liệu đã công
+        bố), rồi dọn thư mục; staging `failed` cũ hơn 7 ngày bị xoá thật. Trừ snapshot đang công bố, `in_use` và
+        đã ghim. Dòng index được giữ (lịch sử), `removed_at` = thư mục đã dọn; `store()` giải nén lại khi cần."""
         protected = {self.current().snapshot_id, *in_use, *self.pinned()}
         with self._db() as c:
             removed_ids = {r[0] for r in c.execute("SELECT snapshot_id FROM snapshots "
@@ -546,9 +633,11 @@ class SnapshotManager:
         victims = published[keep:] + [s for s in snaps if s.status == "failed" and s.created_at < cutoff]
         removed = []
         for s in victims:
-            if s.snapshot_id in protected or s.snapshot_id in removed_ids:
-                continue
             folder = self._snapshots_dir / s.snapshot_id
+            if s.snapshot_id in protected or (s.snapshot_id in removed_ids and not folder.exists()):
+                continue
+            if s.status == "published" and not self._archive(s.snapshot_id):
+                continue                        # nén lỗi / còn mở: giữ nguyên, thử lại lần sau
             try:
                 if folder.exists():
                     shutil.rmtree(folder)

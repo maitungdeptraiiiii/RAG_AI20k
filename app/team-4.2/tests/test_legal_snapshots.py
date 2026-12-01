@@ -177,18 +177,93 @@ def test_cleanup_keeps_three_current_and_in_use(tmp_path, mgr_with_law):
     assert ids[0] not in removed and ids[1] in removed and all(i not in removed for i in ids[2:])
     assert boot in removed
     assert not (tmp_path / "snapshots" / ids[1]).exists() and (tmp_path / "snapshots" / ids[0]).exists()
+    assert (tmp_path / "archive" / f"{ids[1]}.sqlite.gz").is_file()
+    assert mgr_with_law.archive_dir == tmp_path / "archive"
     assert mgr_with_law.cleanup(keep=3, in_use={ids[0]}) == []
 
 
-def test_store_of_removed_snapshot_raises_without_recreating(tmp_path, mgr_with_law):
+def _archived_boot(mgr):
+    boot = mgr.current().snapshot_id
+    for _ in range(2):
+        mgr.write("cli:build", "t", lambda s: None)
+    assert boot in mgr.cleanup(keep=1)
+    return boot
+
+
+def test_store_of_archived_snapshot_is_restored(tmp_path, mgr_with_law):
     boot = mgr_with_law.current().snapshot_id
+    before = {d.document_key for d in mgr_with_law.store(boot).documents()}
     for _ in range(2):
         mgr_with_law.write("cli:build", "t", lambda s: None)
     assert boot in mgr_with_law.cleanup(keep=1)
+    assert not (tmp_path / "snapshots" / boot).exists()
+    assert {d.document_key for d in mgr_with_law.store(boot).documents()} == before   # giải nén tự động
+    assert (tmp_path / "snapshots" / boot / "catalog.sqlite").is_file()
+    assert {d.document_key for d in mgr_with_law.service(boot).store.documents()} == before
+    assert mgr_with_law.cleanup(keep=1) in ([boot], [])                  # nén lại lần hai không ném
+    assert {d.document_key for d in mgr_with_law.store(boot).documents()} == before
+
+
+def test_service_of_archived_snapshot_works(tmp_path, mgr_with_law):
+    boot = _archived_boot(mgr_with_law)
+    assert mgr_with_law.service(boot).store.document(KEY) is not None
+
+
+def test_restore_from_archived_snapshot(tmp_path, mgr_with_law):
+    boot = _archived_boot(mgr_with_law)
+    snap = mgr_with_law.restore(boot, "rollback", "t")
+    assert snap.status == "published" and mgr_with_law.store().document(KEY) is not None
+
+
+def test_corrupt_archive_is_not_used_and_original_is_not_deleted(tmp_path, mgr_with_law, monkeypatch):
+    boot = _archived_boot(mgr_with_law)
+    gz = tmp_path / "archive" / f"{boot}.sqlite.gz"
+    raw = bytearray(gz.read_bytes())
+    raw[len(raw) // 2] ^= 0xFF
+    gz.write_bytes(bytes(raw))
+    with pytest.raises((FileNotFoundError, OSError), match="archive"):
+        mgr_with_law.store(boot)
+    assert not (tmp_path / "snapshots" / boot / "catalog.sqlite").exists()
+
+    # biến thể: kiểm tra lại sau khi nén báo sai -> thư mục gốc còn nguyên, snapshot chưa bị đánh dấu đã nén
+    import rag.legal.snapshots as snapshots
+    victim = mgr_with_law.write("cli:build", "t", lambda s: None).snapshot.snapshot_id
+    for _ in range(2):
+        mgr_with_law.write("cli:build", "t", lambda s: None)
+    monkeypatch.setattr(snapshots, "_gunzip_sha256", lambda path: "0" * 64)
+    assert victim not in mgr_with_law.cleanup(keep=1)
+    assert (tmp_path / "snapshots" / victim / "catalog.sqlite").is_file()
+    assert not (tmp_path / "archive" / f"{victim}.sqlite.gz").exists()
+    assert not list((tmp_path / "archive").glob("*.tmp"))
+    with sqlite3.connect(tmp_path / "snapshots" / "index.sqlite") as c:
+        assert c.execute("SELECT removed_at FROM snapshots WHERE snapshot_id=?", (victim,)).fetchone()[0] is None
+
+
+def test_pinned_snapshot_is_never_archived(tmp_path, mgr_with_law):
+    boot = mgr_with_law.current().snapshot_id
+    mgr_with_law.pin(boot, "t")
+    for _ in range(2):
+        mgr_with_law.write("cli:build", "t", lambda s: None)
+    assert boot not in mgr_with_law.cleanup(keep=1)
+    assert (tmp_path / "snapshots" / boot / "catalog.sqlite").is_file()
+    assert not (tmp_path / "archive" / f"{boot}.sqlite.gz").exists()
+
+
+def test_snapshot_with_wal_side_file_is_skipped(tmp_path, mgr_with_law):
+    boot = mgr_with_law.current().snapshot_id
+    for _ in range(2):
+        mgr_with_law.write("cli:build", "t", lambda s: None)
+    (tmp_path / "snapshots" / boot / "catalog.sqlite-wal").write_bytes(b"x")
+    assert boot not in mgr_with_law.cleanup(keep=1)
+    assert (tmp_path / "snapshots" / boot / "catalog.sqlite").is_file()
+    assert not (tmp_path / "archive" / f"{boot}.sqlite.gz").exists()
+
+
+def test_store_without_catalog_and_without_archive_raises(tmp_path, mgr_with_law):
+    boot = _archived_boot(mgr_with_law)
+    (tmp_path / "archive" / f"{boot}.sqlite.gz").unlink()
     with pytest.raises(FileNotFoundError):
         mgr_with_law.store(boot)
-    with pytest.raises(FileNotFoundError):
-        mgr_with_law.service(boot)
     assert not (tmp_path / "snapshots" / boot).exists()
 
 

@@ -250,8 +250,9 @@ def test_lease_survives_switch_and_cleanup(env):
     assert env.holder.in_use() == {env.holder.get().snapshot_id}
     env.worker.submit("upload", "u9", "An", add_law_n(9))
     env.worker.wait_idle(30)
-    with pytest.raises(FileNotFoundError):                         # hết lease -> được dọn
-        env.snapshots.store(rt.snapshot_id)
+    assert not rt.service.store.path.exists()                      # hết lease -> thư mục được dọn (đã nén lại)
+    assert (env.snapshots.archive_dir / f"{rt.snapshot_id}.sqlite.gz").is_file()
+    assert env.snapshots.store(rt.snapshot_id).documents() is not None   # giải nén lại khi cần
 
 
 def test_restart_marks_interrupted(env_factory):

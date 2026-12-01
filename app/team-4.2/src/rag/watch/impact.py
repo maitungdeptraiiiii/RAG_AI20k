@@ -53,18 +53,22 @@ class Touch:
 
 
 def changes_between(old: LegalStore, new: LegalStore) -> list[Change]:
-    """Mỗi điều khoản có tập phiên bản khác nhau là một thay đổi, cộng quan hệ thay thế / bãi bỏ của văn bản mới."""
+    """Mỗi điều khoản của văn bản đã có mà text tại một ngày nào đó khác đi là một thay đổi, cộng quan hệ thay thế /
+    bãi bỏ của văn bản mới. Điều khoản của chính văn bản mới không tính: ảnh hưởng đi qua luật đích và quan hệ."""
     ops = {o.operation_id: o for o in new.operations()}
+    old_docs = {d.document_key for d in old.documents()}
     out: list[Change] = []
     for key, pid, before, after in differing_provisions(old, new):
-        day, introduced = _changed_on(before, after)
+        changed = _changed_on(before, after) if key in old_docs else None
+        if changed is None:
+            continue
+        day, introduced = changed
         found = introduced.source_operations if introduced else ()
         op = next((ops[i] for i in found if i in ops), None)
         if op is None and not _in_force(after, day):
             op = _ending_op(ops.values(), key, pid, day)
         out.append(Change(key, pid, op.operation_type if op else "TEXT_CHANGED", day,
                           op.source_document_key if op else key))
-    old_docs = {d.document_key for d in old.documents()}
     for d in new.documents():
         if d.document_key in old_docs:
             continue
@@ -91,17 +95,16 @@ def _in_force(versions: Sequence[ProvisionVersion], day: date) -> list[Provision
 
 
 def _changed_on(before: Sequence[ProvisionVersion],
-                after: Sequence[ProvisionVersion]) -> tuple[date, ProvisionVersion | None]:
+                after: Sequence[ProvisionVersion]) -> tuple[date, ProvisionVersion | None] | None:
     """(ngày đầu tiên text đang hiệu lực khác nhau, phiên bản mới bắt đầu đúng ngày đó hoặc None). Phiên bản mới chỉ bị
     cắt / kéo dài không mang nguyên nhân: thao tác ghi trên nó là của lần sửa trước.
-    Text mọi ngày như nhau (chỉ tách / gộp khoảng): ngày bắt đầu muộn nhất của các khoảng khác nhau."""
+    None: text mọi ngày như nhau (chỉ tách / gộp khoảng)."""
     days = {d for v in (*before, *after) for d in (v.valid_from, v.valid_to) if d is not None}
     for day in sorted(days):
         now = _in_force(after, day)
         if sorted(v.text for v in _in_force(before, day)) != sorted(v.text for v in now):
             return day, next((v for v in now if v.valid_from == day), None)
-    spans = {(v.valid_from, v.valid_to) for v in before} ^ {(v.valid_from, v.valid_to) for v in after}
-    return max(start for start, _ in spans), None
+    return None
 
 
 def _path(pid: str) -> tuple[str, tuple[str, ...]]:

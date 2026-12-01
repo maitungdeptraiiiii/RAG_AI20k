@@ -54,10 +54,17 @@ def _shown(side: Versions, other: Versions) -> dict | None:
             "text_sha": _text_sha(v), "status": v.verification_status}
 
 
+def _versions_sha(before: Versions, after: Versions) -> str:
+    """Hash toàn bộ phiên bản hai bên: `before` / `after` chỉ hiện một phiên bản mỗi bên, digest phải thấy phần còn lại."""
+    sides = [sorted((v.valid_from.isoformat(), v.valid_to.isoformat() if v.valid_to else "", _text_sha(v),
+                     v.verification_status) for v in side) for side in (before, after)]
+    return hashlib.sha256(json.dumps(sides).encode("utf-8")).hexdigest()
+
+
 def version_diff(old: LegalStore, new: LegalStore) -> list[dict]:
     return [{"document_key": key, "provision_id": pid,
              "kind": "added" if not a else "removed" if not b else "changed",
-             "before": _shown(a, b), "after": _shown(b, a)}
+             "before": _shown(a, b), "after": _shown(b, a), "versions_sha": _versions_sha(a, b)}
             for key, pid, a, b in differing_provisions(old, new)]
 
 

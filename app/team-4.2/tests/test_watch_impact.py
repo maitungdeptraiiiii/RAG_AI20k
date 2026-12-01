@@ -196,8 +196,7 @@ def test_changes_between_sees_pending_becoming_approved(tmp_path):
         ids[0], "approved", "tung", "ok", NOW)).snapshot.snapshot_id
     assert mgr.store(a).operation(ids[0]).review_status == "pending"
     assert mgr.store(b).operation(ids[0]).review_status == "approved"
-    changes = changes_between(mgr.store(a), mgr.store(b))
-    assert [c for c in changes if c.pid == f"{KEY}#d2"] == [
+    assert changes_between(mgr.store(a), mgr.store(b)) == [         # tên Điều chỉ tách khoảng: không tính
         Change(KEY, f"{KEY}#d2", "REPLACE_ARTICLE", date(2027, 1, 1), NEW_KEY)]
 
 

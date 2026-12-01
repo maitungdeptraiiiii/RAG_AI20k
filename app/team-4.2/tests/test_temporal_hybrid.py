@@ -93,7 +93,7 @@ def test_search_traced_exposes_arms_and_final_hits(hybrid):
     results, trace = index.search_traced(QUERY, day, day, k=5)
     assert results == index.search(QUERY, day, day, k=5)
     assert trace is not None and trace.hits
-    assert {"bm25", "dense"} <= set(trace.arms) and trace.arms["bm25"]
+    assert "dense" in set(trace.arms) and trace.arms["dense"] and not trace.arms.get("bm25")
     assert all(h.chunk_id in index.rows for h in trace.hits)          # server tra nguồn/đoạn từ index.rows
     assert index.search_traced(QUERY, day, day, k=0) == ([], None)
 

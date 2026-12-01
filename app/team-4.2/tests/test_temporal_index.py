@@ -96,3 +96,67 @@ def test_rebuild_keeps_old_state_visible_until_swap(built, monkeypatch):
     monkeypatch.setattr(mod, "export_chunks", spy)
     index.build()
     assert seen and all(n == before for n in seen)
+
+
+class CountingEmbedder(HashEmbedder):
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.texts = 0
+
+    def embed(self, texts):
+        self.texts += len(texts)
+        return super().embed(texts)
+
+
+def _first_chunk(index):
+    return next(c for c in index.chunks.values() if c.document_key == "luat:65/2014/QH13")
+
+
+def test_two_versions_same_text_filtered_by_day(tmp_path, monkeypatch):
+    import dataclasses
+    import rag.temporal.index as mod
+    svc = realestate_service(tmp_path)
+    probe = VersionedIndex(svc.store, HashEmbedder(dim=64))
+    probe.build()
+    base = _first_chunk(probe)
+    v1 = dataclasses.replace(base, chunk_id="same-v1", valid_from=date(2020, 1, 1), valid_to=date(2022, 1, 1))
+    v2 = dataclasses.replace(base, chunk_id="same-v2", valid_from=date(2022, 1, 1), valid_to=None)
+    monkeypatch.setattr(mod, "export_chunks",
+                        lambda store, key: [v1, v2] if key == base.document_key else [])
+    index = VersionedIndex(svc.store, HashEmbedder(dim=64))
+    index.build()
+    (keys,) = {tuple(v) for v in index._state.by_key.values()}
+    assert set(keys) == {"same-v1", "same-v2"}
+    q = base.text[:80]
+    d1, d2 = date(2021, 1, 1), date(2023, 1, 1)
+    assert [c.chunk_id for c, _ in index.search(q, d1, d1, k=5)] == ["same-v1"]
+    assert [c.chunk_id for c, _ in index.search(q, d2, d2, k=5)] == ["same-v2"]
+
+
+def test_chunk_ids_change_vectors_reused(tmp_path, monkeypatch):
+    import dataclasses
+    import rag.temporal.index as mod
+    svc = realestate_service(tmp_path)
+    emb = CountingEmbedder(dim=64)
+    index = VersionedIndex(svc.store, emb)
+    assert index.build() > 0 and emb.texts > 0
+    real = mod.export_chunks
+    monkeypatch.setattr(mod, "export_chunks", lambda store, key: [
+        dataclasses.replace(c, chunk_id=c.chunk_id + "-b2", build_id="b2") for c in real(store, key)])
+    emb.texts = 0
+    index.build()
+    assert emb.texts == 0
+    assert all(cid.endswith("-b2") for cid in index.chunks)
+
+
+def test_no_embedder_raises(tmp_path):
+    with pytest.raises(ValueError, match="cần embedder"):
+        VersionedIndex(LegalStore(tmp_path / "c.sqlite"))
+
+
+def test_search_respects_validity_before_ranking(built):
+    _, index = built
+    day = date(2025, 6, 15)
+    res = index.search(QUERY, day, day, k=10)
+    assert res and all(c.valid_from <= day and (c.valid_to is None or c.valid_to > day) for c, _ in res)
+    assert index.has_dense and not hasattr(index._state, "bm25")

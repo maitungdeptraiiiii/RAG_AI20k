@@ -1,5 +1,6 @@
-"""Chỉ mục cho kho luật có phiên bản: BM25 (+ dense nếu có embedder) trên chunk của từng phiên bản Điều; lọc theo
-khoảng hiệu lực TRƯỚC khi xếp hạng (chấm điểm toàn bộ rồi giữ chunk có hiệu lực giao khoảng mốc), gộp bằng RRF.
+"""Chỉ mục cho kho luật có phiên bản: chỉ dense, vector khóa theo nội dung (`content_key`) nên phiên bản khác nhau của
+cùng một đoạn chữ dùng chung một vector; mỗi runtime giữ ánh xạ khóa -> chunk_id của riêng nó. Lọc theo khoảng hiệu
+lực TRƯỚC khi xếp hạng (chấm điểm toàn bộ, mở khóa thành chunk_id có hiệu lực giao khoảng mốc).
 Chỉ nạp luật gốc: bỏ VBHN và văn bản chỉ để sửa đổi (nội dung của chúng đã được áp vào luật gốc)."""
 
 from __future__ import annotations
@@ -9,7 +10,7 @@ from pathlib import Path
 from collections.abc import Callable
 from typing import Any, NamedTuple
 
-from rag.index.bm25_index import BM25Index
+from rag.index.content_key import content_key
 from rag.index.vector_index import VectorIndex
 from rag.legal.chunks import VersionedChunk, export_chunks
 from rag.legal.store import LegalStore
@@ -17,17 +18,14 @@ from rag.legal.structure import parse_structure
 from rag.schema import Chunk, Hit
 from rag.temporal.status import is_amendment_only
 
-RRF_K = 60
-
-
 class _State(NamedTuple):
     """Toàn bộ chỉ mục của một lần build; đổi nguyên khối để search đồng thời luôn thấy một trạng thái nhất quán."""
     chunks: dict[str, VersionedChunk]
     builds: dict[str, str]          # document_key -> build_id đã nạp
     skipped: frozenset[str]         # văn bản chỉ để sửa đổi
-    bm25: BM25Index
     dense: VectorIndex | None
     rows: dict[str, Chunk]          # chunk_id -> Chunk (text cho reranker / gộp theo Điều của HybridRetriever)
+    by_key: dict[str, tuple[str, ...]]   # khóa nội dung -> các chunk_id của riêng runtime này
 
 
 class ValidityFilteredArm:
@@ -51,27 +49,54 @@ class ValidityFilteredArm:
         return [Hit(h.chunk_id, h.score, i, self.arm) for i, h in enumerate(hits, start=1)]
 
 
+class KeyExpandingArm:
+    """Arm dense của chỉ mục luật: `inner` trả Hit theo khóa nội dung; chấm toàn bộ, mở mỗi khóa thành các chunk_id
+    thuộc `by_key` và nằm trong `allowed` (cùng điểm), rồi đánh lại rank."""
+
+    def __init__(self, inner: Any, by_key: dict[str, tuple[str, ...]], allowed: set[str], arm: str = "dense") -> None:
+        self.inner, self.by_key, self.allowed, self.arm = inner, by_key, allowed, arm
+        self.embedder = getattr(inner, "embedder", None)
+
+    def build(self, chunks) -> None:
+        return None
+
+    def __len__(self) -> int:
+        return len(self.allowed)
+
+    def search(self, query: str, k: int) -> list[Hit]:
+        if not self.allowed or len(self.inner) == 0:
+            return []
+        out: list[tuple[str, float]] = []
+        for h in self.inner.search(query, len(self.inner)):
+            out.extend((cid, h.score) for cid in self.by_key.get(h.chunk_id, ()) if cid in self.allowed)
+            if len(out) >= k:
+                break
+        return [Hit(cid, score, i, self.arm) for i, (cid, score) in enumerate(out[:k], start=1)]
+
+
 RetrieverFactory = Callable[[Any, Any], Any]      # (bm25_arm, dense_arm) -> HybridRetriever đã cấu hình
 
 
 class VersionedIndex:
-    """`retriever_factory` (vd. `lambda b, d: make_hybrid_retriever(settings, llm, b, d)`): tìm bằng đúng
-    HybridRetriever của pipeline chính trên các arm đã lọc hiệu lực. Không có: BM25 (+Dense) gộp RRF đơn giản.
-    `vector_dir`: lưu vector Dense bằng Qdrant trên đĩa (khởi động lại không phải embed lại).
-    `dense`: `VectorIndex` dùng chung giữa các snapshot (chỉ thêm theo `chunk_id`; mỗi `VersionedIndex` chỉ trả chunk
-    trong `chunks` của chính nó nên dùng chung an toàn); có thì `build()` dùng nó thay vì tự mở.
+    """`retriever_factory` (vd. `lambda b, d: make_hybrid_retriever(settings, llm, b, d)`): tìm bằng HybridRetriever
+    của pipeline chính với đúng một arm dense (arm bm25 rỗng). Không có: xếp theo điểm dense thuần.
+    `vector_dir`: lưu vector bằng Qdrant trên đĩa (khởi động lại không phải embed lại).
+    `dense`: `VectorIndex` dùng chung giữa các snapshot (khóa theo nội dung nên chỉ thêm; mỗi `VersionedIndex` chỉ trả
+    chunk của chính nó qua `by_key`); có thì `build()` dùng nó thay vì tự mở.
     `snapshot_id`: snapshot kho mà chỉ mục này được dựng từ (cặp snapshot/chỉ mục của chat)."""
 
     def __init__(self, store: LegalStore, embedder: Any = None, *, retriever_factory: RetrieverFactory | None = None,
                  vector_dir: Path | None = None, dense: VectorIndex | None = None,
                  snapshot_id: str | None = None) -> None:
+        if embedder is None and dense is None:
+            raise ValueError("Chỉ mục luật cần embedder (không còn BM25)")
         self.store = store
-        self.embedder = embedder if embedder is not None or dense is None else dense.embedder
+        self.embedder = embedder if embedder is not None else dense.embedder
         self.retriever_factory = retriever_factory
         self.vector_dir = vector_dir
         self.dense = dense
         self.snapshot_id = snapshot_id
-        self._state = _State({}, {}, frozenset(), BM25Index(), None, {})
+        self._state = _State({}, {}, frozenset(), None, {}, {})
 
     @property
     def chunks(self) -> dict[str, VersionedChunk]:
@@ -103,16 +128,18 @@ class VersionedIndex:
             for vc in export_chunks(self.store, doc.document_key):
                 chunks[vc.chunk_id] = vc
                 rows.append(Chunk(vc.chunk_id, doc.document_key, doc.title, None, None, vc.section, vc.text))
-        bm25 = BM25Index()
-        bm25.build(rows)
-        dense = None
-        if self.embedder is not None and rows:
-            dense = (self._state.dense if self._state.dense is not None
-                     else self.dense if self.dense is not None
-                     else VectorIndex.open_qdrant(self.vector_dir, self.embedder) if self.vector_dir is not None
-                     else VectorIndex(self.embedder))
-            dense.build(rows)               # chỉ embed chunk chưa có (cache embedding theo nội dung)
-        self._state = _State(chunks, builds, frozenset(skipped), bm25, dense, {r.chunk_id: r for r in rows})
+        dense = (self._state.dense if self._state.dense is not None
+                 else self.dense if self.dense is not None
+                 else VectorIndex.open_qdrant(self.vector_dir, self.embedder) if self.vector_dir is not None
+                 else VectorIndex(self.embedder))
+        if dense.key_fn is None:
+            dense.key_fn = lambda c: content_key(dense.embedder, c.index_text)
+        dense.build(rows)                   # chỉ embed khóa nội dung chưa có
+        grouped: dict[str, list[str]] = {}
+        for r in rows:
+            grouped.setdefault(dense.key_fn(r), []).append(r.chunk_id)
+        self._state = _State(chunks, builds, frozenset(skipped), dense, {r.chunk_id: r for r in rows},
+                             {key: tuple(ids) for key, ids in grouped.items()})
         return len(rows)
 
     def stale(self) -> bool:
@@ -145,32 +172,19 @@ class VersionedIndex:
         if not st.chunks or k < 1:
             return [], None
         allowed = self._allowed(st.chunks, start, end)
+        dense = KeyExpandingArm(st.dense, st.by_key, allowed)
         if self.retriever_factory is not None:
-            return self._hybrid_search(st, query, allowed, k)
-        scores: dict[str, float] = {}
-        arms = [st.bm25.search(query, len(st.bm25))] if len(st.bm25) else []
-        if st.dense is not None:
-            arms.append(st.dense.search(query, len(st.dense)))
-        for hits in arms:
-            rank = 0
-            for h in hits:
-                if h.chunk_id not in allowed:
-                    continue
-                rank += 1
-                scores[h.chunk_id] = scores.get(h.chunk_id, 0.0) + 1.0 / (RRF_K + rank)
-        ranked = sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:k]
-        return [(st.chunks[cid], score) for cid, score in ranked], None
+            return self._hybrid_search(st, query, allowed, dense, k)
+        return [(st.chunks[h.chunk_id], h.score) for h in dense.search(query, k)], None
 
-    def _hybrid_search(self, st: _State, query: str, allowed: set[str], k: int):
-        """HybridRetriever của pipeline chính; trả `k` Điều (mỗi Điều kèm mọi chunk đã gộp, kể cả phiên bản khác
-        của cùng Điều khi mốc là một khoảng), theo thứ tự rerank; kèm `RetrievalResult` gốc."""
+    def _hybrid_search(self, st: _State, query: str, allowed: set[str], dense: KeyExpandingArm, k: int):
+        """HybridRetriever của pipeline chính (chỉ arm dense); trả `k` Điều (mỗi Điều kèm mọi chunk đã gộp, kể cả
+        phiên bản khác của cùng Điều khi mốc là một khoảng), theo thứ tự rerank; kèm `RetrievalResult` gốc."""
         if not allowed:
             return [], None
-        bm25 = ValidityFilteredArm(st.bm25, allowed, "bm25")
-        dense = ValidityFilteredArm(st.dense if st.dense is not None else _EmptyArm(), allowed, "dense")
-        retriever = self.retriever_factory(bm25, dense)
+        retriever = self.retriever_factory(_EmptyArm(), dense)
         retriever._chunks = st.rows
-        result = retriever.retrieve(query, k, arms=None if st.dense is not None else ("bm25",))
+        result = retriever.retrieve(query, k, arms=("dense",))
         out: list[tuple[VersionedChunk, float]] = []
         seen: set[str] = set()
         for h in result.hits:
@@ -195,4 +209,4 @@ class _EmptyArm:
         return []
 
 
-__all__ = ["ValidityFilteredArm", "VersionedIndex"]
+__all__ = ["KeyExpandingArm", "ValidityFilteredArm", "VersionedIndex"]

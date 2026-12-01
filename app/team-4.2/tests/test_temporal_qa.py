@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from rag.index.embedder import HashEmbedder
 from rag.legal.service import LegalService
 from rag.legal.store import LegalStore
 from rag.schema import Chunk
@@ -43,7 +44,7 @@ FIRM = {"answer_markdown": "Theo [1] thì chủ đầu tư phải đáp ứng đ
 @pytest.fixture(scope="module")
 def corpus(tmp_path_factory):
     svc = realestate_service(tmp_path_factory.mktemp("qa"))
-    index = VersionedIndex(svc.store)
+    index = VersionedIndex(svc.store, HashEmbedder(dim=64))
     index.build()
     return svc, index
 
@@ -84,7 +85,7 @@ def test_year_anchor_over_change_is_not_firm(corpus, tmp_path):
 def test_empty_versioned_store_uses_legacy_only(tmp_path):
     store = LegalStore(tmp_path / "empty.sqlite")
     svc = LegalService(store, now=lambda: NOW)
-    index = VersionedIndex(store)
+    index = VersionedIndex(store, HashEmbedder(dim=64))
     index.build()
     legacy_chunk = Chunk("c-old-1", "d-old", "bo_luat_dan_su_2015.txt", None, None, "Điều 117", "Điều 117. Điều kiện ...")
     llm = FakeLLM(FIRM)
@@ -97,7 +98,7 @@ def test_empty_versioned_store_uses_legacy_only(tmp_path):
 
 def test_no_context_refuses_without_llm(tmp_path):
     store = LegalStore(tmp_path / "empty.sqlite")
-    index = VersionedIndex(store)
+    index = VersionedIndex(store, HashEmbedder(dim=64))
     index.build()
     llm = FakeLLM(FIRM)
     r = TemporalQA(LegalService(store), index, llm, legacy_map=LEGACY_MAP, now=lambda: NOW).ask("Câu hỏi bất kỳ?")

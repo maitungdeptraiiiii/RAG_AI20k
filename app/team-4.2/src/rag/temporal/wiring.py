@@ -1,8 +1,8 @@
 """Dựng chỉ mục kho luật có phiên bản với đúng bộ tìm kiếm của pipeline chính (dùng chung cho server và eval).
 
-    BM25 + Dense (embedder + cache embedding như pipeline chính, HyDE theo ADVANCED) -> RRF -> rerank (RERANK_BACKEND)
+    Dense khóa theo nội dung (embedder + cache embedding như pipeline chính, HyDE theo ADVANCED) -> rerank (RERANK_BACKEND); không còn BM25
 
-Mỗi arm được lọc theo hiệu lực tại mốc trước khi gộp / rerank (xem `ValidityFilteredArm`)."""
+Arm dense được lọc theo hiệu lực tại mốc trước khi gộp / rerank (xem `ValidityFilteredArm`)."""
 
 from __future__ import annotations
 
@@ -23,13 +23,27 @@ def legal_embedder(settings: Settings):
 
 
 def legal_vector_dir(settings: Settings) -> Path:
-    return settings.data_dir / "legal" / "vector"
+    return settings.data_dir / "legal" / "vector-v2"
+
+
+def _legal_key_fn(embedder: Any):
+    from rag.index.content_key import content_key
+
+    return lambda c: content_key(embedder, c.index_text)
+
+
+def open_legal_dense(settings: Settings):
+    """Mở vector store luật (`vector-v2`, khóa theo nội dung); server và CLI dùng chung."""
+    from rag.index.vector_index import VectorIndex
+
+    embedder = legal_embedder(settings)
+    return VectorIndex.open_qdrant(legal_vector_dir(settings), embedder, key_fn=_legal_key_fn(embedder))
 
 
 def make_versioned_index(settings: Settings, llm: Any, store: LegalStore, *, embedder: Any = None,
                          vector_dir: Path | None = None, reranker: Any = None, dense: Any = None,
                          snapshot_id: str | None = None) -> VersionedIndex:
-    """`embedder=None` và `dense=None`: chỉ BM25 (vẫn qua HybridRetriever + rerank). Reranker dùng chung giữa các lần
+    """Cần `embedder` hoặc `dense` (chỉ dense, qua HybridRetriever + rerank). Reranker dùng chung giữa các lần
     tìm. `dense`: `VectorIndex` dùng chung giữa các snapshot (mở một lần); `snapshot_id`: snapshot kho của chỉ mục."""
     from rag.pipeline import make_hybrid_retriever
     from rag.retrieve.rerank import make_reranker
@@ -40,8 +54,10 @@ def make_versioned_index(settings: Settings, llm: Any, store: LegalStore, *, emb
     def factory(bm25, dense):
         return make_hybrid_retriever(settings, llm, bm25, dense, reranker=reranker)
 
+    if dense is not None and dense.key_fn is None:
+        dense.key_fn = _legal_key_fn(dense.embedder)
     return VersionedIndex(store, embedder, retriever_factory=factory, vector_dir=vector_dir, dense=dense,
                           snapshot_id=snapshot_id)
 
 
-__all__ = ["legal_embedder", "legal_vector_dir", "make_versioned_index"]
+__all__ = ["legal_embedder", "legal_vector_dir", "make_versioned_index", "open_legal_dense"]

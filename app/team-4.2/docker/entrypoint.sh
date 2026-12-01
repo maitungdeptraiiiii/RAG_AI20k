@@ -8,6 +8,9 @@ say() { echo "[team42] $*"; }
 warn() { echo "[team42] CẢNH BÁO: $*" >&2; }
 
 [ -n "${OPENAI_API_KEY:-}" ] || warn "thiếu OPENAI_API_KEY — chat, đề xuất sửa gói, soạn phụ lục sẽ báo lỗi."
+if [ -z "${ADMIN_USERNAME:-}" ] || [ -z "${ADMIN_PASSWORD:-}" ]; then
+    warn "thiếu ADMIN_USERNAME hoặc ADMIN_PASSWORD — không ai đăng nhập được (chưa có tài khoản Admin) cho tới khi đặt trong .env (xem mục Tài khoản trong README.md cạnh docker-compose.yml)."
+fi
 if [ -z "${JINA_API_KEY:-}" ]; then
     export LEGAL_DENSE=0
     warn "thiếu JINA_API_KEY — tắt tìm kiếm Dense, chỉ dùng BM25."
@@ -43,5 +46,5 @@ if [ ! -f "$DATA/.graph-built" ]; then
     [ -f "$DATA/.graph-built" ] || warn "chưa nạp được đồ thị luật (Neo4j?) — app vẫn chạy; lần khởi động sau sẽ thử lại."
 fi
 
-say "mở http://localhost:${APP_PORT:-$PORT}/contract-studio/"
+say "mở http://localhost:${APP_PORT:-$PORT}/login"
 exec python ui/server.py

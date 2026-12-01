@@ -1,5 +1,5 @@
 # Team 4.2 — chạy không cần mã nguồn. Đặt file này cạnh một file .env (mẫu: .env.example), rồi:
-#   docker compose up -d        ->  http://localhost:8501/contract-studio/
+#   docker compose up -d        ->  http://localhost:8501/login  (đăng nhập bằng tài khoản đặt trong .env)
 # Lần đầu mất vài phút (dựng demo W05, nạp đồ thị). Xóa sạch dữ liệu: docker compose down -v
 name: team42
 
@@ -14,8 +14,14 @@ services:
       NEO4J_USER: neo4j
       NEO4J_PASSWORD: ${NEO4J_PASSWORD:-team42-local}
       APP_PORT: ${APP_PORT:-8501}
+      # Tài khoản đầu tiên: không có giá trị mặc định (để trống = không tạo, xem docs/PHAN_QUYEN.md)
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      DEMO_USER_USERNAME: ${DEMO_USER_USERNAME:-}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
     ports:
-      - "127.0.0.1:${APP_PORT:-8501}:8501"     # chỉ máy này; app không có đăng nhập
+      - "127.0.0.1:${APP_PORT:-8501}:8501"     # chỉ máy này; có đăng nhập nhưng chưa dùng HTTPS
     volumes:
       - team42-data:/app/data/team-4.2
     depends_on:

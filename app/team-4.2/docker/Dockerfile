@@ -75,5 +75,5 @@ ENV PYTHONPATH=/app/src LEGAL_SEEDS=/app/config/seeds.yaml \
 
 EXPOSE 8501
 HEALTHCHECK --interval=30s --timeout=10s --start-period=900s --retries=5 \
-    CMD curl -fsS http://127.0.0.1:8501/contract-studio/ >/dev/null || exit 1
+    CMD curl -fsS http://127.0.0.1:8501/api/health >/dev/null || exit 1
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

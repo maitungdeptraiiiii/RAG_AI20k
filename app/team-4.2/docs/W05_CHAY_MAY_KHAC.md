@@ -1,4 +1,4 @@
-# Chạy W05 (trang `#w05`) trên máy khác — hướng dẫn và cách sửa lỗi đã biết
+# Chạy W05 (trang `/thay-doi-luat`) trên máy khác — hướng dẫn và cách sửa lỗi đã biết
 
 Tuần 4 nhóm gặp cảnh "chạy trên máy người viết, máy người khác không chạy". File này ghi **đúng các bước đã thử
 trên một kho sạch** (giải nén bundle đã commit vào thư mục trống, không dùng dữ liệu có sẵn của máy người viết), các
@@ -128,9 +128,9 @@ $env:W05_DIR='<out>\w05'; $env:W05_LEGAL_DIR='<out>\legal'; $env:W05_CONTRACTS_D
 
 Giao diện — chọn một:
 
-- **Sửa UI (khuyên dùng):** `cd contract-studio; npm run dev` → mở `http://127.0.0.1:5173/contract-studio/#w05`. Vite tự
+- **Sửa UI (khuyên dùng):** `cd contract-studio; npm run dev` → mở `http://127.0.0.1:5173/contract-studio/thay-doi-luat.html`. Vite tự
   chuyển `/api` sang server 8501, sửa file `.tsx` là thấy ngay.
-- **Như bản chạy thật:** `npm run build` (thư mục `dist/` không commit) → mở `http://127.0.0.1:8501/contract-studio/#w05`.
+- **Như bản chạy thật:** `npm run build` (thư mục `dist/` không commit) → mở `http://127.0.0.1:8501/thay-doi-luat`.
 
 Tạo mục trong hàng chờ (cùng cửa sổ đã đặt biến môi trường):
 
@@ -166,9 +166,9 @@ Không chạy cả bộ test một lần trên máy ít RAM (máy người viế
 | Triệu chứng | Nguyên nhân | Cách xử lý |
 |---|---|---|
 | `FileNotFoundError: D:\VINAI\...` | Đường dẫn tuyệt đối trong bundle | Mục 3 |
-| Trang `#w05` báo 404 / "W05 chưa bật" | Thiếu `W05_ENABLED=1` ở **cửa sổ chạy server** | Đặt biến rồi bật lại server |
+| Trang `/thay-doi-luat` báo "Server chưa bật phần Thay đổi luật" | Thiếu `W05_ENABLED=1` ở **cửa sổ chạy server** | Đặt biến rồi bật lại server |
 | Trang trống, không có mục | Chưa chạy `detect --replay`, hoặc chạy ở cửa sổ khác biến `W05_DIR` | Mục 5 |
-| `/contract-studio/` 404 | Chưa `npm run build` | Dùng `npm run dev` hoặc build |
+| `/contract-studio/` hoặc `/thay-doi-luat` 503 | Chưa `npm run build` | Dùng `npm run dev` hoặc build |
 | 37 test PII lỗi "bộ che chưa sẵn sàng" | `uv add` gỡ extra `pii` | `uv sync --inexact --extra pii` |
 | Server / test bị dừng giữa chừng | Hết RAM (Dense + model PII) | `LEGAL_DENSE=0`, chạy test theo nhóm |
 | Log đầy `Couldn't connect to localhost:7687` khi duyệt | Không chạy Neo4j | Không chặn: bản phát hành vẫn tạo, ghi "đồ thị chưa cập nhật"; bật Neo4j rồi `python -m rag.legal graph build` nếu cần đồ thị |

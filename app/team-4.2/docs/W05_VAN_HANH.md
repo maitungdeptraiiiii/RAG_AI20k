@@ -1,7 +1,7 @@
 # W05 — Vận hành: luật đổi → hợp đồng bị ảnh hưởng → phụ lục sửa đổi
 
 Thiết kế: `docs/superpowers/specs/2026-11-29-w05-law-change-impact-design.md`. Mã: `src/rag/watch/`, API
-`ui/w05_api.py`, trang `#w05` trong Contract Studio. Mọi lệnh chạy từ `app/team-4.2`.
+`ui/w05_api.py`, trang `/thay-doi-luat` (mục "Thay đổi luật" ở menu trái trang chính; mã giao diện `contract-studio/src/ChangeDesk.tsx`, `src/w05/`). Mọi lệnh chạy từ `app/team-4.2`.
 **Máy mới / clone mới:** làm theo [W05_CHAY_MAY_KHAC.md](W05_CHAY_MAY_KHAC.md) trước (bundle kho luật cần sửa đường dẫn).
 
 ## 1. Chuỗi xử lý và các chốt người duyệt
@@ -55,7 +55,10 @@ server.
 | `W05_WATCH_EVERY_MIN` | kiểm nguồn tự động theo chu kỳ (phút) trong luồng nền |
 | `W05_REPLAY=1` | luồng nền dùng `W05_DIR/replay.json` thay vì vbpl.vn |
 
-Mở `http://127.0.0.1:8501/contract-studio/#w05` (hoặc liên kết "Thay đổi luật" trên đầu trang). Nhập tên người thực
+Mở `http://127.0.0.1:8501/thay-doi-luat` (hoặc mục "Thay đổi luật" ở menu trái trang chính `http://127.0.0.1:8501/`;
+link cũ `/contract-studio/#w05` tự chuyển sang). Thanh **Kịch bản demo** ở đầu trang dẫn 9 bước: phát lại NĐ 293 →
+duyệt văn bản → AI đề xuất gói → thử cổng chặn → duyệt gói → hợp đồng bị ảnh hưởng → phụ lục → 2 văn bản xung đột
+(nút "Nạp 2 văn bản xung đột (demo)", không cần CLI) → rollback; mỗi bước tự đánh dấu theo dữ liệu server. Nhập tên người
 hiện ở góc phải trước mọi thao tác.
 
 ### CLI
@@ -92,7 +95,7 @@ thật đổi nghĩa câu hỏi) thì sửa `probes.yaml` **và đổi `version`
 
 - Cảnh báo chỉ cho: quy định chuyển sang vi phạm (cần hành động) và thiếu dữ kiện. Cùng hợp đồng + quy định còn cảnh
   báo mở thì không báo lại. "Để biết" (căn cứ đổi, kết quả không đổi) không cảnh báo.
-- Monitor (`#w05` → Monitor, hoặc `monitor`): lần kiểm nguồn gần nhất (đỏ nếu quá 2 chu kỳ), lỗi nguồn, hàng chờ theo
+- Monitor (`/thay-doi-luat` → Monitor, hoặc `monitor`): lần kiểm nguồn gần nhất (đỏ nếu quá 2 chu kỳ), lỗi nguồn, hàng chờ theo
   loại + tuổi mục lâu nhất, cổng gần nhất, điều phụ lục thiếu trích dẫn, LLM (lời gọi, lỗi theo loại: timeout /
   token_limit / bad_output / api, độ trễ trung vị, ký tự vào/ra — client không trả token nên không ghi token).
 

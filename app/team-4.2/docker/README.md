@@ -18,7 +18,7 @@ Cần [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows
    docker compose up -d
    ```
 
-   Mở <http://localhost:8501/contract-studio/> — trang W05: <http://localhost:8501/contract-studio/#w05>.
+   Mở <http://localhost:8501/contract-studio/> — trang W05 (trình bày demo): <http://localhost:8501/thay-doi-luat> hoặc mục "Thay đổi luật" ở menu trái trang chính <http://localhost:8501/>.
 
 Lần đầu Docker tải image (~xem mục "Đã kiểm chứng") và app tự dựng dữ liệu demo W05 + nạp đồ thị luật (vài phút).
 Theo dõi: `docker compose logs -f app` (xong khi thấy `Uvicorn running on http://0.0.0.0:8501`).
@@ -60,7 +60,7 @@ Xem `docker compose logs neo4j`.
 
 ## Dùng thử W05
 
-Trang `#w05` → tab hàng chờ có mục **NĐ 293/2025** (phát lại văn bản thật). Duyệt → hệ thống tính hợp đồng bị ảnh
+Trang `/thay-doi-luat` → tab hàng chờ có mục **NĐ 293/2025** (phát lại văn bản thật). Duyệt → hệ thống tính hợp đồng bị ảnh
 hưởng, AI đề xuất mức lương vùng mới kèm câu trích → duyệt gói → 3 hợp đồng demo cần sửa → soạn phụ lục → kiểm tra →
 duyệt → tải về. Mọi bước sửa / duyệt / từ chối đều ghi lịch sử (mục "Lịch sử" của từng mục); tab "Bản phát hành"
 có nút rollback về bản trước.

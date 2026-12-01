@@ -17,6 +17,10 @@ from rag.legal.store import LegalStore
 from rag.legal.structure import parse_structure
 
 
+MAX_SYLLABLES = 300
+CHUNKER_VERSION = 1          # tăng khi đổi cách cắt chunk (manifest chỉ mục ghi lại)
+
+
 @dataclass(frozen=True)
 class VersionedChunk:
     chunk_id: str
@@ -77,7 +81,7 @@ def _headings(store: LegalStore, key: str) -> dict[str, tuple[str, ...]]:
 
 
 def export_chunks(store: LegalStore, document_key: str, *, build_id: str | None = None,
-                  max_syllables: int = 300) -> list[VersionedChunk]:
+                  max_syllables: int = MAX_SYLLABLES) -> list[VersionedChunk]:
     headings = _headings(store, document_key)
     known = sorted(headings, key=unit_sort_key)
     out: list[VersionedChunk] = []

@@ -116,7 +116,7 @@ class TemporalQA:
             start, end = window[c.chunk_id]
             items.append(ContextItem(
                 len(items) + 1, "versioned", c.document_key, titles.get(c.document_key, c.document_key), c.article_id,
-                c.section, c.text, c.valid_from, c.valid_to, self._document_status(c.document_key, start, end),
+                c.section, c.text, c.valid_from if c.start_known else None, c.valid_to, self._document_status(c.document_key, start, end),
                 c.verification_status, self._provenance(c), tuple(sorted(roles[c.chunk_id])), c.chunk_id))
 
         if self.legacy_search is not None:

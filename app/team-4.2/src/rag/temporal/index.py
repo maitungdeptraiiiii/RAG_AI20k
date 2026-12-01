@@ -87,7 +87,7 @@ class VersionedIndex:
 
     def __init__(self, store: LegalStore, embedder: Any = None, *, retriever_factory: RetrieverFactory | None = None,
                  vector_dir: Path | None = None, dense: VectorIndex | None = None,
-                 snapshot_id: str | None = None) -> None:
+                 snapshot_id: str | None = None, today: Callable[[], date] = date.today) -> None:
         if embedder is None and dense is None:
             raise ValueError("Chỉ mục luật cần embedder (không còn BM25)")
         self.store = store
@@ -96,6 +96,7 @@ class VersionedIndex:
         self.vector_dir = vector_dir
         self.dense = dense
         self.snapshot_id = snapshot_id
+        self.today = today
         self._state = _State({}, {}, frozenset(), None, {}, {})
 
     @property
@@ -152,10 +153,12 @@ class VersionedIndex:
                 return True
         return False
 
-    @staticmethod
-    def _allowed(chunks: dict[str, VersionedChunk], start: date, end: date) -> set[str]:
+    def _allowed(self, chunks: dict[str, VersionedChunk], start: date, end: date) -> set[str]:
+        """Chunk không rõ ngày bắt đầu chỉ khớp khi hỏi hiện tại (end >= hôm nay), không bao giờ khớp ngày quá khứ."""
+        today = self.today()
         return {cid for cid, c in chunks.items()
-                if c.valid_from <= end and (c.valid_to is None or c.valid_to > start)}
+                if (c.valid_from <= end if c.start_known else end >= today)
+                and (c.valid_to is None or c.valid_to > start)}
 
     @property
     def rows(self) -> dict[str, Chunk]:

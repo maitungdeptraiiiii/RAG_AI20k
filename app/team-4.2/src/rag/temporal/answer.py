@@ -74,7 +74,8 @@ def build_messages(question: str, timeline: LegalTimeline, items: Sequence[Conte
         parts += ["Cảnh báo về mốc: " + "; ".join(timeline.warnings)]
     parts += ["", "NGỮ CẢNH:"]
     for it in items:
-        valid = ("chưa xác định phiên bản" if it.valid_from is None else
+        valid = (("ngày bắt đầu hiệu lực không rõ" if it.store == "versioned" else "chưa xác định phiên bản")
+                 if it.valid_from is None else
                  f"hiệu lực từ {it.valid_from.isoformat()} đến {it.valid_to.isoformat() if it.valid_to else 'nay'}")
         store = "Kho có phiên bản" if it.store == "versioned" else "Tài liệu (không phải văn bản pháp luật)"
         status = f"trạng thái văn bản: {it.document_status}" + (

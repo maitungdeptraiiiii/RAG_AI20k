@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+from rag.legal.builder import FALLBACK_START
 from rag.legal.keys import parse_provision_id, unit_sort_key
 from rag.legal.models import VerificationStatus
 from rag.legal.store import LegalStore
@@ -30,6 +31,12 @@ class VersionedChunk:
     notes: tuple[str, ...]
     source_operations: tuple[str, ...]
     build_id: str
+
+    @property
+    def start_known(self) -> bool:
+        """False khi ngày bắt đầu chỉ là giá trị dự phòng (builder gắn cờ `effectivity.unresolved`)."""
+        return not (self.valid_from == FALLBACK_START
+                    and any(r.startswith("effectivity.unresolved") for r in self.status_reasons))
 
 
 def _pieces(lines: list[str], limit: int) -> list[list[str]]:

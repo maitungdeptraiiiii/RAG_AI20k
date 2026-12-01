@@ -9,7 +9,7 @@ FROM node:22-alpine AS ui
 WORKDIR /ui
 COPY contract-studio/package.json contract-studio/package-lock.json ./
 RUN npm ci
-COPY contract-studio/index.html contract-studio/tsconfig.json contract-studio/vite.config.ts ./
+COPY contract-studio/index.html contract-studio/thay-doi-luat.html contract-studio/tsconfig.json contract-studio/vite.config.ts ./
 COPY contract-studio/src ./src
 RUN npm run build
 

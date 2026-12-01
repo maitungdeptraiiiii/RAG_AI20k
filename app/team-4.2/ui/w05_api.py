@@ -263,14 +263,28 @@ def download(item_id: str) -> Response:
                     headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 
+_REPLAY_FILES = {"main": "replay.json", "conflict": "replay-conflict.json"}
+
+
+def _replay_path(w05_dir: Path, replay) -> Path | None:
+    """Nguồn phát lại: true / "main" -> replay.json (NĐ 293), "conflict" -> replay-conflict.json (2 văn bản DEMO)."""
+    if replay is None or replay is False:
+        return None
+    name = _REPLAY_FILES.get("main" if replay is True else replay) if isinstance(replay, (bool, str)) else None
+    if name is None:
+        raise ValueError("replay chỉ nhận true / main / conflict")
+    path = Path(w05_dir) / name
+    if not path.is_file():
+        raise ValueError(f"Chưa có dữ liệu phát lại (w05/{name})")
+    return path
+
+
 def detect(body: dict) -> dict:
     from rag.watch.detect import ReplaySource, VbplSource, run_detection
     ctx = _ctx()
     _actor(body)
-    if body.get("replay"):
-        path = ctx.w05_dir / "replay.json"
-        if not path.is_file():
-            raise ValueError("Chưa có dữ liệu phát lại (w05/replay.json)")
+    path = _replay_path(ctx.w05_dir, body.get("replay"))
+    if path is not None:
         src, mode = ReplaySource(path), "replay"
     else:
         from rag.ingest.vbpl import VbplClient

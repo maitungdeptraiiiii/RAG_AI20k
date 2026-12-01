@@ -224,3 +224,15 @@ def test_reprocess_endpoint(client):
     assert r.status_code == 200 and "moved" in r.json()
     assert client.post("/api/w05/releases/r-0001/reprocess", json={"actor": "tung"}).status_code == 400
     assert client.post("/api/w05/releases/r-0002/reprocess", json={}).status_code == 400
+
+
+def test_detect_conflict_reads_conflict_file(client, ctx):
+    (ctx.w05_dir / "replay-conflict.json").write_text((ctx.w05_dir / "replay.json").read_text(encoding="utf-8"),
+                                                       encoding="utf-8")
+    (ctx.w05_dir / "replay.json").write_text('{"documents": []}', encoding="utf-8")
+    assert client.post("/api/w05/detect", json={"actor": "tung", "replay": True}).json()["new_items"] == []
+    assert len(client.post("/api/w05/detect", json={"actor": "tung", "replay": "conflict"}).json()["new_items"]) == 1
+
+
+def test_detect_unknown_replay_is_400(client):
+    assert client.post("/api/w05/detect", json={"actor": "tung", "replay": "x"}).status_code == 400

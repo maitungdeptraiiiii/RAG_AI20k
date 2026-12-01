@@ -10,6 +10,7 @@
 !contract-studio/package.json
 !contract-studio/package-lock.json
 !contract-studio/index.html
+!contract-studio/thay-doi-luat.html
 !contract-studio/tsconfig.json
 !contract-studio/vite.config.ts
 !contract-studio/src/

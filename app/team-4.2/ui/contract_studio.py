@@ -120,6 +120,13 @@ async def index(request):
     return FileResponse(DIST / "index.html")
 
 
+async def demo_page(request):
+    """Trang "Thay đổi luật" (W05, trình bày demo): entry Vite thứ hai, vào từ menu trang chính."""
+    if not (DIST / "thay-doi-luat.html").is_file():
+        return JSONResponse({"error": "Trang Thay đổi luật chưa build. Chạy npm install và npm run build trong app/team-4.2/contract-studio."}, status_code=503)
+    return FileResponse(DIST / "thay-doi-luat.html")
+
+
 _REPORT_SYSTEM = (
     "Bạn là chuyên gia pháp lý lao động Việt Nam. Hãy tổng hợp kết quả kiểm tra hợp đồng "
     "thành một bản báo cáo có cấu trúc rõ ràng, văn phong chuyên nghiệp nhưng dễ hiểu cho người không chuyên. "
@@ -324,6 +331,8 @@ async def report_stream(request):
 routes = [
     Route("/contract-studio", index),
     Route("/contract-studio/", index),
+    Route("/thay-doi-luat", demo_page),
+    Route("/thay-doi-luat/", demo_page),
     Route("/api/contract-studio/upload/stream", upload, methods=["POST"]),
     Route("/api/contracts/{cid}/studio", get_snapshot),
     Route("/api/contracts/{cid}/studio/analyze/stream", analyze, methods=["POST"]),

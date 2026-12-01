@@ -18,7 +18,7 @@ ItemKind = Literal["law_change", "source_error", "pack_change", "impact", "amend
 TRANSITIONS: dict[str, dict[str, set[str]]] = {
     "law_change": {
         "detected": {"detected", "analyzing", "rejected"},
-        "analyzing": {"applied", "held"},
+        "analyzing": {"analyzing", "applied", "held"},      # tự chuyển: ghi diff / digest trong lúc phân tích
         "held": {"held", "analyzing", "rejected"},
         "applied": {"rolled_back"},
         "rolled_back": set(), "rejected": set(),

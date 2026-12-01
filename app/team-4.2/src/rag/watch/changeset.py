@@ -57,8 +57,9 @@ def default_builders(ctx: W05Context) -> dict[str, Builder]:
         from rag.watch.law_flow import _apply
         item_id = args["item_id"]
         item = ctx.ws.get(item_id)                  # đọc lại mỗi lần dựng: gồm cả phần người xử lý đã sửa
-        editor = next((r.actor for r in reversed(ctx.ws.audit(item_id)) if r.action == "edit"), "system")
-        return _apply(item, editor, f"Quyết định lưu trên mục {item_id}", ctx.ws.now())[2]
+        by = item.payload.get("applied_by") or {}   # cổng ghi trước khi dựng: ai áp dụng, ghi chú gì
+        return _apply(item, by.get("actor") or "system", by.get("note") or f"Quyết định lưu trên mục {item_id}",
+                      ctx.ws.now())[2]
 
     def supplement(args: dict) -> ChangeFn:
         from rag.legal.supplement import supplement_change

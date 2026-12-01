@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import yaml
 
@@ -21,6 +22,9 @@ from rag.rules.bench.evalrun import run_case
 from rag.rules.loader import packs_root_override
 from rag.rules.semantics import Fact
 from rag.temporal.index import VersionedIndex
+
+if TYPE_CHECKING:
+    from rag.watch import W05Context
 
 CONFIG_DIR = Path(__file__).with_name("config")
 
@@ -122,6 +126,17 @@ def run_probes(store: LegalStore, probes: list[Probe], k: int) -> dict[str, dict
     return out
 
 
+def cached_base_probes(ctx: W05Context, snapshot_id: str) -> dict:
+    """Kết quả bộ truy xuất cố định trên một snapshot đã công bố (nội dung không đổi nên lưu lại dùng tiếp)."""
+    cache = ctx.w05_dir / "probe_cache" / f"{snapshot_id}-{ctx.gates.version}.json"
+    if cache.is_file():
+        return json.loads(cache.read_text(encoding="utf-8"))
+    out = run_probes(ctx.snapshots.store(snapshot_id), ctx.probes, ctx.gates.probe_k)
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    return out
+
+
 def probe_gate(base: Mapping[str, dict], cand: Mapping[str, dict], probes: list[Probe], changed_docs: set[str]) -> dict:
     regressed, related_missed = [], []
     for p in probes:
@@ -159,5 +174,5 @@ def write_report(directory: Path, tag: str, report: dict) -> Path:
     return path
 
 
-__all__ = ["CONFIG_DIR", "GateConfig", "Probe", "history_cases", "load_gates", "load_probes", "probe_gate",
-           "rule_gate", "run_probes", "write_report"]
+__all__ = ["CONFIG_DIR", "GateConfig", "Probe", "cached_base_probes", "history_cases", "load_gates", "load_probes",
+           "probe_gate", "rule_gate", "run_probes", "write_report"]

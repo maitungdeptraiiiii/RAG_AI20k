@@ -16,7 +16,7 @@ from rag.legal.service import LegalService
 from rag.legal.snapshots import StaleStagingError
 from rag.legal.store import decode
 from rag.watch import W05Context
-from rag.watch.gates import probe_gate, run_probes, write_report
+from rag.watch.gates import cached_base_probes, probe_gate, run_probes, write_report
 from rag.watch.releases import DriftError
 from rag.watch.store import Item, WorkflowStore
 
@@ -101,16 +101,6 @@ def _redate(svc: LegalService, key: str, new_from: date, actor: str, note: str, 
             review_note=note, reviewed_at=now), actor, f"ngày hiệu lực do người duyệt sửa: {note}", now)
 
 
-def _cached_base_probes(ctx: W05Context, snapshot_id: str) -> dict:
-    cache = ctx.w05_dir / "probe_cache" / f"{snapshot_id}-{ctx.gates.version}.json"
-    if cache.is_file():
-        return json.loads(cache.read_text(encoding="utf-8"))
-    out = run_probes(ctx.snapshots.store(snapshot_id), ctx.probes, ctx.gates.probe_k)
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
-    return out
-
-
 def approve_law_change(ctx: W05Context, item_id: str, *, actor: str, note: str) -> Item:
     """Duyệt văn bản luật dưới khóa phát hành (review I3)."""
     with ctx.releases.lock():
@@ -178,7 +168,7 @@ def _stage_gate_publish(ctx: W05Context, item: Item, old, actor: str, note: str,
     changed = {doc.document_key, *(r.target_key for r in relations),
                *(op.get("target_document_key") for op in item.payload.get("op_preview") or []
                  if op.get("target_document_key"))}
-    base = _cached_base_probes(ctx, ctx.snapshots.current().snapshot_id)
+    base = cached_base_probes(ctx, ctx.snapshots.current().snapshot_id)
     cand = run_probes(ctx.snapshots.store(staged.snapshot_id), ctx.probes, ctx.gates.probe_k)
     probes = probe_gate(base, cand, ctx.probes, changed)
     report = {"passed": probes["passed"], "gate_version": ctx.gates.version, "probes": {**probes, "base": base,

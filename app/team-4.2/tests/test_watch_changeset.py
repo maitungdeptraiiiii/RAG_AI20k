@@ -134,11 +134,24 @@ def test_build_fn_law_item_rebuilds_from_current_item(ctx, tmp_path):
     run_detection(ctx.ws, ctx.snapshots, ReplaySource(_replay(tmp_path)), mode="replay", watched={KEY})
     item = ctx.ws.list(kind="law_change")[0]
     cs = ChangeSet("law_item", {"item_id": item.item_id})
-    ctx.ws.transition(item.item_id, "detected", actor="huy", action="edit",
-                      payload={**item.payload, "edits": {"effective_from": "2027-02-01"}})
+    ctx.ws.transition(item.item_id, "detected", actor="khanh", action="edit",       # người sửa
+                      payload={**item.payload, "edits": {"effective_from": "2027-02-01"},
+                               "applied_by": {"actor": "huy", "note": "áp dụng"}})      # người áp dụng
     res = ctx.snapshots.stage("t:law", "system", build_fn(ctx, ChangeSet.from_json(cs.to_json())))
     store = ctx.snapshots.store(res.snapshot.snapshot_id)
     assert store.document(NEW_KEY).vbpl_effective_from == date(2027, 2, 1)
     ops = store.operations(source_key=NEW_KEY)
     live = [o for o in ops if o.effective_from == date(2027, 2, 1)]
-    assert live and {o.reviewer for o in live} == {"huy"}       # người sửa mục là người quyết định, không phải "system"
+    assert live and {(o.reviewer, o.review_note) for o in live} == {("huy", "áp dụng")}   # theo `applied_by`
+
+
+def test_build_fn_law_item_without_applied_by_is_system(ctx, tmp_path):
+    """Không đoán người quyết định từ audit `edit` cũ: chưa ai áp dụng thì là "system"."""
+    run_detection(ctx.ws, ctx.snapshots, ReplaySource(_replay(tmp_path)), mode="replay", watched={KEY})
+    item = ctx.ws.list(kind="law_change")[0]
+    ctx.ws.transition(item.item_id, "detected", actor="khanh", action="edit",
+                      payload={**item.payload, "edits": {"effective_from": "2027-02-01"}})
+    res = ctx.snapshots.stage("t:law", "tung", build_fn(ctx, ChangeSet("law_item", {"item_id": item.item_id})))
+    live = [o for o in ctx.snapshots.store(res.snapshot.snapshot_id).operations(source_key=NEW_KEY)
+            if o.effective_from == date(2027, 2, 1)]
+    assert live and {o.reviewer for o in live} == {"system"}

@@ -8,7 +8,7 @@ from collections import Counter
 from datetime import timedelta
 
 from rag.watch import W05Context
-from rag.watch.gates import run_probes
+from rag.watch.gates import cached_base_probes, run_probes
 
 # Trạng thái đang chờ NGƯỜI làm gì đó, theo loại mục.
 WAITING = {
@@ -72,11 +72,6 @@ def monitor_summary(ctx: W05Context, *, cycle_minutes: int) -> dict:
     }
 
 
-def _expected_probes(ctx: W05Context, snapshot_id: str) -> dict:
-    from rag.watch.law_flow import _cached_base_probes
-    return _cached_base_probes(ctx, snapshot_id)
-
-
 def rollback_and_verify(ctx: W05Context, to_release_id: str, *, actor: str, reason: str) -> dict:
     """Rollback dưới khóa phát hành (review I3)."""
     with ctx.releases.lock():
@@ -89,7 +84,7 @@ def _rollback_and_verify_locked(ctx: W05Context, to_release_id: str, *, actor: s
     Kho bị ghi ngoài cổng không chặn rollback (đây là cách xử lý lệch); thay đổi bị gỡ được ghi vào audit."""
     target = ctx.releases.get(to_release_id)
     drift = ctx.releases.drift()
-    expected = _expected_probes(ctx, target.legal_snapshot_id)
+    expected = cached_base_probes(ctx, target.legal_snapshot_id)
     old = ctx.releases.current()
     new = ctx.releases.rollback(to_release_id, actor=actor, reason=reason)
     ctx.on_published(old, new)

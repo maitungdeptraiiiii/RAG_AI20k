@@ -1,7 +1,8 @@
 """Cổng tự động của thay đổi luật (spec §3, cổng 1, 3, 4) + chế độ duyệt tay. Không đạt = giữ lại cho Admin.
 
 - `check_ops`: thao tác mới / đổi so với kho đang phục vụ không được chờ duyệt, không sinh phiên bản xung đột, thao tác
-  được nhận phải có luật đích trong kho.
+  được nhận phải có luật đích trong kho; không thao tác đã nhận nào mới bị bỏ lại lúc dựng (lỗi áp dụng, chỉ dẫn nguồn
+  đã bị sửa).
 - `check_source`: text nguồn của văn bản vừa nạp / đổi phải đọc được và không mất quá nửa số Điều.
 - `check_size`: số thao tác mới / đổi không vượt `W_AUTO_MAX_OPS`.
 - `check_mode`: `LAW_AUTO_APPLY=0` giữ mọi thay đổi.
@@ -88,6 +89,27 @@ def _conflicted(store: LegalStore, key: str) -> set[tuple]:
             if v.verification_status == "conflicted"}
 
 
+def _unapplied(store: LegalStore) -> set[tuple]:
+    """Dấu của thao tác mà kho vẫn ghi là đã nhận nhưng lúc dựng KHÔNG được áp dụng; phần tử đầu là id thao tác.
+    `review_status` lưu không đổi nên chỉ thấy ở: lý do `operation.apply_failed` / `operation.pending` trên phiên bản
+    điều khoản (`pending` trên thao tác đã nhận = bị hạ cấp lúc dựng), và mục duyệt đang mở `operation.source_amended`
+    (thao tác bị hạ cấp có thể không để lại phiên bản nào, vd. bổ sung một Điều mới)."""
+    accepted = {o.operation_id for o in store.operations() if o.review_status in _ACCEPTED}
+    marks: set[tuple] = set()
+    for d in store.documents():
+        if d.is_consolidated:
+            continue
+        for v in store.versions(d.document_key):
+            for reason in v.status_reasons:
+                code, _, op_id = reason.partition(":")
+                if code in ("operation.apply_failed", "operation.pending") and op_id in accepted:
+                    marks.add((op_id, v.provision_id, v.valid_from, v.valid_to, v.text))
+    for item in store.review_items("open"):
+        if item.operation_id in accepted and any(r.startswith("operation.source_amended") for r in item.reasons):
+            marks.add((item.operation_id, "source_amended"))
+    return marks
+
+
 def check_ops(old: LegalStore, new: LegalStore) -> GateFinding:
     changed = [o for o in _changed_ops(old, new) if o.review_status != "rejected"]      # đã loại: không còn áp dụng
     present = {d.document_key for d in new.documents()}
@@ -99,14 +121,18 @@ def check_ops(old: LegalStore, new: LegalStore) -> GateFinding:
         after = _conflicted(new, key)
         if after:
             conflicted.update(item[0] for item in after - _conflicted(old, key))
-    problems = [text for count, text in ((len(pending), f"{len(pending)} thao tác chờ duyệt"),
-                                         (len(conflicted), f"{len(conflicted)} điều khoản có phiên bản xung đột mới"),
-                                         (len(missing), f"{len(missing)} thao tác thiếu luật đích")) if count]
+    unapplied = sorted({mark[0] for mark in _unapplied(new) - _unapplied(old)})
+    problems = [text for count, text in (
+        (len(pending), f"{len(pending)} thao tác chờ duyệt"),
+        (len(conflicted), f"{len(conflicted)} điều khoản có phiên bản xung đột mới"),
+        (len(missing), f"{len(missing)} thao tác thiếu luật đích"),
+        (len(unapplied), f"{len(unapplied)} thao tác đã nhận nhưng không áp dụng được vào luật (lỗi áp dụng hoặc "
+                         f"chỉ dẫn nguồn đã bị sửa)")) if count]
     reason = "Có " + ", ".join(problems) if problems else \
         f"{len(changed)} thao tác mới / đổi: không chờ duyệt, không xung đột, không thiếu luật đích"
     return GateFinding("ops", not problems, reason,
                        {"pending": pending[:_MAX_IDS], "conflicted": sorted(conflicted)[:_MAX_IDS],
-                        "missing_target": missing[:_MAX_IDS]})
+                        "missing_target": missing[:_MAX_IDS], "unapplied": unapplied[:_MAX_IDS]})
 
 
 def _source_problem(before: LegalDocument | None, doc: LegalDocument) -> str | None:

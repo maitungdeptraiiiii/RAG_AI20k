@@ -104,4 +104,16 @@ def reprocess_release(ctx: W05Context, release_id: str, *, actor: str) -> dict:
         return out
 
 
-__all__ = ["W05Context", "after_release", "open_context", "reprocess_release"]
+_GATEWAY = ("GatewayResult", "apply_change", "apply_held", "reject_held")
+
+
+def __getattr__(name: str):
+    """Cổng thay đổi luật (`rag.watch.gateway`) nạp lười: nó kéo theo bộ rule / hợp đồng và dùng `W05Context`."""
+    if name in _GATEWAY:
+        from rag.watch import gateway
+        return getattr(gateway, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+__all__ = ["GatewayResult", "W05Context", "after_release", "apply_change", "apply_held", "open_context", "reject_held",
+           "reprocess_release"]

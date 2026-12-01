@@ -6,15 +6,16 @@ from pathlib import Path
 import pytest
 
 from rag.legal.keys import document_key
+from rag.legal.models import Address, AmendmentOperation
 from rag.legal.rawfiles import write_text
 from rag.legal.store import LegalStore
 from rag.watch.auto_gates import (GateFinding, auto_apply_enabled, check_mode, check_ops, check_size, check_source,
                                   max_ops)
 from rag.watch.detect import ReplaySource
 from rag.watch.diffs import version_diff
-from tests.test_watch_detect import NEW_KEY, SAME_DAY_TEXT, _replay
+from tests.test_watch_detect import NEW_KEY, NEW_TEXT, SAME_DAY_TEXT, _replay
 from tests.test_watch_diffs import START, _op, _stored
-from tests.w05_helpers import KEY, law_doc, make_manager
+from tests.w05_helpers import KEY, NOW, law_doc, make_manager
 
 DAY = date(2027, 1, 1)
 
@@ -59,7 +60,7 @@ def test_ops_gate_passes_accepted_ops_and_ignores_unchanged_pending(tmp_path):
                                            _op("b", "REPEAL_DOCUMENT", None, DAY, "approved")])
     found = check_ops(old, new)
     assert isinstance(found, GateFinding) and found.gate == "ops" and found.ok
-    assert found.detail == {"pending": [], "conflicted": [], "missing_target": []}
+    assert found.detail == {"pending": [], "conflicted": [], "missing_target": [], "unapplied": []}
     assert "2" in found.reason
 
 
@@ -123,6 +124,75 @@ def test_ops_gate_blocks_missing_target(tmp_path):
     found = check_ops(old, new)
     assert not found.ok and sorted(found.detail["missing_target"]) == ["khong-ro", "ngoai-kho"]
     assert "2 thao tác thiếu luật đích" in found.reason
+
+
+# --- thao tác đã nhận nhưng không áp dụng được (chỉ lộ ra lúc dựng) -----------------------
+
+def _amending(number, body):
+    """Text một luật sửa đổi Luật thử nghiệm với phần chỉ dẫn `body`."""
+    head = NEW_TEXT.split("1. Sửa đổi Điều 2")[0].replace("97/2026/QH15", number)
+    return head + body + "\nĐiều 2. Hiệu lực thi hành\nLuật này có hiệu lực thi hành từ ngày 01 tháng 01 năm 2027.\n"
+
+
+def _load(mgr, source):
+    def fn(svc):
+        found = source.find(mgr, set())[0][0]
+        svc.store.upsert_document(found.document)
+        for r in found.relations:
+            svc.store.add_relation(r)
+    return fn
+
+
+def _amend_the_directive(svc):
+    """Thao tác (người đã duyệt) của một văn bản sau sửa chính Điều 1 chỉ dẫn của luật sửa đổi 97."""
+    key = document_key("Luật", "96/2027/QH15")
+    path, checksum = write_text(svc.store.path.parents[2] / "raw", key, "Điều 1. Sửa chỉ dẫn\nNội dung.\n")
+    svc.store.upsert_document(law_doc(key, "96/2027/QH15", "Luật sửa chỉ dẫn", date(2026, 7, 1), path, checksum))
+    svc.store.add_operations([AmendmentOperation(
+        "sua-chi-dan", key, date(2026, 7, 1), "Điều 1", Address("1"), (0, 1), 1, NEW_KEY, None, "REPLACE_ARTICLE",
+        Address("1"), None, "Điều 1. Sửa đổi\n1. Nội dung khác.", None, DAY, "exact", "approved", reviewer="tung",
+        review_note="ok", reviewed_at=NOW)])
+
+
+def test_ops_gate_blocks_approved_op_that_failed_to_apply(tmp_path):
+    mgr = make_manager(tmp_path / "legal")
+    old = mgr.current().snapshot_id
+    text = _amending("97/2026/QH15", "1. Bãi bỏ khoản 5 Điều 2.")     # Điều 2 không có khoản nào
+    mgr.write("A", "tung", _load(mgr, ReplaySource(_replay(tmp_path, text=text))))
+    [op] = mgr.store().operations(source_key=NEW_KEY)
+    assert op.review_status == "pending"
+
+    def approve(svc):
+        svc.store.set_review(op.operation_id, "approved", "tung", "ép áp dụng", NOW)
+    new = mgr.store(mgr.write("B", "tung", approve).snapshot.snapshot_id)
+    assert new.operation(op.operation_id).review_status == "approved"          # kho vẫn ghi là đã duyệt
+    assert any(r == f"operation.apply_failed:{op.operation_id}"
+               for v in new.versions(KEY) for r in v.status_reasons)
+    found = check_ops(mgr.store(old), new)
+    assert not found.ok and found.detail["unapplied"] == [op.operation_id]
+    assert found.detail["pending"] == [] and found.detail["conflicted"] == []
+    assert "không áp dụng được" in found.reason
+    assert check_ops(new, new).ok                   # đã có ở bản đang phục vụ: không phải mới
+
+
+@pytest.mark.parametrize("body, flagged_on_version", [
+    ("1. Sửa đổi Điều 2 như sau:\n“Điều 2. Đối tượng\nLuật này áp dụng cho cơ quan.”", True),
+    ("1. Bổ sung Điều 2a vào sau Điều 2 như sau:\n“Điều 2a. Nguyên tắc\nTự nguyện.”", False)])
+def test_ops_gate_blocks_op_demoted_because_its_directive_was_amended(tmp_path, body, flagged_on_version):
+    mgr = make_manager(tmp_path / "legal")
+    source = ReplaySource(_replay(tmp_path, text=_amending("97/2026/QH15", body)))
+    old = mgr.write("A", "tung", _load(mgr, source)).snapshot.snapshot_id
+    [op] = mgr.store(old).operations(source_key=NEW_KEY)
+    assert op.review_status == "auto_accepted"
+    new = mgr.store(mgr.write("B", "tung", _amend_the_directive).snapshot.snapshot_id)
+    # kho vẫn ghi thao tác là tự nhận; việc hạ cấp chỉ thấy ở phiên bản (`operation.pending`) và ở mục duyệt
+    assert new.operation(op.operation_id).review_status == "auto_accepted"
+    reasons = {r for v in new.versions(KEY) for r in v.status_reasons}
+    assert (f"operation.pending:{op.operation_id}" in reasons) is flagged_on_version
+    assert any(r.startswith("operation.source_amended:") for r in new.review_item(f"op:{op.operation_id}").reasons)
+    found = check_ops(mgr.store(old), new)
+    assert not found.ok and found.detail["unapplied"] == [op.operation_id]
+    assert check_ops(new, new).ok
 
 
 # --- cổng nguồn ---------------------------------------------------------------------------

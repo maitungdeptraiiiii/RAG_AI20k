@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { allowedActions, waiting, demoSteps, nextStep, OUTCOME_LABEL, BUSY_HINT, isDemoDoc } from "./w05";
+import { allowedActions, waiting, demoSteps, nextStep, OUTCOME_LABEL, BUSY_HINT, isDemoDoc, serverChanged } from "./w05";
 
 const item = (kind: string, state: string) => ({ kind, state }) as any;
 
@@ -158,4 +158,12 @@ test("OUTCOME_LABEL and BUSY_HINT cover all keys", () => {
     "outline", "draft", "check", "publish", "answer", "rollback", "edit", "reject", "close", "reprocess"]) {
     assert.ok(BUSY_HINT[k]?.doing && BUSY_HINT[k]?.typical, k);
   }
+});
+
+test("serverChanged: refetch of the same item keeps unsaved edits; new content version or state discards them", () => {
+  const a = mk("amendment", "draft", { content_version: 3 });
+  assert.ok(!serverChanged(null, a));                                    // lần tải đầu
+  assert.ok(!serverChanged(a, { ...a }));                                // thao tác lỗi -> tải lại, không đổi
+  assert.ok(serverChanged(a, { ...a, content_version: 4 }));             // đã lưu / AI viết lại
+  assert.ok(serverChanged(a, { ...a, state: "checked" }));               // chuyển trạng thái
 });

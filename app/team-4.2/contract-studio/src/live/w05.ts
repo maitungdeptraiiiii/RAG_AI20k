@@ -246,6 +246,13 @@ export function demoSteps(items: W05Item[], releases: Pick<W05Release, "reason">
 
 export const nextStep = (steps: DemoStep[]): DemoStep | null => steps.find((s) => !s.done && !s.skipped) ?? null;
 
+/** Mục trên server đã đổi (phiên bản nội dung / trạng thái) so với lần tải trước -> bỏ phần đang sửa dở trên trang.
+ *  Tải lại sau một thao tác lỗi (mục không đổi) phải giữ nguyên chữ người dùng đang sửa. */
+export const serverChanged = (
+  prev: Pick<W05Item, "content_version" | "state"> | null,
+  next: Pick<W05Item, "content_version" | "state">,
+): boolean => !!prev && (prev.content_version !== next.content_version || prev.state !== next.state);
+
 export const OUTCOME_LABEL: Record<string, string> = { PASS: "Đạt", FAIL: "Vi phạm", UNKNOWN: "Chưa xác định" };
 
 /** Việc server đang làm + thời gian thường gặp (diễn tập 30/11) cho dải "đang chạy". */

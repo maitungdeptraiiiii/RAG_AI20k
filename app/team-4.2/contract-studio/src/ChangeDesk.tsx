@@ -2,7 +2,7 @@
 // trang chính; tông theo ui/review.html. Hàng chờ duyệt (văn bản luật, đề xuất gói luật, ảnh hưởng, phụ lục), cảnh báo,
 // bảng hợp đồng bị ảnh hưởng, bản phát hành + rollback, monitor; thanh kịch bản 9 bước. Mọi thao tác ghi người thực
 // hiện; từ chối và rollback bắt buộc có lý do.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, ArrowLeft, Download, MoreHorizontal, RefreshCw, RotateCcw, X } from "lucide-react";
 import * as api from "./live/w05";
 import type { Action, Alert, AuditRow, DemoStep, DemoTab, Kind, W05Item, W05Release } from "./live/w05";
@@ -238,8 +238,13 @@ function Detail({ id, actor, tick, run, busy }: { id: string; actor: string; tic
   const [data, setData] = useState<{ item: W05Item; audit: AuditRow[] } | null>(null);
   const [note, setNote] = useState("");
   const [draftEdit, setDraftEdit] = useState<any>(null);
+  const seen = useRef<W05Item | null>(null);
   useEffect(() => {
-    api.getItem(id).then((d) => { setData(d); setDraftEdit(null); }).catch(() => setData(null));
+    api.getItem(id).then((d) => {
+      if (api.serverChanged(seen.current, d.item)) setDraftEdit(null);
+      seen.current = d.item;
+      setData(d);
+    }).catch(() => {});                       // tải lại lỗi: giữ bản đang hiện (và phần đang sửa)
   }, [id, tick]);
   if (!data) return null;
   const { item, audit } = data;

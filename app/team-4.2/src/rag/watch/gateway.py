@@ -31,7 +31,8 @@ SOURCES = ("upload", "review", "cli:crawl", "cli:build", "cli:supplement", "vbpl
 _STALE = "Kho luật đổi trong lúc xử lý"
 _DIGEST_CHANGED = "Nội dung thay đổi khác bản đã xem — hãy xem lại rồi áp dụng"
 _APPLIED = "Mục đã được áp dụng"
-_RUN_KEYS = ("gates", "gate_report", "override", "digest_changed")     # kết quả riêng của một lần chạy
+# kết quả riêng của một lần chạy: bỏ khi bắt đầu lần mới (dựng lại lỗi thì mục không còn phân tích cũ)
+_RUN_KEYS = ("gates", "gate_report", "override", "digest_changed", "diff", "impact", "digest")
 
 Progress = Callable[[str, int, int], None] | None
 

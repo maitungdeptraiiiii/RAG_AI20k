@@ -1,6 +1,6 @@
 """Diễn tập toàn chuỗi W05 trên dữ liệu demo mới dựng, LLM thật (một lần, có ghi chi phí):
 
-  phát lại NĐ 293/2025 -> duyệt văn bản (cổng truy xuất) -> đề xuất gói (LLM, so đáp án repo) -> người sửa sai ngày ->
+  phát lại NĐ 293/2025 -> văn bản qua cổng tự áp dụng -> đề xuất gói (LLM, so đáp án repo) -> người sửa sai ngày ->
   cổng rule CHẶN -> sửa lại, duyệt -> soát lại hợp đồng -> phụ lục cho demo-low (LLM) -> kiểm tra -> duyệt -> xuất bản
   -> 2 văn bản DEMO xung đột -> rollback về r-0001 + kiểm truy xuất -> monitor.
 
@@ -46,17 +46,18 @@ def main() -> int:
     from rag.watch import appendix as ap_
     from rag.watch.__main__ import _context
     from rag.watch.detect import ReplaySource, run_detection
-    from rag.watch.law_flow import approve_law_change, edit_law_change
+    from rag.watch.law_flow import apply_law_change, edit_law_change
     from rag.watch.monitor import monitor_summary, rollback_and_verify
     from rag.watch.pack_change import approve_pack_change, edit_pack_change
     ctx = _context()
     w05 = Path(os.environ["W05_DIR"])
 
-    out = run_detection(ctx.ws, ctx.snapshots, ReplaySource(w05 / "replay.json"), mode="replay")
+    out = run_detection(ctx.ws, ctx.snapshots, ReplaySource(w05 / "replay.json"), mode="replay", ctx=ctx)
     law = out["new_items"][0]
-    step("phát hiện", items=out["new_items"], watched=ctx.ws.get(law).payload["watched_targets"])
-    it = approve_law_change(ctx, law, actor="rehearsal", note="NĐ 293/2025 thay NĐ 74/2024")
-    step("duyệt văn bản luật", state=it.state, release=it.payload.get("release_id"))
+    it = ctx.ws.get(law)
+    step("phát hiện", items=out["new_items"], watched=it.payload["watched_targets"])
+    step("áp dụng văn bản luật", state=it.state, release=it.payload.get("release_id"),
+         gates=[g["reason"] for g in it.payload.get("gates") or [] if not g["ok"]])
     packs = ctx.ws.list(kind="pack_change")
     pack = packs[0]
     prop = pack.payload["proposal"] or {}
@@ -93,19 +94,18 @@ def main() -> int:
         (args.results / name).write_bytes(data)
         step("xuất bản phụ lục", file=name)
 
-    out = run_detection(ctx.ws, ctx.snapshots, ReplaySource(w05 / "replay-conflict.json"), mode="replay")
-    a, b = out["new_items"]
-    approve_law_change(ctx, a, actor="rehearsal", note="DEMO A")
-    try:
-        approve_law_change(ctx, b, actor="rehearsal", note="DEMO B")
-        refused = None
-    except ValueError as e:
-        refused = str(e)
+    out = run_detection(ctx.ws, ctx.snapshots, ReplaySource(w05 / "replay-conflict.json"), mode="replay", ctx=ctx)
+    a, b = out["new_items"]                       # A tự áp dụng, B bị giữ vì xung đột
     item_b = ctx.ws.get(b)
+    refused = ctx.ws.audit(b)[-1].reason
     conflicted = [o["operation_id"] for o in item_b.payload["op_preview"] if o["conflicted"]]
     item_b = edit_law_change(ctx.ws, b, actor="rehearsal", edits={"op_decisions": {o: "reject" for o in conflicted}},
                              expected_version=item_b.content_version)
-    final_b = approve_law_change(ctx, b, actor="rehearsal", note="bỏ thao tác trùng của B")
+    final_b = item_b
+    for _ in range(2):                            # lần đầu nội dung khác bản đã xem, lần hai áp dụng
+        if final_b.state == "held":
+            final_b = apply_law_change(ctx, b, actor="rehearsal", note="bỏ thao tác trùng của B",
+                                       digest=final_b.payload["digest"])
     store = ctx.snapshots.store()
     op_status = {o: store.operation(o).review_status for o in conflicted}
     still_conflicted = [v.provision_id for k in {store.operation(o).target_document_key for o in conflicted}

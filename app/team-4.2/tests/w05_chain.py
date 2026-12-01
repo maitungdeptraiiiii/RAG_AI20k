@@ -16,6 +16,7 @@ from rag.legal.snapshots import SnapshotManager
 from rag.legal.store import LegalStore, encode
 from rag.rules.loader import PACKS_ROOT
 from rag.watch import W05Context
+from rag.watch.changeset import default_builders
 from rag.watch.gates import GateConfig, Probe
 from rag.watch.demo import labor_contract
 from rag.watch.pack_change import remove_period
@@ -90,6 +91,7 @@ def build_chain(tmp_path: Path, *, after_release=True) -> W05Context:
     llm = ChainLLM()
     ctx = W05Context(ws, mgr, ReleaseManager(w05, mgr, ws, default_packs=base_packs), w05,
                      GateConfig("t", "network", 3, 2), PROBES, llm_factory=lambda: llm, contracts=lambda: contracts)
+    ctx.builders.update(default_builders(ctx))       # như `open_context`
     ctx.llm = llm
     ctx.replay = replay
     ctx.releases.activate()

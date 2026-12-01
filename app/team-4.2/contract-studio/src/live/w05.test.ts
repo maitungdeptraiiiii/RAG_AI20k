@@ -1,13 +1,55 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { allowedActions, waiting, demoSteps, nextStep, OUTCOME_LABEL, BUSY_HINT, isDemoDoc, serverChanged } from "./w05";
+import { approve, approveDigest, heldMessage, NO_DIGEST, STATE_LABEL } from "./w05";
 
 const item = (kind: string, state: string) => ({ kind, state }) as any;
 
-test("law_change: detected can edit/approve/reject; blocked can edit/reject; published nothing", () => {
-  assert.deepEqual(allowedActions(item("law_change", "detected")), ["edit", "approve", "reject"]);
-  assert.deepEqual(allowedActions(item("law_change", "blocked")), ["edit", "reject"]);
-  assert.deepEqual(allowedActions(item("law_change", "published")), []);
+test("law_change: only held can be approved; detected edit/reject; analyzing/applied/published nothing", () => {
+  assert.deepEqual(allowedActions(item("law_change", "held")), ["edit", "approve", "reject"]);
+  assert.deepEqual(allowedActions(item("law_change", "detected")), ["edit", "reject"]);
+  assert.deepEqual(allowedActions(item("law_change", "blocked")), ["reject"]);
+  for (const s of ["analyzing", "applied", "rolled_back", "rejected", "published"]) {
+    assert.deepEqual(allowedActions(item("law_change", s)), [], s);
+  }
+  assert.ok(waiting(item("law_change", "held")) && !waiting(item("law_change", "applied")));
+});
+
+test("every law_change state has a Vietnamese label, old rows keep theirs", () => {
+  assert.equal(STATE_LABEL.analyzing, "Đang phân tích");
+  assert.equal(STATE_LABEL.applied, "Đã tự áp dụng");
+  assert.equal(STATE_LABEL.held, "Cần Admin xử lý");
+  assert.equal(STATE_LABEL.rolled_back, "Đã rollback");
+  assert.equal(STATE_LABEL.published, "Đã phát hành");
+  assert.equal(STATE_LABEL.blocked, "Bị cổng chặn");
+});
+
+test("approve sends the digest of the version on screen; without analysis it asks for a new one", async () => {
+  assert.equal(approveDigest({ payload: { digest: "abc" } }), "abc");
+  assert.equal(approveDigest({ payload: {} }), NO_DIGEST);
+  const calls: [string, any][] = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (url: any, init: any) => {
+    calls.push([String(url), JSON.parse(init.body)]);
+    return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
+  }) as typeof fetch;
+  try {
+    await approve("law_change-0001", "tung", "ok", "abc");
+    await approve("pack_change-0002", "tung", "ok");
+  } finally {
+    globalThis.fetch = real;
+  }
+  assert.deepEqual(calls, [
+    ["/api/w05/items/law_change-0001/approve", { actor: "tung", note: "ok", digest: "abc" }],
+    ["/api/w05/items/pack_change-0002/approve", { actor: "tung", note: "ok" }],
+  ]);
+});
+
+test("heldMessage explains why an approved law item is still held", () => {
+  assert.equal(heldMessage({ state: "applied", payload: {} }), "");
+  assert.equal(heldMessage({ state: "published", payload: {} }), "");
+  assert.match(heldMessage({ state: "held", payload: { digest_changed: true } }), /khác bản đã xem/);
+  assert.match(heldMessage({ state: "held", payload: {} }), /Lịch sử/);
 });
 
 test("pack_change: approved can be edited again (back to proposed)", () => {
@@ -32,7 +74,7 @@ test("amendment: Admin is read-only (download only); other kinds keep full actio
   assert.deepEqual(allowedActions(item("amendment", "approved"), "admin"), []);
   assert.deepEqual(allowedActions(item("amendment", "published"), "admin"), ["download"]);
   assert.deepEqual(allowedActions(item("amendment", "approved"), "user"), ["edit", "publish"]);
-  assert.deepEqual(allowedActions(item("law_change", "detected"), "admin"), ["edit", "approve", "reject"]);
+  assert.deepEqual(allowedActions(item("law_change", "held"), "admin"), ["edit", "approve", "reject"]);
   assert.deepEqual(allowedActions(item("impact", "missing_facts"), "admin"), ["answer"]);
 });
 
@@ -113,8 +155,19 @@ test("demoSteps: law 293 published -> steps 1,2 done, next is 3", () => {
   assert.equal(nextStep(steps)!.id, 3);
 });
 
-test("demoSteps: law detected -> step 2 targets that item", () => {
-  const it = law("detected");
+test("demoSteps: law auto applied -> steps 1,2 done; applied demo docs count for step 8", () => {
+  const steps = demoSteps([law("applied")], boot, false);
+  assert.ok(steps[0].done && steps[1].done);
+  assert.equal(nextStep(steps)!.id, 3);
+  assert.ok(demoSteps([law("applied", "demo"), law("applied", "demo")], boot, false)[7].done);
+  const held = law("held", "demo");
+  const one = demoSteps([law("applied", "demo"), held], boot, false);
+  assert.ok(!one[7].done);
+  assert.equal(one[7].target.itemId, held.item_id);
+});
+
+test("demoSteps: law held -> step 2 targets that item", () => {
+  const it = law("held");
   const steps = demoSteps([it], boot, false);
   assert.ok(steps[0].done && !steps[1].done);
   assert.equal(nextStep(steps)!.target.itemId, it.item_id);

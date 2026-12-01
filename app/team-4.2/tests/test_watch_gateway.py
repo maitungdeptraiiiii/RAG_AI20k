@@ -586,6 +586,20 @@ def test_apply_held_impact_changed_stays_held(ctx, tmp_path, monkeypatch):
     _assert_untouched(ctx, before)
 
 
+def test_failed_rebuild_drops_previous_analysis(ctx, tmp_path, monkeypatch):
+    """Dựng lại lỗi: diff / tác động / digest của lần phân tích trước không được còn trên mục."""
+    held = _held(ctx, tmp_path, monkeypatch)
+    assert held.payload["digest"] and held.payload["diff"] and "impact" in held.payload
+
+    def broken(args):
+        raise ValueError("không dựng được")
+    monkeypatch.setitem(ctx.builders, "law_item", broken)
+    res = apply_held(ctx, held.item_id, actor="tung", digest=held.payload["digest"], note="ok")
+    assert res.status == "error" and res.item.state == "held"
+    assert not {"diff", "impact", "digest", "gates", "gate_report"} & set(res.item.payload)
+    assert res.item.payload["change_set"] and res.item.payload["document"]
+
+
 def test_apply_held_twice_creates_one_release(ctx, tmp_path, monkeypatch):
     held = _held(ctx, tmp_path, monkeypatch)
     digest = held.payload["digest"]

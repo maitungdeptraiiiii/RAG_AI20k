@@ -1,4 +1,5 @@
-"""Bước 1 W05 (spec §5.1): theo dõi nguồn — tìm văn bản mới liên quan tới gói luật, tạo mục duyệt, không ghi vào kho.
+"""Bước 1 W05 (spec §5.1): theo dõi nguồn — tìm văn bản mới liên quan tới gói luật, tạo mục. Bản thân bước phát hiện
+không ghi vào kho; có `ctx` thì mỗi mục văn bản luật được đưa qua cổng (đạt: tự áp dụng; không đạt: `held`).
 
 - Danh sách theo dõi sinh từ gói (neo, nguồn giá trị, nguồn kỳ), không khai tay.
 - `VbplSource` chạy `discover` trên BẢN SAO kho (`scratch`); `ReplaySource` phát lại văn bản đã tải (demo).
@@ -20,8 +21,11 @@ from rag.legal.snapshots import SnapshotManager
 from rag.legal.store import decode, encode
 from rag.legal.upload.diff import diff_articles
 from rag.rules.loader import load_packs, packs_root
+from rag.watch import W05Context
 from rag.watch.auto_gates import shrink_problem, text_problem
-from rag.watch.store import WorkflowStore
+from rag.watch.changeset import ChangeSet
+from rag.watch.releases import DriftError
+from rag.watch.store import BusyError, WorkflowStore
 
 __all__ = ["DEFAULT_SEEDS", "DiscoveryReport", "Found", "ReplaySource", "Source", "VbplSource", "classify_found", "run_detection",
            "watch_keys"]
@@ -155,14 +159,38 @@ def classify_found(found: Found, snapshots: SnapshotManager) -> tuple[str, dict]
     return "law_change", payload
 
 
+def _send_to_gateway(ctx: W05Context, item_id: str, out: dict) -> int:
+    """Đưa một mục `detected` qua cổng, ghi mã mục vào `out["applied"]` / `out["held"]`; trả số lỗi (0 / 1). Khóa phát
+    hành bận hoặc kho lệch không làm hỏng lần quét: ghi audit, mục còn `detected` thì lần quét sau thử lại."""
+    from rag.watch.gateway import apply_change          # nạp lười: kéo theo bộ rule / hợp đồng
+    try:
+        result = apply_change(ctx, ChangeSet("law_item", {"item_id": item_id}), source="vbpl", actor="system",
+                              item_id=item_id)
+    except (BusyError, DriftError) as exc:
+        state = ctx.ws.get(item_id).state               # lệch phát hiện giữa chừng: cổng đã chuyển mục về `held`
+        ctx.ws.log_event(item_id, actor="system", action="auto_apply_error", from_state=state, to_state=state,
+                         reason=str(exc))
+        if state == "held":
+            out["held"].append(item_id)
+        return 1
+    out["applied" if result.status == "applied" else "held"].append(item_id)
+    return int(result.status == "error")
+
+
 def run_detection(store: WorkflowStore, snapshots: SnapshotManager, source: Source, *, mode: str,
-                  watched: Iterable[str] | None = None) -> dict:
+                  watched: Iterable[str] | None = None, ctx: W05Context | None = None) -> dict:
+    """Một lần kiểm nguồn. Có `ctx`: mục văn bản luật mới (và mục còn `detected` từ lần trước) đi qua cổng ngay; chế độ
+    duyệt tay (`LAW_AUTO_APPLY=0`) do chính cổng giữ lại."""
     t0 = time.monotonic()
     keys = set(watched) if watched is not None else watch_keys()
     run_id = store.start_run(mode)
     new_items, errors, duplicates = [], 0, 0
+    gate: dict[str, list[str]] = {"applied": [], "held": []}
     try:
         found, fetch_errors = source.find(snapshots, keys)
+        if ctx is not None:                             # lần trước bận / lệch / dừng giữa chừng
+            for it in store.list(kind="law_change", states=("detected",)):
+                errors += _send_to_gateway(ctx, it.item_id, gate)
         for label, why in fetch_errors:
             it = store.create("source_error", "open", f"Lỗi tải: {label}", {"reason": why, "label": label},
                               actor="system", dedupe_key=f"fetch:{label}:{why}")
@@ -178,10 +206,13 @@ def run_detection(store: WorkflowStore, snapshots: SnapshotManager, source: Sour
             it = store.create(kind, state, title, payload, actor="system",
                               dedupe_key=f"{kind}:{f.document.document_key}:{f.document.raw_checksum}")
             errors += kind == "source_error"
-            if it is not None:
-                new_items.append(it.item_id)
-            else:
+            if it is None:
                 duplicates += 1                     # đã có mục cùng (văn bản, checksum): không tạo lại
+                continue
+            new_items.append(it.item_id)
+            # áp dụng ngay, trước khi xét văn bản kế: bảng thao tác của văn bản sau tính trên kho đã gồm văn bản này
+            if ctx is not None and kind == "law_change":
+                errors += _send_to_gateway(ctx, it.item_id, gate)
         store.finish_run(run_id, checked=len(found), new=len(new_items), errors=errors)
         store.record_metric("watch.duplicates", duplicates, {"mode": mode, "run": run_id})
     except Exception as exc:
@@ -189,4 +220,4 @@ def run_detection(store: WorkflowStore, snapshots: SnapshotManager, source: Sour
         raise
     finally:
         store.record_metric("watch.latency_s", time.monotonic() - t0, {"mode": mode})
-    return {"run_id": run_id, "new_items": new_items, "errors": errors}
+    return {"run_id": run_id, "new_items": new_items, "errors": errors, **gate}

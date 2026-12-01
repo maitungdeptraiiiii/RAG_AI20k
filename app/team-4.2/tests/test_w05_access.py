@@ -55,13 +55,15 @@ def _ids(rows):
     return [r["item_id"] for r in rows]
 
 
-def test_actor_in_audit_is_session_user_not_body(world):
+def test_actor_in_audit_is_session_user_not_body(world, monkeypatch):
+    monkeypatch.setenv("LAW_AUTO_APPLY", "0")                       # mục bị giữ: Admin áp dụng tay
     admin = world.c["admin"]
     detected = admin.post("/api/w05/detect", json={"actor": "giả", "replay": True})
     assert detected.status_code == 200
     (law_id,) = detected.json()["new_items"]
-    r = admin.post(f"/api/w05/items/{law_id}/approve", json={"actor": "giả", "note": "ok"})
-    assert r.status_code == 200, r.text
+    digest = admin.get(f"/api/w05/items/{law_id}").json()["item"]["payload"]["digest"]
+    r = admin.post(f"/api/w05/items/{law_id}/approve", json={"actor": "giả", "note": "ok", "digest": digest})
+    assert r.status_code == 200 and r.json()["state"] == "applied", r.text
     actors = {a["actor"] for a in admin.get(f"/api/w05/items/{law_id}").json()["audit"]}
     assert ADMIN in actors and "giả" not in actors
 

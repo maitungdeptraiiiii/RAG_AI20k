@@ -10,7 +10,7 @@ from rag.watch import after_release
 from rag.watch.appendix import (approve_amendment, check_draft, propose_outline, publish_amendment,
                                 render_amendment, write_draft)
 from rag.watch.detect import ReplaySource, run_detection
-from rag.watch.law_flow import approve_law_change
+from rag.watch.law_flow import apply_law_change
 from rag.watch.monitor import monitor_summary, rollback_and_verify
 from rag.watch.pack_change import approve_pack_change
 from rag.watch.releases import DriftError
@@ -19,17 +19,38 @@ from tests.w05_helpers import KEY2, add_second_law, doc_keys
 
 
 @pytest.fixture
-def ctx(tmp_path):
+def ctx(tmp_path, monkeypatch):
+    monkeypatch.delenv("LAW_AUTO_APPLY", raising=False)
+    monkeypatch.delenv("W_AUTO_MAX_OPS", raising=False)
     c = build_chain(tmp_path)
     yield c
     use_packs_root(None)
 
 
+def _scan(ctx) -> str:
+    """Phát lại NĐ 293 qua cổng; trả mã mục văn bản luật."""
+    run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74}, ctx=ctx)
+    return ctx.ws.list(kind="law_change")[0].item_id
+
+
+def _apply_law(ctx):
+    """Văn bản luật sạch: tự áp dụng ngay khi phát hiện."""
+    law = ctx.ws.get(_scan(ctx))
+    assert law.state == "applied", ctx.ws.audit(law.item_id)[-1].reason
+    return law
+
+
+def _held_law(ctx, monkeypatch):
+    """Chế độ duyệt tay: mục bị giữ cho Admin."""
+    monkeypatch.setenv("LAW_AUTO_APPLY", "0")
+    law = ctx.ws.get(_scan(ctx))
+    assert law.state == "held"
+    return law
+
+
 def _run_to_pack_approved(ctx):
-    run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
-    law = ctx.ws.list(kind="law_change")[0]
+    law = _apply_law(ctx)
     assert law.payload["watched_targets"] == [K74]
-    approve_law_change(ctx, law.item_id, actor="tung", note="NĐ lương vùng mới")
     packs = ctx.ws.list(kind="pack_change")
     assert len(packs) == 1 and packs[0].payload["proposal"]["values"] == GOLD and not packs[0].payload["errors"]
     approve_pack_change(ctx, packs[0].item_id, actor="tung", note="khớp bảng Vùng")
@@ -154,8 +175,7 @@ def test_rollback_closes_open_alerts(ctx):
 def test_pack_approval_and_rollback_respect_release_lock(ctx):
     """Review I3: duyệt gói và rollback cũng chờ khóa phát hành."""
     from rag.watch.store import BusyError
-    run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
-    approve_law_change(ctx, ctx.ws.list(kind="law_change")[0].item_id, actor="tung", note="ok")
+    _apply_law(ctx)
     pack = ctx.ws.list(kind="pack_change")[0].item_id
     with ctx.releases.lock():
         with pytest.raises(BusyError):
@@ -174,8 +194,7 @@ def _write_outside_gateway(ctx) -> str:
 def test_write_outside_gateway_blocks_next_release_until_rollback(ctx):
     """Đợt 2: ghi ngoài cổng không được tự nhận. Duyệt kế tiếp bị từ chối kèm cách xử lý; rollback đưa kho về trạng
     thái nhất quán và ghi lại thay đổi bị gỡ; sau đó duyệt được như thường."""
-    run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
-    approve_law_change(ctx, ctx.ws.list(kind="law_change")[0].item_id, actor="tung", note="ok")
+    _apply_law(ctx)
     outside = _write_outside_gateway(ctx)
     pack = ctx.ws.list(kind="pack_change")[0].item_id
     with pytest.raises(DriftError, match="rollback"):
@@ -190,14 +209,13 @@ def test_write_outside_gateway_blocks_next_release_until_rollback(ctx):
     assert approve_pack_change(ctx, pack, actor="tung", note="ok").state == "published"
 
 
-def test_law_approval_refused_while_store_drifted(ctx):
-    run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
-    law = ctx.ws.list(kind="law_change")[0].item_id
+def test_law_apply_refused_while_store_drifted(ctx, monkeypatch):
+    law = _held_law(ctx, monkeypatch)
     outside = _write_outside_gateway(ctx)
     count = len(ctx.snapshots.list())
     with pytest.raises(DriftError):
-        approve_law_change(ctx, law, actor="tung", note="ok")
-    assert ctx.ws.get(law).state == "detected" and len(ctx.snapshots.list()) == count
+        apply_law_change(ctx, law.item_id, actor="tung", note="ok", digest=law.payload["digest"])
+    assert ctx.ws.get(law.item_id) == law and len(ctx.snapshots.list()) == count
     assert ctx.snapshots.current().snapshot_id == outside and len(ctx.releases.list()) == 1
 
 
@@ -209,23 +227,23 @@ def test_drift_is_reported_by_cli_and_api(ctx, monkeypatch, capsys):
     from rag.watch import __main__ as cli
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ui"))
     import w05_api
-    run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
-    law = ctx.ws.list(kind="law_change")[0].item_id
+    law = _held_law(ctx, monkeypatch)
+    digest = law.payload["digest"]
     _write_outside_gateway(ctx)
     monkeypatch.setattr(cli, "_context", lambda: ctx)
     monkeypatch.setenv("USERNAME", "tung")
-    assert cli.main(["approve", law, "--note", "ok"]) == 1
+    assert cli.main(["approve", law.item_id, "--note", "ok", "--digest", digest]) == 1
     assert "DriftError" in capsys.readouterr().out
-    response = asyncio.run(w05_api._call(lambda: approve_law_change(ctx, law, actor="tung", note="ok")))
+    response = asyncio.run(w05_api._call(
+        lambda: apply_law_change(ctx, law.item_id, actor="tung", note="ok", digest=digest)))
     assert response.status_code == 409 and "rollback" in response.body.decode("utf-8")
 
 
-def test_law_approval_failing_between_publish_and_release_changes_nothing(ctx, monkeypatch):
-    run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
-    law = ctx.ws.list(kind="law_change")[0].item_id
+def test_law_apply_failing_between_publish_and_release_changes_nothing(ctx, monkeypatch):
     before = ctx.snapshots.current().snapshot_id
     monkeypatch.setattr(ctx.releases, "create", lambda **k: (_ for _ in ()).throw(RuntimeError("đứt")))
-    it = approve_law_change(ctx, law, actor="tung", note="ok")
+    it = ctx.ws.get(_scan(ctx))
+    law = it.item_id
     assert it.state == "held" and "chưa công bố gì" in ctx.ws.audit(law)[-1].reason
     assert ctx.snapshots.current().snapshot_id == before and ctx.releases.drift() is None
     assert [r.release_id for r in ctx.releases.list()] == ["r-0001"]
@@ -234,8 +252,7 @@ def test_law_approval_failing_between_publish_and_release_changes_nothing(ctx, m
 
 def test_deleted_contract_does_not_break_the_chain(ctx):
     """Review I5: hợp đồng có mục ảnh hưởng đang mở bị xóa -> bản phát hành sau vẫn nối chuỗi; mục đó thành `stale`."""
-    run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
-    approve_law_change(ctx, ctx.ws.list(kind="law_change")[0].item_id, actor="tung", note="ok")
+    _apply_law(ctx)
     gone = next(i for i in ctx.ws.list(kind="impact") if i.contract_id == "demo-low")
     ctx.contracts().delete("demo-low")
     approve_pack_change(ctx, ctx.ws.list(kind="pack_change")[0].item_id, actor="tung", note="ok")
@@ -251,10 +268,8 @@ def test_after_release_error_is_recorded_and_reprocessable(ctx, monkeypatch):
     """Review I5: lỗi giữa chừng khi nối chuỗi -> ghi vào bản phát hành, không làm hỏng thao tác duyệt; chạy lại được."""
     from rag.watch import reprocess_release
     import rag.watch.impact as impact_mod
-    run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
     monkeypatch.setattr(impact_mod, "compute_impact", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("đứt")))
-    it = approve_law_change(ctx, ctx.ws.list(kind="law_change")[0].item_id, actor="tung", note="ok")
-    assert it.state == "applied"
+    _apply_law(ctx)
     rel = ctx.releases.current()
     assert rel.notes["after_release"]["ok"] is False and "đứt" in rel.notes["after_release"]["error"]
     assert ctx.ws.list(kind="pack_change") == []

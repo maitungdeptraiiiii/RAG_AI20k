@@ -1,5 +1,7 @@
 """API W05: hàng chờ duyệt, sửa / duyệt / từ chối, phụ lục, cảnh báo, bản phát hành + rollback, monitor.
 
+Văn bản luật phát hiện được đi qua cổng và tự áp dụng; "duyệt" chỉ dành cho mục bị giữ và cần `digest` của bản đã xem.
+
 Lỗi: dữ liệu sai / sai bước -> 400; mục đã bị người khác sửa -> 409; không thấy -> 404; AI lỗi -> 502.
 `CONFIG.context` () -> W05Context (server đặt khi bật W05); `CONFIG.watched` () -> danh sách theo dõi | None (mặc định
 theo gói); `CONFIG.owner_of_contract` (mã hợp đồng) -> chủ sở hữu | None (server nối vào kho hợp đồng).
@@ -245,14 +247,14 @@ def edit(item_id: str, body: dict) -> dict:
 
 def approve(item_id: str, body: dict) -> dict:
     from rag.watch.appendix import approve_amendment
-    from rag.watch.law_flow import approve_law_change
+    from rag.watch.law_flow import apply_law_change
     from rag.watch.pack_change import approve_pack_change
     ctx, actor, note = _ctx(), _actor(body), str(body.get("note") or "").strip()
     kind = ctx.ws.get(item_id).kind
     if not note:
         raise ValueError("Ghi chú duyệt là bắt buộc")
     if kind == "law_change":
-        return _item(approve_law_change(ctx, item_id, actor=actor, note=note))
+        return _item(apply_law_change(ctx, item_id, actor=actor, note=note, digest=str(body.get("digest") or "")))
     if kind == "pack_change":
         return _item(approve_pack_change(ctx, item_id, actor=actor, note=note))
     if kind == "amendment":
@@ -263,8 +265,12 @@ def approve(item_id: str, body: dict) -> dict:
 def reject(item_id: str, body: dict) -> dict:
     ctx, actor = _ctx(), _actor(body)
     reason = str(body.get("reason") or "")
-    if ctx.ws.get(item_id).kind == "source_error":
+    kind = ctx.ws.get(item_id).kind
+    if kind == "source_error":
         return _item(ctx.ws.transition(item_id, "dismissed", actor=actor, action="dismiss", reason=reason or None))
+    if kind == "law_change":
+        from rag.watch.law_flow import reject_law_change
+        return _item(reject_law_change(ctx, item_id, actor=actor, reason=reason))
     return _item(ctx.ws.transition(item_id, "rejected", actor=actor, action="reject", reason=reason))
 
 
@@ -321,7 +327,7 @@ def detect(body: dict) -> dict:
     else:
         from rag.ingest.vbpl import VbplClient
         src, mode = VbplSource(VbplClient(), ctx.snapshots.legal_dir / "raw"), "vbpl"
-    return run_detection(ctx.ws, ctx.snapshots, src, mode=mode, watched=CONFIG.watched())
+    return run_detection(ctx.ws, ctx.snapshots, src, mode=mode, watched=CONFIG.watched(), ctx=ctx)
 
 
 def rollback(release_id: str, body: dict) -> dict:

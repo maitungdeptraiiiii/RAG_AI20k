@@ -259,6 +259,12 @@ function Detail({ id, actor, role, tick, run, busy }: { id: string; actor: strin
   const v = item.content_version;
   const save = (body: Record<string, unknown>) =>
     run("edit", () => api.editItem(item.item_id, { actor, expected_version: v, ...body }));
+  const approve = async () => {
+    if (item.kind !== "law_change") return api.approve(item.item_id, actor, note);
+    // gửi digest của bản đang hiển thị; server trả mục còn `held` nếu nội dung đã khác
+    const still = api.heldMessage(await api.approve(item.item_id, actor, note, api.approveDigest(item)));
+    if (still) throw new Error(still);
+  };
 
   return (
     <div className={`${card} p-5 space-y-4`}>
@@ -297,7 +303,8 @@ function Detail({ id, actor, role, tick, run, busy }: { id: string; actor: strin
             {can("outline") && <button className={primary} disabled={busy} onClick={() => run("outline", () => api.step(item.item_id, "outline", actor))}>AI lập dàn ý</button>}
             {can("draft") && <button className={primary} disabled={busy} onClick={() => run("draft", () => api.step(item.item_id, "draft", actor))}>AI viết nháp theo dàn ý</button>}
             {can("check") && <button className={primary} disabled={busy} onClick={() => run("check", () => api.step(item.item_id, "check", actor))}>Kiểm tra (ghép phụ lục, chạy lại luật)</button>}
-            {can("approve") && <button className={primary} disabled={busy || !note.trim()} onClick={() => run(`approve:${item.kind}`, () => api.approve(item.item_id, actor, note))}>Duyệt</button>}
+            {can("approve") && <button className={primary} disabled={busy || !note.trim()} onClick={() => run(`approve:${item.kind}`, approve)}>
+              {item.kind === "law_change" && !item.payload.digest ? "Phân tích lại" : "Duyệt"}</button>}
             {can("reject") && <button className={danger} disabled={busy || !note.trim()} onClick={() => run("reject", () => api.reject(item.item_id, actor, note))}>{item.kind === "source_error" ? "Bỏ qua" : "Từ chối"}</button>}
             {can("publish") && <button className={primary} disabled={busy} onClick={() => run("publish", () => api.publish(item.item_id, actor))}>Xuất bản</button>}
             {can("download") && (

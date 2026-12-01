@@ -1,24 +1,23 @@
-"""Bước 2 W05 (spec §5.2): người duyệt sửa / duyệt / từ chối văn bản mới -> staging -> cổng truy xuất -> công bố.
+"""Bước 2 W05 (spec §5.2; Đợt 2): văn bản mới đi qua cổng (`rag.watch.gateway`). Đạt thì tự áp dụng; mục bị giữ
+(`held`) thì Admin sửa rồi áp dụng đúng bản đã xem (digest), hoặc từ chối.
 
-Mục đi `detected`/`held` -> `analyzing` -> `applied` | `held`. Staging dựng bằng `SnapshotManager.stage` (CURRENT
-không đổi); cổng trượt hoặc kho đổi giữa chừng -> `held`, bỏ staging; đạt -> `ReleaseManager.publish_release` (công bố
-+ bản phát hành mới cùng bộ gói, một bước) -> `ctx.on_published(cũ, mới)`. Kho bị ghi ngoài cổng -> `DriftError`."""
+`_apply` là hàm ghi kho của một mục (gồm phần người xử lý đã sửa); trình dựng `law_item` của cổng gọi nó."""
 from __future__ import annotations
 
 import hashlib
-import json
+import logging
 from dataclasses import replace
 from datetime import date
 
 from rag.legal.effectivity import parse_effectivity
 from rag.legal.models import DocumentRelation, LegalDocument, ReviewDecision
 from rag.legal.service import LegalService
-from rag.legal.snapshots import StaleStagingError
 from rag.legal.store import decode
 from rag.watch import W05Context
-from rag.watch.gates import cached_base_probes, probe_gate, run_probes, write_report
-from rag.watch.releases import DriftError
-from rag.watch.store import Item, WorkflowStore
+from rag.watch.gateway import apply_held, reject_held
+from rag.watch.store import InvalidTransition, Item, WorkflowStore
+
+log = logging.getLogger(__name__)
 
 # Số hiệu / loại văn bản không sửa được ở đây: chúng quyết định document_key (từ chối mục rồi tải lại văn bản đúng).
 _EDITABLE = {"effective_from", "issued_on", "title", "op_decisions"}
@@ -31,6 +30,7 @@ def _undecided(item: Item) -> list[str]:
 
 
 def edit_law_change(ws: WorkflowStore, item_id: str, *, actor: str, edits: dict, expected_version: int) -> Item:
+    """Lưu phần người xử lý sửa trên mục `held` / `detected` (trạng thái giữ nguyên); dùng ở lần dựng kế tiếp."""
     unknown = set(edits) - _EDITABLE
     if unknown:
         raise ValueError(f"Không sửa được: {sorted(unknown)}")
@@ -46,14 +46,52 @@ def edit_law_change(ws: WorkflowStore, item_id: str, *, actor: str, edits: dict,
         if action not in ("approve", "reject"):
             raise ValueError(f"Quyết định cho thao tác {op_id} phải là approve hoặc reject")
     item = ws.get(item_id)
+    if item.state not in ("held", "detected"):
+        raise InvalidTransition(f"Mục đang ở trạng thái {item.state}, không sửa được")
     payload = dict(item.payload)
     payload["edits"] = {**(payload.get("edits") or {}), **edits}
-    return ws.transition(item_id, "held" if item.state == "held" else "detected", actor=actor, action="edit",
-                         payload=payload, expected_version=expected_version)
+    return ws.transition(item_id, item.state, actor=actor, action="edit", payload=payload,
+                         expected_version=expected_version)
 
 
-def reject_law_change(ws: WorkflowStore, item_id: str, *, actor: str, reason: str) -> Item:
-    return ws.transition(item_id, "rejected", actor=actor, action="reject", reason=reason)
+def apply_law_change(ctx: W05Context, item_id: str, *, actor: str, note: str, digest: str) -> Item:
+    """Admin áp dụng mục `held` đúng bản đã xem. Trả mục `applied`, hoặc vẫn `held` khi nội dung dựng lại khác bản đã
+    xem. Dựng / phân tích lỗi -> ValueError (mục `held`, lý do trong audit)."""
+    if not (digest or "").strip():
+        raise ValueError("Cần digest của bản đã xem")
+    result = apply_held(ctx, item_id, actor=actor, digest=digest.strip(), note=note)
+    if result.status == "error":
+        raise ValueError(result.error)
+    if result.status == "held":
+        return _refresh_preview(ctx, result.item)
+    return result.item
+
+
+def _refresh_preview(ctx: W05Context, item: Item) -> Item:
+    """Kho có thể đã đổi từ lúc phát hiện: tính lại bảng thao tác (xung đột / chờ duyệt) để người xử lý quyết định được.
+    Chỉ là phần hiển thị (không nằm trong digest) nên lỗi ở đây không làm hỏng thao tác."""
+    from rag.watch.detect import Found, _op_preview
+    if item.payload.get("text_changed") or not item.payload.get("document"):
+        return item
+    try:
+        found = Found(decode(LegalDocument, item.payload["document"]),
+                      tuple(decode(DocumentRelation, r) for r in item.payload.get("relations") or []))
+        fresh = _op_preview(ctx.snapshots, found)
+        if fresh == item.payload.get("op_preview"):
+            return item
+        return ctx.ws.transition(item.item_id, item.state, actor="system", action="refresh_preview",
+                                 payload={**item.payload, "op_preview": fresh}, expected_version=item.content_version,
+                                 reason="Kho luật đã đổi từ lúc phát hiện: tính lại thao tác")
+    except Exception:                       # noqa: BLE001
+        log.exception("Không tính lại được bảng thao tác của mục %s", item.item_id)
+        return ctx.ws.get(item.item_id)
+
+
+def reject_law_change(ctx: W05Context, item_id: str, *, actor: str, reason: str) -> Item:
+    """Từ chối: kho không đổi. Mục `held` đi qua cổng (mục đã có bản phát hành thì không từ chối được)."""
+    if ctx.ws.get(item_id).state == "held":
+        return reject_held(ctx, item_id, actor=actor, reason=reason)
+    return ctx.ws.transition(item_id, "rejected", actor=actor, action="reject", reason=reason)
 
 
 def _apply(item: Item, actor: str, note: str, now):
@@ -101,103 +139,4 @@ def _redate(svc: LegalService, key: str, new_from: date, actor: str, note: str, 
             review_note=note, reviewed_at=now), actor, f"ngày hiệu lực do người duyệt sửa: {note}", now)
 
 
-def approve_law_change(ctx: W05Context, item_id: str, *, actor: str, note: str) -> Item:
-    """Duyệt văn bản luật dưới khóa phát hành (review I3)."""
-    with ctx.releases.lock():
-        return _approve_law_change_locked(ctx, item_id, actor=actor, note=note)
-
-
-def _approve_law_change_locked(ctx: W05Context, item_id: str, *, actor: str, note: str) -> Item:
-    if not note.strip():
-        raise ValueError("Ghi chú duyệt là bắt buộc")
-    item = ctx.ws.get(item_id)
-    if item.state not in ("detected", "held"):
-        raise ValueError(f"Mục đang ở trạng thái {item.state}, không duyệt được")
-    if not item.payload.get("text_changed"):     # kho có thể đã đổi từ lúc phát hiện: tính lại xung đột / thao tác chờ
-        from rag.watch.detect import Found, _op_preview
-        fresh = _op_preview(ctx.snapshots, Found(decode(LegalDocument, item.payload["document"]),
-                                                 tuple(decode(DocumentRelation, r)
-                                                       for r in item.payload.get("relations") or [])))
-        if fresh != item.payload.get("op_preview"):
-            item = ctx.ws.transition(item_id, item.state, actor="system", action="refresh_preview",
-                                     payload={**item.payload, "op_preview": fresh},
-                                     reason="Kho luật đã đổi từ lúc phát hiện: tính lại thao tác")
-    known = {op["operation_id"] for op in item.payload.get("op_preview") or []}
-    unknown = sorted(set((item.payload.get("edits") or {}).get("op_decisions") or {}) - known)
-    if unknown and not item.payload.get("text_changed"):
-        raise ValueError("Quyết định cho thao tác không có trong văn bản: " + ", ".join(unknown))
-    missing = _undecided(item)
-    if missing:
-        raise ValueError(f"Còn {len(missing)} thao tác chưa quyết định (chờ duyệt hoặc xung đột): "
-                         + ", ".join(missing[:5]))
-    drift = ctx.releases.drift()                 # kho bị ghi ngoài cổng: không dựng chồng lên
-    if drift:
-        raise DriftError(drift)
-    item = ctx.ws.transition(item_id, "analyzing", actor=actor, action="approve", reason=note)
-    old = ctx.releases.current()
-    work: dict = {}
-    try:
-        result = _stage_gate_publish(ctx, item, old, actor, note, work)
-    except Exception as exc:                 # noqa: BLE001 — không để mục kẹt ở `analyzing` (review I1)
-        staged = work.get("staged")
-        if staged and ctx.snapshots.get(staged).status == "validated":
-            ctx.snapshots.discard(staged, f"lỗi khi duyệt {item_id}: {type(exc).__name__}")
-        if work.get("release_id"):
-            where = f"đã tạo bản phát hành {work['release_id']}"
-        elif staged and ctx.snapshots.current().snapshot_id == staged:     # hoàn tác công bố không được
-            where = f"đã công bố snapshot {staged} nhưng chưa tạo bản phát hành"
-        else:
-            where = "chưa công bố gì"
-        return ctx.ws.transition(item_id, "held", actor="system", action="error",
-                                 reason=f"Lỗi khi duyệt ({where}): {type(exc).__name__}: {exc}")
-    if isinstance(result, Item):              # `held`: bị cổng chặn / kho đổi giữa chừng
-        return result
-    new, item = result
-    ctx.on_published(old, new)
-    return item
-
-
-
-def _stage_gate_publish(ctx: W05Context, item: Item, old, actor: str, note: str, work: dict):
-    """Dựng staging -> cổng truy xuất -> công bố -> bản phát hành. Trả Item (`held`) nếu bị chặn, không thì
-    (bản phát hành mới, mục `applied`). `work` ghi tiến độ để người gọi dọn khi có lỗi."""
-    item_id = item.item_id
-    doc, relations, fn = _apply(item, actor, note, ctx.ws.now())
-    staged = ctx.snapshots.stage(f"w05:{item_id}", actor, fn).snapshot
-    work["staged"] = staged.snapshot_id
-    changed = {doc.document_key, *(r.target_key for r in relations),
-               *(op.get("target_document_key") for op in item.payload.get("op_preview") or []
-                 if op.get("target_document_key"))}
-    base = cached_base_probes(ctx, ctx.snapshots.current().snapshot_id)
-    cand = run_probes(ctx.snapshots.store(staged.snapshot_id), ctx.probes, ctx.gates.probe_k)
-    probes = probe_gate(base, cand, ctx.probes, changed)
-    report = {"passed": probes["passed"], "gate_version": ctx.gates.version, "probes": {**probes, "base": base,
-              "cand": cand}, "staging": staged.snapshot_id, "item_id": item_id}
-    n = len([a for a in ctx.ws.audit(item_id) if a.action == "approve"])
-    report_path = write_report(ctx.w05_dir / "regression", f"{item_id}-{n}", report)
-    if not probes["passed"]:
-        ctx.snapshots.discard(staged.snapshot_id, f"bị cổng regression chặn ({item_id})")
-        work.pop("staged")
-        why = ("Cổng regression chặn: câu không liên quan bị đổi: " + (", ".join(probes["regressed"]) or "không")
-               + "; câu liên quan không tìm ra: " + (", ".join(probes["related_missed"]) or "không"))
-        return ctx.ws.transition(item_id, "held", actor="system", action="gate_block", reason=why,
-                                 payload={**item.payload, "gate_report": str(report_path)})
-    digest = hashlib.sha256(json.dumps(report, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
-    try:
-        new = ctx.releases.publish_release(
-            staged.snapshot_id, pack_set_id=old.pack_set_id,
-            gate_report={"passed": True, "probes": {"cand": cand}, "report": str(report_path)},
-            reason=f"law:{item_id}", actor=actor, record=ctx.snapshots.issue_record(item_id, digest))
-    except StaleStagingError as exc:
-        ctx.snapshots.discard(staged.snapshot_id, str(exc))
-        work.pop("staged")
-        return ctx.ws.transition(item_id, "held", actor="system", action="stale",
-                                 reason="Kho luật vừa đổi trong lúc dựng — hãy duyệt lại")
-    work["release_id"] = new.release_id
-    item = ctx.ws.transition(item_id, "applied", actor="system", action="publish",
-                             payload={**item.payload, "release_id": new.release_id, "gate_report": str(report_path)},
-                             release_id=new.release_id)
-    return new, item
-
-
-__all__ = ["approve_law_change", "edit_law_change", "reject_law_change"]
+__all__ = ["apply_law_change", "edit_law_change", "reject_law_change"]

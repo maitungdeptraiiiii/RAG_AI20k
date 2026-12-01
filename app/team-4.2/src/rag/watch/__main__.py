@@ -1,10 +1,13 @@
 """CLI W05: `python -m rag.watch <lệnh>` (chạy từ app/team-4.2). In JSON.
 
-  detect [--replay FILE]                         kiểm nguồn một lần (vbpl.vn, hoặc phát lại văn bản đã tải)
+  detect [--replay FILE]                         kiểm nguồn một lần (vbpl.vn, hoặc phát lại văn bản đã tải); văn bản
+                                                 luật qua cổng thì tự áp dụng (`applied`), không thì giữ lại (`held`)
   loop --every PHÚT [--iterations N] [--replay]  kiểm nguồn theo chu kỳ (Ctrl+C để dừng)
   items [--kind K] [--state S]                   danh sách mục duyệt
   show ITEM                                      chi tiết + lịch sử audit
-  approve ITEM --note N | reject ITEM --reason R duyệt / từ chối (văn bản luật, đề xuất gói, phụ lục)
+  approve ITEM --note N [--digest D] | reject ITEM --reason R
+                                                 duyệt / từ chối (văn bản luật bị giữ, đề xuất gói, phụ lục); văn bản
+                                                 luật cần --digest của bản đã xem (`show ITEM` -> payload.digest)
   releases | rollback RELEASE --reason R         bản phát hành; rollback có kiểm truy xuất (exit 1 nếu lệch)
   reprocess RELEASE                              chạy lại bước nối chuỗi (ảnh hưởng, đề xuất gói, soát lại) cho bản hiện hành
   monitor [--cycle PHÚT]                         số liệu giám sát
@@ -79,13 +82,13 @@ def _source(ctx, replay: Path | None):
     return VbplSource(VbplClient(), ctx.snapshots.legal_dir / "raw"), "vbpl"
 
 
-def _approve(ctx, item_id: str, note: str):
+def _approve(ctx, item_id: str, note: str, digest: str | None):
     from rag.watch.appendix import approve_amendment
-    from rag.watch.law_flow import approve_law_change
+    from rag.watch.law_flow import apply_law_change
     from rag.watch.pack_change import approve_pack_change
     kind = ctx.ws.get(item_id).kind
     if kind == "law_change":
-        return approve_law_change(ctx, item_id, actor=_user(), note=note)
+        return apply_law_change(ctx, item_id, actor=_user(), note=note, digest=digest or "")
     if kind == "pack_change":
         return approve_pack_change(ctx, item_id, actor=_user(), note=note)
     if kind == "amendment":
@@ -97,6 +100,9 @@ def _reject(ctx, item_id: str, reason: str):
     kind = ctx.ws.get(item_id).kind
     if kind == "source_error":
         return ctx.ws.transition(item_id, "dismissed", actor=_user(), action="dismiss", reason=reason)
+    if kind == "law_change":
+        from rag.watch.law_flow import reject_law_change
+        return reject_law_change(ctx, item_id, actor=_user(), reason=reason)
     return ctx.ws.transition(item_id, "rejected", actor=_user(), action="reject", reason=reason)
 
 
@@ -120,6 +126,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("approve")
     p.add_argument("item")
     p.add_argument("--note", required=True)
+    p.add_argument("--digest", help="digest của bản đã xem (bắt buộc với văn bản luật bị giữ)")
     p = sub.add_parser("reject")
     p.add_argument("item")
     p.add_argument("--reason", required=True)
@@ -148,13 +155,13 @@ def _run(args) -> tuple[object, int]:
     ctx = _context()
     if args.cmd == "detect":
         src, mode = _source(ctx, args.replay)
-        return run_detection(ctx.ws, ctx.snapshots, src, mode=mode), 0
+        return run_detection(ctx.ws, ctx.snapshots, src, mode=mode, ctx=ctx), 0
     if args.cmd == "loop":
         src, mode = _source(ctx, args.replay)
         results, n = [], 0
         try:
             while True:
-                results.append(run_detection(ctx.ws, ctx.snapshots, src, mode=mode))
+                results.append(run_detection(ctx.ws, ctx.snapshots, src, mode=mode, ctx=ctx))
                 n += 1
                 if args.iterations and n >= args.iterations:
                     break
@@ -169,7 +176,7 @@ def _run(args) -> tuple[object, int]:
         it = ctx.ws.get(args.item)
         return {"item": _item(it), "audit": [{**asdict(a), "at": a.at.isoformat()} for a in ctx.ws.audit(args.item)]}, 0
     if args.cmd == "approve":
-        return _item(_approve(ctx, args.item, args.note)), 0
+        return _item(_approve(ctx, args.item, args.note, args.digest)), 0
     if args.cmd == "reject":
         return _item(_reject(ctx, args.item, args.reason)), 0
     if args.cmd == "releases":

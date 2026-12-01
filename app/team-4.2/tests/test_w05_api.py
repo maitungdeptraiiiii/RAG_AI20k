@@ -13,6 +13,12 @@ from tests.auth_helpers import AsPrincipal  # noqa: E402
 from tests.w05_chain import GOLD, K74, build_chain  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _env(monkeypatch):
+    monkeypatch.delenv("LAW_AUTO_APPLY", raising=False)
+    monkeypatch.delenv("W_AUTO_MAX_OPS", raising=False)
+
+
 @pytest.fixture
 def ctx(tmp_path, monkeypatch):
     c = build_chain(tmp_path)
@@ -33,33 +39,85 @@ def client(ctx):
     return _client_as("tung")
 
 
-def _detect_and_approve_law(client):
-    assert client.post("/api/w05/detect", json={"actor": "tung", "replay": True}).status_code == 200
-    law = client.get("/api/w05/items", params={"kind": "law_change"}).json()[0]
-    r = client.post(f"/api/w05/items/{law['item_id']}/approve", json={"actor": "tung", "note": "ok"})
-    assert r.status_code == 200 and r.json()["state"] == "published"
+def _detect_and_apply_law(client):
+    """Quét nguồn phát lại: văn bản luật sạch tự áp dụng qua cổng; trả đề xuất gói sinh ra sau bản phát hành."""
+    out = client.post("/api/w05/detect", json={"actor": "tung", "replay": True})
+    assert out.status_code == 200 and len(out.json()["applied"]) == 1, out.json()
     return client.get("/api/w05/items", params={"kind": "pack_change"}).json()[0]
+
+
+def _detect_held(client, monkeypatch) -> dict:
+    """Quét ở chế độ duyệt tay: mục văn bản luật bị giữ cho Admin."""
+    monkeypatch.setenv("LAW_AUTO_APPLY", "0")
+    (iid,) = client.post("/api/w05/detect", json={"actor": "tung", "replay": True}).json()["held"]
+    return client.get(f"/api/w05/items/{iid}").json()["item"]
 
 
 def test_detect_list_detail(client):
     out = client.post("/api/w05/detect", json={"actor": "tung", "replay": True}).json()
     assert len(out["new_items"]) == 1
-    items = client.get("/api/w05/items", params={"kind": "law_change", "state": "detected"}).json()
+    items = client.get("/api/w05/items", params={"kind": "law_change", "state": "applied"}).json()
     detail = client.get(f"/api/w05/items/{items[0]['item_id']}").json()
     assert detail["item"]["payload"]["watched_targets"] == [K74] and detail["audit"][0]["action"] == "create"
     assert client.get("/api/w05/items/law_change-9999").status_code == 404
 
 
-def test_reject_without_reason_is_400(client):
-    client.post("/api/w05/detect", json={"actor": "tung", "replay": True})
-    iid = client.get("/api/w05/items").json()[0]["item_id"]
+def test_detect_endpoint_reports_applied_and_held(client, ctx, monkeypatch):
+    out = client.post("/api/w05/detect", json={"actor": "tung", "replay": True}).json()
+    assert out["applied"] == out["new_items"] and out["held"] == [] and out["errors"] == 0
+    assert ctx.releases.current().release_id == "r-0002" and ctx.releases.current().actor == "system"
+    monkeypatch.setenv("LAW_AUTO_APPLY", "0")
+    (ctx.w05_dir / "replay-conflict.json").write_text(
+        (ctx.w05_dir / "replay.json").read_text(encoding="utf-8").replace("293/2025", "294/2025"), encoding="utf-8")
+    out = client.post("/api/w05/detect", json={"actor": "tung", "replay": "conflict"}).json()
+    assert out["held"] == out["new_items"] and out["applied"] == [] and len(out["held"]) == 1
+    assert ctx.releases.current().release_id == "r-0002"
+
+
+def test_approve_requires_digest_and_applies_held(client, ctx, monkeypatch):
+    item = _detect_held(client, monkeypatch)
+    assert item["state"] == "held" and {"gates", "digest", "diff", "impact"} <= set(item["payload"])
+    assert [g["gate"] for g in item["payload"]["gates"] if not g["ok"]] == ["mode"]
+    url = f"/api/w05/items/{item['item_id']}/approve"
+    for body in ({"note": "ok"}, {"note": "ok", "digest": "  "}):
+        r = client.post(url, json=body)
+        assert r.status_code == 400 and r.json()["error"] == "Cần digest của bản đã xem"
+    assert client.post(url, json={"digest": item["payload"]["digest"]}).status_code == 400       # thiếu ghi chú
+    r = client.post(url, json={"note": "ok", "digest": "khac"})
+    assert r.status_code == 200 and r.json()["state"] == "held" and r.json()["payload"]["digest_changed"]
+    assert ctx.releases.current().release_id == "r-0001"
+    r = client.post(url, json={"actor": "giả", "note": "đã xem", "digest": r.json()["payload"]["digest"]})
+    assert r.status_code == 200 and r.json()["state"] == "applied", r.json()
+    assert r.json()["payload"]["override"] == ["mode"] and ctx.releases.current().actor == "tung"
+    assert client.get("/api/w05/items", params={"kind": "pack_change"}).json()          # nối chuỗi đã chạy
+    again = client.post(url, json={"note": "ok", "digest": r.json()["payload"]["digest"]})
+    assert again.status_code == 400 and ctx.releases.current().release_id == "r-0002"
+
+
+def test_approve_busy_release_is_409(client, ctx, monkeypatch):
+    item = _detect_held(client, monkeypatch)
+    with ctx.releases.lock():
+        r = client.post(f"/api/w05/items/{item['item_id']}/approve",
+                        json={"note": "ok", "digest": item["payload"]["digest"]})
+    assert r.status_code == 409 and ctx.ws.get(item["item_id"]).state == "held"
+
+
+def test_edit_held_law_item_keeps_it_held(client, monkeypatch):
+    item = _detect_held(client, monkeypatch)
+    r = client.post(f"/api/w05/items/{item['item_id']}/edit",
+                    json={"expected_version": item["content_version"], "edits": {"title": "Tên đúng"}})
+    assert r.status_code == 200 and r.json()["state"] == "held" and r.json()["payload"]["edits"]["title"] == "Tên đúng"
+
+
+def test_reject_without_reason_is_400(client, monkeypatch):
+    iid = _detect_held(client, monkeypatch)["item_id"]
     assert client.post(f"/api/w05/items/{iid}/reject", json={"actor": "tung", "reason": ""}).status_code == 400
     assert client.post(f"/api/w05/items/{iid}/reject", json={"actor": "tung", "reason": "ngoài phạm vi"}).json()[
         "state"] == "rejected"
 
 
 def test_edit_with_stale_version_is_409(client):
-    pack = _detect_and_approve_law(client)
+    pack = _detect_and_apply_law(client)
     assert pack["payload"]["proposal"]["values"] == GOLD
     body = {"actor": "tung", "expected_version": pack["content_version"],
             "proposal": {**pack["payload"]["proposal"], "valid_from": "2026-01-02"}}       # đổi thật -> phiên bản tăng
@@ -68,7 +126,7 @@ def test_edit_with_stale_version_is_409(client):
 
 
 def test_pack_approve_then_amendment_flow_and_download(client):
-    pack = _detect_and_approve_law(client)
+    pack = _detect_and_apply_law(client)
     assert client.post(f"/api/w05/items/{pack['item_id']}/approve", json={"actor": "tung", "note": "ok"}).json()[
         "state"] == "published"
     amend = client.get("/api/w05/items", params={"kind": "amendment"}).json()[0]
@@ -89,7 +147,7 @@ def test_pack_approve_then_amendment_flow_and_download(client):
 
 
 def test_answer_missing_facts(client):
-    pack = _detect_and_approve_law(client)
+    pack = _detect_and_apply_law(client)
     client.post(f"/api/w05/items/{pack['item_id']}/approve", json={"actor": "tung", "note": "ok"})
     miss = client.get("/api/w05/items", params={"kind": "impact", "state": "missing_facts"}).json()[0]
     r = client.post(f"/api/w05/items/{miss['item_id']}/answer", json={"actor": "tung", "answers": {"wage_region": "I"}})
@@ -97,7 +155,7 @@ def test_answer_missing_facts(client):
 
 
 def test_alerts_releases_rollback_monitor(client):
-    pack = _detect_and_approve_law(client)
+    pack = _detect_and_apply_law(client)
     client.post(f"/api/w05/items/{pack['item_id']}/approve", json={"actor": "tung", "note": "ok"})
     alerts = client.get("/api/w05/alerts").json()
     low = client.get("/api/w05/alerts", params={"contract_id": "demo-low"}).json()
@@ -227,16 +285,15 @@ def test_release_records_graph_sync(tmp_path, monkeypatch):
 
 
 def test_reprocess_endpoint(client):
-    _detect_and_approve_law(client)
+    _detect_and_apply_law(client)
     r = client.post("/api/w05/releases/r-0002/reprocess", json={"actor": "tung"})
     assert r.status_code == 200 and "moved" in r.json()
     assert client.post("/api/w05/releases/r-0001/reprocess", json={"actor": "tung"}).status_code == 400
 
 
-def test_actor_comes_from_session_not_body(client):
+def test_actor_comes_from_session_not_body(client, monkeypatch):
     """Không còn "thiếu người thực hiện": tên trong body (có / không) đều bị bỏ, audit ghi người đăng nhập."""
-    client.post("/api/w05/detect", json={"replay": True})
-    iid = client.get("/api/w05/items").json()[0]["item_id"]
+    iid = _detect_held(client, monkeypatch)["item_id"]
     assert client.post(f"/api/w05/items/{iid}/reject", json={"actor": "giả", "reason": "ngoài phạm vi"}).status_code == 200
     audit = client.get(f"/api/w05/items/{iid}").json()["audit"]
     assert audit[-1]["action"] == "reject" and audit[-1]["actor"] == "tung"

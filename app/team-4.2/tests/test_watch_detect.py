@@ -4,14 +4,18 @@ from datetime import date
 
 import pytest
 
+from rag.contracts.store import ContractStore
 from rag.legal.keys import document_key
 from rag.legal.models import DocumentRelation
 from rag.legal.rawfiles import write_text
+from rag.legal.snapshots import SnapshotManager
 from rag.legal.store import encode
-from rag.watch import detect
+from rag.rules.loader import use_packs_root
+from rag.watch import detect, open_context
 from rag.watch.detect import Found, ReplaySource, VbplSource, run_detection, watch_keys
+from rag.watch.releases import DriftError
 from rag.watch.store import WorkflowStore
-from tests.w05_helpers import KEY, LAW_TEXT, law_doc, make_manager
+from tests.w05_helpers import KEY, LAW_TEXT, add_second_law, law_doc, make_manager
 
 NEW_KEY = document_key("Luật", "97/2026/QH15")
 NEW_TEXT = """Luật số: 97/2026/QH15
@@ -44,6 +48,21 @@ def _replay(tmp_path, text=NEW_TEXT, key=NEW_KEY, number="97/2026/QH15", name="r
     f.write_text(json.dumps({"documents": [{"legal_document": encode(doc), "relations": [encode(rel)]}]},
                             ensure_ascii=False), encoding="utf-8")
     return f
+
+
+SAME_DAY_TEXT = NEW_TEXT.replace("97/2026/QH15", "96/2026/QH15").replace("cơ quan, tổ chức và cá nhân", "mọi cá nhân")
+
+
+def _replay_both(tmp_path):
+    """Một file phát lại chứa hai văn bản cùng sửa Điều 2 cùng ngày (97 rồi 96)."""
+    docs = []
+    for path in (_replay(tmp_path, name="first.json"),
+                 _replay(tmp_path, text=SAME_DAY_TEXT, key=document_key("Luật", "96/2026/QH15"),
+                         number="96/2026/QH15", name="second.json")):
+        docs += json.loads(path.read_text(encoding="utf-8"))["documents"]
+    out = tmp_path / "both.json"
+    out.write_text(json.dumps({"documents": docs}, ensure_ascii=False), encoding="utf-8")
+    return out
 
 
 def test_watch_keys_include_value_sources_and_anchors():
@@ -121,9 +140,6 @@ def test_vbpl_source_uses_scratch_copy(mgr, monkeypatch, tmp_path):
     assert NEW_KEY not in {d.document_key for d in mgr.store().documents()}
 
 
-SAME_DAY_TEXT = NEW_TEXT.replace("97/2026/QH15", "96/2026/QH15").replace("cơ quan, tổ chức và cá nhân", "mọi cá nhân")
-
-
 def test_same_day_conflict_marked_in_preview(ws, mgr, tmp_path):
     first = _replay(tmp_path, name="first.json")
     doc = ReplaySource(first).find(mgr, set())[0][0]
@@ -173,3 +189,78 @@ def test_truncated_known_document_is_source_error(ws, mgr, tmp_path):
     assert not ws.list(kind="law_change")
     reason = ws.list(kind="source_error")[0].payload["reason"]
     assert "1" in reason and "3" in reason and "Điều" in reason
+
+
+# --- Đợt 2: mục mới đi qua cổng (`ctx`) ----------------------------------------------------
+
+@pytest.fixture
+def gate_ctx(tmp_path, monkeypatch):
+    monkeypatch.delenv("LAW_AUTO_APPLY", raising=False)
+    monkeypatch.delenv("W_AUTO_MAX_OPS", raising=False)
+    legal = make_manager(tmp_path / "legal")
+    contracts = ContractStore(tmp_path / "contracts")
+    ctx = open_context(tmp_path, llm_factory=lambda: None, contracts=lambda: contracts, snapshots=legal,
+                       w05_dir=tmp_path / "w05")
+    ctx.probes = []
+    yield ctx
+    use_packs_root(None)
+
+
+def _scan(ctx, path):
+    return run_detection(ctx.ws, ctx.snapshots, ReplaySource(path), mode="replay", watched={KEY}, ctx=ctx)
+
+
+def test_without_ctx_nothing_is_applied(gate_ctx, tmp_path):
+    out = run_detection(gate_ctx.ws, gate_ctx.snapshots, ReplaySource(_replay(tmp_path)), mode="replay", watched={KEY})
+    assert out["applied"] == [] and out["held"] == []
+    assert [i.state for i in gate_ctx.ws.list(kind="law_change")] == ["detected"]
+
+
+def test_source_error_never_goes_through_gateway(gate_ctx, tmp_path):
+    out = _scan(gate_ctx, _replay(tmp_path, text="   \n"))
+    assert out["applied"] == [] and out["held"] == [] and out["errors"] == 1
+    assert gate_ctx.ws.list(kind="source_error")[0].state == "open"
+    assert [r.release_id for r in gate_ctx.releases.list()] == ["r-0001"]
+
+
+def test_busy_release_does_not_fail_the_scan_and_item_is_retried(gate_ctx, tmp_path):
+    src = _replay(tmp_path)
+    with gate_ctx.releases.lock():
+        out = _scan(gate_ctx, src)
+    (iid,) = out["new_items"]
+    assert out["applied"] == [] and out["held"] == [] and out["errors"] == 1
+    assert gate_ctx.ws.get(iid).state == "detected"
+    last = gate_ctx.ws.audit(iid)[-1]
+    assert (last.action, last.actor, last.to_state) == ("auto_apply_error", "system", "detected")
+    assert "thử lại sau" in last.reason
+    run = gate_ctx.ws.runs()[0]
+    assert run["errors"] == 1 and run["error"] is None and run["finished_at"]
+    out = _scan(gate_ctx, src)                       # lần quét sau thử lại mục còn `detected`
+    assert out["new_items"] == [] and out["applied"] == [iid] and gate_ctx.ws.get(iid).state == "applied"
+    assert len(gate_ctx.ws.list(kind="law_change")) == 1
+
+
+def test_drift_does_not_fail_the_scan(gate_ctx, tmp_path):
+    SnapshotManager(gate_ctx.snapshots.legal_dir).write("cli:build", "ai-do", add_second_law)
+    out = _scan(gate_ctx, _replay(tmp_path))
+    (iid,) = out["new_items"]
+    assert out["applied"] == [] and out["errors"] == 1 and gate_ctx.ws.get(iid).state == "detected"
+    assert "rollback" in gate_ctx.ws.audit(iid)[-1].reason
+    assert [r.release_id for r in gate_ctx.releases.list()] == ["r-0001"]
+
+
+def test_drift_found_while_publishing_reports_item_as_held(gate_ctx, tmp_path, monkeypatch):
+    def drift(*a, **k):
+        raise DriftError({"current": "s", "release_snapshot": "r", "reason": "cli", "actor": "ai-do"})
+    monkeypatch.setattr(gate_ctx.releases, "publish_release", drift)
+    out = _scan(gate_ctx, _replay(tmp_path))
+    assert out["held"] == out["new_items"] and out["errors"] == 1
+    assert gate_ctx.ws.get(out["held"][0]).state == "held"
+
+
+def test_gateway_error_counts_as_error_and_item_is_held(gate_ctx, tmp_path, monkeypatch):
+    def broken(args):
+        raise ValueError("không dựng được")
+    monkeypatch.setitem(gate_ctx.builders, "law_item", broken)
+    out = _scan(gate_ctx, _replay(tmp_path))
+    assert out["held"] == out["new_items"] and out["applied"] == [] and out["errors"] == 1

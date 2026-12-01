@@ -20,10 +20,10 @@ const AMBER = "bg-amber-50 text-[#8a5a00] border-amber-200";
 const GREEN = "bg-green-50 text-[#006300] border-green-200";
 const GREY = "bg-neutral-100 text-neutral-500 border-neutral-200";
 const STATE_CLS: Record<string, string> = {
-  action_needed: RED, blocked: RED, open: RED,
-  missing_facts: AMBER,
-  published: GREEN, checked: GREEN, approved: GREEN,
-  rejected: GREY, stale: GREY, dismissed: GREY, info: GREY,
+  action_needed: RED, blocked: RED, open: RED, held: RED,
+  missing_facts: AMBER, analyzing: AMBER,
+  published: GREEN, applied: GREEN, checked: GREEN, approved: GREEN,
+  rejected: GREY, stale: GREY, dismissed: GREY, info: GREY, rolled_back: GREY,
 };
 
 export function Badge({ state }: { state: string }) {

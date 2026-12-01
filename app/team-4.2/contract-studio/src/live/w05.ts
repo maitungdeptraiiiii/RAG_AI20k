@@ -57,7 +57,8 @@ export type Alert = {
 export type Action = "edit" | "approve" | "reject" | "outline" | "draft" | "check" | "publish" | "download" | "answer";
 
 const ACTIONS: Record<Kind, Record<string, Action[]>> = {
-  law_change: { detected: ["edit", "approve", "reject"], blocked: ["edit", "reject"] },
+  // `blocked`: hàng của luồng duyệt cũ, chỉ còn khép được
+  law_change: { detected: ["edit", "reject"], held: ["edit", "approve", "reject"], blocked: ["reject"] },
   source_error: { open: ["reject"] },
   pack_change: { proposed: ["edit", "approve", "reject"], blocked: ["edit", "reject"] },
   impact: { missing_facts: ["answer"] },
@@ -72,7 +73,7 @@ const ACTIONS: Record<Kind, Record<string, Action[]>> = {
 };
 
 const WAITING: Record<Kind, string[]> = {
-  law_change: ["detected", "blocked"],
+  law_change: ["detected", "held", "blocked"],
   source_error: ["open"],
   pack_change: ["proposed", "blocked"],
   impact: ["action_needed", "missing_facts"],
@@ -95,6 +96,10 @@ export const KIND_LABEL: Record<Kind, string> = {
 };
 export const STATE_LABEL: Record<string, string> = {
   detected: "Mới phát hiện",
+  analyzing: "Đang phân tích",
+  applied: "Đã tự áp dụng",
+  held: "Cần Admin xử lý",
+  rolled_back: "Đã rollback",
   approved: "Đã duyệt",
   published: "Đã phát hành",
   blocked: "Bị cổng chặn",
@@ -122,8 +127,20 @@ export const listItems = (kind?: string, state?: string): Promise<W05Item[]> => 
 export const getItem = (id: string): Promise<{ item: W05Item; audit: AuditRow[] }> => request(`/api/w05/items/${enc(id)}`);
 export const editItem = (id: string, body: Record<string, unknown>): Promise<W05Item> =>
   request(`/api/w05/items/${enc(id)}/edit`, jsonBody(body));
-export const approve = (id: string, actor: string, note: string): Promise<W05Item> =>
-  request(`/api/w05/items/${enc(id)}/approve`, jsonBody({ actor, note }));
+/** `digest`: chỉ văn bản luật bị giữ cần — server chỉ áp dụng đúng bản đã xem. */
+export const approve = (id: string, actor: string, note: string, digest?: string): Promise<W05Item> =>
+  request(`/api/w05/items/${enc(id)}/approve`, jsonBody({ actor, note, digest }));
+/** Mục bị giữ mà lần dựng gần nhất lỗi thì chưa có digest: gửi giá trị này để server phân tích lại (không bao giờ
+ *  trùng digest thật nên không công bố gì). */
+export const NO_DIGEST = "chua-phan-tich";
+export const approveDigest = (it: Pick<W05Item, "payload">): string => it.payload?.digest || NO_DIGEST;
+/** Sau khi bấm Duyệt văn bản luật mà mục vẫn `held`: lời giải thích cho người dùng (rỗng nếu không còn bị giữ). */
+export const heldMessage = (it: Pick<W05Item, "state" | "payload">): string => {
+  if (it.state !== "held") return "";
+  return it.payload?.digest_changed
+    ? "Nội dung thay đổi khác bản đã xem — hãy xem lại rồi bấm Duyệt lần nữa"
+    : "Mục vẫn cần Admin xử lý — xem lý do trong Lịch sử";
+};
 export const reject = (id: string, actor: string, reason: string): Promise<W05Item> =>
   request(`/api/w05/items/${enc(id)}/reject`, jsonBody({ actor, reason }));
 export const step = (id: string, which: "outline" | "draft" | "check", actor: string): Promise<W05Item> =>
@@ -208,22 +225,23 @@ export function demoSteps(items: W05Item[], releases: Pick<W05Release, "reason">
   const demoLaws = of("law_change").filter(isDemoDoc);
   const packs = of("pack_change");
   const amends = of("amendment");
-  const law = newest(laws.filter((i) => i.state === "published")) ?? newest(laws);
+  const live = (i: W05Item) => i.state === "applied" || i.state === "published";   // `published`: dữ liệu cũ
+  const law = newest(laws.filter(live)) ?? newest(laws);
   const pack = newest(packs.filter((i) => i.state !== "rejected")) ?? newest(packs);
   const packPublished = packs.some((i) => i.state === "published");
   const openAmend = newest(amends.filter((i) => !["published", "rejected"].includes(i.state)));
-  const pendingDemo = demoLaws.find((i) => i.state !== "published");
+  const pendingDemo = demoLaws.find((i) => !live(i));
   const missing = of("impact").filter((i) => i.state === "missing_facts").length;
   const q = (itemId?: string) => ({ tab: "queue" as DemoTab, itemId });
   return [
     { id: 1, label: "Phát hiện luật mới", done: laws.length > 0, skipped: false,
       hint: "Bấm \"Phát lại NĐ 293 (demo)\": nguồn phát lại trả Nghị định 293/2025 về lương tối thiểu vùng.",
       target: { tab: "queue", action: "replay" } },
-    { id: 2, label: "Duyệt văn bản luật", done: laws.some((i) => i.state === "published"), skipped: false,
-      hint: "Mở văn bản NĐ 293/2025, xem ngày hiệu lực và quan hệ thay thế NĐ 74/2024, ghi chú rồi Duyệt (cổng truy xuất + dựng lại chỉ mục, mất vài phút).",
+    { id: 2, label: "Áp dụng văn bản luật", done: laws.some(live), skipped: false,
+      hint: "Văn bản qua cổng thì tự áp dụng. Mở NĐ 293/2025 để xem ngày hiệu lực và quan hệ thay thế NĐ 74/2024; nếu mục \"Cần Admin xử lý\" thì xem lý do, ghi chú rồi Duyệt.",
       target: q(law?.item_id) },
     { id: 3, label: "AI đề xuất gói luật", done: packs.length > 0, skipped: false,
-      hint: "Sau khi văn bản được phát hành, AI đọc bảng lương vùng và đề xuất kỳ mới cho gói luật lao động.",
+      hint: "Sau khi văn bản được áp dụng, AI đọc bảng lương vùng và đề xuất kỳ mới cho gói luật lao động.",
       target: q(pack?.item_id) },
     { id: 4, label: "Thử cổng chặn", done: packBlocked, skipped: !packBlocked && packPublished,
       hint: "Mở Gói luật, đổi \"Kỳ mới áp dụng từ\" sang năm 2025, Lưu rồi Duyệt: cổng rule sẽ chặn vì kết quả quá khứ bị đổi.",
@@ -239,7 +257,7 @@ export function demoSteps(items: W05Item[], releases: Pick<W05Release, "reason">
       hint: "Mở phụ lục: AI lập dàn ý → AI viết nháp → Kiểm tra (ghép phụ lục, chạy lại luật) → Duyệt → Xuất bản → Tải.",
       target: q(openAmend?.item_id) },
     { id: 8, label: "Hai văn bản xung đột", done: demoLaws.length >= 2 && !pendingDemo, skipped: false,
-      hint: demoLaws.length ? "Duyệt văn bản 998 trước; 999 bị từ chối vì xung đột → chọn \"Bỏ\" thao tác trùng, Lưu, rồi Duyệt."
+      hint: demoLaws.length ? "Văn bản 998 tự áp dụng; 999 bị giữ vì xung đột → chọn \"Bỏ\" thao tác trùng, Lưu, rồi Duyệt (nếu nội dung khác bản đã xem thì xem lại rồi Duyệt lần nữa)."
         : "Bấm \"Nạp 2 văn bản xung đột (demo)\": hai văn bản GIẢ LẬP cùng sửa một khoản của NĐ 293.",
       target: demoLaws.length ? q(pendingDemo?.item_id) : { tab: "queue", action: "conflict" } },
     { id: 9, label: "Rollback", done: releases.some((r) => r.reason.startsWith("rollback:")), skipped: false,
@@ -262,9 +280,9 @@ export const OUTCOME_LABEL: Record<string, string> = { PASS: "Đạt", FAIL: "Vi
 /** Việc server đang làm + thời gian thường gặp (diễn tập 30/11) cho dải "đang chạy". */
 export const BUSY_HINT: Record<string, { doing: string; typical: string }> = {
   detect: { doing: "Đang kiểm nguồn vbpl.vn", typical: "khoảng 1 phút" },
-  replay: { doing: "Đang phát lại NĐ 293/2025 và so với văn bản đang theo dõi", typical: "vài giây" },
-  conflict: { doing: "Đang nạp 2 văn bản giả lập", typical: "vài giây" },
-  "approve:law_change": { doing: "Đang duyệt văn bản luật: dựng snapshot, chạy cổng truy xuất 22 câu, dựng lại chỉ mục, AI đề xuất gói", typical: "3–8 phút (đo 30/11 và 01/12)" },
+  replay: { doing: "Đang phát lại NĐ 293/2025: so với văn bản đang theo dõi, chạy cổng, tự áp dụng nếu đạt", typical: "3–8 phút khi áp dụng" },
+  conflict: { doing: "Đang nạp 2 văn bản giả lập và đưa qua cổng", typical: "vài phút khi áp dụng" },
+  "approve:law_change": { doing: "Đang áp dụng văn bản luật: dựng snapshot, chạy cổng, phát hành, dựng lại chỉ mục, AI đề xuất gói", typical: "3–8 phút (đo 30/11 và 01/12)" },
   "approve:pack_change": { doing: "Đang duyệt gói luật: chạy cổng rule, phát hành, soát lại hợp đồng", typical: "khoảng 20 giây" },
   "approve:amendment": { doing: "Đang duyệt phụ lục", typical: "vài giây" },
   outline: { doing: "AI đang lập dàn ý phụ lục", typical: "khoảng 20 giây" },

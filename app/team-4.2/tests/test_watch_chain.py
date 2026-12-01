@@ -222,7 +222,8 @@ def test_law_apply_refused_while_store_drifted(ctx, monkeypatch):
     outside = _write_outside_gateway(ctx)
     count = len(ctx.snapshots.list())
     with pytest.raises(DriftError):
-        apply_law_change(ctx, law.item_id, actor="tung", note="ok", digest=law.payload["digest"])
+        apply_law_change(ctx, law.item_id, actor="tung", note="ok", digest=law.payload["digest"],
+                         content_version=law.content_version)
     assert ctx.ws.get(law.item_id) == law and len(ctx.snapshots.list()) == count
     assert ctx.snapshots.current().snapshot_id == outside and len(ctx.releases.list()) == 1
 
@@ -243,7 +244,8 @@ def test_drift_is_reported_by_cli_and_api(ctx, monkeypatch, capsys):
     assert cli.main(["approve", law.item_id, "--note", "ok", "--digest", digest]) == 1
     assert "DriftError" in capsys.readouterr().out
     response = asyncio.run(w05_api._call(
-        lambda: apply_law_change(ctx, law.item_id, actor="tung", note="ok", digest=digest)))
+        lambda: apply_law_change(ctx, law.item_id, actor="tung", note="ok", digest=digest,
+                                        content_version=law.content_version)))
     assert response.status_code == 409 and "rollback" in response.body.decode("utf-8")
 
 

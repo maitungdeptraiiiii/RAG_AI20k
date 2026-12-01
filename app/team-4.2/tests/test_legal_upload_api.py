@@ -343,6 +343,16 @@ def test_index_failure_keeps_old_pair_and_reindex_recovers(client, monkeypatch):
         return real(*args, **kw)
 
     monkeypatch.setattr(wiring, "make_versioned_index", maybe_fail)
+    real_prepare = server._prepare_legal_index
+
+    def prepare_ok(snaps, sid):          # chuẩn bị cho cổng truy xuất vẫn chạy; chỉ dựng runtime sau công bố hỏng
+        saved, fail["on"] = fail["on"], False
+        try:
+            return real_prepare(snaps, sid)
+        finally:
+            fail["on"] = saved
+
+    monkeypatch.setattr(server, "_prepare_legal_index", prepare_ok)
     uid = upload_to_step3(client, TXT_43)
     wait_job(client, submit(client, uid), "index_failed")
     d = client.get(f"/api/legal/uploads/{uid}").json()
@@ -391,6 +401,15 @@ def test_cli_build_publishes_snapshot_and_report_reads_it(tmp_path, monkeypatch,
     seed(tmp_path / "legal")
     monkeypatch.setattr(cli, "_legal_dir", lambda: tmp_path / "legal")
     snaps = SnapshotManager(tmp_path / "legal")
+    real_context = cli._context
+
+    def context():           # CLI chưa có prepare_index thật (Task 7): dùng chỉ mục băm cho cổng truy xuất
+        from tests.w05_helpers import hash_prepare_index
+        ctx = real_context()
+        ctx.prepare_index = hash_prepare_index(ctx.snapshots)
+        return ctx
+
+    monkeypatch.setattr(cli, "_context", context)
     before = snaps.current().snapshot_id
     assert main(["build"]) == 0
     after = snaps.current()

@@ -160,3 +160,36 @@ def test_search_respects_validity_before_ranking(built):
     res = index.search(QUERY, day, day, k=10)
     assert res and all(c.valid_from <= day and (c.valid_to is None or c.valid_to > day) for c, _ in res)
     assert index.has_dense and not hasattr(index._state, "bm25")
+
+
+class _StubInner:
+    """Arm dense giả: trả Hit theo khóa nội dung với điểm giảm dần."""
+
+    def __init__(self, keys):
+        self.keys = keys
+
+    def __len__(self):
+        return len(self.keys)
+
+    def search(self, query, k):
+        from rag.schema import Hit
+        return [Hit(key, 1.0 - i / 10, i + 1, "dense") for i, key in enumerate(self.keys[:k], start=0)]
+
+
+def test_key_expanding_arm_expands_shared_key_to_all_chunks():
+    from rag.temporal.index import KeyExpandingArm
+    arm = KeyExpandingArm(_StubInner(["k1", "k2"]), {"k1": ("a", "b", "c"), "k2": ("d",)}, {"a", "b", "c", "d"})
+    hits = arm.search("q", 10)
+    assert [h.chunk_id for h in hits] == ["a", "b", "c", "d"]
+    assert [h.rank for h in hits] == [1, 2, 3, 4] and hits[0].score == hits[2].score > hits[3].score
+    assert [h.chunk_id for h in arm.search("q", 2)] == ["a", "b"]
+
+
+def test_key_expanding_arm_filters_by_allowed_and_handles_empty_and_missing():
+    from rag.temporal.index import KeyExpandingArm
+    inner = _StubInner(["k1", "ghost", "k2"])
+    by_key = {"k1": ("a", "b"), "k2": ("c",)}
+    assert KeyExpandingArm(inner, by_key, set()).search("q", 5) == []                      # allowed rỗng
+    only_b = KeyExpandingArm(inner, by_key, {"b", "c"}).search("q", 5)
+    assert [h.chunk_id for h in only_b] == ["b", "c"]                                      # chunk ngoài allowed bị bỏ
+    assert [h.chunk_id for h in KeyExpandingArm(inner, {}, {"a"}).search("q", 5)] == []   # khóa thiếu trong by_key

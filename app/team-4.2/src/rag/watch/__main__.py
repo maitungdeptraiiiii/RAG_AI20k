@@ -91,9 +91,11 @@ def _approve(ctx, item_id: str, note: str, digest: str | None):
     from rag.watch.appendix import approve_amendment
     from rag.watch.law_flow import apply_law_change
     from rag.watch.pack_change import approve_pack_change
-    kind = ctx.ws.get(item_id).kind
-    if kind == "law_change":
-        return apply_law_change(ctx, item_id, actor=_user(), note=note, digest=digest or "")
+    item = ctx.ws.get(item_id)
+    kind = item.kind
+    if kind == "law_change":      # CLI: người duyệt đã đối chiếu digest; phiên bản nội dung lấy theo mục hiện tại
+        return apply_law_change(ctx, item_id, actor=_user(), note=note, digest=digest or "",
+                                content_version=item.content_version)
     if kind == "pack_change":
         return approve_pack_change(ctx, item_id, actor=_user(), note=note)
     if kind == "amendment":

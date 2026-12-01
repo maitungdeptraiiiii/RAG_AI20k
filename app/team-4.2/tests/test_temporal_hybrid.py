@@ -112,3 +112,24 @@ def test_hyde_called_and_dense_arm_filtered(hybrid):
     results = index.search("điều kiện kinh doanh bất động sản", day, day, k=5)
     assert llm.calls > before
     assert results and all(valid_at(c, day, day) for c, _ in results)
+
+
+def test_hybrid_with_many_chunks_sharing_one_key(tmp_path, monkeypatch):
+    """Nhiều chunk cùng nội dung (cùng khóa vector): mọi chunk hợp lệ tại mốc đều là ứng viên, không chunk ngoài mốc."""
+    import dataclasses
+    import rag.temporal.index as mod
+    svc = realestate_service(tmp_path)
+    probe = VersionedIndex(svc.store, HashEmbedder(dim=64))
+    probe.build()
+    base = next(c for c in probe.chunks.values() if c.valid_from is not None)
+    copies = [dataclasses.replace(base, chunk_id=f"dup-{i}", valid_from=date(2020, 1, 1) if i < 3 else date(2030, 1, 1),
+                                  valid_to=None) for i in range(5)]
+    monkeypatch.setattr(mod, "export_chunks", lambda store, key: copies if key == base.document_key else [])
+    index = VersionedIndex(svc.store, HashEmbedder(dim=64),
+                           retriever_factory=lambda bm25, dense: make_hybrid_retriever(
+                               settings(), FakeLLM(), bm25, dense, reranker=SpyReranker()))
+    index.build()
+    assert len({tuple(v) for v in index._state.by_key.values()}) == 1
+    day = date(2023, 1, 1)
+    ids = {c.chunk_id for c, _ in index.search(base.text[:80], day, day, k=10)}
+    assert ids and ids <= {"dup-0", "dup-1", "dup-2"}

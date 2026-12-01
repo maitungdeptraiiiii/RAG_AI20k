@@ -69,7 +69,8 @@ def _state(ctx):
 
 def _apply(ctx, item_id, note="đã đối chiếu", digest=None):
     digest = ctx.ws.get(item_id).payload["digest"] if digest is None else digest
-    return apply_law_change(ctx, item_id, actor="tung", note=note, digest=digest)
+    return apply_law_change(ctx, item_id, actor="tung", note=note, digest=digest,
+                            content_version=ctx.ws.get(item_id).content_version)
 
 
 def _edit(ctx, item_id, edits):
@@ -224,7 +225,8 @@ def test_apply_law_change_requires_digest(ctx, tmp_path, manual):
     before, item = _state(ctx), ctx.ws.get(iid)
     for digest in ("", "   ", None):
         with pytest.raises(ValueError, match="Cần digest của bản đã xem"):
-            apply_law_change(ctx, iid, actor="tung", note="ok", digest=digest)
+            apply_law_change(ctx, iid, actor="tung", note="ok", digest=digest,
+                               content_version=item.content_version)
     assert ctx.ws.get(iid) == item and _state(ctx) == before
 
 
@@ -284,7 +286,7 @@ def test_stage_failure_holds_and_can_be_retried(ctx, tmp_path, manual, monkeypat
     iid = _detected(ctx, tmp_path)
     real_stage = ctx.snapshots.stage
     monkeypatch.setattr(ctx.snapshots, "stage", lambda *a, **k: (_ for _ in ()).throw(WriteLockedError()))
-    with pytest.raises(ValueError, match="WriteLockedError"):
+    with pytest.raises(WriteLockedError):
         _apply(ctx, iid)
     it = ctx.ws.get(iid)
     assert it.state == "held" and "digest" not in it.payload and ctx.releases.current().release_id == "r-0001"

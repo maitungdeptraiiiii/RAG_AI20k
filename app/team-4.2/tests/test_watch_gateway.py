@@ -14,7 +14,8 @@ from rag.watch.detect import ReplaySource, run_detection
 from rag.watch.diffs import digest_of
 from rag.watch.gates import GateConfig, Probe
 from rag.watch.releases import DriftError, ReleaseManager
-from rag.watch.store import BusyError, WorkflowStore
+from rag.watch.law_flow import edit_law_change
+from rag.watch.store import BusyError, StaleItemError, WorkflowStore
 from tests.test_legal_supplement import report
 from tests.test_watch_detect import NEW_KEY, NEW_TEXT, _replay
 from tests.w05_helpers import KEY, KEY2, LAW_TEXT, add_second_law, doc_keys, law_doc, make_manager
@@ -540,6 +541,23 @@ def test_apply_held_with_matching_digest_publishes_and_records_override(ctx, tmp
     last = ctx.ws.audit(it.item_id)[-1]
     assert (last.action, last.actor, last.reason) == ("admin_apply", "tung", "đã đối chiếu văn bản")
     assert ctx.snapshots.store().document(NEW_KEY) is not None and len(ctx.published) == 1
+
+
+@pytest.mark.parametrize("edits", [{"title": "Tên khác"}, {"issued_on": "2025-01-01"},
+                                   {"op_decisions": {"op-không-có": "reject"}}])
+def test_apply_held_refuses_when_item_edited_after_admin_viewed_it(ctx, tmp_path, monkeypatch, edits):
+    """Digest chỉ phủ phiên bản điều khoản; sửa tiêu đề / ngày ban hành / quyết định thao tác đổi content_version."""
+    held = _held(ctx, tmp_path, monkeypatch)
+    seen = held.content_version
+    edit_law_change(ctx.ws, held.item_id, actor="b", edits=edits, expected_version=seen)
+    before = ctx.releases.current().release_id
+    with pytest.raises(StaleItemError):
+        apply_held(ctx, held.item_id, actor="tung", digest=held.payload["digest"], note="ok", expected_version=seen)
+    assert ctx.releases.current().release_id == before and ctx.ws.get(held.item_id).state == "held"
+    fresh = ctx.ws.get(held.item_id)
+    res = apply_held(ctx, held.item_id, actor="tung", digest=fresh.payload["digest"], note="đã xem lại",
+                     expected_version=fresh.content_version)
+    assert res.status in ("applied", "held", "error")          # đúng bản đã xem thì qua bước kiểm phiên bản (không ném Stale)
 
 
 def test_apply_held_overrides_failed_ops_gate_and_uses_admin_as_reviewer(ctx, tmp_path, monkeypatch):

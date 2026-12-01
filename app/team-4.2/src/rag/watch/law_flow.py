@@ -54,12 +54,14 @@ def edit_law_change(ws: WorkflowStore, item_id: str, *, actor: str, edits: dict,
                          expected_version=expected_version)
 
 
-def apply_law_change(ctx: W05Context, item_id: str, *, actor: str, note: str, digest: str) -> Item:
+def apply_law_change(ctx: W05Context, item_id: str, *, actor: str, note: str, digest: str,
+                     content_version: int) -> Item:
     """Admin áp dụng mục `held` đúng bản đã xem. Trả mục `applied`, hoặc vẫn `held` khi nội dung dựng lại khác bản đã
     xem. Dựng / phân tích lỗi -> ValueError (mục `held`, lý do trong audit)."""
     if not (digest or "").strip():
         raise ValueError("Cần digest của bản đã xem")
-    result = apply_held(ctx, item_id, actor=actor, digest=digest.strip(), note=note)
+    result = apply_held(ctx, item_id, actor=actor, digest=digest.strip(), note=note,
+                        expected_version=content_version)
     if result.status == "error":
         raise ValueError(result.error)
     if result.status == "held":

@@ -23,13 +23,14 @@ from rag.watch.diffs import digest_of, version_diff
 from rag.watch.gates import cached_base_probes, probe_gate, run_probes, write_report
 from rag.watch.impact import plan_impact
 from rag.watch.releases import DriftError, Release
-from rag.watch.store import BusyError, Item
+from rag.watch.store import BusyError, Item, StaleItemError
 
 log = logging.getLogger(__name__)
 
 SOURCES = ("upload", "review", "cli:crawl", "cli:build", "cli:supplement", "vbpl", "pack")
 _STALE = "Kho luật đổi trong lúc xử lý"
 _DIGEST_CHANGED = "Nội dung thay đổi khác bản đã xem — hãy xem lại rồi áp dụng"
+_VERSION_CHANGED = "Mục đã bị sửa sau bản bạn xem — hãy xem lại rồi áp dụng"
 _APPLIED = "Mục đã được áp dụng"
 _INTERRUPTED = "Bị dừng giữa chừng"
 # kết quả riêng của một lần chạy: bỏ khi bắt đầu lần mới (dựng lại lỗi thì mục không còn phân tích cũ)
@@ -91,9 +92,12 @@ def apply_change(ctx: W05Context, change_set: ChangeSet, *, source: str, actor: 
         return _guarded(ctx, change_set, run)
 
 
-def apply_held(ctx: W05Context, item_id: str, *, actor: str, digest: str, note: str) -> GatewayResult:
+def apply_held(ctx: W05Context, item_id: str, *, actor: str, digest: str, note: str,
+               expected_version: int | None = None) -> GatewayResult:
     """Admin áp dụng mục `held`: dựng lại trên kho đang công bố; digest khác bản đã xem (`digest`) -> vẫn `held` với
-    diff / tác động mới. Trùng -> công bố kể cả khi cổng không đạt (ghi vào `payload["override"]`)."""
+    diff / tác động mới. Trùng -> công bố kể cả khi cổng không đạt (ghi vào `payload["override"]`).
+    `expected_version`: `content_version` của mục lúc Admin xem; đã đổi (sửa tiêu đề, ngày ban hành, quyết định thao tác —
+    digest không phủ) -> `StaleItemError`, mục không đổi."""
     _require_actor(actor)
     if not (note or "").strip():
         raise ValueError("Ghi chú áp dụng là bắt buộc")
@@ -101,6 +105,8 @@ def apply_held(ctx: W05Context, item_id: str, *, actor: str, digest: str, note: 
         item = _law_item(ctx, item_id)
         if item.state == "applied":
             raise ValueError(_APPLIED)
+        if expected_version is not None and item.content_version != expected_version:
+            raise StaleItemError(_VERSION_CHANGED)
         if item.state == "analyzing" and _release_of(ctx, item_id) is None:
             raise ValueError(f"Mục {item_id} đang ở trạng thái analyzing, không áp dụng được")
         if item.state not in ("held", "analyzing"):

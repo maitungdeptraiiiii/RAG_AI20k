@@ -269,7 +269,13 @@ def approve(item_id: str, body: dict) -> dict:
     if not note:
         raise ValueError("Ghi chú duyệt là bắt buộc")
     if kind == "law_change":
-        return _item(apply_law_change(ctx, item_id, actor=actor, note=note, digest=str(body.get("digest") or "")))
+        digest = str(body.get("digest") or "").strip()
+        if not digest:
+            raise ValueError("Cần digest của bản đã xem")
+        version = body.get("content_version")
+        if isinstance(version, bool) or not isinstance(version, int):
+            raise ValueError("Cần content_version của bản đã xem")
+        return _item(apply_law_change(ctx, item_id, actor=actor, note=note, digest=digest, content_version=version))
     if kind == "pack_change":
         return _item(approve_pack_change(ctx, item_id, actor=actor, note=note))
     if kind == "amendment":

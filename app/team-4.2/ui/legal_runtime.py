@@ -64,9 +64,16 @@ class RuntimeHolder:
         self._current_snap: Snapshot | None = None
         self._leased: dict[int, LegalRuntime] = {}     # runtime còn lease > 0 (kể cả đã bị thay)
         try:
-            self.offer(make_runtime(snapshots.current().snapshot_id))
+            self.offer(make_runtime(self.serving_snapshot_id()))
         except Exception:                      # noqa: BLE001 - chat sẽ báo chưa sẵn sàng; "dựng lại chỉ mục" sửa được
             log.exception("Không dựng được chỉ mục cho snapshot đang công bố")
+
+    def serving_snapshot_id(self) -> str:
+        """Snapshot chat phải phục vụ: của bản phát hành hiện hành (không có release thì CURRENT). CURRENT có thể đi
+        trước release khi tiến trình chết giữa công bố và tạo release: snapshot đó chưa được phép tới người dùng."""
+        if self._releases is not None:
+            return self._releases.current().legal_snapshot_id
+        return self._snapshots.current().snapshot_id
 
     def get(self) -> LegalRuntime | None:
         return self._current
@@ -114,6 +121,8 @@ class RuntimeHolder:
                     floor_seq = cand.seq
                 if cand.seq < floor_seq:
                     return False
+                if cand.snapshot_id != release.legal_snapshot_id:
+                    return False                  # mới hơn release = chưa có release (lệch): không phục vụ
                 if cand.snapshot_id == release.legal_snapshot_id and rt.release_id not in (None, release.release_id):
                     log.error("Bỏ runtime: release %s không khớp release hiện hành %s", rt.release_id, release.release_id)
                     return False
@@ -252,7 +261,7 @@ class WriteWorker:
 
     def _process(self, job: Job, change_set: ChangeSet | None) -> None:
         if job.kind == "reindex":
-            sid = self._snapshots.current().snapshot_id
+            sid = self._holder.serving_snapshot_id()
             self._update(job, snapshot_id=sid)
             cur = self._holder.get()
             if job.ref != "force" and cur is not None and cur.snapshot_id == sid:

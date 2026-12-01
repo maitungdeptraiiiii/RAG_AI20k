@@ -90,3 +90,30 @@ def test_activate_reads_pointer(tmp_path, mgr):
     finally:
         use_packs_root(None)
     assert packs_root() == PACKS_ROOT
+
+
+def test_release_pointer_retries_on_permission_error(rm, monkeypatch):
+    """Windows: đọc / thay con trỏ RELEASE lỗi PermissionError khi đang có người mở nó (như CURRENT)."""
+    import os
+    expected = rm.current().release_id
+    real_read, real_replace, reads, replaces = Path.read_text, os.replace, [], []
+
+    def flaky_read(self, *a, **kw):
+        if self.name == "RELEASE":
+            reads.append(1)
+            if len(reads) <= 2:
+                raise PermissionError(13, "being replaced")
+        return real_read(self, *a, **kw)
+
+    def flaky_replace(src, dst):
+        if Path(dst).name == "RELEASE":
+            replaces.append(1)
+            if len(replaces) <= 2:
+                raise PermissionError(13, "file in use")
+        return real_replace(src, dst)
+
+    monkeypatch.setattr(Path, "read_text", flaky_read)
+    assert rm.current().release_id == expected and len(reads) == 3
+    monkeypatch.setattr("rag.watch.releases.os.replace", flaky_replace)
+    rm._write_pointer(expected)
+    assert len(replaces) == 3

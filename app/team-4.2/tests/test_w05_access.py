@@ -61,8 +61,9 @@ def test_actor_in_audit_is_session_user_not_body(world, monkeypatch):
     detected = admin.post("/api/w05/detect", json={"actor": "giả", "replay": True})
     assert detected.status_code == 200
     (law_id,) = detected.json()["new_items"]
-    digest = admin.get(f"/api/w05/items/{law_id}").json()["item"]["payload"]["digest"]
-    r = admin.post(f"/api/w05/items/{law_id}/approve", json={"actor": "giả", "note": "ok", "digest": digest})
+    seen = admin.get(f"/api/w05/items/{law_id}").json()["item"]
+    r = admin.post(f"/api/w05/items/{law_id}/approve", json={"actor": "giả", "note": "ok", "digest": seen["payload"]["digest"],
+                                                              "content_version": seen["content_version"]})
     assert r.status_code == 200 and r.json()["state"] == "applied", r.text
     actors = {a["actor"] for a in admin.get(f"/api/w05/items/{law_id}").json()["audit"]}
     assert ADMIN in actors and "giả" not in actors

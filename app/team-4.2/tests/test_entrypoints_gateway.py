@@ -87,7 +87,8 @@ def test_held_upload_applied_by_admin_publishes_the_draft(client):
     wait_job(client, submit(client, uid), "held")
     item = backend.ctx.ws.get(client.get(f"/api/legal/uploads/{uid}").json()["gateway_item"])
     r = client.post(f"/api/w05/items/{item.item_id}/approve",
-                    json={"note": "đã xem", "digest": item.payload["digest"]})
+                    json={"note": "đã xem", "digest": item.payload["digest"],
+                          "content_version": item.content_version})
     assert r.status_code == 200 and r.json()["state"] == "applied", r.text
     d = client.get(f"/api/legal/uploads/{uid}").json()                               # bản nháp theo mục đã áp dụng
     assert d["state"] == "published" and d["snapshot_id"] == backend.snapshots.current().snapshot_id

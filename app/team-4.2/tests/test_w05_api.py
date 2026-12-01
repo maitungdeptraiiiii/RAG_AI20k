@@ -97,14 +97,20 @@ def test_approve_requires_digest_and_applies_held(client, ctx, monkeypatch):
         r = client.post(url, json=body)
         assert r.status_code == 400 and r.json()["error"] == "Cần digest của bản đã xem"
     assert client.post(url, json={"digest": item["payload"]["digest"]}).status_code == 400       # thiếu ghi chú
-    r = client.post(url, json={"note": "ok", "digest": "khac"})
+    assert client.post(url, json={"note": "ok", "digest": item["payload"]["digest"]}).status_code == 400   # thiếu phiên bản
+    ver = item["content_version"]
+    r = client.post(url, json={"note": "ok", "digest": "khac", "content_version": ver})
     assert r.status_code == 200 and r.json()["state"] == "held" and r.json()["payload"]["digest_changed"]
     assert ctx.releases.current().release_id == "r-0001"
-    r = client.post(url, json={"actor": "giả", "note": "đã xem", "digest": r.json()["payload"]["digest"]})
+    stale = client.post(url, json={"note": "ok", "digest": r.json()["payload"]["digest"], "content_version": ver})
+    assert stale.status_code == 409 and ctx.ws.get(item["item_id"]).state == "held"       # mục đã đổi sau bản đã xem
+    r = client.post(url, json={"actor": "giả", "note": "đã xem", "digest": r.json()["payload"]["digest"],
+                               "content_version": r.json()["content_version"]})
     assert r.status_code == 200 and r.json()["state"] == "applied", r.json()
     assert r.json()["payload"]["override"] == ["mode"] and ctx.releases.current().actor == "tung"
     assert client.get("/api/w05/items", params={"kind": "pack_change"}).json()          # nối chuỗi đã chạy
-    again = client.post(url, json={"note": "ok", "digest": r.json()["payload"]["digest"]})
+    again = client.post(url, json={"note": "ok", "digest": r.json()["payload"]["digest"],
+                                   "content_version": r.json()["content_version"]})
     assert again.status_code == 400 and ctx.releases.current().release_id == "r-0002"
 
 
@@ -112,7 +118,8 @@ def test_approve_busy_release_is_409(client, ctx, monkeypatch):
     item = _detect_held(client, monkeypatch)
     with ctx.releases.lock():
         r = client.post(f"/api/w05/items/{item['item_id']}/approve",
-                        json={"note": "ok", "digest": item["payload"]["digest"]})
+                        json={"note": "ok", "digest": item["payload"]["digest"],
+                              "content_version": item["content_version"]})
     assert r.status_code == 409 and ctx.ws.get(item["item_id"]).state == "held"
 
 

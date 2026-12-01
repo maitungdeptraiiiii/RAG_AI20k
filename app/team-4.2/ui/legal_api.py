@@ -142,6 +142,7 @@ class LegalBackend:
         self.ctx: Any = None                    # gán xong khi mở bối cảnh (hook sau phát hành bỏ qua việc dựng lại chỉ mục)
         self._rt_lock = threading.Lock()
         self._index_retry_at = 0.0
+        self._follow_asked: tuple[str, float] | None = None
         self._lock = threading.Lock()
         self._finished: dict[str, threading.Event] = {}
         self._stale: set[str] = set()
@@ -247,6 +248,28 @@ class LegalBackend:
                 return
             self._index_retry_at = time.monotonic() + RETRY_S
         log.info("Chat chưa có chỉ mục kho luật: đưa việc dựng lại chỉ mục vào hàng đợi")
+        worker.reindex()
+
+    def follow_release(self) -> None:
+        """Con trỏ RELEASE là phiên bản phục vụ duy nhất: đọc rẻ mỗi request chat; release đổi snapshot (vd. rollback
+        bằng CLI ở tiến trình khác) mà chat chưa theo kịp -> xếp việc dựng lại chỉ mục (tối đa 1 lần / RETRY_S / snapshot)."""
+        holder, worker = self.holder, self.worker
+        rt = holder.get() if holder is not None else None
+        if rt is None or worker is None or self.ctx is None:
+            return                              # chưa có runtime: `maybe_retry_index` lo
+        try:
+            target = self.ctx.releases.current().legal_snapshot_id
+        except Exception:                       # noqa: BLE001 - đọc con trỏ lỗi: chat giữ cặp đang dùng
+            log.exception("Không đọc được con trỏ RELEASE")
+            return
+        if rt.snapshot_id == target:
+            return
+        with self._lock:
+            last = self._follow_asked
+            if last is not None and last[0] == target and time.monotonic() < last[1]:
+                return
+            self._follow_asked = (target, time.monotonic() + RETRY_S)
+        log.info("Release hiện hành dùng snapshot %s, chat đang dùng %s: dựng lại chỉ mục", target, rt.snapshot_id)
         worker.reindex()
 
     def served(self, snapshot_id: str | None) -> bool:
@@ -508,6 +531,7 @@ def chat_holder() -> RuntimeHolder | None:
         return None
     _chat_failed_at = None
     backend.maybe_retry_index()
+    backend.follow_release()
     return holder
 
 

@@ -128,8 +128,8 @@ export const getItem = (id: string): Promise<{ item: W05Item; audit: AuditRow[] 
 export const editItem = (id: string, body: Record<string, unknown>): Promise<W05Item> =>
   request(`/api/w05/items/${enc(id)}/edit`, jsonBody(body));
 /** `digest`: chỉ văn bản luật bị giữ cần — server chỉ áp dụng đúng bản đã xem. */
-export const approve = (id: string, actor: string, note: string, digest?: string): Promise<W05Item> =>
-  request(`/api/w05/items/${enc(id)}/approve`, jsonBody({ actor, note, digest }));
+export const approve = (id: string, actor: string, note: string, digest?: string, contentVersion?: number): Promise<W05Item> =>
+  request(`/api/w05/items/${enc(id)}/approve`, jsonBody({ actor, note, digest, content_version: contentVersion }));
 /** Mục bị giữ mà lần dựng gần nhất lỗi thì chưa có digest: gửi giá trị này để server phân tích lại (không bao giờ
  *  trùng digest thật nên không công bố gì). */
 export const NO_DIGEST = "chua-phan-tich";

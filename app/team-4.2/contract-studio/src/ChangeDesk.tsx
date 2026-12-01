@@ -262,7 +262,7 @@ function Detail({ id, actor, role, tick, run, busy }: { id: string; actor: strin
   const approve = async () => {
     if (item.kind !== "law_change") return api.approve(item.item_id, actor, note);
     // gửi digest của bản đang hiển thị; server trả mục còn `held` nếu nội dung đã khác
-    const still = api.heldMessage(await api.approve(item.item_id, actor, note, api.approveDigest(item)));
+    const still = api.heldMessage(await api.approve(item.item_id, actor, note, api.approveDigest(item), v));
     if (still) throw new Error(still);
   };
 

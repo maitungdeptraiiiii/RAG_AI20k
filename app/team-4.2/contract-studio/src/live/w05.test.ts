@@ -34,13 +34,13 @@ test("approve sends the digest of the version on screen; without analysis it ask
     return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
   }) as typeof fetch;
   try {
-    await approve("law_change-0001", "tung", "ok", "abc");
+    await approve("law_change-0001", "tung", "ok", "abc", 5);
     await approve("pack_change-0002", "tung", "ok");
   } finally {
     globalThis.fetch = real;
   }
   assert.deepEqual(calls, [
-    ["/api/w05/items/law_change-0001/approve", { actor: "tung", note: "ok", digest: "abc" }],
+    ["/api/w05/items/law_change-0001/approve", { actor: "tung", note: "ok", digest: "abc", content_version: 5 }],
     ["/api/w05/items/pack_change-0002/approve", { actor: "tung", note: "ok" }],
   ]);
 });

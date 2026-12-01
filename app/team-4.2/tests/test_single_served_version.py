@@ -47,8 +47,65 @@ def test_holder_rejects_runtime_older_than_current_release(client):
     wait_job(client, submit(client, upload_to_step3(client, TXT_UPLOADED_V2)), "done")
     assert backend.worker.wait_idle(60)
     assert backend.holder.get().snapshot_id != old.snapshot_id
-    assert backend.holder.offer(old) is False                    # runtime của snapshot trước release hiện hành
+    assert backend.holder.offer(old) is False                    # cũ hơn runtime đang phục vụ
     assert backend.holder.get().snapshot_id == backend.ctx.releases.current().legal_snapshot_id
+    # holder chưa có runtime nào: chỉ kiểm theo release (nếu bỏ kiểm này, runtime cũ sẽ được nhận)
+    backend.holder._current = backend.holder._current_snap = None
+    assert backend.holder.offer(old) is False
+    assert backend.holder.get() is None
+
+
+def _move_current_without_release(backend):
+    """Tiến trình chết giữa `snapshots.publish` và `releases.create`: CURRENT mới hơn snapshot của release."""
+    rel = backend.ctx.releases.current()
+    snaps = backend.snapshots
+    moved = snaps.restore(rel.legal_snapshot_id, "lech", "test", snaps.issue_record("lech", "d")).snapshot_id
+    assert snaps.current().snapshot_id == moved != rel.legal_snapshot_id
+    return rel, moved
+
+
+def test_holder_rejects_snapshot_newer_than_release(client):
+    backend = legal_api.get_backend()
+    backend.runtime()
+    rel, moved = _move_current_without_release(backend)
+    rt = backend.runtime()[0].get()
+    cand = type(rt)(moved, rt.service, rt.index, rt.qa)
+    cand.index = type("I", (), {"snapshot_id": moved, "has_dense": False})()
+    assert backend.holder.offer(cand) is False                   # chat không phục vụ snapshot chưa có release
+    assert backend.holder.get().snapshot_id == rel.legal_snapshot_id
+
+
+def test_reindex_and_startup_serve_release_snapshot_not_current(client):
+    backend = legal_api.get_backend()
+    backend.runtime()
+    rel, moved = _move_current_without_release(backend)
+    built = []
+    from legal_runtime import RuntimeHolder
+    RuntimeHolder(backend.snapshots, lambda sid: (built.append(sid), 1 / 0)[1], releases=backend.ctx.releases)
+    assert built == [rel.legal_snapshot_id]
+    job = backend.worker.reindex(force=True)
+    assert backend.worker.wait_idle(60)
+    assert backend.worker.job(job.job_id).snapshot_id == rel.legal_snapshot_id
+    assert backend.holder.get().snapshot_id == rel.legal_snapshot_id
+
+
+def test_chat_follows_release_changed_by_another_process(client):
+    """Rollback bằng CLI (tiến trình khác, không reindex): request chat kế tiếp phải phục vụ bản mới."""
+    backend = legal_api.get_backend()
+    rel0 = backend.ctx.releases.current()
+    wait_job(client, submit(client, upload_to_step3(client, TXT_UPLOADED_V2)), "done")
+    assert backend.worker.wait_idle(60)
+    assert backend.holder.get().snapshot_id != rel0.legal_snapshot_id
+    with backend.ctx.releases.lock():                            # như CLI: không qua hook của server
+        rolled = backend.ctx.releases.rollback(rel0.release_id, actor="cli", reason="diễn tập")
+    assert backend.holder.get().snapshot_id != rolled.legal_snapshot_id        # server chưa biết
+    legal_api.chat_holder()                                      # một request chat
+    assert backend.worker.wait_idle(60)
+    assert backend.holder.get().snapshot_id == rolled.legal_snapshot_id
+    assert backend.holder.get().release_id == rolled.release_id
+    jobs = len(backend.worker.jobs())
+    legal_api.chat_holder()                                      # đã khớp: không xếp thêm việc
+    assert len(backend.worker.jobs()) == jobs
 
 
 def test_graph_sync_uses_release_snapshot(monkeypatch):

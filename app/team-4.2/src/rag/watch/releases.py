@@ -23,7 +23,7 @@ from pathlib import Path
 import yaml
 from filelock import FileLock, Timeout
 
-from rag.legal.snapshots import GatewayRecord, Snapshot, SnapshotManager
+from rag.legal.snapshots import GatewayRecord, Snapshot, SnapshotManager, _retry_on_permission
 from rag.rules.loader import PACKS_ROOT, load_pack, load_packs, use_packs_root
 from rag.rules.model import CatalogError
 from rag.watch.store import BusyError, WorkflowStore
@@ -173,7 +173,7 @@ class ReleaseManager:
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as f:
                 f.write(release_id + "\n")
-            os.replace(tmp, self._pointer)
+            _retry_on_permission(lambda: os.replace(tmp, self._pointer))
         except BaseException:
             if os.path.exists(tmp):
                 os.unlink(tmp)
@@ -189,7 +189,7 @@ class ReleaseManager:
     def current(self) -> Release:
         if not self._pointer.exists():
             return self._bootstrap()
-        return self.get(self._pointer.read_text(encoding="utf-8").strip())
+        return self.get(_retry_on_permission(lambda: self._pointer.read_text(encoding="utf-8")).strip())
 
     def create(self, *, legal_snapshot_id: str, pack_set_id: str, gate_report: dict | None, reason: str, actor: str,
                rolled_back_to: str | None = None, _parent: str | None | type = ...) -> Release:

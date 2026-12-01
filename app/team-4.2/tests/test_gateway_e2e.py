@@ -37,10 +37,17 @@ def test_gateway_end_to_end(client, monkeypatch):
     assert item.state == "held"
 
     # 3. Admin áp dụng: sai digest không công bố, đúng digest -> release mới
-    bad = client.post(f"/api/w05/items/{item.item_id}/approve", json={"note": "x", "digest": "sai-digest"})
-    assert backend.ctx.releases.current().release_id == rel1.release_id, bad.text
+    bad = client.post(f"/api/w05/items/{item.item_id}/approve", json={"note": "x", "digest": "sai-digest",
+                                                                              "content_version": item.content_version})
+    assert bad.status_code == 200 and bad.json()["state"] == "held" and bad.json()["payload"]["digest_changed"], bad.text
+    assert backend.ctx.ws.get(item.item_id).state == "held"
+    assert backend.ctx.releases.current().release_id == rel1.release_id
+    item = backend.ctx.ws.get(item.item_id)
+    stale = client.post(f"/api/w05/items/{item.item_id}/approve",
+                        json={"note": "x", "digest": item.payload["digest"], "content_version": item.content_version - 1})
+    assert stale.status_code == 409 and backend.ctx.ws.get(item.item_id).state == "held", stale.text
     ok = client.post(f"/api/w05/items/{item.item_id}/approve",
-                     json={"note": "đã xem", "digest": item.payload["digest"]})
+                     json={"note": "đã xem", "digest": item.payload["digest"], "content_version": item.content_version})
     assert ok.status_code == 200 and ok.json()["state"] == "applied", ok.text
     rel2 = backend.ctx.releases.current()
     assert rel2.release_id != rel1.release_id and backend.snapshots.current().snapshot_id == rel2.legal_snapshot_id

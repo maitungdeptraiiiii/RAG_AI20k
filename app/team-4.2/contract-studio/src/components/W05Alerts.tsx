@@ -5,7 +5,8 @@ import { AlertTriangle } from "lucide-react";
 import { alertSummary, alerts as fetchAlerts } from "../live/w05";
 import type { Alert } from "../live/w05";
 
-export function W05Alerts({ contractId, refresh = 0, onOpen }: { contractId?: string; refresh?: number; onOpen?: () => void }) {
+// Với User: chỉ đọc cảnh báo của hợp đồng mình, không có liên kết sang trang Admin (/thay-doi-luat).
+export function W05Alerts({ contractId, refresh = 0, onOpen, role = "user" }: { contractId?: string; refresh?: number; onOpen?: () => void; role?: "admin" | "user" }) {
   const [list, setList] = useState<Alert[]>([]);
   useEffect(() => {
     let live = true;
@@ -26,7 +27,9 @@ export function W05Alerts({ contractId, refresh = 0, onOpen }: { contractId?: st
           <span>Luật mới: {alertSummary(list)}</span>
         )}
       </div>
-      <button className="underline shrink-0" onClick={open}>{contractId ? "Xem ở trang Thay đổi luật" : "Xem cảnh báo"}</button>
+      {role === "admin" && (
+        <button className="underline shrink-0" onClick={open}>{contractId ? "Xem ở trang Thay đổi luật" : "Xem cảnh báo"}</button>
+      )}
     </div>
   );
 }

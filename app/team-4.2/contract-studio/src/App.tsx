@@ -26,7 +26,7 @@ import {
 import { request, stream, jsonBody } from "./live/api";
 import type { AnalysisScenario } from "./types/contract";
 
-export default function App() {
+export default function App({ role = "user" }: { role?: "admin" | "user" }) {
   const [scenario, setScenario] = useState<AnalysisScenario | null>(null);
   const [card, setCard] = useState<any>(null);
   const [step, setStep] = useState(0),
@@ -531,13 +531,15 @@ export default function App() {
           >
             Hồ sơ nhiều văn bản
           </a>
-          <a
-            href="/thay-doi-luat"
-            className="text-xs text-[#1E3A5F] hover:underline"
-            title="Luật mới trên vbpl.vn: duyệt văn bản, gói luật, hợp đồng bị ảnh hưởng, phụ lục sửa đổi"
-          >
-            Thay đổi luật
-          </a>
+          {role === "admin" && (
+            <a
+              href="/thay-doi-luat"
+              className="text-xs text-[#1E3A5F] hover:underline"
+              title="Luật mới trên vbpl.vn: duyệt văn bản, gói luật, hợp đồng bị ảnh hưởng, phụ lục sửa đổi"
+            >
+              Thay đổi luật
+            </a>
+          )}
           <label className="inline-flex items-center gap-2 text-xs">
             <input
               type="checkbox"
@@ -566,7 +568,7 @@ export default function App() {
           />
         </div>
       </header>
-      {card?.contract_id && <W05Alerts contractId={card.contract_id} />}
+      {card?.contract_id && <W05Alerts contractId={card.contract_id} role={role} />}
       {!s ? (
         <main className="max-w-3xl mx-auto mt-28 p-12 border border-dashed border-stone-300 bg-white text-center rounded relative overflow-hidden">
           {busy ? (

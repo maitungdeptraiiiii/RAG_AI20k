@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, ArrowLeft, Download, MoreHorizontal, RefreshCw, RotateCcw, X } from "lucide-react";
 import * as api from "./live/w05";
+import { fetchMe, goToLogin, logoutAndLeave } from "./live/auth";
 import type { Action, Alert, AuditRow, DemoStep, DemoTab, Kind, W05Item, W05Release } from "./live/w05";
 import { BusyBar } from "./w05/BusyBar";
 import type { Busy } from "./w05/BusyBar";
@@ -26,7 +27,7 @@ type Run = (label: string, fn: () => Promise<unknown>) => Promise<void>;
 
 export default function ChangeDesk() {
   const [tab, setTab] = useState<DemoTab>("queue");
-  const [actor, setActor] = useState(() => localStorage.getItem("w05.actor") || "");
+  const [actor, setActor] = useState("");
   const [items, setItems] = useState<W05Item[]>([]);
   const [rels, setRels] = useState<W05Release[]>([]);
   const [alertCount, setAlertCount] = useState(0);
@@ -39,7 +40,10 @@ export default function ChangeDesk() {
   const [busy, setBusy] = useState<Busy>(null);
   const [tick, setTick] = useState(0);
 
-  useEffect(() => localStorage.setItem("w05.actor", actor), [actor]);
+  useEffect(() => {
+    // Tên người thực hiện lấy từ phiên đăng nhập; chưa đăng nhập thì về trang đăng nhập.
+    fetchMe().then((me) => (me ? setActor(me.username) : goToLogin())).catch(() => setError("Không xác định được người đăng nhập"));
+  }, []);
   useEffect(() => {
     let live = true;
     Promise.all([api.listItems(), api.releases(), api.alerts()])
@@ -67,7 +71,7 @@ export default function ChangeDesk() {
   const run: Run = async (label, fn) => {
     if (busy) return;
     if (!actor.trim()) {
-      setError("Nhập tên người trình bày (ô ở góc phải) trước khi thao tác");
+      setError("Chưa xác định được người đăng nhập, hãy tải lại trang");
       return;
     }
     setBusy({ label, started: Date.now() });
@@ -111,7 +115,8 @@ export default function ChangeDesk() {
             <h1 className="text-[15px] font-semibold truncate">Thay đổi luật · luật mới → hợp đồng → phụ lục</h1>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <input className={`${box} w-40`} placeholder="Người trình bày" value={actor} onChange={(e) => setActor(e.target.value)} />
+            <span className="text-[13px] text-neutral-600" title="Người thực hiện thao tác">{actor}</span>
+            <button className={plain} onClick={() => logoutAndLeave()}>Đăng xuất</button>
             <button className={plain} disabled={!!busy || off} onClick={() => run("replay", () => api.detect(actor, true))}>
               Phát lại NĐ 293 (demo)
             </button>

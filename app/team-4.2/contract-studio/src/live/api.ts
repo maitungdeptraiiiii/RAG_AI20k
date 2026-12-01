@@ -1,5 +1,13 @@
+import { goToLogin } from "./auth";
+
+// Phiên hết hạn giữa chừng: về trang đăng nhập (chỉ khi chạy trong trình duyệt), vẫn ném lỗi để lời gọi dừng lại.
+function leaveIfSignedOut(response: Response) {
+  if (response.status === 401 && typeof window !== "undefined") goToLogin();
+}
+
 export async function request(path: string, init?: RequestInit) {
   const response = await fetch(path, init);
+  leaveIfSignedOut(response);
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
   return data;
@@ -13,6 +21,7 @@ export async function stream(
   onEvent: (event: any) => void,
 ) {
   const response = await fetch(path, init);
+  leaveIfSignedOut(response);
   if (
     !response.ok ||
     !response.headers.get("content-type")?.includes("text/event-stream")

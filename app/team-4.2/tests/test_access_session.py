@@ -1,4 +1,5 @@
 """Đợt 1 Task 3: phiên đăng nhập ký, /api/auth/*, chặn Origin lạ, giới hạn đoán mật khẩu."""
+import json
 import sys
 from pathlib import Path
 
@@ -269,7 +270,7 @@ def test_session_secret_persisted_between_restarts(tmp_path):
     c2 = build(tmp_path)
     assert c2.get("/api/auth/me", headers={"cookie": f"rag_session={cookie}"}).status_code == 200
     # đặt SESSION_SECRET: cookie cũ vô hiệu
-    c3 = build(tmp_path, {"SESSION_SECRET": "bi-mat-khac-cho-test-0123456789"})
+    c3 = build(tmp_path, {"SESSION_SECRET": "bi-mat-khac-cho-test-0123456789ab"})
     assert c3.get("/api/auth/me", headers={"cookie": f"rag_session={cookie}"}).status_code == 401
     assert key.read_bytes() == key_bytes  # file khóa không bị ghi đè
 
@@ -321,3 +322,23 @@ def test_require_principal_raises_unauthorized():
     assert principal_of(Req()) is None
     Req.scope = {"principal": access.Principal("alice", "user")}
     assert access.require_principal(Req()).username == "alice"
+
+
+@pytest.mark.parametrize("user,pw", [("\ud800ab", PW), ("admin", "mat\udc00khau-gia-1")])
+def test_login_with_lone_surrogate_is_not_500(client, user, pw):
+    raw = json.dumps({"username": user, "password": pw})  # ensure_ascii: gửi dạng \ud800 hợp lệ trên đường truyền
+    r = client.post("/api/auth/login", content=raw, headers={"content-type": "application/json"})
+    assert r.status_code in (400, 401)
+    if r.status_code == 401:
+        assert r.json()["error"] == GENERIC
+
+
+def test_short_session_secret_is_refused_without_echo(tmp_path):
+    secret = "ngan-hon-32-ky-tu"
+    build(tmp_path, {"SESSION_SECRET": secret})
+    with pytest.raises(access.AccessSetupError) as ei:
+        access.ensure_ready()
+    assert "SESSION_SECRET" in str(ei.value) and secret not in str(ei.value)
+    c = build(tmp_path, {"SESSION_SECRET": secret})
+    r = login(c, "admin", PW)
+    assert r.status_code == 503 and secret not in r.text

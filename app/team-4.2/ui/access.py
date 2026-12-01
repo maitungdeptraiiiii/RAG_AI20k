@@ -258,6 +258,7 @@ def bootstrap_users(store: UserStore, env: Mapping[str, str]) -> list[str]:
 SESSION_COOKIE = "rag_session"
 SESSION_MAX_AGE = 43200  # 12 giờ
 _SECRET_BYTES = 32
+_MIN_SECRET_CHARS = 32
 _THROTTLE_LIMIT = 5
 _THROTTLE_WINDOW = 300.0
 _THROTTLE_MAX_KEYS = 10_000
@@ -373,6 +374,11 @@ def _secret() -> str:
             return _state["secret"]
         env_secret = _env().get("SESSION_SECRET", "")
         if env_secret:
+            if len(env_secret) < _MIN_SECRET_CHARS:
+                raise AccessSetupError(
+                    f"SESSION_SECRET quá ngắn: cần ít nhất {_MIN_SECRET_CHARS} ký tự "
+                    "(hoặc bỏ biến này để app tự sinh khóa)."
+                )
             _state["secret"] = env_secret
             return env_secret
         d = None
@@ -468,6 +474,10 @@ async def _login(request: Request) -> JSONResponse:
     password = body.get("password") if isinstance(body, dict) else None
     if not isinstance(username, str) or not isinstance(password, str) or len(password) > _MAX_PASSWORD_LEN:
         return _err("Yêu cầu đăng nhập không hợp lệ", 400)
+    try:
+        (username + password).encode("utf-8")
+    except UnicodeEncodeError:  # ký tự thay thế đơn lẻ: không thể là thông tin đăng nhập đúng
+        return _err(GENERIC_LOGIN_ERROR, 401)
     try:
         store = _store()
     except AccessSetupError as exc:

@@ -157,8 +157,7 @@ class VersionedIndex:
         """Chunk không rõ ngày bắt đầu chỉ khớp khi hỏi hiện tại (end >= hôm nay), không bao giờ khớp ngày quá khứ."""
         today = self.today()
         return {cid for cid, c in chunks.items()
-                if (c.valid_from <= end if c.start_known else end >= today)
-                and (c.valid_to is None or c.valid_to > start)}
+                if c.valid_on(start, end, today)}
 
     @property
     def rows(self) -> dict[str, Chunk]:

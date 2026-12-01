@@ -70,8 +70,9 @@ class ContractAgentRetriever:
         self.law_chunks: dict[str, Chunk] = {}
         if runtime is not None and self.anchor is not None:
             titles: dict[str, str] = {}
+            today = getattr(runtime.index, "today", date.today)()
             for vc in runtime.index.chunks.values():
-                if not (vc.valid_from <= self.anchor and (vc.valid_to is None or vc.valid_to > self.anchor)):
+                if not vc.valid_on(self.anchor, self.anchor, today):
                     continue
                 if vc.document_key not in titles:
                     d = runtime.service.store.document(vc.document_key)

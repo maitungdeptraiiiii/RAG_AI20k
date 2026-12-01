@@ -38,6 +38,16 @@ class VersionedChunk:
         return not (self.valid_from == FALLBACK_START
                     and any(r.startswith("effectivity.unresolved") for r in self.status_reasons))
 
+    @property
+    def shown_from(self) -> date | None:
+        """Ngày bắt đầu để hiển thị: None khi không rõ (không bao giờ là ngày dự phòng)."""
+        return self.valid_from if self.start_known else None
+
+    def valid_on(self, start: date, end: date, today: date) -> bool:
+        """Hiệu lực giao khoảng [start, end]; ngày bắt đầu không rõ chỉ khớp khi hỏi hiện tại (end >= today)."""
+        return ((self.valid_from <= end if self.start_known else end >= today)
+                and (self.valid_to is None or self.valid_to > start))
+
 
 def _pieces(lines: list[str], limit: int) -> list[list[str]]:
     groups: list[list[str]] = [[]]

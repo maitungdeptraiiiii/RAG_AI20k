@@ -1,5 +1,6 @@
 import dataclasses
-from datetime import date
+from datetime import date, datetime
+from types import SimpleNamespace
 
 import pytest
 
@@ -70,9 +71,52 @@ def test_known_start_unchanged(build):
 def test_1900_never_in_answer_dates(build, tmp_path):
     svc, index, base = build(_unknown)
     llm = FakeLLM(FIRM)
-    qa = TemporalQA(svc, index, llm, legacy_map=LEGACY_MAP, now=lambda: __import__("datetime").datetime(
-        2026, 11, 9, 3, tzinfo=NOW.tzinfo))
+    qa = TemporalQA(svc, index, llm, legacy_map=LEGACY_MAP, now=lambda: datetime(2026, 11, 9, 3, tzinfo=NOW.tzinfo))
     r = qa.ask("Hôm nay điều kiện làm chủ đầu tư dự án xây dựng nhà ở thương mại là gì?")
-    assert r.items
+    unknown = [i for i in r.items if i.chunk_id == "unk"]
+    assert unknown and unknown[0].valid_from is None
     assert all(i.valid_from != FALLBACK_START for i in r.items)
     assert "1900-01-01" not in llm.answer_calls[0][1]
+
+
+def test_agent_view_unknown_start_only_for_today():
+    from rag.contracts.agent_view import ContractAgentRetriever
+    from tests.test_contracts_agent import LAW
+    unk = dataclasses.replace(LAW, chunk_id="unk", valid_from=FALLBACK_START, valid_to=None,
+                              status_reasons=("effectivity.unresolved",))
+    runtime = SimpleNamespace(index=SimpleNamespace(chunks={"unk": unk}, today=lambda: TODAY),
+                              service=SimpleNamespace(store=SimpleNamespace(document=lambda k: None)))
+    past = ContractAgentRetriever(None, runtime, {}, None, anchor=date(2010, 1, 1))
+    now = ContractAgentRetriever(None, runtime, {}, None, anchor=TODAY)
+    assert "unk" not in past.law_chunks and "unk" in now.law_chunks
+
+
+def test_evidence_does_not_expose_fallback_date():
+    from rag.contracts.evidence import find_evidence
+    from tests.test_contracts_agent import LAW
+    unk = dataclasses.replace(LAW, chunk_id="unk", valid_from=FALLBACK_START, valid_to=None,
+                              status_reasons=("effectivity.unresolved",))
+    runtime = SimpleNamespace(index=SimpleNamespace(search=lambda q, s, e, k: [(unk, 1.0)]),
+                              service=SimpleNamespace(store=SimpleNamespace(document=lambda k: None)))
+    (ev,) = find_evidence(runtime, None, "x", TODAY)
+    assert ev.valid_from is None and "1900" not in str(ev.to_dict())
+
+
+@pytest.mark.parametrize("anchor_day", [date(2021, 6, 15), TODAY])
+def test_agent_scope_unknown_start_only_for_today(build, monkeypatch, anchor_day):
+    from rag.agent.contracts import Budget, ModelGateway
+    from rag.agent.temporal import TemporalScopeFactory
+    from tests.test_agent import build_agent
+    from tests.test_dated_agent_e2e import DatedModel
+    svc, index, base = build(_unknown)
+    monkeypatch.setattr(VersionedIndex, "capture_state", lambda self: self._state, raising=False)
+    model = DatedModel()
+    agent, _ = build_agent(model)
+    qa = TemporalQA(svc, index, model, now=lambda: datetime(2026, 11, 9, 3, tzinfo=NOW.tzinfo))
+    scope = TemporalScopeFactory(agent.baseline, qa, anchor_day, agent.config)(
+        "Điều kiện làm chủ đầu tư?", ModelGateway(model, Budget(agent.config)))
+    if anchor_day == TODAY:
+        assert "unk" in scope.versioned and scope.metadata["unk"]["valid_from"] is None
+        assert scope.metadata["unk"]["store"] == "versioned"
+    else:
+        assert "unk" not in scope.versioned

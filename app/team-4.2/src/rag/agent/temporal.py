@@ -181,10 +181,10 @@ class TemporalScope:
         self.builds = dict(pinned.builds)
         self.documents = {d.document_key: d for d in qa.service.store.documents()}
         rows, self.metadata, self.versioned = {}, {}, {}
+        today = qa.index.today()
         for cid, version in pinned.chunks.items():
             active = {aid: a for aid, a in self.anchors.items() if a.start is not None and
-                      (version.valid_from is None or (version.valid_from <= (a.end or a.start) and
-                      (version.valid_to is None or version.valid_to > a.start)))}
+                      (version.valid_from is None or version.valid_on(a.start, a.end or a.start, today))}
             if not active or version.document_key not in self.documents:
                 continue
             # Date interval/build in identity prevents merging revisions of one article.
@@ -196,7 +196,7 @@ class TemporalScope:
                 "store": "reference" if version.valid_from is None else "versioned",
                 "document_key": version.document_key, "title": doc.title,
                 "article_id": version.article_id,
-                "valid_from": version.valid_from.isoformat() if version.valid_from else None,
+                "valid_from": version.shown_from.isoformat() if version.shown_from else None,
                 "valid_to": version.valid_to.isoformat() if version.valid_to else None,
                 "provision_status": version.verification_status,
                 "provenance": list(qa._provenance(version)),
@@ -264,7 +264,7 @@ class TemporalScope:
             meta = self.metadata[vc.chunk_id]
             result.append(ContextItem(
                 block.n, meta["store"], vc.document_key, meta["title"], vc.article_id,
-                vc.section, block.chunk.text, vc.valid_from, vc.valid_to,
+                vc.section, block.chunk.text, vc.shown_from, vc.valid_to,
                 meta["document_status"], vc.verification_status,
                 tuple(meta["provenance"]), tuple(meta["anchor_roles"]), vc.chunk_id,
             ))
@@ -458,11 +458,12 @@ class TemporalScope:
                 issues, assessments, questions = self._parse_review(data, claims, state, bundle, rules, numbered)
                 trace.retrieval.errors["temporal_review_schema_repaired"] = "recovered"
             context_items = self._items(trace)
+            today = self.qa.index.today()
             year_change = any(
-                vc.valid_from is not None and a.start != a.end and (vc.valid_from > a.start or (vc.valid_to is not None and vc.valid_to <= (a.end or a.start)))
+                vc.start_known and a.start != a.end and (vc.valid_from > a.start or (vc.valid_to is not None and vc.valid_to <= (a.end or a.start)))
                 for vc in (self.versioned[b.chunk.chunk_id] for b in trace.context.blocks)
                 for a in self.anchors.values() if a.start is not None and
-                (vc.valid_from is None or vc.valid_from <= (a.end or a.start)) and (vc.valid_to is None or vc.valid_to > a.start)
+                (vc.valid_from is None or vc.valid_on(a.start, a.end or a.start, today))
             )
             answer = enforce(TemporalAnswer(trace.answer.text, issues, assessments, questions),
                              context_items, rules, self.timeline, year_change=year_change)

@@ -51,7 +51,7 @@ def find_evidence(runtime, legacy_search: LegacySearch | None, query: str, ancho
                 doc = store.document(vc.document_key)
                 titles[vc.document_key] = doc.title if doc else vc.document_key
             out.append(LawEvidence(_eid(vc.chunk_id), "versioned", titles[vc.document_key], _article(vc.section), vc.text,
-                                   vc.valid_from, vc.valid_to, vc.verification_status, vc.document_key, vc.article_id))
+                                   vc.shown_from, vc.valid_to, vc.verification_status, vc.document_key, vc.article_id))
     if legacy_search is not None:
         for c in legacy_search(query, k)[:k]:
             out.append(LawEvidence(_eid(c.chunk_id), "legacy", c.source, _article(c.section), c.text, None, None,

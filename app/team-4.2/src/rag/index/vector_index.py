@@ -14,7 +14,7 @@ import json
 import math
 import threading
 import uuid
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -148,8 +148,10 @@ class VectorIndex:
         *,
         meta_path: Path | str | None = None,
         batch_size: int = 256,
+        key_fn: Callable[[Chunk], str] | None = None,
     ) -> None:
         self.embedder = embedder
+        self.key_fn = key_fn
         self.store = store if store is not None else InMemoryVectorStore()
         self.batch_size = batch_size
         self._lock = threading.RLock()
@@ -188,9 +190,10 @@ class VectorIndex:
 
     def build(self, chunks: Iterable[Chunk]) -> int:
         """Embed + lưu các chunk chưa có trong index. Trả số chunk mới được thêm."""
+        key_of = self.key_fn or (lambda c: c.chunk_id)
         unique: dict[str, Chunk] = {}
         for c in chunks:
-            unique.setdefault(c.chunk_id, c)
+            unique.setdefault(key_of(c), c)
         ids = list(unique)
         existing: set[str] = set()
         with self._lock:
@@ -202,8 +205,16 @@ class VectorIndex:
             batch = new[start : start + self.batch_size]
             vectors = self.embedder.embed([c.index_text for c in batch])   # gồm bối cảnh nếu có
             with self._lock:
-                self.store.upsert([c.chunk_id for c in batch], vectors)
+                self.store.upsert([key_of(c) for c in batch], vectors)
         return len(new)
+
+    def keys_present(self, keys: Sequence[str]) -> set[str]:
+        """Các khóa (chunk_id, hoặc khóa nội dung khi có key_fn) đã có trong store."""
+        found: set[str] = set()
+        with self._lock:
+            for start in range(0, len(keys), self.batch_size):
+                found |= self.store.has(list(keys[start : start + self.batch_size]))
+        return found
 
     def search(self, query: str, k: int) -> list[Hit]:
         if k < 1:

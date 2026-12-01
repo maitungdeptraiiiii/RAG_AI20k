@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from starlette.testclient import TestClient
+from tests.auth_helpers import login_client
 
 UI = Path(__file__).resolve().parents[1] / "ui" / "server.py"
 LAW = "Điều 1. Phạm vi điều chỉnh\nLuật này quy định về tiếp cận thông tin. Liên hệ 0912 345 678.\n" \
@@ -40,7 +40,7 @@ def env(tmp_path, monkeypatch):
     settings = SimpleNamespace(data_dir=data)
     monkeypatch.setattr(server, "get_pipeline", lambda: (pipeline, settings))
     monkeypatch.chdir(tmp_path)
-    return SimpleNamespace(client=TestClient(server.app), pipeline=pipeline, data=data, server=server)
+    return SimpleNamespace(client=login_client(server.app, "admin", tmp_path, monkeypatch), pipeline=pipeline, data=data, server=server)
 
 
 def _upload(env, name="luat.txt", text=LAW, mode="prepare"):

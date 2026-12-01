@@ -8,6 +8,7 @@ import pytest
 from rag.generate.style import present_answer, PRESENTATION_VERSION
 from rag.conversation import conversation_context
 from tests.test_think_routing import server
+from tests.auth_helpers import login_cookies
 
 USER_SAMPLE = (
     "Mốc 10/11/2026 là ngày muốn đánh giá pháp luật, nhưng ngữ cảnh không cung cấp "
@@ -79,7 +80,8 @@ def test_normal_http_emits_first_token_before_backend_finishes(server, monkeypat
 
 @pytest.mark.parametrize("think", [False, True])
 @pytest.mark.parametrize("stream", [False, True])
-def test_http_filters_final_answer_and_preserves_think_verified_emission(server, monkeypatch, think, stream):
+def test_http_filters_final_answer_and_preserves_think_verified_emission(server, monkeypatch, tmp_path, think, stream):
+    cookies = login_cookies(server.app, "user", tmp_path, monkeypatch)
     monkeypatch.setattr(server, "get_agent_pipeline", lambda as_of=None: object())
 
     def answer(*args):
@@ -100,7 +102,7 @@ def test_http_filters_final_answer_and_preserves_think_verified_emission(server,
     monkeypatch.setattr(server, "_sync_agent_stream", events)
 
     async def run():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://test") as client:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://test", cookies=cookies) as client:
             response = await client.post("/api/chat", json={"query": "Đánh người có bị xử lý không?",
                 "session_id": "presentation", "stream": stream, "think": think})
             assert response.status_code == 200

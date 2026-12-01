@@ -7,6 +7,7 @@ import pytest
 
 from rag.conversation import ConversationStore, ConversationBusy, conversation_context
 from tests.test_think_routing import server  # fixture
+from tests.auth_helpers import login_cookies
 from tests.test_agent import build_agent, FixtureLLM
 from tests.test_condense import MockLLM
 from rag.advanced.condense import QueryCondenser
@@ -120,7 +121,8 @@ def test_baseline_generation_receives_full_masked_context(stream):
 
 
 @pytest.mark.parametrize("stream", [False, True])
-def test_http_failed_request_releases_session_without_remembering_error(server, monkeypatch, stream):
+def test_http_failed_request_releases_session_without_remembering_error(server, monkeypatch, tmp_path, stream):
+    cookies = login_cookies(server.app, "user", tmp_path, monkeypatch)
     def fail(*args):
         if stream:
             return iter([server._sse({"type": "error", "error": "test failure"})])
@@ -129,7 +131,7 @@ def test_http_failed_request_releases_session_without_remembering_error(server, 
     monkeypatch.setattr(server, "_sync_stream" if stream else "_sync_chat", fail)
 
     async def run():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://test") as client:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://test", cookies=cookies) as client:
             await client.post("/api/chat", json={"session_id": "failed", "query": "Câu lỗi", "stream": stream})
     asyncio.run(run())
     assert server._conversations.begin("failed") == []
@@ -174,7 +176,8 @@ def test_json_disconnect_does_not_release_session_while_worker_is_running(server
 
 
 @pytest.mark.parametrize("stream", [False, True])
-def test_http_normal_think_normal_share_server_memory_and_date_stays_request_local(server, monkeypatch, stream):
+def test_http_normal_think_normal_share_server_memory_and_date_stays_request_local(server, monkeypatch, tmp_path, stream):
+    cookies = login_cookies(server.app, "user", tmp_path, monkeypatch)
     from datetime import date
     seen = []
     monkeypatch.setattr(server, "get_agent_pipeline", lambda as_of=None: object())
@@ -198,7 +201,7 @@ def test_http_normal_think_normal_share_server_memory_and_date_stays_request_loc
     monkeypatch.setattr(server, "_sync_agent_stream", agent_events)
 
     async def run():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://test") as client:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://test", cookies=cookies) as client:
             messages = ["Tôi là chủ đầu tư, ký ngày 15/06/2023.", "Phân tích mục 2.",
                         "Tôi sửa: ký ngày 15/06/2022.", "Chuyển chủ đề: thời gian thử việc?"]
             for i, query in enumerate(messages):

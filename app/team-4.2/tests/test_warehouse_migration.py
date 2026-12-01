@@ -19,6 +19,7 @@ from rag.legal.store import LegalStore
 from rag.schema import Chunk
 from rag.temporal.index import VersionedIndex
 from rag.temporal.qa import TemporalQA
+from tests.auth_helpers import login_cookies
 from tests.test_agent import build_agent
 from tests.test_dated_agent_e2e import DatedModel
 from tests.test_temporal_qa import FakeLLM, FIRM
@@ -83,6 +84,7 @@ def test_reference_source_is_shared_and_can_never_be_promoted_to_firm(tmp_path):
 
 
 def test_ui_reads_catalog_without_initializing_warehouse_one(server, monkeypatch, tmp_path):
+    cookies = login_cookies(server.app, "user", tmp_path / "ui-auth", monkeypatch)   # thư mục tài khoản riêng, không lẫn dữ liệu
     mapping = source_store(tmp_path)
     migrate(tmp_path, mapping, apply=True)
     service = LegalService(LegalStore(tmp_path / "legal/catalog.sqlite"))
@@ -91,7 +93,7 @@ def test_ui_reads_catalog_without_initializing_warehouse_one(server, monkeypatch
     monkeypatch.setattr(server, "get_pipeline", lambda: pytest.fail("Catalog UI must not open warehouse 1"))
 
     async def run():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://test") as client:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://test", cookies=cookies) as client:
             info = await client.get("/api/info")
             assert info.status_code == 200
             data = info.json()

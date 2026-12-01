@@ -21,6 +21,7 @@ from rag.retrieve.hybrid import HybridRetriever
 from rag.temporal.index import VersionedIndex
 from rag.temporal.qa import TemporalQA
 from rag.temporal.timeline import TIMELINE_PROMPT
+from tests.auth_helpers import login_cookies
 from tests.test_temporal_index import realestate_service
 
 
@@ -76,7 +77,7 @@ def catalog(tmp_path_factory):
 
 
 @pytest.fixture
-def app(catalog):
+def app(catalog, tmp_path, monkeypatch):
     path = Path(__file__).resolve().parents[1] / "ui/server.py"
     spec = importlib.util.spec_from_file_location("dated_agent_e2e_server", path)
     server = importlib.util.module_from_spec(spec)
@@ -88,12 +89,14 @@ def app(catalog):
     qa = TemporalQA(service, index, model)
     server._pipeline, server._settings = baseline, Settings()
     server.get_temporal_qa = lambda: qa
+    server._test_cookies = login_cookies(server.app, "user", tmp_path, monkeypatch)
     return server, model, index
 
 
 def post(server, body):
     async def run():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://e2e") as client:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://e2e",
+                                     cookies=getattr(server, "_test_cookies", None)) as client:
             response = await client.post("/api/chat", json=body)
             if "text/event-stream" in response.headers.get("content-type", ""):
                 events = [json.loads(x[5:].strip()) for x in response.text.split("\n\n") if x.startswith("data:")]

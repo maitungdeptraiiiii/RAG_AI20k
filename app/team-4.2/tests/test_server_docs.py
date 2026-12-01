@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from urllib.parse import quote
 
 import pytest
-from starlette.testclient import TestClient
+from tests.auth_helpers import login_client
 
 UI = Path(__file__).resolve().parents[1] / "ui" / "server.py"
 
@@ -47,7 +47,13 @@ def client(tmp_path, monkeypatch):
         all=lambda: [], by_doc=lambda doc_id: old_chunks if doc_id == "old" else []))
     monkeypatch.setattr(server, "get_pipeline", lambda: (pipeline, settings))
     monkeypatch.chdir(tmp_path)                     # Path("data/team-4.2") không tồn tại trong tmp
-    return TestClient(server.app)
+    return login_client(server.app, "admin", tmp_path, monkeypatch)    # trang nạp / duyệt / trích xuất chỉ cho Admin
+
+
+@pytest.fixture()
+def user_client(client, tmp_path, monkeypatch):
+    """Cùng ứng dụng, đăng nhập vai User (các trang hợp đồng chỉ mở cho User)."""
+    return login_client(client.app, "user", tmp_path, monkeypatch)
 
 
 def test_pdf_with_vietnamese_name_is_served(client):
@@ -152,7 +158,8 @@ def test_chat_page_has_contract_hooks_and_script(client):
     assert "/run" not in body and "/reports/" not in body                    # luồng soát cũ đã gỡ
 
 
-def test_old_contracts_page_redirects_to_studio(client):
+def test_old_contracts_page_redirects_to_studio(user_client):
+    client = user_client
     r = client.get("/contracts", follow_redirects=False)
     assert r.status_code == 307 and r.headers["location"] == "/contract-studio/"
     r = client.get("/contracts?cid=abc%20d", follow_redirects=False)
@@ -160,7 +167,8 @@ def test_old_contracts_page_redirects_to_studio(client):
     assert client.get("/contract_page.js").status_code == 404                           # trang cũ đã gỡ
 
 
-def test_contract_ask_page_served(client):
+def test_contract_ask_page_served(user_client):
+    client = user_client
     r = client.get("/contracts/ask")
     assert r.status_code == 200 and "contract_ask.js" in r.text and "contract_qa.js" in r.text
     for path in ("/contract_ask.js", "/contract_qa.js"):

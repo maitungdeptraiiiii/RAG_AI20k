@@ -133,9 +133,10 @@ def test_legal_filter_events_distinguish_missing_data_from_inactive_version(reas
     assert emitted[1]["decision"] == expected
 
 
-def test_studio_serves_built_assets_without_changing_existing_routes():
+def test_studio_serves_built_assets_without_changing_existing_routes(tmp_path, monkeypatch):
     import server
-    client = TestClient(server.app)
+    from tests.auth_helpers import login_client
+    client = login_client(server.app, "user", tmp_path, monkeypatch)
     response = client.get("/contract-studio/")
     assert response.status_code in (200, 503)
     if response.status_code == 200:

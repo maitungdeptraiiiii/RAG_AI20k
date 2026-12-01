@@ -7,9 +7,9 @@ from types import SimpleNamespace as NS
 from urllib.parse import quote
 
 import pytest
-from starlette.testclient import TestClient
 
 from rag.config import Settings
+from tests.auth_helpers import login_client
 from tests.test_legal_service import make_service
 
 UI = Path(__file__).resolve().parents[1] / "ui"
@@ -38,7 +38,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(legal_api.CONFIG, "legal_dir", lambda: tmp_path / "legal")
     monkeypatch.setattr(legal_api.CONFIG, "ocr_factory", None)
     legal_api.reset()
-    yield TestClient(server.app), server.get_legal_service()       # đọc snapshot đang công bố
+    yield login_client(server.app, "admin", tmp_path, monkeypatch), server.get_legal_service()       # đọc snapshot đang công bố
     legal_api.reset()
 
 

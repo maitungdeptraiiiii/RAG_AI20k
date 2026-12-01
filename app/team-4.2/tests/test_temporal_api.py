@@ -4,7 +4,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import pytest
-from starlette.testclient import TestClient
+from tests.auth_helpers import login_client
 
 from rag.temporal.answer import ContextItem, TemporalAnswer
 from rag.temporal.models import LegalTimeline, TimeAnchor, TransitionRule
@@ -43,10 +43,10 @@ class FakeQA:
 
 
 @pytest.fixture
-def client(monkeypatch):
+def client(monkeypatch, tmp_path):
     qa = FakeQA()
     monkeypatch.setattr(server, "lease_temporal_qa", lambda: nullcontext(qa))
-    return TestClient(server.app), qa
+    return login_client(server.app, "user", tmp_path, monkeypatch), qa
 
 
 def test_chat_returns_timeline_and_statuses(client):
@@ -83,28 +83,28 @@ def test_invalid_as_of_400(client, bad):
     assert r.status_code == 400 and qa.calls == []
 
 
-def test_temporal_init_failure_is_reported_not_answered_from_old_store(monkeypatch):
+def test_temporal_init_failure_is_reported_not_answered_from_old_store(monkeypatch, tmp_path):
     # đồng bộ sang kho mới: kho mới lỗi khởi tạo -> báo rõ (503), không trả lời luật bằng kho cũ, không 500
     def boom():
         raise RuntimeError("catalog hỏng")
 
     monkeypatch.setattr(legal_api, "get_backend", boom)
     monkeypatch.setattr(server, "_sync_ask", lambda *a, **k: (_ for _ in ()).throw(AssertionError("kho cũ")))
-    r = TestClient(server.app).post("/api/chat", json={"query": "Hỏi?"})
+    r = login_client(server.app, "user", tmp_path, monkeypatch).post("/api/chat", json={"query": "Hỏi?"})
     assert r.status_code == 503 and r.json()["error"] == server.LEGAL_NOT_READY
     assert server.get_temporal_qa() is None
 
 
-def test_chat_without_runtime_is_reported(monkeypatch):
+def test_chat_without_runtime_is_reported(monkeypatch, tmp_path):
     # kho mới chưa có cặp (snapshot, chỉ mục) dùng được -> báo rõ, không dùng kho cũ
     holder = NS(get=lambda: None, lease=lambda: nullcontext(None))
     monkeypatch.setattr(server, "_legal_holder", lambda: holder)
     monkeypatch.setattr(server, "_sync_ask", lambda *a, **k: (_ for _ in ()).throw(AssertionError("kho cũ")))
-    r = TestClient(server.app).post("/api/chat", json={"query": "Hỏi?"})
+    r = login_client(server.app, "user", tmp_path, monkeypatch).post("/api/chat", json={"query": "Hỏi?"})
     assert r.status_code == 503 and r.json()["error"] == server.LEGAL_NOT_READY
 
 
-def test_chat_leases_runtime_for_whole_request(monkeypatch):
+def test_chat_leases_runtime_for_whole_request(monkeypatch, tmp_path):
     # cặp (snapshot, chỉ mục) được giữ suốt request: lease mở trước khi hỏi, đóng sau khi trả lời
     events = []
     qa = FakeQA()
@@ -123,11 +123,11 @@ def test_chat_leases_runtime_for_whole_request(monkeypatch):
         events.append("release")
 
     monkeypatch.setattr(server, "lease_temporal_qa", lease)
-    assert TestClient(server.app).post("/api/chat", json={"query": "Hỏi?"}).status_code == 200
+    assert login_client(server.app, "user", tmp_path, monkeypatch).post("/api/chat", json={"query": "Hỏi?"}).status_code == 200
     assert events == ["lease", "ask", "release"]
 
 
-def test_temporal_qa_is_resolved_off_the_event_loop(monkeypatch):
+def test_temporal_qa_is_resolved_off_the_event_loop(monkeypatch, tmp_path):
     # review I3: dựng/kiểm tra chỉ mục không được chạy trên event loop
     import asyncio
     seen = []
@@ -143,7 +143,7 @@ def test_temporal_qa_is_resolved_off_the_event_loop(monkeypatch):
         yield qa
 
     monkeypatch.setattr(server, "lease_temporal_qa", fake_lease)
-    TestClient(server.app).post("/api/chat", json={"query": "Hỏi?"})
+    login_client(server.app, "user", tmp_path, monkeypatch).post("/api/chat", json={"query": "Hỏi?"})
     assert seen == ["worker"] and qa.calls
 
 

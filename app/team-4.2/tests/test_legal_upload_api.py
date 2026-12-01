@@ -9,9 +9,9 @@ from types import SimpleNamespace as NS
 
 import pytest
 from filelock import FileLock
-from starlette.testclient import TestClient
 
 from rag.config import Settings
+from tests.auth_helpers import login_client
 from rag.legal.models import ReviewItem
 from rag.legal.rawfiles import write_text
 from rag.legal.service import LegalService
@@ -75,7 +75,7 @@ def _client(tmp_path, monkeypatch, *, review=False):
     monkeypatch.setattr(legal_api.CONFIG, "legal_dir", lambda: tmp_path / "legal")
     monkeypatch.setattr(legal_api.CONFIG, "ocr_factory", None)
     legal_api.reset()
-    return TestClient(server.app)
+    return login_client(server.app, "admin", tmp_path, monkeypatch)
 
 
 @pytest.fixture

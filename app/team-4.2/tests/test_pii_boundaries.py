@@ -164,16 +164,16 @@ def test_direct_agent_entry_masks_query_and_history_before_condense(hybrid, monk
     assert NAME not in str(trace.agent)
 
 
-def test_api_returns_safe_503_when_model_is_unavailable(monkeypatch):
+def test_api_returns_safe_503_when_model_is_unavailable(monkeypatch, tmp_path):
     import sys
-    from starlette.testclient import TestClient
+    from tests.auth_helpers import login_client
     ui = Path(__file__).resolve().parents[1] / "ui"
     monkeypatch.syspath_prepend(str(ui))
     import server
     def unavailable(*args):
         raise PIIUnavailable()
     monkeypatch.setattr(server, "_sync_chat", unavailable)
-    response = TestClient(server.app).post("/api/chat", json={"query": NAME})
+    response = login_client(server.app, "user", tmp_path, monkeypatch).post("/api/chat", json={"query": NAME})
     assert response.status_code == 503 and response.json()["code"] == "pii_unavailable"
     assert NAME not in response.text
 

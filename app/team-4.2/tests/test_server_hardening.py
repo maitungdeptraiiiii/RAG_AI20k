@@ -7,6 +7,8 @@ from pathlib import Path
 import pytest
 from starlette.testclient import TestClient
 
+from tests.auth_helpers import login_client
+
 UI = Path(__file__).resolve().parents[1] / "ui" / "server.py"
 EVIL = "http://evil.example"
 VITE = "http://localhost:5173"
@@ -76,7 +78,7 @@ def test_unhandled_error_does_not_leak_traceback(tmp_path, monkeypatch):
         raise RuntimeError("bí mật nội bộ")
 
     monkeypatch.setattr(server, "get_pipeline", boom)
-    with TestClient(server.app, raise_server_exceptions=False) as c:
-        r = c.get("/api/info")
+    c = login_client(server.app, "user", tmp_path, monkeypatch, raise_server_exceptions=False)
+    r = c.get("/api/info")
     assert r.status_code == 500
     assert "Traceback" not in r.text and "bí mật nội bộ" not in r.text

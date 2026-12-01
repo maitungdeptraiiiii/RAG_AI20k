@@ -257,6 +257,15 @@ class TemporalScope:
         info["transition_rules"] = [encode(rule) for rule in self._rules_for(ids)]
         return info
 
+    def _year_change(self, trace) -> bool:
+        today = self.qa.index.today()
+        return any(
+            vc.changes_within(a.start, a.end or a.start)
+            for vc in (self.versioned[b.chunk.chunk_id] for b in trace.context.blocks)
+            for a in self.anchors.values() if a.start is not None and
+            (vc.valid_from is None or vc.valid_on(a.start, a.end or a.start, today))
+        )
+
     def _items(self, trace):
         result = []
         for block in trace.context.blocks:
@@ -458,13 +467,7 @@ class TemporalScope:
                 issues, assessments, questions = self._parse_review(data, claims, state, bundle, rules, numbered)
                 trace.retrieval.errors["temporal_review_schema_repaired"] = "recovered"
             context_items = self._items(trace)
-            today = self.qa.index.today()
-            year_change = any(
-                vc.start_known and a.start != a.end and (vc.valid_from > a.start or (vc.valid_to is not None and vc.valid_to <= (a.end or a.start)))
-                for vc in (self.versioned[b.chunk.chunk_id] for b in trace.context.blocks)
-                for a in self.anchors.values() if a.start is not None and
-                (vc.valid_from is None or vc.valid_on(a.start, a.end or a.start, today))
-            )
+            year_change = self._year_change(trace)
             answer = enforce(TemporalAnswer(trace.answer.text, issues, assessments, questions),
                              context_items, rules, self.timeline, year_change=year_change)
             self._current()

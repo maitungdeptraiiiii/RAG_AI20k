@@ -116,7 +116,45 @@ def test_agent_scope_unknown_start_only_for_today(build, monkeypatch, anchor_day
     scope = TemporalScopeFactory(agent.baseline, qa, anchor_day, agent.config)(
         "Điều kiện làm chủ đầu tư?", ModelGateway(model, Budget(agent.config)))
     if anchor_day == TODAY:
+        trace = SimpleNamespace(context=SimpleNamespace(
+            blocks=[SimpleNamespace(n=1, chunk=scope.retriever._chunks["unk"])]))
+        (item,) = scope._items(trace)
+        assert item.valid_from is None and "1900" not in repr(item)
         assert "unk" in scope.versioned and scope.metadata["unk"]["valid_from"] is None
         assert scope.metadata["unk"]["store"] == "versioned"
     else:
         assert "unk" not in scope.versioned
+
+
+def test_agent_year_change_unknown_start_uses_valid_to(build, monkeypatch):
+    from rag.agent.contracts import Budget, ModelGateway
+    from rag.agent.temporal import TemporalScopeFactory
+    from rag.temporal.models import TimeAnchor
+    from tests.test_agent import build_agent
+    from tests.test_dated_agent_e2e import DatedModel
+    ends = lambda b: dataclasses.replace(_unknown(b), valid_to=date(2026, 11, 20))
+    svc, index, base = build(ends)
+    monkeypatch.setattr(VersionedIndex, "capture_state", lambda self: self._state, raising=False)
+    model = DatedModel()
+    agent, _ = build_agent(model)
+    qa = TemporalQA(svc, index, model, now=lambda: datetime(2026, 11, 9, 3, tzinfo=NOW.tzinfo))
+    scope = TemporalScopeFactory(agent.baseline, qa, TODAY, agent.config)(
+        "Điều kiện?", ModelGateway(model, Budget(agent.config)))
+    span = TimeAnchor("evaluation", date(2026, 11, 1), date(2026, 11, 30), "range", "question", None, None, 1.0)
+    scope.anchors = {"T1": span}
+    scope.versioned = {"unk": index.chunks["unk"]}
+    trace = SimpleNamespace(context=SimpleNamespace(blocks=[SimpleNamespace(chunk=SimpleNamespace(chunk_id="unk"))]))
+    assert scope._year_change(trace) is True
+    plain = dataclasses.replace(index.chunks["unk"], valid_to=None)
+    scope.versioned = {"unk": plain}
+    assert scope._year_change(trace) is False
+
+
+def test_document_status_ignores_unknown_start_for_past_day(build):
+    from rag.temporal.status import versioned_status
+    svc, index, base = build(_unknown)
+    qa = TemporalQA(svc, index, FakeLLM(FIRM), legacy_map=LEGACY_MAP, now=lambda: datetime(2026, 11, 9, 3, tzinfo=NOW.tzinfo))
+    past = date(2010, 1, 1)
+    assert qa._document_status(base.document_key, past, past) == versioned_status([])
+    assert qa._document_status(base.document_key, TODAY, TODAY) == versioned_status([index.chunks["unk"]])
+

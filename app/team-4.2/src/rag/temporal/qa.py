@@ -77,14 +77,13 @@ class TemporalQA:
                 roles.setdefault(chunk.chunk_id, set()).add(anchor.role)
                 window.setdefault(chunk.chunk_id, (anchor.start, end))
                 # phiên bản không phủ kín khoảng mốc -> luật (Điều hoặc cả văn bản) đổi bên trong khoảng
-                if anchor.start != end and (chunk.valid_from > anchor.start
-                                            or (chunk.valid_to is not None and chunk.valid_to <= end)):
+                if chunk.changes_within(anchor.start, end):
                     year_change = True
         return list(picked.values()), roles, window, year_change
 
     def _document_status(self, key: str, start: date, end: date) -> str:
-        at = [c for c in self.index.chunks.values() if c.document_key == key and c.valid_from <= end
-              and (c.valid_to is None or c.valid_to > start)]
+        at = [c for c in self.index.chunks.values() if c.document_key == key
+              and c.valid_on(start, end, self.index.today())]
         return versioned_status(at)
 
     def _provenance(self, chunk: VersionedChunk) -> tuple[str, ...]:

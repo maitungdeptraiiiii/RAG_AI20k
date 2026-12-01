@@ -52,6 +52,11 @@ class VersionedChunk:
         return ((self.valid_from <= end if self.start_known else end >= today)
                 and (self.valid_to is None or self.valid_to > start))
 
+    def changes_within(self, start: date, end: date) -> bool:
+        """Phiên bản không phủ kín khoảng [start, end]: bắt đầu giữa khoảng (chỉ khi ngày bắt đầu rõ) hoặc kết thúc trong khoảng."""
+        return start != end and ((self.start_known and self.valid_from > start)
+                                 or (self.valid_to is not None and self.valid_to <= end))
+
 
 def _pieces(lines: list[str], limit: int) -> list[list[str]]:
     groups: list[list[str]] = [[]]

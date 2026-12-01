@@ -30,9 +30,16 @@ class W05Context:
 
 
 def open_context(data_dir: Path, *, llm_factory: Callable[[], Any], contracts: Callable[[], Any],
-                 snapshots: SnapshotManager | None = None, w05_dir: Path | None = None) -> W05Context:
-    """Bối cảnh mặc định: kho luật `data_dir/legal`, dữ liệu W05 `data_dir/w05`, cấu hình cổng trong gói."""
+                 snapshots: SnapshotManager | None = None, w05_dir: Path | None = None,
+                 builders: dict[str, Callable[[dict], Callable[[LegalService], Any]]] | None = None,
+                 on_published: Callable[[W05Context], Callable[[Release, Release], None]] | None = None) -> W05Context:
+    """Bối cảnh mặc định: kho luật `data_dir/legal`, dữ liệu W05 `data_dir/w05`, cấu hình cổng trong gói.
+    Mở bối cảnh = gắn cổng vào kho luật (mọi lần ghi sau đó phải qua `apply_change`), nên mọi tiến trình có thể ghi kho
+    (server, CLI) phải mở nó TRƯỚC khi nhận việc ghi. `builders`: trình dựng bổ sung (upload, review của server).
+    `on_published(ctx)` trả hàm chạy sau mỗi bản phát hành; có trước khi dọn mục dở dang để việc nối chuỗi của chúng
+    chạy nốt. Mục `law_change` còn `analyzing` (tiến trình trước chết) được xử lý một lần ở đây."""
     from rag.watch.changeset import default_builders
+    from rag.watch.gateway import recover_interrupted
     from rag.watch.gates import load_gates, load_probes
     data_dir = Path(data_dir)
     w05 = Path(w05_dir) if w05_dir is not None else data_dir / "w05"
@@ -40,7 +47,11 @@ def open_context(data_dir: Path, *, llm_factory: Callable[[], Any], contracts: C
     ws = WorkflowStore(w05 / "workflow.sqlite")
     ctx = W05Context(ws, snaps, ReleaseManager(w05, snaps, ws), w05, load_gates(), load_probes(), llm_factory, contracts)
     ctx.builders.update(default_builders(ctx))
+    ctx.builders.update(builders or {})
+    if on_published is not None:
+        ctx.on_published = on_published(ctx)
     ctx.releases.activate()
+    recover_interrupted(ctx)
     return ctx
 
 

@@ -336,11 +336,17 @@ def test_unexpected_error_holds_item_and_drops_staging(ctx, tmp_path, monkeypatc
     _assert_untouched(ctx, before)
 
 
-def test_held_write_lock_holds_item(ctx):
+def test_held_write_lock_holds_item_and_propagates(ctx):
+    """Người ghi khác đang giữ khóa ghi kho (vd. CLI): mục về `held` (mô tả bằng tiếng Việt) và lỗi được ném lại như
+    `DriftError`, để CLI báo "đang có lần cập nhật khác" (mã 2) thay vì coi là lỗi dựng."""
+    from rag.legal.snapshots import WriteLockedError
+
     before = _state(ctx)
     with _outside(ctx).write_lock():
-        res = apply_change(ctx, ChangeSet("build", {}), source="cli:build", actor="tung")
-    assert res.status == "error" and "WriteLockedError" in res.error and res.item.state == "held"
+        with pytest.raises(WriteLockedError):
+            apply_change(ctx, ChangeSet("build", {}), source="cli:build", actor="tung")
+    (item,) = ctx.ws.list(kind="law_change")
+    assert item.state == "held" and ctx.ws.audit(item.item_id)[-1].reason == "Đang có lần cập nhật kho khác"
     _assert_untouched(ctx, before)
 
 
@@ -690,3 +696,91 @@ def test_reject_held_requires_reason(ctx, tmp_path, monkeypatch):
         reject_held(ctx, iid, actor="tung", reason="x")
     assert ctx.ws.get(iid).state == "detected"
     _assert_untouched(ctx, before)
+
+
+# --- đối chiếu sau sự cố: nối chuỗi sau phát hành chạy nốt; khởi động dọn mục dở ----------------------------------
+
+def _crash_after_release(ctx, monkeypatch) -> str:
+    """Bản phát hành đã tạo nhưng mục chưa được ghi `applied` (tiến trình chết), việc sau phát hành chưa chạy."""
+    real = ctx.ws.transition
+
+    def broken(item_id, to_state, **kw):
+        if to_state == "applied":
+            raise OSError("database is locked")
+        return real(item_id, to_state, **kw)
+    monkeypatch.setattr(ctx.ws, "transition", broken)
+    with pytest.raises(OSError):
+        apply_change(ctx, ChangeSet("build", {}), source="cli:build", actor="tung")
+    monkeypatch.setattr(ctx.ws, "transition", real)
+    assert ctx.published == []
+    return ctx.ws.list(kind="law_change")[0].item_id
+
+
+def test_reconcile_runs_the_post_release_work(ctx, monkeypatch):
+    item_id = _crash_after_release(ctx, monkeypatch)
+    with pytest.raises(ValueError, match="đã được áp dụng"):
+        apply_held(ctx, item_id, actor="tung", digest="x", note="ok")
+    assert ctx.published == [("r-0001", "r-0002")] and ctx.ws.get(item_id).state == "applied"
+
+
+def test_reconcile_skips_the_chain_when_the_release_is_superseded(ctx, monkeypatch):
+    item_id = _crash_after_release(ctx, monkeypatch)
+    ctx.releases.create(legal_snapshot_id=ctx.releases.current().legal_snapshot_id,
+                        pack_set_id=ctx.releases.current().pack_set_id, gate_report=None, reason="sau", actor="tung")
+    with pytest.raises(ValueError, match="đã được áp dụng"):
+        apply_held(ctx, item_id, actor="tung", digest="x", note="ok")
+    assert ctx.published == [] and ctx.ws.get(item_id).state == "applied"      # không còn là bản hiện hành
+    last = ctx.ws.audit(item_id)[-1]
+    assert last.action == "reconcile_skipped" and "không còn là bản hiện hành" in last.reason
+
+
+def test_reject_held_of_released_item_reconciles_under_lock(ctx, monkeypatch):
+    item_id = _crash_after_release(ctx, monkeypatch)
+    ctx.ws.transition(item_id, "held", actor="system", action="error", reason="Bị dừng giữa chừng")
+    with ctx.releases.lock():                                   # khóa phát hành đang bận: không đối chiếu được
+        with pytest.raises(BusyError):
+            reject_held(ctx, item_id, actor="tung", reason="bỏ")
+    assert ctx.published == [] and ctx.ws.get(item_id).state == "held"
+    with pytest.raises(ValueError, match="đã được áp dụng"):
+        reject_held(ctx, item_id, actor="tung", reason="bỏ")
+    assert ctx.published == [("r-0001", "r-0002")] and ctx.ws.get(item_id).state == "applied"
+
+
+def test_recover_interrupted_holds_unfinished_and_applies_released(ctx, monkeypatch):
+    done = _crash_after_release(ctx, monkeypatch)               # có bản phát hành -> applied + nối chuỗi chạy nốt
+    assert ctx.ws.get(done).state == "analyzing"
+    lost = ctx.ws.create("law_change", "analyzing", "Tải lên văn bản", {"change_set": {"type": "build", "args": {}}},
+                         actor="tung").item_id                  # tiến trình chết khi đang phân tích, chưa phát hành
+    assert gateway.recover_interrupted(ctx) == [done, lost]
+    assert ctx.ws.get(done).state == "applied" and ctx.published == [("r-0001", "r-0002")]
+    item = ctx.ws.get(lost)
+    assert item.state == "held" and ctx.ws.audit(lost)[-1].reason == "Bị dừng giữa chừng"
+    assert item.payload["change_set"]["type"] == "build"        # change set còn nguyên: Admin áp dụng được
+    assert gateway.recover_interrupted(ctx) == []               # một lần
+
+
+def test_recover_interrupted_skips_when_release_lock_is_busy(ctx):
+    lost = ctx.ws.create("law_change", "analyzing", "x", {}, actor="tung").item_id
+    with ctx.releases.lock():                                   # tiến trình khác đang chạy thật
+        assert gateway.recover_interrupted(ctx) == []
+    assert ctx.ws.get(lost).state == "analyzing"
+
+
+def test_open_context_recovers_interrupted_items(tmp_path):
+    from rag.watch import open_context
+
+    mgr = make_manager(tmp_path / "legal")
+    first = open_context(tmp_path, llm_factory=lambda: None, contracts=lambda: ContractStore(tmp_path / "contracts"),
+                         snapshots=mgr)
+    lost = first.ws.create("law_change", "analyzing", "x", {"change_set": {"type": "build", "args": {}}},
+                           actor="tung").item_id
+    seen = []
+    second = open_context(tmp_path, llm_factory=lambda: None, contracts=lambda: ContractStore(tmp_path / "contracts"),
+                          snapshots=SnapshotManager(tmp_path / "legal"), builders={"extra": lambda a: (lambda s: None)},
+                          on_published=lambda c: (lambda old, new: seen.append(new.release_id)))
+    try:
+        assert second.ws.get(lost).state == "held" and "extra" in second.builders
+        assert second.ws.audit(lost)[-1].reason == "Bị dừng giữa chừng"
+        assert second.snapshots.gateway_bound                       # mở bối cảnh = gắn cổng
+    finally:
+        use_packs_root(None)

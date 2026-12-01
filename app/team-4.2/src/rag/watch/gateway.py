@@ -15,7 +15,7 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from typing import Literal
 
-from rag.legal.snapshots import Snapshot, StaleStagingError
+from rag.legal.snapshots import Snapshot, StaleStagingError, WriteLockedError
 from rag.watch import W05Context
 from rag.watch.auto_gates import GateFinding, check_mode, check_ops, check_size, check_source
 from rag.watch.changeset import ChangeSet, build_fn
@@ -23,7 +23,7 @@ from rag.watch.diffs import digest_of, version_diff
 from rag.watch.gates import cached_base_probes, probe_gate, run_probes, write_report
 from rag.watch.impact import plan_impact
 from rag.watch.releases import DriftError, Release
-from rag.watch.store import Item
+from rag.watch.store import BusyError, Item
 
 log = logging.getLogger(__name__)
 
@@ -31,6 +31,7 @@ SOURCES = ("upload", "review", "cli:crawl", "cli:build", "cli:supplement", "vbpl
 _STALE = "Kho luật đổi trong lúc xử lý"
 _DIGEST_CHANGED = "Nội dung thay đổi khác bản đã xem — hãy xem lại rồi áp dụng"
 _APPLIED = "Mục đã được áp dụng"
+_INTERRUPTED = "Bị dừng giữa chừng"
 # kết quả riêng của một lần chạy: bỏ khi bắt đầu lần mới (dựng lại lỗi thì mục không còn phân tích cũ)
 _RUN_KEYS = ("gates", "gate_report", "override", "digest_changed", "diff", "impact", "digest")
 
@@ -122,7 +123,9 @@ def reject_held(ctx: W05Context, item_id: str, *, actor: str, reason: str) -> It
     item = _law_item(ctx, item_id)
     if item.state != "held":
         raise ValueError(f"Mục {item_id} đang ở trạng thái {item.state}, chỉ từ chối được mục held")
-    _refuse_if_released(ctx, item)
+    if _release_of(ctx, item_id) is not None:       # đối chiếu tạo việc nối chuỗi: phải dưới khóa phát hành
+        with ctx.releases.lock():
+            _refuse_if_released(ctx, ctx.ws.get(item_id))
     return ctx.ws.transition(item_id, "rejected", actor=actor, action="reject", reason=reason,
                              expected_version=item.content_version)
 
@@ -145,7 +148,7 @@ def _guarded(ctx: W05Context, change_set: ChangeSet, run: _Run) -> GatewayResult
             except Exception:               # noqa: BLE001 — giữ lỗi gốc; `apply_held` đối chiếu lại sau
                 log.exception("Chưa ghi được mục %s là đã áp dụng", run.item_id)
             raise
-        if isinstance(exc, DriftError):
+        if isinstance(exc, (DriftError, WriteLockedError)):
             reason = str(exc)
         else:
             reason = f"Lỗi khi xử lý ({_where(ctx, run)}): {type(exc).__name__}: {exc}"
@@ -154,7 +157,7 @@ def _guarded(ctx: W05Context, change_set: ChangeSet, run: _Run) -> GatewayResult
         except Exception:                   # noqa: BLE001
             log.exception("Không chuyển được mục %s về held", run.item_id)
             raise exc
-        if isinstance(exc, DriftError) or not isinstance(exc, Exception):
+        if isinstance(exc, (DriftError, WriteLockedError)) or not isinstance(exc, Exception):
             raise
         log.error("Cổng: lỗi khi xử lý mục %s", run.item_id, exc_info=exc)
         return result
@@ -326,15 +329,49 @@ def _release_of(ctx: W05Context, item_id: str) -> Release | None:
 
 
 def _refuse_if_released(ctx: W05Context, item: Item) -> None:
-    """Tiến trình dừng giữa phát hành và ghi mục: sửa trạng thái mục thành `applied` thay vì phát hành lần hai."""
+    """Tiến trình dừng giữa phát hành và ghi mục: sửa trạng thái mục thành `applied` thay vì phát hành lần hai, rồi chạy
+    nốt việc nối chuỗi. Gọi dưới khóa phát hành."""
     release = _release_of(ctx, item.item_id)
     if release is None:
         return
+    _reconcile(ctx, item, release)
+    raise ValueError(_APPLIED)
+
+
+def _reconcile(ctx: W05Context, item: Item, release: Release) -> None:
+    """Mục `held` / `analyzing` đã có bản phát hành -> `applied`, và việc sau phát hành (nối chuỗi, đồ thị, chỉ mục) chạy
+    nốt: tiến trình trước có thể chết ngay sau khi tạo bản phát hành. Mọi bước đó chống lặp nên chạy lại không hại."""
     if item.state == "held":
         ctx.ws.transition(item.item_id, "analyzing", actor="system", action="reconcile")
     _move(ctx, item.item_id, "applied", actor="system", action="reconcile", release_id=release.release_id,
           reason=f"Đã có bản phát hành {release.release_id}", update={"release_id": release.release_id})
-    raise ValueError(_APPLIED)
+    current = ctx.releases.current()
+    if release.release_id != current.release_id or release.parent_release_id is None:
+        # việc nối chuỗi chỉ chạy được cho bản hiện hành có bản cha: ghi lại để người vận hành biết
+        ctx.ws.log_event(item.item_id, actor="system", action="reconcile_skipped", from_state="applied",
+                         to_state="applied", reason=f"Bản phát hành {release.release_id} không còn là bản hiện hành: "
+                                                    "việc nối chuỗi sau phát hành không chạy lại được")
+        return
+    _notify(ctx, ctx.releases.get(release.parent_release_id), release, item.item_id)
+
+
+def recover_interrupted(ctx: W05Context) -> list[str]:
+    """Khi khởi động: mục `analyzing` còn sót là của tiến trình đã chết. Đã có bản phát hành -> `applied` (nối chuỗi chạy
+    nốt, xem `_reconcile`); chưa -> `held` ("Bị dừng giữa chừng"), bản nháp không còn nên Admin áp dụng lại từ change set.
+    Khóa phát hành bận -> bỏ qua (tiến trình khác có thể đang chạy thật). Trả mã các mục đã xử lý."""
+    done: list[str] = []
+    try:
+        with ctx.releases.lock():
+            for item in ctx.ws.list(kind="law_change", states=("analyzing",)):
+                release = _release_of(ctx, item.item_id)
+                if release is not None:
+                    _reconcile(ctx, item, release)
+                else:
+                    _move(ctx, item.item_id, "held", actor="system", action="interrupted", reason=_INTERRUPTED)
+                done.append(item.item_id)
+    except BusyError:
+        return done
+    return done
 
 
 def _start_payload(ctx: W05Context, payload: dict, change_set: ChangeSet, source: str, applied_by: dict) -> dict:
@@ -373,4 +410,4 @@ def _where(ctx: W05Context, run: _Run) -> str:
     return "chưa công bố gì"
 
 
-__all__ = ["GatewayResult", "SOURCES", "apply_change", "apply_held", "reject_held"]
+__all__ = ["GatewayResult", "SOURCES", "apply_change", "apply_held", "recover_interrupted", "reject_held"]

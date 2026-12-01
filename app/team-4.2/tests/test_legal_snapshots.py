@@ -139,6 +139,17 @@ def test_validate_detects_stale_build_and_dangling_target(tmp_path, mgr_with_law
         assert any(KEY in p for p in problems)
 
 
+def test_validate_skips_checksum_for_older_code_version(tmp_path, mgr_with_law):
+    with mgr_with_law.scratch() as svc:
+        svc.code_version = "legal-v3"
+        svc.build_all()
+        svc.store.upsert_document(replace(svc.store.document(KEY), source_verified=False))
+        svc.code_version = "legal-v4"
+        assert mgr_with_law.validate(svc) == []              # bản dựng v3: không so checksum theo công thức mới
+        svc.code_version = "legal-v3"
+        assert any(KEY in p for p in mgr_with_law.validate(svc))   # cùng code_version mà thao tác/inputs đã đổi
+
+
 def test_business_error_discards_staging(tmp_path, mgr_with_law):
     n = len(mgr_with_law.list())
     dirs = set((tmp_path / "snapshots").iterdir())

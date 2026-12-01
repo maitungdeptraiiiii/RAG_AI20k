@@ -165,7 +165,7 @@ class LegalService:
         """Mọi thứ của thao tác làm đổi văn bản dựng ra (không chỉ trạng thái/ngày): sửa nội dung thì build_id đổi."""
         head = f"{o.operation_id}:{o.review_status}:{o.effective_from}"
         return head + "#" + _sha1(o.operation_type, repr(o.target), repr(o.anchor), o.new_text or "",
-                                      o.old_phrase or "", o.old_text or "")
+                                  o.old_phrase or "", o.old_text or "")
 
     def build_inputs(self, key: str) -> str:
         """`inputs_checksum` mà `build_law(key)` sẽ ghi nếu dựng lại ngay bây giờ (không ghi gì vào kho)."""

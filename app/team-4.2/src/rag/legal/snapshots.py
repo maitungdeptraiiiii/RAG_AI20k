@@ -793,6 +793,8 @@ class SnapshotManager:
                 continue
             if d.document_key not in text_ok:
                 continue
+            if run.code_version != service.code_version:
+                continue            # bản dựng theo công thức inputs của phiên bản mã cũ: vẫn hợp lệ, không so checksum
             try:
                 expected = service.build_inputs(d.document_key)
             except Exception as exc:            # noqa: BLE001 - báo như một vấn đề, không làm hỏng validate

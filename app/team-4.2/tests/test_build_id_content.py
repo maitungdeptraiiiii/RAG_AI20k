@@ -2,6 +2,7 @@ from dataclasses import replace
 
 from rag.index.embedder import HashEmbedder
 from rag.index.vector_index import VectorIndex
+from rag.legal.models import Address
 from rag.legal.store import _dump
 from rag.temporal.index import VersionedIndex
 
@@ -41,7 +42,11 @@ def test_build_id_stable_for_identical_inputs(tmp_path):
 
 def test_build_id_covers_other_operation_fields(tmp_path):
     base = _built(tmp_path, "a").store.latest_build(BASE).build_id
-    for i, f in enumerate(({"old_phrase": "cụm cũ khác"}, {"old_text": "văn bản cũ khác"})):
+    op = op_k3(_built(tmp_path, "o"))
+    changes = ({"old_phrase": "cụm cũ khác"}, {"old_text": "văn bản cũ khác"}, {"target": Address("60", "4")},
+               {"anchor": Address("60", "2")}, {"operation_type": "REPLACE_TEXT"})
+    assert all(getattr(op, k) != v for f in changes for k, v in f.items())
+    for i, f in enumerate(changes):
         assert _built(tmp_path, f"x{i}", **f).store.latest_build(BASE).build_id != base
 
 

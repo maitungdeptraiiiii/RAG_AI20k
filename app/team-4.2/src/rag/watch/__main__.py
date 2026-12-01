@@ -36,20 +36,10 @@ def _llm():
                          cache=None)
 
 
-def _context():
-    """Bối cảnh thật: kho luật + W05 + kho hợp đồng theo Settings; sau mỗi bản phát hành nối chuỗi và đồng bộ đồ thị."""
-    from rag.config import Settings
-    from rag.contracts.store import ContractStore
-    from rag.legal.snapshots import SnapshotManager
-    from rag.watch import after_release, open_context
-    data = Settings.load().data_dir
-    legal = Path(os.environ.get("W05_LEGAL_DIR") or data / "legal")
-    w05 = Path(os.environ.get("W05_DIR") or data / "w05")
-    contracts = ContractStore(Path(os.environ.get("W05_CONTRACTS_DIR") or data / "contracts"))
-    ctx = open_context(data, llm_factory=_llm, contracts=lambda: contracts, snapshots=SnapshotManager(legal),
-                       w05_dir=w05)
-
+def _published_hook(ctx):
+    """Sau mỗi bản phát hành: nối chuỗi và đồng bộ đồ thị luật (đồ thị là phần phụ, lỗi chỉ cảnh báo)."""
     def hook(old, new):
+        from rag.watch import after_release
         after_release(ctx, old, new)
         graph = {"status": "disabled"}
         try:
@@ -64,8 +54,23 @@ def _context():
             graph = {"status": "error", "error": f"{type(exc).__name__}: {exc}"}
             print(f"[cảnh báo] chưa đồng bộ được đồ thị luật: {exc}", file=sys.stderr)
         ctx.releases.record_graph(new.release_id, graph)
-    ctx.on_published = hook
-    return ctx
+    return hook
+
+
+def _context(legal: Path | None = None, data: Path | None = None):
+    """Bối cảnh thật: kho luật + W05 + kho hợp đồng theo Settings; sau mỗi bản phát hành nối chuỗi và đồng bộ đồ thị.
+    Mở bối cảnh gắn cổng vào kho luật, nên mọi CLI ghi kho (`rag.watch`, `rag.legal`) phải mở bằng hàm này (kho hợp đồng
+    thật: cổng cần nó để tính ảnh hưởng). `legal` / `data`: thư mục kho luật / dữ liệu khi không theo Settings."""
+    from rag.config import Settings
+    from rag.contracts.store import ContractStore
+    from rag.legal.snapshots import SnapshotManager
+    from rag.watch import open_context
+    data = Path(data) if data is not None else Settings.load().data_dir
+    legal = Path(legal) if legal is not None else Path(os.environ.get("W05_LEGAL_DIR") or data / "legal")
+    w05 = Path(os.environ.get("W05_DIR") or data / "w05")
+    contracts = ContractStore(Path(os.environ.get("W05_CONTRACTS_DIR") or data / "contracts"))
+    return open_context(data, llm_factory=_llm, contracts=lambda: contracts, snapshots=SnapshotManager(legal),
+                        w05_dir=w05, on_published=_published_hook)
 
 
 def _item(it) -> dict:

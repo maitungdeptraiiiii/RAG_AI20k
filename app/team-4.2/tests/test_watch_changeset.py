@@ -3,7 +3,7 @@ from datetime import date
 
 import pytest
 
-from rag.legal.snapshots import SnapshotManager
+from rag.contracts.store import ContractStore
 from rag.legal.supplement import import_supplement
 from rag.rules.loader import use_packs_root
 from rag.watch import open_context
@@ -23,7 +23,8 @@ def store(tmp_path):
 @pytest.fixture
 def ctx(tmp_path):
     mgr = make_manager(tmp_path / "legal")
-    yield open_context(tmp_path, llm_factory=lambda: None, contracts=lambda: None, snapshots=mgr)
+    contracts = ContractStore(tmp_path / "contracts")           # cổng tính ảnh hưởng trên kho hợp đồng thật
+    yield open_context(tmp_path, llm_factory=lambda: None, contracts=lambda: contracts, snapshots=mgr)
     use_packs_root(None)
 
 
@@ -106,12 +107,12 @@ def test_build_fn_supplement_calls_import(ctx, tmp_path):
 
 def test_import_supplement_shares_the_same_change(ctx, tmp_path):
     path = report(tmp_path / "legal")
-    cli = SnapshotManager(ctx.snapshots.legal_dir)             # như CLI: bộ quản lý riêng, chưa gắn cổng
-    res = import_supplement(cli, path, actor="tung")
-    assert res.value == {"imported": [KEY2], "skipped": {}} and ctx.snapshots.current() == res.snapshot
+    res = import_supplement(ctx, path, actor="tung")           # qua cổng: cùng hàm ghi với change set `supplement`
+    assert res.status == "applied" and ctx.snapshots.current().snapshot_id == res.snapshot_id
+    assert KEY2 in doc_keys(ctx.snapshots)
     count = len(ctx.snapshots.list())
     with pytest.raises(ValueError, match="already_present"):
-        import_supplement(cli, path, actor="tung")
+        import_supplement(ctx, path, actor="tung")
     assert len(ctx.snapshots.list()) == count                  # không có gì để nạp: không tạo snapshot
 
 

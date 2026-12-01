@@ -1,8 +1,9 @@
 """Nạp văn bản đã tải (bộ bổ sung: `supplements/<phạm vi>/fetch-report.json`) vào kho luật có phiên bản.
 
-Qua `SnapshotManager.write`: chép snapshot hiện tại sang snapshot mới, thêm văn bản, dựng lại phiên bản, kiểm tra rồi
-mới đổi con trỏ CURRENT (snapshot cũ giữ nguyên, quay lại được). Chỉ nhận văn bản `downloaded` có tệp gốc đúng
-checksum; văn bản đã có trong kho không nạp lại. Không gọi LLM, không duyệt nội dung pháp lý.
+Qua cổng `apply_change`: chép snapshot hiện tại sang snapshot mới, thêm văn bản, dựng lại phiên bản, phân tích + kiểm
+cổng tự động rồi mới công bố cùng bản phát hành (snapshot cũ giữ nguyên, quay lại được); không qua cổng thì mục bị giữ
+cho Admin. Chỉ nhận văn bản `downloaded` có tệp gốc đúng checksum; văn bản đã có trong kho không nạp lại. Không gọi LLM,
+không duyệt nội dung pháp lý.
 """
 from __future__ import annotations
 
@@ -13,7 +14,6 @@ from pathlib import Path
 
 from rag.legal.models import LegalDocument
 from rag.legal.service import LegalService
-from rag.legal.snapshots import SnapshotManager, WriteResult
 from rag.legal.store import decode
 
 
@@ -52,14 +52,17 @@ def supplement_change(report_path: Path) -> Callable[[LegalService], dict]:
     return add
 
 
-def import_supplement(manager: SnapshotManager, report_path: Path, *, actor: str) -> WriteResult[dict]:
-    """Snapshot mới có thêm các văn bản hợp lệ của báo cáo tải. Không có văn bản nào để nạp -> ValueError (không tạo
-    snapshot), thông báo nêu lý do từng văn bản."""
-    present = {d.document_key for d in manager.store().documents()}
-    docs, skipped = _candidates(report_path, present)
+def import_supplement(ctx, report_path: Path, *, actor: str):
+    """Đưa các văn bản hợp lệ của báo cáo tải qua cổng (`GatewayResult`: `applied` / `held`). Không có văn bản nào để
+    nạp -> ValueError (không tạo mục, không tạo snapshot), thông báo nêu lý do từng văn bản."""
+    from rag.watch.changeset import ChangeSet
+    from rag.watch.gateway import apply_change
+
+    docs, skipped = _candidates(report_path, {d.document_key for d in ctx.snapshots.store().documents()})
     if not docs:
         raise _nothing(skipped)
-    return manager.write(f"supplement:{Path(report_path).parent.name}", actor, supplement_change(report_path))
+    return apply_change(ctx, ChangeSet("supplement", {"report_path": str(Path(report_path))}),
+                        source="cli:supplement", actor=actor)
 
 
 __all__ = ["import_supplement", "supplement_change"]

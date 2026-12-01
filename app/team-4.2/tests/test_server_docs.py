@@ -72,6 +72,42 @@ def test_normal_text_doc_still_works(client):
     assert r.status_code == 200 and r.json()["content"] == "Điều 1. Nội dung"
 
 
+def test_doc_only_serves_files_in_raw_not_contracts_or_legal_uploads(client, tmp_path):
+    # hợp đồng đã lưu và bản gốc luật admin tải lên đều tên original.* — KHÔNG được phục vụ qua /doc
+    # (vừa ở data_dir, vừa ở Path("data/team-4.2") mà rglob từng quét)
+    for base in (tmp_path / "data", tmp_path / "data" / "team-4.2"):
+        (base / "contracts" / "c-abc").mkdir(parents=True)
+        (base / "contracts" / "c-abc" / "original.pdf").write_bytes(b"%PDF-1.4 hop dong rieng")
+        (base / "legal" / "uploads" / "u1").mkdir(parents=True)
+        (base / "legal" / "uploads" / "u1" / "original.txt").write_text("luat rieng", encoding="utf-8")
+    for route, name in (("/doc/", "original.pdf"), ("/doc/", "original.txt"),
+                        ("/api/doc_content/", "original.txt"), ("/api/doc_content/", "original.pdf")):
+        r = client.get(route + name)
+        assert "hop dong rieng" not in r.text and "luat rieng" not in r.text, (route, name)
+        assert r.content != b"%PDF-1.4 hop dong rieng", (route, name)
+        if route == "/doc/":
+            assert r.status_code == 404, (route, name)
+        else:                                   # doc_content trả JSON rỗng khi không có file nguồn
+            assert r.json()["content"] == "", (route, name)
+
+
+def test_doc_does_not_serve_file_outside_raw(client, tmp_path):
+    (tmp_path / "data" / "luat-o-goc.txt").write_text("luat ngoai raw", encoding="utf-8")
+    (tmp_path / "data" / "team-4.2").mkdir()
+    (tmp_path / "data" / "team-4.2" / "luat-o-goc2.txt").write_text("luat ngoai raw 2", encoding="utf-8")
+    for name in ("luat-o-goc.txt", "luat-o-goc2.txt"):
+        r = client.get("/api/doc_content/" + name)
+        assert r.json()["content"] == "" and "luat ngoai raw" not in r.text, name
+        assert client.get("/doc/" + name).status_code == 404, name
+
+
+def test_doc_serves_file_from_cwd_raw_fallback(client, tmp_path):
+    (tmp_path / "data" / "team-4.2" / "raw").mkdir(parents=True)
+    (tmp_path / "data" / "team-4.2" / "raw" / "luat-cu.txt").write_text("Điều 2. Cũ", encoding="utf-8")
+    r = client.get("/api/doc_content/luat-cu.txt")
+    assert r.status_code == 200 and r.json()["content"] == "Điều 2. Cũ"
+
+
 def test_extracted_view_shows_full_text_with_page_image_and_review_badges(client):
     r = client.get("/extracted/d1")
     assert r.status_code == 200

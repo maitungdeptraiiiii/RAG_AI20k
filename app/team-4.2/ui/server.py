@@ -986,28 +986,24 @@ def _render_doc_html(title: str, filename: str, content: str, chunks_count: int 
 _GLOB_CHARS = set("*?[]")
 _DOC_SUFFIXES = {".pdf", ".txt", ".md", ".docx", ".csv", ".tsv", ".xlsx", ".png", ".jpg", ".jpeg",
                  ".tif", ".tiff", ".webp", ".html"}
-# cache/ chứa text OCR gốc CHƯA mask PII; indexes/ ingest_reports/ là dữ liệu nội bộ
-_PRIVATE_DIRS = {"cache", "indexes", "ingest_reports", "ocr_bench", "_envs", "processed"}
 
 
 def _find_doc_file(settings: Settings, filename: str) -> Path | None:
-    """Tìm file nguồn theo TÊN FILE (không phải đường dẫn) trong thư mục dữ liệu.
+    """Tìm file nguồn theo TÊN FILE (không phải đường dẫn) — CHỈ trong thư mục ``raw/``.
 
     Chặn path traversal (``../../app/team-4.2/.env``, ``..\\``) và ký tự glob (``*.json``) vì route
-    dùng ``{filename:path}`` và tên lấy thẳng từ URL. File tìm được phải nằm trong thư mục dữ liệu.
+    dùng ``{filename:path}`` và tên lấy thẳng từ URL. Không quét cả thư mục dữ liệu: hợp đồng đã lưu
+    (``contracts/``), bản gốc luật admin tải lên (``legal/``), cache OCR chưa mask PII… đều ngoài ``raw/``.
     """
     if (not filename or filename != Path(filename).name or "/" in filename or "\\" in filename
             or filename in {".", ".."} or _GLOB_CHARS & set(filename)):
         return None
     if Path(filename).suffix.lower() not in _DOC_SUFFIXES:     # không phục vụ cache/index/config
         return None
-    roots = [settings.data_dir, Path("data/team-4.2")]
-    candidates = [settings.data_dir / "raw" / filename, Path("data/team-4.2/raw") / filename,
-                  settings.data_dir / filename, Path("data/team-4.2") / filename]
-    candidates += [f for f in Path("data/team-4.2").rglob(filename) if not _PRIVATE_DIRS & set(f.parts)]
-    for c in candidates:
-        if c.is_file() and any(c.resolve().is_relative_to(r.resolve()) for r in roots) \
-                and not _PRIVATE_DIRS & set(c.parts):
+    roots = [settings.data_dir / "raw", Path("data/team-4.2/raw")]
+    for root in roots:
+        c = root / filename
+        if c.is_file() and c.resolve().is_relative_to(root.resolve()):
             return c
     return None
 

@@ -58,6 +58,29 @@ class ContractStore:
             self._mem[cid] = contract
         return contract
 
+    def owner(self, cid: str) -> str | None:
+        """Chủ sở hữu của hợp đồng (None = chưa có chủ); KeyError nếu không có hợp đồng."""
+        contract = self.get(cid)
+        with self._lock:
+            return contract.owner_id
+
+    def adopt_unowned(self, owner_id: str) -> list[str]:
+        """Gán `owner_id` cho mọi hợp đồng (đã lưu và đang trong bộ nhớ) chưa có chủ; trả danh sách mã đã gán."""
+        adopted: list[Contract] = []
+        for cid in self.ids():
+            try:
+                contract = self.get(cid)
+            except Exception:  # noqa: BLE001 — một file hỏng không chặn việc gán các hợp đồng khác
+                continue
+            with self._lock:
+                if contract.owner_id is None:
+                    contract.owner_id = owner_id
+                    adopted.append(contract)
+        for contract in adopted:
+            if contract.persist:
+                self._write(contract)
+        return [c.contract_id for c in adopted]
+
     def family(self, fid: str) -> list[Contract]:
         """Bản gốc và các phiên bản `ready`, tăng dần theo version; không gồm nháp và hợp đồng thành viên."""
         with self._lock:
@@ -127,7 +150,7 @@ def _dump(c: Contract) -> dict:
         "sign_date": c.sign_date.isoformat() if c.sign_date else None, "sign_date_source": c.sign_date_source,
         "reports": c.reports, "format": FORMAT, "page_texts": [asdict(p) for p in c.page_texts],
         "file_checksum": c.file_checksum, "operations": c.oplog.to_json(), "graph": c.graph, "builds": c.builds,
-        "concept_check": c.concept_check, "lineage": c.lineage,
+        "concept_check": c.concept_check, "lineage": c.lineage, "owner_id": c.owner_id,
     }
 
 
@@ -140,6 +163,7 @@ def _load(d: dict) -> Contract:
         d.get("reports") or {},
     )
     c.lineage = d.get("lineage") or {}
+    c.owner_id = d.get("owner_id")
     if d.get("format") == FORMAT:
         c.page_texts = [PageText(**p) for p in d.get("page_texts") or []]
         c.file_checksum = d.get("file_checksum")

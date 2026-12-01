@@ -52,6 +52,7 @@ class Contract:
     # Phiên bản khi bổ sung văn bản: {family_id, version, parent_id, status: draft|ready|member, linked, addition,
     # compare}. Rỗng = hợp đồng gốc (version 1).
     lineage: dict[str, Any] = field(default_factory=dict)
+    owner_id: str | None = None           # tên người dùng chủ sở hữu; None = hợp đồng cũ chưa có chủ
 
     def __post_init__(self) -> None:
         if self.oplog is None:

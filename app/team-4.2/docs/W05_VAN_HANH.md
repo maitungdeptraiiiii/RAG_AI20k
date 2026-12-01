@@ -45,6 +45,17 @@ Tạo: kho luật thiếu NĐ 293/2025, bộ gói thiếu kỳ lương vùng 202
 `w05/replay-conflict.json` (2 văn bản **giả lập, ghi rõ DEMO**), 6 hợp đồng lao động mẫu đã soát. Script in lệnh bật
 server.
 
+### Tài khoản (bắt buộc từ Đợt 1)
+
+App có đăng nhập: trang `/thay-doi-luat` và mọi thao tác duyệt chỉ dành cho **Admin**; User chỉ thấy phụ lục và cảnh báo của hợp đồng mình. Không có mật khẩu mặc định. Tạo tài khoản đầu tiên bằng cách đặt trong `.env` (hoặc môi trường) trước khi khởi động server:
+
+```
+ADMIN_USERNAME=<tên>   ADMIN_PASSWORD=<mật khẩu, tối thiểu 8 ký tự>
+DEMO_USER_USERNAME=<tên>   DEMO_USER_PASSWORD=<mật khẩu>    # tùy chọn: User dùng thử, nhận các hợp đồng demo cũ chưa có chủ
+```
+
+Sau đó mở `http://127.0.0.1:8501/login`. Thêm / đặt lại / khóa tài khoản bằng `python ui/manage_users.py ...`; vai trò, biến môi trường, sở hữu hợp đồng và giới hạn đã biết: [PHAN_QUYEN.md](PHAN_QUYEN.md). Người thực hiện ghi trong lịch sử mục là tên tài khoản đăng nhập.
+
 ### Server
 
 | Biến | Ý nghĩa |
@@ -58,8 +69,8 @@ server.
 Mở `http://127.0.0.1:8501/thay-doi-luat` (hoặc mục "Thay đổi luật" ở menu trái trang chính `http://127.0.0.1:8501/`;
 link cũ `/contract-studio/#w05` tự chuyển sang). Thanh **Kịch bản demo** ở đầu trang dẫn 9 bước: phát lại NĐ 293 →
 duyệt văn bản → AI đề xuất gói → thử cổng chặn → duyệt gói → hợp đồng bị ảnh hưởng → phụ lục → 2 văn bản xung đột
-(nút "Nạp 2 văn bản xung đột (demo)", không cần CLI) → rollback; mỗi bước tự đánh dấu theo dữ liệu server. Nhập tên người
-hiện ở góc phải trước mọi thao tác.
+(nút "Nạp 2 văn bản xung đột (demo)", không cần CLI) → rollback; mỗi bước tự đánh dấu theo dữ liệu server. Đăng nhập Admin
+trước (`/login`); tên người thực hiện lấy từ tài khoản đăng nhập.
 
 ### CLI
 

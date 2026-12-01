@@ -11,14 +11,14 @@ Cần [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows
 
 1. Tạo một thư mục, chép vào đó **2 file**: [`docker-compose.yml`](docker-compose.yml) và [`.env.example`](.env.example)
    đổi tên thành `.env`.
-2. Mở `.env`, điền `OPENAI_API_KEY` (bắt buộc) và các khóa tùy chọn.
+2. Mở `.env`, điền `OPENAI_API_KEY` (bắt buộc), các khóa tùy chọn, và **tài khoản đăng nhập** (xem mục "Tài khoản" bên dưới).
 3. Trong thư mục đó:
 
    ```bash
    docker compose up -d
    ```
 
-   Mở <http://localhost:8501/contract-studio/> — trang W05 (trình bày demo): <http://localhost:8501/thay-doi-luat> hoặc mục "Thay đổi luật" ở menu trái trang chính <http://localhost:8501/>.
+   Mở <http://localhost:8501/login>, đăng nhập (User vào chat và Contract Studio `/contract-studio/`; Admin vào `/admin`) — trang W05 (trình bày demo): <http://localhost:8501/thay-doi-luat> hoặc mục "Thay đổi luật" ở menu trái trang chính <http://localhost:8501/>.
 
 Lần đầu Docker tải image (~xem mục "Đã kiểm chứng") và app tự dựng dữ liệu demo W05 + nạp đồ thị luật (vài phút).
 Theo dõi: `docker compose logs -f app` (xong khi thấy `Uvicorn running on http://0.0.0.0:8501`).
@@ -29,6 +29,27 @@ Theo dõi: `docker compose logs -f app` (xong khi thấy `Uvicorn running on htt
 | `docker compose down` | Gỡ container, **giữ** dữ liệu |
 | `docker compose down -v` | Gỡ cả dữ liệu (lần chạy sau dựng lại từ đầu) |
 | `docker compose pull` rồi `up -d` | Lấy image mới: **chỉ cập nhật mã** (app, giao diện, model). Kho luật, demo W05, đồ thị đã nằm trong volume nên giữ nguyên; muốn lấy cả dữ liệu mới thì `down -v` trước (mất mọi thứ đã làm) |
+
+## Tài khoản
+
+Image **không có mật khẩu mặc định**. Đặt trong `.env` trước lần `docker compose up -d` đầu:
+
+| Biến | Bắt buộc | Ý nghĩa |
+|---|---|---|
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Có (để đăng nhập được) | Tài khoản Admin: quản lý kho luật, tài liệu, trang Thay đổi luật. Mật khẩu ít nhất 8 ký tự |
+| `DEMO_USER_USERNAME`, `DEMO_USER_PASSWORD` | Không | User dùng thử: soát hợp đồng, chat |
+| `SESSION_SECRET` | Không | Khóa ký cookie, ít nhất 32 ký tự; trống thì app tự sinh và giữ trong volume |
+
+Thiếu `ADMIN_USERNAME` / `ADMIN_PASSWORD` thì app vẫn chạy nhưng **không ai đăng nhập được**: log báo cảnh báo; đặt biến rồi
+`docker compose up -d` lại. Tài khoản đã có không bị đổi mật khẩu khi khởi động lại. Thêm / đặt lại / khóa tài khoản sau đó:
+
+```bash
+docker compose exec app python ui/manage_users.py create alice user
+docker compose exec app python ui/manage_users.py set-password admin
+docker compose exec app python ui/manage_users.py list
+```
+
+Chi tiết (vai trò, sở hữu hợp đồng, giới hạn đã biết): `app/team-4.2/docs/PHAN_QUYEN.md` trong mã nguồn.
 
 ## Khóa API
 
@@ -44,9 +65,9 @@ Theo dõi: `docker compose logs -f app` (xong khi thấy `Uvicorn running on htt
 Khóa chỉ nằm trong `.env` của bạn; image không chứa khóa nào. Mọi lời gọi LLM / embed / OCR đi tới nhà cung cấp tương
 ứng bằng khóa của bạn.
 
-**Mạng:** app chỉ mở trên `127.0.0.1` (máy của bạn). App **không có đăng nhập** và dùng khóa API của bạn, nên không
+**Mạng:** app chỉ mở trên `127.0.0.1` (máy của bạn). App có đăng nhập nhưng **chưa dùng HTTPS** và dùng khóa API của bạn, nên không
 mở ra mạng LAN / Internet. Nếu thật sự cần cho máy khác truy cập, sửa dòng `ports` trong `docker-compose.yml` thành
-`"${APP_PORT:-8501}:8501"` và tự chịu rủi ro (ai vào được cũng xem được hợp đồng đã upload và tiêu khóa của bạn).
+`"${APP_PORT:-8501}:8501"` và tự chịu rủi ro (mật khẩu đăng nhập đi qua mạng không mã hóa; ai vào được và đoán được mật khẩu sẽ dùng khóa API của bạn).
 
 **Neo4j lỗi** (mật khẩu sai, thiếu RAM): app vẫn chạy, chỉ thiếu đồ thị; app thử nạp lại đồ thị mỗi lần khởi động.
 Xem `docker compose logs neo4j`.

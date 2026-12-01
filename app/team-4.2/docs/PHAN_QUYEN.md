@@ -9,7 +9,7 @@ Mọi lệnh chạy từ `app/team-4.2`. Mã: `ui/access.py` (tài khoản, phi�
 | Vai trò | Làm được | Không làm được |
 |---|---|---|
 | **User** | Contract Studio: tải lên và soát hợp đồng **của mình**, hồ sơ nhiều văn bản, bổ sung văn bản, hỏi đáp trên hợp đồng; chat hỏi đáp luật (kho luật + tài liệu thường Admin đã đánh dấu "dùng cho User"); API trả cảnh báo và **phụ lục** của hợp đồng mình, nhưng **giao diện phụ lục dành cho User chưa có**: nó đến cùng hộp thông báo ở Đợt 5 (trang Thay đổi luật chỉ dành cho Admin) | Nạp / xóa tài liệu, duyệt kho luật, duyệt văn bản luật hay gói luật; xem hợp đồng của người khác; xem danh sách tài liệu thường chưa đánh dấu |
-| **Admin** | Quản lý kho luật và tài liệu (`/upload`, `/review`, `/admin`), trang **Thay đổi luật** (`/thay-doi-luat`: duyệt văn bản luật, gói luật, bản phát hành, đóng cảnh báo), đánh dấu tài liệu "dùng cho User", xem phụ lục của mọi người (chỉ đọc: giao diện chỉ còn nút tải về, ghi thì server trả 403) | **Không đọc nội dung hợp đồng** của User (cố ý, theo thiết kế); không sửa / duyệt phụ lục của User |
+| **Admin** | Quản lý kho luật và tài liệu (`/upload`, `/review`, `/admin`), trang **Thay đổi luật** (xem bản tự áp dụng; xử lý hàng **cần Admin xử lý** bằng áp dụng tay với digest hoặc từ chối; rollback; đóng cảnh báo), đánh dấu tài liệu "dùng cho User", xem phụ lục của mọi người (chỉ đọc: giao diện chỉ còn nút tải về, ghi thì server trả 403) | **Không đọc nội dung hợp đồng** của User (cố ý, theo thiết kế); không sửa / duyệt phụ lục của User |
 
 Mỗi tài khoản có đúng một vai trò. Một người cần cả hai thì dùng hai tài khoản.
 

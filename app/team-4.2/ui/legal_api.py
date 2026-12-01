@@ -226,7 +226,7 @@ class LegalBackend:
                 make_runtime = CONFIG.make_runtime_for(self.snapshots)
                 upgrade = _dense_enabled() and _accepts_dense(make_runtime)
                 first = (lambda sid: make_runtime(sid, dense=False)) if upgrade else make_runtime
-                holder = RuntimeHolder(self.snapshots, first)
+                holder = RuntimeHolder(self.snapshots, first, releases=self.ctx.releases)
                 self.worker = WriteWorker(self.snapshots, holder, ctx=self.ctx, make_runtime=make_runtime,
                                           on_upload_done=self._on_upload_done)
                 self.holder = holder

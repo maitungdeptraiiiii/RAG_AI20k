@@ -41,12 +41,12 @@ def graph_status(manager, store: LegalGraphStore | None) -> dict:
     return out
 
 
-def sync_legal_graph(manager, store: LegalGraphStore | None) -> dict:
+def sync_legal_graph(manager, store: LegalGraphStore | None, *, release=None) -> dict:
     """Dựng, kiểm tra và công bố đồ thị cho snapshot đang công bố. Trả {"status": ...}:
     disabled / up_to_date / published / invalid (kèm errors) / unavailable (kèm error)."""
     if store is None:
         return {"status": "disabled"}
-    snapshot_id = manager.current().snapshot_id
+    snapshot_id = release.legal_snapshot_id if release is not None else manager.current().snapshot_id
     try:
         meta = store.current()
         if meta and meta.get("current_build") == graph_build_id(snapshot_id):

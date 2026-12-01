@@ -113,6 +113,17 @@ def test_log_records_masked_question(corpus, tmp_path):
     assert r.query_pii.get("phone") == 1
 
 
+def test_log_records_served_release_and_snapshot(corpus, tmp_path):
+    """Nhật ký phải xác định đúng một phiên bản luật đã phục vụ câu trả lời."""
+    svc, index = corpus
+    qa = TemporalQA(svc, index, FakeLLM(FIRM), log=QALog(tmp_path / "release-log.sqlite"),
+                    release_id="r-0042", snapshot_id="snap-0042", now=lambda: NOW)
+    result = qa.ask("Điều kiện chủ đầu tư là gì?")
+    entry = qa.log.get(result.log_id)
+    assert entry["release_id"] == "r-0042"
+    assert entry["legal_snapshot_id"] == "snap-0042"
+
+
 def test_provenance_points_to_amending_law(corpus, tmp_path):
     # khoản 1 Điều 197 Luật Nhà ở 2023 (hiệu lực thi hành) do Luật 43/2024/QH15 sửa từ 01/8/2024
     r = make_qa(corpus, FakeLLM(FIRM), tmp_path).ask("Ngày 01/09/2024, Luật Nhà ở có hiệu lực thi hành từ ngày nào, trừ "

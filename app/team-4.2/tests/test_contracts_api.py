@@ -425,6 +425,18 @@ def test_saved_concept_check_is_stale_after_release_change(client, monkeypatch):
     assert client.get(f"/api/contracts/{cid}/concept-check/last").json()["stale"] is False
 
 
+def test_concept_check_records_legal_snapshot_id(client, monkeypatch):
+    """Một lần soát hợp đồng lưu cặp release/snapshot đã được kích hoạt."""
+    _stub_check(monkeypatch, {})
+    monkeypatch.setattr(contracts_api.CONFIG, "release_id", lambda: "r-0042")
+    monkeypatch.setattr(contracts_api.CONFIG, "legal_snapshot_id", lambda: "snap-0042", raising=False)
+    cid = upload(client).json()["contract_id"]
+    client.post(f"/api/contracts/{cid}/concept-check", json={})
+    saved = contracts_api.get(cid).concept_check
+    assert saved["release_id"] == "r-0042"
+    assert saved["legal_snapshot_id"] == "snap-0042"
+
+
 def test_last_concept_check_gone_is_404(client):
     assert client.get("/api/contracts/nope/concept-check/last").status_code == 404
 

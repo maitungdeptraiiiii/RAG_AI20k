@@ -121,7 +121,7 @@ của người khác).
 PowerShell (dùng các đường dẫn script vừa in):
 
 ```powershell
-$env:W05_ENABLED='1'; $env:LEGAL_DENSE='0'
+$env:LEGAL_DENSE='0'      # W05_ENABLED=1 chỉ cần nếu muốn bật lịch quét tự động
 $env:W05_DIR='<out>\w05'; $env:W05_LEGAL_DIR='<out>\legal'; $env:W05_CONTRACTS_DIR='<out>\contracts'
 .venv/Scripts/python.exe ui/server.py                    # http://127.0.0.1:8501
 ```
@@ -166,7 +166,6 @@ Không chạy cả bộ test một lần trên máy ít RAM (máy người viế
 | Triệu chứng | Nguyên nhân | Cách xử lý |
 |---|---|---|
 | `FileNotFoundError: D:\VINAI\...` | Đường dẫn tuyệt đối trong bundle | Mục 3 |
-| Trang `/thay-doi-luat` báo "Server chưa bật phần Thay đổi luật" | Thiếu `W05_ENABLED=1` ở **cửa sổ chạy server** | Đặt biến rồi bật lại server |
 | Trang trống, không có mục | Chưa chạy `detect --replay`, hoặc chạy ở cửa sổ khác biến `W05_DIR` | Mục 5 |
 | `/contract-studio/` hoặc `/thay-doi-luat` 503 | Chưa `npm run build` | Dùng `npm run dev` hoặc build |
 | 37 test PII lỗi "bộ che chưa sẵn sàng" | `uv add` gỡ extra `pii` | `uv sync --inexact --extra pii` |

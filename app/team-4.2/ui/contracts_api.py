@@ -92,6 +92,7 @@ CONFIG = SimpleNamespace(
     tag_llm=None,              # (model, temp) -> LLM gán khái niệm | None (dùng LLM của app); None -> _default_tag_llm
     legal_graph=None,          # () -> LegalGraph | None; None -> _default_legal_graph
     release_id=lambda: None,   # () -> id bản phát hành luật W05 hiện hành | None (server đặt khi bật W05)
+    legal_snapshot_id=lambda: None,  # () -> snapshot luật của bản phát hành hiện hành
     prepare=lambda: None,      # () -> None, gọi trước mỗi lần soát (W05: kích hoạt bộ gói của bản phát hành)
     on_store=None,             # (ContractStore) -> None, gọi một lần khi kho hợp đồng được dựng (server: gán hợp đồng cũ)
 )
@@ -548,7 +549,8 @@ def concept_check(cid: str, user_facts: dict | None = None, *, tag_model: str | 
     # Lưu để xem lại không phải chạy lại (tốn LLM); facts_sig cho biết dữ kiện đã đổi sau lần kiểm tra này chưa.
     c.concept_check = {"checked_at": now.isoformat(), "facts_sig": _facts_sig(c), "result": out,
                        "user_facts": dict(user_facts or {}),      # câu trả lời sau này cộng thêm vào đây
-                       "release_id": CONFIG.release_id()}         # bản phát hành luật đã dùng (W05)
+                       "release_id": CONFIG.release_id(),          # bản phát hành luật đã dùng (W05)
+                       "legal_snapshot_id": CONFIG.legal_snapshot_id()}
     store().update(c)
     return out
 

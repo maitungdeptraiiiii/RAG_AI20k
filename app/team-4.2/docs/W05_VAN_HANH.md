@@ -4,10 +4,10 @@ Thiết kế: `docs/superpowers/specs/2026-11-29-w05-law-change-impact-design.md
 `ui/w05_api.py`, trang `/thay-doi-luat` (mục "Thay đổi luật" ở menu trái trang chính; mã giao diện `contract-studio/src/ChangeDesk.tsx`, `src/w05/`). Mọi lệnh chạy từ `app/team-4.2`.
 **Máy mới / clone mới:** làm theo [W05_CHAY_MAY_KHAC.md](W05_CHAY_MAY_KHAC.md) trước (bundle kho luật cần sửa đường dẫn).
 
-## 1. Chuỗi xử lý và các chốt người duyệt
+## 1. Chuỗi xử lý và cổng tự động
 
 ```
-vbpl.vn / phát lại ──► [phát hiện] ──► văn bản luật (chốt 1: sửa / duyệt / từ chối)
+vbpl.vn / phát lại ──► [phát hiện] ──► văn bản luật (qua cổng thì tự áp dụng; không thì giữ cho Admin)
                                           │ staging snapshot ─► cổng truy xuất ─► CHẶN | công bố = bản phát hành mới
                                           ▼
                       [ảnh hưởng]  điều bị đổi ↔ neo + nguồn giá trị của gói ↔ hợp đồng còn hiệu lực
@@ -24,7 +24,7 @@ Trạng thái từng loại mục (bảng đầy đủ: `src/rag/watch/store.py`
 
 | Loại | Trạng thái | Ghi chú |
 |---|---|---|
-| Văn bản luật | phát hiện → đã duyệt → đã phát hành / bị cổng chặn; từ chối | Thao tác `pending` hoặc **xung đột** phải được quyết định (nhận/bỏ) trước khi duyệt. Bị chặn: sửa rồi duyệt lại |
+| Văn bản luật | phát hiện → đang phân tích → đã áp dụng / **cần Admin xử lý** → đã rollback hoặc từ chối | Qua cổng thì tự áp dụng; mục bị giữ cần Admin áp dụng tay với digest đã xem hoặc từ chối |
 | Lỗi nguồn | mở → bỏ qua | Text rỗng, không ra Điều nào, checksum sai — KHÔNG vào luồng duyệt luật |
 | Gói luật | đề xuất → đã duyệt → đã phát hành / bị chặn; từ chối | Còn lỗi tự kiểm thì không duyệt được; sửa sau khi duyệt = về đề xuất |
 | Ảnh hưởng | mở → cần hành động / thiếu dữ kiện / để biết; đã thay | Tự chuyển sang bản phát hành mới và soát lại; rollback → đã thay |
@@ -60,7 +60,9 @@ Sau đó mở `http://127.0.0.1:8501/login`. Thêm / đặt lại / khóa tài k
 
 | Biến | Ý nghĩa |
 |---|---|
-| `W05_ENABLED=1` | bật W05 (không đặt: server chạy như trước, đọc gói trong repo) |
+| `W05_ENABLED=1` | chỉ bật lịch quét demo; release manager và cổng luôn hoạt động |
+| `LAW_AUTO_APPLY=1` | tự áp dụng thay đổi qua đủ cổng; đặt `0` để giữ mọi thay đổi cho Admin |
+| `W_AUTO_MAX_OPS=40` | số thao tác tối đa mà cổng tự động chấp nhận |
 | `W05_DIR` | thư mục W05 (mặc định `data/team-4.2/w05`) |
 | `W05_LEGAL_DIR`, `W05_CONTRACTS_DIR` | kho luật / kho hợp đồng thay cho mặc định (demo) |
 | `W05_WATCH_EVERY_MIN` | kiểm nguồn tự động theo chu kỳ (phút) trong luồng nền |
@@ -79,7 +81,7 @@ $env:PYTHONPATH='src'
 .venv/Scripts/python.exe -m rag.watch detect [--replay FILE]
 .venv/Scripts/python.exe -m rag.watch loop --every 60 [--replay FILE]
 .venv/Scripts/python.exe -m rag.watch items --kind law_change
-.venv/Scripts/python.exe -m rag.watch approve <mục> --note "..."     # văn bản luật / gói / phụ lục
+.venv/Scripts/python.exe -m rag.watch approve <mục> --note "..." [--digest <digest đã xem>]   # luật bị giữ BẮT BUỘC --digest; gói / phụ lục như cũ
 .venv/Scripts/python.exe -m rag.watch reject <mục> --reason "..."
 .venv/Scripts/python.exe -m rag.watch releases
 .venv/Scripts/python.exe -m rag.watch rollback r-0001 --reason "..."  # exit 1 nếu kiểm truy xuất lệch
@@ -109,6 +111,12 @@ thật đổi nghĩa câu hỏi) thì sửa `probes.yaml` **và đổi `version`
 - Monitor (`/thay-doi-luat` → Monitor, hoặc `monitor`): lần kiểm nguồn gần nhất (đỏ nếu quá 2 chu kỳ), lỗi nguồn, hàng chờ theo
   loại + tuổi mục lâu nhất, cổng gần nhất, điều phụ lục thiếu trích dẫn, LLM (lời gọi, lỗi theo loại: timeout /
   token_limit / bad_output / api, độ trễ trung vị, ký tự vào/ra — client không trả token nên không ghi token).
+
+### Cổng tự động
+
+Mỗi thay đổi đi qua cùng một cổng: dựng bản nháp, so diff/tác động rồi kiểm bốn lớp: trạng thái thao tác (không `pending`, không xung đột hay thiếu luật đích), truy xuất/rule, hợp lý nguồn (text và Điều đọc được), và ngưỡng `W_AUTO_MAX_OPS`. Qua đủ cổng thì công bố snapshot và tạo release cùng bước. Không qua thì nằm ở hàng **cần Admin xử lý**; `CURRENT` và `RELEASE` không đổi.
+
+`LAW_AUTO_APPLY=0` là chế độ duyệt tay: mọi mục đều được giữ. Admin xem diff, tác động và digest; chỉ áp dụng khi gửi đúng digest, vì snapshot nguồn có thể đã đổi trong lúc chờ. Nếu con trỏ `CURRENT` lệch `RELEASE`, dừng ghi, kiểm tra mục ngoại lai trong Monitor rồi rollback hoặc dựng lại qua cổng; không tự nhận thay đổi ngoài cổng.
 
 ## 5. Bản phát hành và rollback
 

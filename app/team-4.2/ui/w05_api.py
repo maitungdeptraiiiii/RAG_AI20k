@@ -36,13 +36,13 @@ _SEEN = None            # (release_id, legal_snapshot_id) server đã kích ho�
 _FOLLOWED = None        # bối cảnh `_SEEN` thuộc về (chế độ `context`)
 
 
-def default_sync_graph(snaps) -> dict:
+def default_sync_graph(snaps, release=None) -> dict:
     from rag.legal.graph.service import open_store, sync_legal_graph
     store = open_store()
     if store is None:
         return {"status": "disabled"}
     try:
-        return sync_legal_graph(snaps, store)
+        return sync_legal_graph(snaps, store, release=release)
     finally:
         store.close()
 
@@ -57,7 +57,7 @@ def publish_hook(ctx, *, reindex, sync_graph=None):
         after_release(ctx, old, new)
         _SEEN = (new.release_id, new.legal_snapshot_id)
         try:
-            graph = sync(ctx.snapshots)
+            graph = default_sync_graph(ctx.snapshots, new) if sync_graph is None else sync(ctx.snapshots)
         except Exception as exc:  # noqa: BLE001 — đồ thị là phần phụ
             log.exception("Chưa đồng bộ được đồ thị luật sau bản phát hành %s", new.release_id)
             graph = {"status": "error", "error": f"{type(exc).__name__}: {exc}"}

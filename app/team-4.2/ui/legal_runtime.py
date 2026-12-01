@@ -47,15 +47,17 @@ class LegalRuntime:
     service: LegalService
     index: VersionedIndex
     qa: TemporalQA
+    release_id: str | None = None
     leases: int = 0
 
 
 class RuntimeHolder:
     """Khởi tạo: dựng runtime cho snapshot đang công bố (lỗi -> `get()` trả None cho tới khi có runtime hợp lệ)."""
 
-    def __init__(self, snapshots: SnapshotManager, make_runtime: Callable[[str], LegalRuntime]) -> None:
+    def __init__(self, snapshots: SnapshotManager, make_runtime: Callable[[str], LegalRuntime], *, releases=None) -> None:
         self._snapshots = snapshots
         self._make_runtime = make_runtime
+        self._releases = releases
         self._lock = threading.Lock()          # bảo vệ _current/_current_snap/leases/_leased
         self._offer_lock = threading.Lock()    # mỗi lần chỉ một offer so sánh + gán
         self._current: LegalRuntime | None = None
@@ -104,6 +106,17 @@ class RuntimeHolder:
                 return False
             if cand.status != "published" or cand.published_at is None:
                 return False
+            if self._releases is not None:        # chỉ nhận runtime của bản đang phục vụ hoặc mới hơn
+                release = self._releases.current()
+                try:
+                    floor_seq = self._snapshots.get(release.legal_snapshot_id).seq
+                except KeyError:
+                    floor_seq = cand.seq
+                if cand.seq < floor_seq:
+                    return False
+                if cand.snapshot_id == release.legal_snapshot_id and rt.release_id not in (None, release.release_id):
+                    log.error("Bỏ runtime: release %s không khớp release hiện hành %s", rt.release_id, release.release_id)
+                    return False
             cur, cur_snap = self._current, self._current_snap
             if cur is not None and cur_snap is not None:
                 if cur.snapshot_id == rt.snapshot_id:

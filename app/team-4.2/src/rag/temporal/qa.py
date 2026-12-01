@@ -43,10 +43,12 @@ class TemporalQA:
     def __init__(self, service: LegalService, index: VersionedIndex, llm: Any, *,
                  legacy_search: Callable[[str, int], Sequence[Chunk]] | None = None,
                  legacy_map: Mapping[str, LegacyLaw] | None = None, log: QALog | None = None,
+                 release_id: str | None = None, snapshot_id: str | None = None,
                  k_per_anchor: int = 6, k_legacy: int = 4, now: Callable[[], datetime] = _now) -> None:
         self.service, self.index, self.llm = service, index, llm
         self.legacy_search, self.legacy_map = legacy_search, dict(legacy_map or {})
         self.log, self.k_per_anchor, self.k_legacy, self.now = log, k_per_anchor, k_legacy, now
+        self.release_id, self.snapshot_id = release_id, snapshot_id
 
     # --- truy xuất ---------------------------------------------------------------------------
 
@@ -143,6 +145,7 @@ class TemporalQA:
         if self.log is not None:
             result.log_id = self.log.record({
                 "asked_at": asked_at.isoformat(), "question": query, "timeline": encode(timeline),
+                "release_id": self.release_id, "legal_snapshot_id": self.snapshot_id,
                 "builds": {c.document_key: c.build_id for c in chunks},
                 "items": [encode(i) | {"text": None} for i in items], "rules": encode(rules),
                 "answer": encode(result.answer), "year_change": year_change})

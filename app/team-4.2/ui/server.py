@@ -172,6 +172,16 @@ def _user_docs() -> UserVisibleDocs:
     return UserVisibleDocs(access.auth_dir() / "user_visible_docs.json")
 
 
+def _served_release() -> dict:
+    """Bản phát hành luật hiện hành (nguồn duy nhất của phiên bản phục vụ); không đọc được thì None, không làm hỏng /api/info."""
+    try:
+        release = legal_api.get_backend().ctx.releases.current()
+        return {"release_id": release.release_id, "legal_snapshot_id": release.legal_snapshot_id}
+    except Exception:  # noqa: BLE001
+        log.exception("Không đọc được bản phát hành hiện hành cho /api/info")
+        return {"release_id": None, "legal_snapshot_id": None}
+
+
 async def handle_info(request: Request) -> JSONResponse:
     """Thông tin hai kho: văn bản pháp luật (kho có phiên bản) và tài liệu thường (kho cũ, bỏ 6 bộ luật đã chuyển).
     User chỉ nhận kho luật; danh sách tài liệu thường, số chunk và cấu hình mô hình chỉ dành cho Admin."""
@@ -196,6 +206,7 @@ async def handle_info(request: Request) -> JSONResponse:
     }
     if principal.role != "admin":
         return JSONResponse(overview)
+    overview |= _served_release()          # phiên bản luật đang phục vụ: chỉ Admin thấy (User nhận bản rút gọn)
     visible = _user_docs().visible_ids()
     adv_parts = []
     if settings.decomp_enabled:
@@ -410,10 +421,12 @@ def make_legal_runtime_factory(snapshots):
         from rag.temporal.status import document_search
 
         legacy_map = _legacy_map()
+        release = legal_api.get_backend().ctx.releases.current()
+        release_id = release.release_id if release.legal_snapshot_id == snapshot_id else None   # chỉ gắn nhãn bản đang phục vụ
         qa = TemporalQA(service, index, pipeline.llm, legacy_search=document_search(pipeline.retriever, legacy_map),
-                        legacy_map=legacy_map,
+                        legacy_map=legacy_map, release_id=release_id, snapshot_id=snapshot_id,
                         log=QALog(settings.data_dir / "legal" / "qa_log.sqlite"), k_per_anchor=settings.top_k)
-        return LegalRuntime(snapshot_id, service, index, qa)
+        return LegalRuntime(snapshot_id, service, index, qa, release_id=release_id)
 
     return make_runtime
 
@@ -506,6 +519,7 @@ def _configure_w05() -> None:
                    reindex=lambda: legal_api.get_backend().request_reindex(),
                    w05_dir=os.environ.get("W05_DIR") or None, context=lambda: legal_api.get_backend().ctx)
     contracts_api.CONFIG.release_id = w05_api.current_release_id
+    contracts_api.CONFIG.legal_snapshot_id = lambda: legal_api.get_backend().ctx.releases.current().legal_snapshot_id
     contracts_api.CONFIG.prepare = w05_api.ensure_ready
     if os.environ.get("W05_ENABLED") == "1" and os.environ.get("W05_WATCH_EVERY_MIN"):
         w05_api.CONFIG.cycle_minutes = int(float(os.environ["W05_WATCH_EVERY_MIN"]))

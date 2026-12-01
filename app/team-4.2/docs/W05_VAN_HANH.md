@@ -134,12 +134,13 @@ legal/archive/<snapshot_id>.sqlite.gz.sha256  # sha256 của catalog.sqlite gố
 
 Mỗi bản nén được giải nén thử và so sha256 với bản gốc **trước khi** thư mục snapshot bị dọn. Nén lỗi (hoặc không khớp)
 thì giữ nguyên thư mục gốc, ghi cảnh báo log, thử lại ở lần dọn sau. Snapshot còn file phụ `catalog.sqlite-wal` /
-`catalog.sqlite-shm` (đang mở) bị **bỏ qua vòng đó**, không nén. Dòng trong `snapshots/index.sqlite` được giữ (lịch sử);
+`catalog.sqlite-shm` (chỉ có khi kho bật WAL) bị **bỏ qua vòng đó**, không nén; người đọc thật được bảo vệ bằng
+`in_use` (lease của runtime), không phải bằng kiểm tra file phụ. Dòng trong `snapshots/index.sqlite` được giữ (lịch sử);
 `removed_at` nghĩa là thư mục đã dọn, không phải dữ liệu đã mất.
 
 **Truy vấn / khôi phục.** Khi cần một snapshot đã nén (`store()`, `service()`, `restore()`), hệ thống tự giải nén
-`<id>.sqlite.gz` về `legal/snapshots/<id>/catalog.sqlite`, kiểm sha256 rồi dùng; lần `cleanup` sau sẽ nén/dọn lại nếu bản
-đó vẫn nằm ngoài 3 bản mới nhất. Archive hỏng (sha256 lệch hoặc gz lỗi) thì báo `FileNotFoundError` "archive hỏng", không
+`<id>.sqlite.gz` về `legal/snapshots/<id>/catalog.sqlite`, kiểm sha256 rồi dùng; lần `cleanup` sau sẽ dọn lại thư mục (dùng archive có sẵn, không nén lại) nếu
+bản đó vẫn nằm ngoài 3 bản mới nhất. Archive hỏng (sha256 lệch hoặc gz lỗi) thì báo `FileNotFoundError` "archive hỏng", không
 dùng dữ liệu sai.
 
 **Dung lượng: chưa đo.** Chưa có số đo tỉ lệ nén trên dữ liệu thật nên không ghi ước tính. Cách đo: sau lần `cleanup`
@@ -158,7 +159,7 @@ không truy vấn lại được (store báo đã dọn, không có archive). Vi
 ### Cứng hóa server (cùng đợt)
 
 - **CORS:** chỉ cho nguồn khai báo, mặc định `http://127.0.0.1:5173,http://localhost:5173` (Vite dev). Đổi bằng biến môi
-  trường `CORS_ORIGINS` (phân tách dấu phẩy), đọc lúc nạp module nên cần khởi động lại server. Chỉ cho phương thức
+  trường `CORS_ORIGINS` (phân tách dấu phẩy), đọc lúc nạp module nên cần khởi động lại server. Đặt `CORS_ORIGINS` rỗng thì dùng lại mặc định (không phải từ chối tất cả). Chỉ cho phương thức
   GET/POST/DELETE/OPTIONS và header `Content-Type`. Giao diện cùng nguồn (`:8501`) không cần CORS; chỉ khi đặt sau reverse
   proxy / Docker với nguồn khác mới phải đặt `CORS_ORIGINS`.
 - **Debug:** server chạy `debug=False`; lỗi không bắt trả 500 không kèm traceback.
@@ -168,9 +169,10 @@ không truy vấn lại được (store báo đã dọn, không có archive). Vi
 - **`/api/ingest` nhận URL:** chỉ `http`/`https` tới địa chỉ công khai. Từ chối đường dẫn cục bộ, URL có `user@`, và host
   phân giải ra địa chỉ riêng/loopback/link-local/reserved/multicast/unspecified. **Chưa chặn:** chuyển hướng HTTP (một
   máy chủ công khai có thể trả 3xx về địa chỉ nội bộ), DNS rebinding (phân giải lúc kiểm khác lúc tải), và dải CGNAT
-  `100.64.0.0/10`. Không nên coi đây là chặn SSRF kín.
+  `100.64.0.0/10`. Không nên coi đây là chặn SSRF kín. Tiền tố `HTTP://` / `HTTPS://` viết hoa bị từ chối (chỉ nhận chữ thường).
 - **Upload trùng tên:** không ghi đè file đã có trong `raw/`. Cùng nội dung (sha256) thì dùng lại file cũ; khác nội
-  dung thì lưu thành `<tên>_<sha8>.<đuôi>` (8 ký tự đầu sha256), tên hiển thị `source` vẫn là tên upload gốc.
+  dung thì lưu thành `<tên>_<sha8>.<đuôi>` (8 ký tự đầu sha256), tên hiển thị `source` vẫn là tên upload gốc. **Hệ quả đã biết:** `/doc` và `/api/doc_content` tìm theo
+  `source`, nên "Xem file gốc" của tài liệu thứ hai cùng tên sẽ mở file của tài liệu đầu (sẽ xử lý khi tách Admin ở Đợt 1).
 - **Discovery:** từ chối ứng viên không còn xóa file text trong `raw/` (file có thể do văn bản khác dùng chung); file mồ
   côi có thể còn lại trong `raw/`.
 

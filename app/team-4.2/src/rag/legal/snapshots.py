@@ -529,6 +529,11 @@ class SnapshotManager:
         with self._db() as c:
             c.execute("INSERT OR IGNORE INTO pins VALUES (?, ?, ?)", (snapshot_id, by, self.now().isoformat()))
 
+    def unpin(self, snapshot_id: str, by: str) -> None:
+        """Gỡ ghim của đúng `by` (không có thì thôi); ghim của người khác trên snapshot đó giữ nguyên."""
+        with self._db() as c:
+            c.execute("DELETE FROM pins WHERE snapshot_id=? AND pinned_by=?", (snapshot_id, by))
+
     def pinned(self) -> set[str]:
         with self._db() as c:
             return {r[0] for r in c.execute("SELECT DISTINCT snapshot_id FROM pins").fetchall()}

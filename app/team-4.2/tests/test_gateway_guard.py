@@ -331,3 +331,62 @@ def test_migration_on_top_of_foreign_write_stays_drift(rm, mgr):
     assert rm.drift() == {"current": top, "release_snapshot": rel.legal_snapshot_id, "reason": "cli:build",
                           "actor": "khanh"}
     assert rm.record_system("migration") is None and len(rm.list()) == 1
+
+
+# --- CURRENT không nối tiếp snapshot của bản phát hành --------------------------------------
+
+def _rewind_to_bootstrap(mgr, bootstrap: str) -> str:
+    """Con trỏ bị sửa tay về snapshot gốc."""
+    (mgr.legal_dir / "CURRENT").write_text(bootstrap + "\n", encoding="utf-8")
+    return bootstrap
+
+
+def _lose_pointer_and_bootstrap_again(mgr, bootstrap: str) -> str:
+    """Mất file CURRENT: lần khởi tạo sau dựng một snapshot bootstrap mới (không có cha)."""
+    (mgr.legal_dir / "CURRENT").unlink()
+    again = _outside(mgr).current()
+    assert again.snapshot_id != bootstrap and again.reason == "bootstrap" and again.parent_id is None
+    return again.snapshot_id
+
+
+def _migrate_after_losing_pointer(mgr, bootstrap: str) -> str:
+    _lose_pointer_and_bootstrap_again(mgr, bootstrap)
+    return _outside(mgr).write("migration", "system", lambda svc: None).snapshot.snapshot_id
+
+
+@pytest.mark.parametrize("break_pointer, reason", [
+    (_rewind_to_bootstrap, "bootstrap"), (_lose_pointer_and_bootstrap_again, "bootstrap"),
+    (_migrate_after_losing_pointer, "migration")])
+def test_current_not_descending_from_release_is_drift(rm, mgr, break_pointer, reason):
+    bootstrap = rm.current().legal_snapshot_id
+    served = _publish(rm, _stage(mgr))
+    current = break_pointer(mgr, bootstrap)
+    expected = {"current": current, "release_snapshot": served.legal_snapshot_id, "reason": reason, "actor": "system"}
+    assert rm.drift() == expected
+    assert rm.record_system(reason) is None and rm.activate() == served          # không âm thầm đổi luật đang phục vụ
+    assert rm.current() == served and len(rm.list()) == 2
+    with pytest.raises(DriftError):
+        _publish(rm, _stage(mgr, lambda svc: None), item="law_change-0002")
+    new = rm.rollback(served.release_id, actor="tung", reason="đưa con trỏ về đúng")
+    assert rm.drift() is None and new.legal_snapshot_id == mgr.current().snapshot_id and KEY2 in doc_keys(mgr)
+
+
+def test_first_activation_creates_baseline_release_without_drift(rm, mgr):
+    rel = rm.activate()
+    assert (rel.release_id, rel.reason, rel.legal_snapshot_id) == ("r-0001", "bootstrap", mgr.current().snapshot_id)
+    assert rm.drift() is None and rm.activate() == rel and len(rm.list()) == 1
+
+
+# --- ghim của bản phát hành tạo dở ----------------------------------------------------------
+
+def test_failed_create_removes_its_pin_only(rm, mgr, monkeypatch):
+    first = rm.current()
+    sid = _stage(mgr)
+    monkeypatch.setattr(rm, "_write_pointer", lambda rid: (_ for _ in ()).throw(OSError("đĩa đầy")))
+    with pytest.raises(OSError):
+        _publish(rm, sid)
+    assert mgr.get(sid).status == "failed" and sid not in mgr.pinned()
+    with pytest.raises(OSError):                    # tạo dở trên snapshot đang có bản phát hành khác ghim
+        rm.create(legal_snapshot_id=first.legal_snapshot_id, pack_set_id=first.pack_set_id, gate_report=None,
+                  reason="t", actor="tung")
+    assert mgr.pinned() == {first.legal_snapshot_id}

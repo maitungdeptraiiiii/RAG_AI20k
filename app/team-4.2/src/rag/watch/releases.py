@@ -34,14 +34,14 @@ _SYSTEM_REASONS = ("bootstrap", "migration")       # lý do snapshot do chính h
 
 
 class DriftError(RuntimeError):
-    """Kho luật lệch bản phát hành do ghi ngoài cổng. `drift` = kết quả `ReleaseManager.drift`."""
+    """Kho luật lệch bản phát hành ngoài cổng. `drift` = kết quả `ReleaseManager.drift`."""
 
     def __init__(self, drift: dict) -> None:
         super().__init__(
-            f"Kho luật đang lệch bản phát hành: snapshot {drift['current']} có thay đổi ghi ngoài cổng (lý do "
-            f"\"{drift['reason']}\", người ghi {drift['actor']}), trong khi bản phát hành hiện hành dùng snapshot "
-            f"{drift['release_snapshot']}. Hệ thống không tự nhận thay đổi này. Cách xử lý: rollback về một bản phát "
-            f"hành để quay lại trạng thái nhất quán.")
+            f"Kho luật đang lệch bản phát hành: snapshot đang công bố {drift['current']} không đến từ cổng (ghi "
+            f"ngoài cổng hoặc con trỏ CURRENT bị đổi; lý do \"{drift['reason']}\", người ghi {drift['actor']}), trong "
+            f"khi bản phát hành hiện hành dùng snapshot {drift['release_snapshot']}. Hệ thống không tự nhận thay đổi "
+            f"này. Cách xử lý: rollback về một bản phát hành để quay lại trạng thái nhất quán.")
         self.drift = drift
 
 
@@ -205,7 +205,8 @@ class ReleaseManager:
             self.snapshots.pin(legal_snapshot_id, f"release:{rid}")
             self._write_pointer(rid)
         except BaseException:
-            self.store.delete_release(rid)      # chưa từng có hiệu lực: không để lại trong lịch sử
+            self.store.delete_release(rid)      # chưa từng có hiệu lực: không để lại trong lịch sử, không giữ ghim
+            self.snapshots.unpin(legal_snapshot_id, f"release:{rid}")
             raise
         use_packs_root(self.pack_dir(pack_set_id))
         return rel
@@ -264,14 +265,15 @@ class ReleaseManager:
             log.exception("Không hoàn tác được lần công bố sau lỗi; kho luật có thể lệch bản phát hành")
 
     def _foreign_write(self, rel: Release, current: Snapshot) -> Snapshot | None:
-        """Snapshot ghi ngoài cổng mới nhất nằm giữa `current` và snapshot của bản phát hành (đi theo cha); None nếu mọi
-        bước lệch đều do hệ thống. Xét cả chuỗi: migration đè lên một lần ghi ngoài không biến nó thành của hệ thống."""
+        """Đi theo cha từ `current` tới snapshot của bản phát hành. None nếu tới được và mọi bước đều do hệ thống (hoặc
+        không lệch). Gặp ghi ngoài cổng -> snapshot đó (mới nhất): migration đè lên không biến nó thành của hệ thống.
+        Hết chuỗi mà không gặp bản phát hành (con trỏ CURRENT bị đổi, kho bootstrap lại) -> `current`."""
         snap = current
         while snap.snapshot_id != rel.legal_snapshot_id:
             if not _is_system(snap.reason):
                 return snap
             if snap.parent_id is None:
-                break
+                return current
             snap = self.snapshots.get(snap.parent_id)
         return None
 

@@ -169,11 +169,13 @@ def test_context_follows_release_made_elsewhere(tmp_path, monkeypatch):
         ctx = w05_api.CONFIG.context()
         first_dir = packs_root()
         # "CLI": tiến trình khác ghi snapshot + bộ gói + RELEASE
+        from rag.legal.snapshots import SnapshotManager
         from rag.watch.releases import ReleaseManager
         from rag.watch.store import WorkflowStore
         other = ReleaseManager(chain.w05_dir, chain.snapshots, WorkflowStore(chain.w05_dir / "workflow.sqlite"))
         base = other.current()
-        sid = chain.snapshots.write("cli", "khanh", lambda svc: None).snapshot.snapshot_id
+        cli = SnapshotManager(chain.snapshots.legal_dir)             # bộ quản lý riêng, chưa gắn cổng
+        sid = cli.write("cli", "khanh", lambda svc: None).snapshot.snapshot_id
         ps = other.new_pack_set(base.pack_set_id, lambda d: None)
         other.create(legal_snapshot_id=sid, pack_set_id=ps, gate_report=None, reason="cli", actor="khanh")
         use_packs_root(first_dir)                       # server chưa biết gì

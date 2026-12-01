@@ -3,6 +3,7 @@ from datetime import date
 
 import pytest
 
+from rag.legal.snapshots import SnapshotManager
 from rag.legal.supplement import import_supplement
 from rag.rules.loader import use_packs_root
 from rag.watch import open_context
@@ -98,18 +99,19 @@ def test_build_fn_supplement_calls_import(ctx, tmp_path):
     res = ctx.snapshots.stage("t:supplement", "tung", fn)
     assert res.value == {"imported": [KEY2], "skipped": {}}
     assert KEY2 in doc_keys(ctx.snapshots, res.snapshot.snapshot_id) and KEY2 not in doc_keys(ctx.snapshots)
-    ctx.snapshots.publish(res.snapshot.snapshot_id)
+    ctx.snapshots.publish(res.snapshot.snapshot_id, ctx.snapshots.issue_record("t:supplement", "digest"))
     with pytest.raises(ValueError, match="already_present"):    # dựng lại trên CURRENT mới: không còn gì để nạp
         ctx.snapshots.stage("t:supplement", "tung", fn)
 
 
 def test_import_supplement_shares_the_same_change(ctx, tmp_path):
     path = report(tmp_path / "legal")
-    res = import_supplement(ctx.snapshots, path, actor="tung")
+    cli = SnapshotManager(ctx.snapshots.legal_dir)             # như CLI: bộ quản lý riêng, chưa gắn cổng
+    res = import_supplement(cli, path, actor="tung")
     assert res.value == {"imported": [KEY2], "skipped": {}} and ctx.snapshots.current() == res.snapshot
     count = len(ctx.snapshots.list())
     with pytest.raises(ValueError, match="already_present"):
-        import_supplement(ctx.snapshots, path, actor="tung")
+        import_supplement(cli, path, actor="tung")
     assert len(ctx.snapshots.list()) == count                  # không có gì để nạp: không tạo snapshot
 
 

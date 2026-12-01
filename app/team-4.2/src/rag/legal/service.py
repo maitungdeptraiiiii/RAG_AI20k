@@ -59,7 +59,7 @@ def _address(value: Any) -> Address | None:
 
 
 class LegalService:
-    def __init__(self, store: LegalStore, *, now: Callable[[], datetime] = _now, code_version: str = "legal-v3") -> None:
+    def __init__(self, store: LegalStore, *, now: Callable[[], datetime] = _now, code_version: str = "legal-v4") -> None:
         self.store = store
         self.now = now
         self.code_version = code_version
@@ -158,8 +158,14 @@ class LegalService:
             extra.append("src:unverified")
         if doc.metadata_conflicts:
             extra.append("conflicts:" + "|".join(sorted(doc.metadata_conflicts)))
-        return _sha1(doc.raw_checksum, *sorted(f"{o.operation_id}:{o.review_status}:{o.effective_from}" for o in ops),
-                     *extra)
+        return _sha1(doc.raw_checksum, *sorted(LegalService._op_input(o) for o in ops), *extra)
+
+    @staticmethod
+    def _op_input(o: AmendmentOperation) -> str:
+        """Mọi thứ của thao tác làm đổi văn bản dựng ra (không chỉ trạng thái/ngày): sửa nội dung thì build_id đổi."""
+        head = f"{o.operation_id}:{o.review_status}:{o.effective_from}"
+        return head + "#" + _sha1(o.operation_type, repr(o.target), repr(o.anchor), o.new_text or "",
+                                      o.old_phrase or "", o.old_text or "")
 
     def build_inputs(self, key: str) -> str:
         """`inputs_checksum` mà `build_law(key)` sẽ ghi nếu dựng lại ngay bây giờ (không ghi gì vào kho)."""

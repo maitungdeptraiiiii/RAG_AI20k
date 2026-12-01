@@ -167,6 +167,14 @@ class VersionedIndex:
     def search(self, query: str, start: date, end: date, k: int) -> list[tuple[VersionedChunk, float]]:
         return self.search_traced(query, start, end, k)[0]
 
+    def search_dense(self, query: str, start: date, end: date, k: int) -> list[tuple[VersionedChunk, float]]:
+        """Chỉ arm dense, lọc hiệu lực: không HyDE / rewrite / rerank nên không gọi LLM — tất định, dùng cho cổng truy xuất."""
+        st = self._state
+        if not st.chunks or k < 1:
+            return []
+        dense = KeyExpandingArm(st.dense, st.by_key, self._allowed(st.chunks, start, end))
+        return [(st.chunks[h.chunk_id], h.score) for h in dense.search(query, k)]
+
     def search_traced(self, query: str, start: date, end: date, k: int):
         """Như `search`, kèm `RetrievalResult` của HybridRetriever (từng arm, kết quả cuối) để minh bạch; None
         nếu không đi qua HybridRetriever (RRF đơn giản) hoặc không có gì để tìm."""

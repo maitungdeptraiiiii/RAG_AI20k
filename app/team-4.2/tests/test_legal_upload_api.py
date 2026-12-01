@@ -330,10 +330,13 @@ def test_failed_upload_can_be_retried(client, monkeypatch):
     assert client.get(f"/api/legal/uploads/{uid}").json()["state"] == "published"
 
 
-def test_index_failure_keeps_old_pair_and_reindex_recovers(client, monkeypatch):
+def test_index_failure_before_publish_holds_and_keeps_old_pair(client, monkeypatch):
+    """Chuẩn bị rồi mới chuyển: chỉ mục bản nháp lỗi -> giữ (không công bố), chat giữ cặp cũ; hết lỗi thì dựng lại được."""
     from rag.temporal import wiring
 
+    backend = legal_api.get_backend()
     before = server.get_temporal_qa().index.snapshot_id
+    release = backend.ctx.releases.current().release_id
     real = wiring.make_versioned_index
     fail = {"on": True}
 
@@ -343,28 +346,14 @@ def test_index_failure_keeps_old_pair_and_reindex_recovers(client, monkeypatch):
         return real(*args, **kw)
 
     monkeypatch.setattr(wiring, "make_versioned_index", maybe_fail)
-    real_prepare = server._prepare_legal_index
-
-    def prepare_ok(snaps, sid):          # chuẩn bị cho cổng truy xuất vẫn chạy; chỉ dựng runtime sau công bố hỏng
-        saved, fail["on"] = fail["on"], False
-        try:
-            return real_prepare(snaps, sid)
-        finally:
-            fail["on"] = saved
-
-    monkeypatch.setattr(server, "_prepare_legal_index", prepare_ok)
     uid = upload_to_step3(client, TXT_43)
-    wait_job(client, submit(client, uid), "index_failed")
-    d = client.get(f"/api/legal/uploads/{uid}").json()
-    assert d["state"] == "published" and d["index_failed"] and d["job"]["state"] == "index_failed"
+    job = wait_job(client, submit(client, uid), "held")
+    assert "Chưa dựng được chỉ mục vector" in job["error"] and "index boom" in job["error"]
     assert server.get_temporal_qa().index.snapshot_id == before
+    assert backend.snapshots.current().snapshot_id == before and backend.ctx.releases.current().release_id == release
     fail["on"] = False
-    r = client.post(f"/api/legal/uploads/{uid}/retry", json={"by": "An"})
-    assert r.status_code == 202
-    wait_job(client, r.json()["job_id"], "done")
-    assert server.get_temporal_qa().index.snapshot_id == d["snapshot_id"]
-    assert client.get(f"/api/legal/uploads/{uid}").json()["index_failed"] is False
-    assert client.post("/api/legal/reindex").status_code == 202
+    assert backend.worker.reindex(force=True) and backend.worker.wait_idle(120)
+    assert server.get_temporal_qa().index.snapshot_id == before
 
 
 def test_pending_base_laws_grouped(client):
@@ -401,15 +390,9 @@ def test_cli_build_publishes_snapshot_and_report_reads_it(tmp_path, monkeypatch,
     seed(tmp_path / "legal")
     monkeypatch.setattr(cli, "_legal_dir", lambda: tmp_path / "legal")
     snaps = SnapshotManager(tmp_path / "legal")
-    real_context = cli._context
-
-    def context():           # CLI chưa có prepare_index thật (Task 7): dùng chỉ mục băm cho cổng truy xuất
-        from tests.w05_helpers import hash_prepare_index
-        ctx = real_context()
-        ctx.prepare_index = hash_prepare_index(ctx.snapshots)
-        return ctx
-
-    monkeypatch.setattr(cli, "_context", context)
+    from rag.temporal import wiring
+    from tests.w05_helpers import hash_prepare_index
+    monkeypatch.setattr(wiring, "cli_prepare_index", lambda settings, snapshots: hash_prepare_index(snapshots))
     before = snaps.current().snapshot_id
     assert main(["build"]) == 0
     after = snaps.current()

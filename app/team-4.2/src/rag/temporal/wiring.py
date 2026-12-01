@@ -60,4 +60,33 @@ def make_versioned_index(settings: Settings, llm: Any, store: LegalStore, *, emb
                           snapshot_id=snapshot_id)
 
 
-__all__ = ["legal_embedder", "legal_vector_dir", "make_versioned_index", "open_legal_dense"]
+def cli_prepare_index(settings: Settings, snapshots: Any):
+    """`W05Context.prepare_index` cho CLI (`rag.watch`, `rag.legal`): chỉ mục dense của snapshot nháp, vector khóa theo nội
+    dung ở `<kho luật>/vector-v2` (mở lười ở lần dùng đầu). Không gọi LLM (cổng chỉ cần dense). Không dựng được embedder
+    (thiếu khóa...) -> None: cổng truy xuất giữ mục thay đổi luật thay vì cho qua."""
+    import logging
+    import threading
+
+    try:
+        embedder = legal_embedder(settings)
+    except Exception as exc:  # noqa: BLE001 — mọi lỗi dựng embedder đều nghĩa là không có chỉ mục
+        logging.getLogger(__name__).warning("Không dựng được embedder cho chỉ mục luật: %s", exc)
+        return None
+    lock = threading.Lock()
+    opened: list[Any] = []
+
+    def prepare(snapshot_id: str) -> VersionedIndex:
+        from rag.index.vector_index import VectorIndex
+
+        with lock:
+            if not opened:
+                opened.append(VectorIndex.open_qdrant(Path(snapshots.legal_dir) / "vector-v2", embedder,
+                                                      key_fn=_legal_key_fn(embedder)))
+        index = VersionedIndex(snapshots.store(snapshot_id), dense=opened[0], snapshot_id=snapshot_id)
+        index.build()
+        return index
+
+    return prepare
+
+
+__all__ = ["cli_prepare_index", "legal_embedder", "legal_vector_dir", "make_versioned_index", "open_legal_dense"]

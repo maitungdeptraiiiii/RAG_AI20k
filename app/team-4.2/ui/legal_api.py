@@ -143,6 +143,8 @@ class LegalBackend:
         # cảnh duy nhất của server (`w05_api` dùng đúng cái này)
         self.ctx = (CONFIG.open_context or _default_open_context)(
             self.snapshots, builders=self._builders(), on_published=self._publish_hook)
+        if self.ctx.prepare_index is None and CONFIG.make_runtime_for is not None:
+            self.ctx.prepare_index = self._prepare_index       # chuẩn bị chỉ mục rồi mới chuyển: một đường cho mọi nguồn
         # tiến trình trước chết giữa lúc công bố và lúc cập nhật bản nháp: snapshot của bản nháp đã công bố -> published
         reconciled = self.drafts.reconcile_published(self._published_uploads())
         if reconciled:
@@ -157,6 +159,10 @@ class LegalBackend:
                 self.upload.mutate(uid, lambda d: setattr(d, "result", self.result(d.snapshot_id or "", d)))
             except Exception:                   # noqa: BLE001 - snapshot cha đã dọn...: thiếu bảng kết quả thôi
                 log.exception("Không tính được kết quả cho bản nháp đối soát %s", uid)
+
+    def _prepare_index(self, snapshot_id: str) -> Any:
+        """`W05Context.prepare_index`: runtime dense dựng trên bản nháp, worker giữ lại để chuyển sang đúng cái đã kiểm."""
+        return self.runtime()[1].prepare(snapshot_id)
 
     def _builders(self) -> dict[str, Callable[[dict], Callable[[Any], Any]]]:
         """Trình dựng thay đổi của server (change set `upload` / `review` -> hàm ghi kho)."""

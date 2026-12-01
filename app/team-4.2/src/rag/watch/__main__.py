@@ -69,8 +69,11 @@ def _context(legal: Path | None = None, data: Path | None = None):
     legal = Path(legal) if legal is not None else Path(os.environ.get("W05_LEGAL_DIR") or data / "legal")
     w05 = Path(os.environ.get("W05_DIR") or data / "w05")
     contracts = ContractStore(Path(os.environ.get("W05_CONTRACTS_DIR") or data / "contracts"))
-    return open_context(data, llm_factory=_llm, contracts=lambda: contracts, snapshots=SnapshotManager(legal),
-                        w05_dir=w05, on_published=_published_hook)
+    from rag.temporal import wiring
+    snapshots = SnapshotManager(legal)
+    return open_context(data, llm_factory=_llm, contracts=lambda: contracts, snapshots=snapshots,
+                        w05_dir=w05, on_published=_published_hook,
+                        prepare_index=wiring.cli_prepare_index(Settings.load(), snapshots))
 
 
 def _item(it) -> dict:

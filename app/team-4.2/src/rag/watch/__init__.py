@@ -34,7 +34,8 @@ class W05Context:
 def open_context(data_dir: Path, *, llm_factory: Callable[[], Any], contracts: Callable[[], Any],
                  snapshots: SnapshotManager | None = None, w05_dir: Path | None = None,
                  builders: dict[str, Callable[[dict], Callable[[LegalService], Any]]] | None = None,
-                 on_published: Callable[[W05Context], Callable[[Release, Release], None]] | None = None) -> W05Context:
+                 on_published: Callable[[W05Context], Callable[[Release, Release], None]] | None = None,
+                 prepare_index: Callable[[str], Any] | None = None) -> W05Context:
     """Bối cảnh mặc định: kho luật `data_dir/legal`, dữ liệu W05 `data_dir/w05`, cấu hình cổng trong gói.
     Mở bối cảnh = gắn cổng vào kho luật (mọi lần ghi sau đó phải qua `apply_change`), nên mọi tiến trình có thể ghi kho
     (server, CLI) phải mở nó TRƯỚC khi nhận việc ghi. `builders`: trình dựng bổ sung (upload, review của server).
@@ -48,6 +49,7 @@ def open_context(data_dir: Path, *, llm_factory: Callable[[], Any], contracts: C
     snaps = snapshots or SnapshotManager(data_dir / "legal")
     ws = WorkflowStore(w05 / "workflow.sqlite")
     ctx = W05Context(ws, snaps, ReleaseManager(w05, snaps, ws), w05, load_gates(), load_probes(), llm_factory, contracts)
+    ctx.prepare_index = prepare_index
     ctx.builders.update(default_builders(ctx))
     ctx.builders.update(builders or {})
     if on_published is not None:

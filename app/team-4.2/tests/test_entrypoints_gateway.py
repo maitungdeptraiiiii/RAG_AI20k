@@ -30,6 +30,14 @@ def _env(monkeypatch):
     monkeypatch.delenv("W05_ENABLED", raising=False)
 
 
+@pytest.fixture(autouse=True)
+def _cli_index(monkeypatch):
+    """CLI không có embedder thật trong test: chỉ mục băm cho cổng truy xuất."""
+    from rag.temporal import wiring
+    from tests.w05_helpers import hash_prepare_index
+    monkeypatch.setattr(wiring, "cli_prepare_index", lambda settings, snapshots: hash_prepare_index(snapshots))
+
+
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     yield _client(tmp_path, monkeypatch)
@@ -271,3 +279,41 @@ def test_cli_uses_the_real_contract_store_for_impact(tmp_path, monkeypatch, caps
     _cli_env(tmp_path, monkeypatch)
     ctx = cli._context()
     assert isinstance(ctx.contracts(), ContractStore) and Path(ctx.contracts().root) == tmp_path / "data" / "contracts"
+
+
+# --- chỉ mục cho CLI (Đợt 3 Task 7) ---------------------------------------------------------------
+
+def test_cli_context_gets_real_prepare_hook(tmp_path, monkeypatch):
+    _cli_env(tmp_path, monkeypatch)
+    ctx = cli._context()
+    assert callable(ctx.prepare_index)
+
+
+def test_cli_without_embedder_has_no_hook_and_holds(tmp_path, monkeypatch, capsys):
+    from rag.temporal import wiring
+    monkeypatch.undo()                      # bỏ chỉ mục băm của fixture; dựng lại môi trường CLI
+    legal = _cli_env(tmp_path, monkeypatch)
+
+    def no_embedder(settings):
+        raise ValueError("thiếu khóa embedding")
+
+    monkeypatch.setattr(wiring, "legal_embedder", no_embedder)
+    before = SnapshotManager(legal).current().snapshot_id
+    assert cli._context().prepare_index is None
+    assert main(["build"]) == 3
+    out = json.loads(capsys.readouterr().out)
+    assert out["status"] == "held" and any("Không có chỉ mục vector" in r for r in out["reasons"])
+    assert SnapshotManager(legal).current().snapshot_id == before
+
+
+def test_cli_prepare_index_builds_dense_without_llm(tmp_path, monkeypatch):
+    from rag.index.embedder import HashEmbedder
+    from rag.temporal import wiring
+    monkeypatch.undo()                      # dùng cli_prepare_index thật, không phải bản băm của fixture
+    legal = tmp_path / "data" / "legal"
+    seed(legal)
+    monkeypatch.setattr(wiring, "legal_embedder", lambda settings: HashEmbedder(dim=16))
+    snaps = SnapshotManager(legal)
+    prepare = wiring.cli_prepare_index(object(), snaps)
+    index = prepare(snaps.current().snapshot_id)
+    assert index.has_dense and index.snapshot_id == snaps.current().snapshot_id and len(index.chunks) > 0

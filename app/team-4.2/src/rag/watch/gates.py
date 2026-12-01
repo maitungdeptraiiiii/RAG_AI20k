@@ -119,10 +119,15 @@ NO_INDEX_REASON = "Không có chỉ mục vector để chạy cổng truy xuất
 
 
 def run_probes(index: VersionedIndex, probes: list[Probe], k: int) -> dict[str, dict]:
-    """Chạy bộ câu cố định trên chỉ mục đã dựng (`ctx.prepare_index(snapshot_id)`)."""
+    """Chạy bộ câu cố định trên chỉ mục đã dựng (`ctx.prepare_index(snapshot_id)`). Chỉ dense thuần (không HyDE /
+    rerank): không gọi LLM trong cổng nên kết quả tất định và không tốn chi phí; mỗi Điều tính một lần."""
     out = {}
     for p in probes:
-        top = [chunk.article_id for chunk, _ in index.search(p.query, p.day, p.day, k)]
+        top: list[str] = []
+        for chunk, _ in index.search_dense(p.query, p.day, p.day, k * 4):
+            if chunk.article_id not in top:
+                top.append(chunk.article_id)
+        top = top[:k]
         rank = top.index(p.expect_article) + 1 if p.expect_article in top else None
         out[p.probe_id] = {"hit": rank is not None, "rank": rank, "top": top}
     return out

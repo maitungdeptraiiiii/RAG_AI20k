@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Literal
 
 from rag.legal.snapshots import Snapshot, StaleStagingError, WriteLockedError
+from rag.index.manifest import build_manifest, default_chunker, read_manifest, verify_manifest, write_manifest
 from rag.watch import W05Context
 from rag.watch.auto_gates import GateFinding, check_mode, check_ops, check_size, check_source
 from rag.watch.changeset import ChangeSet, build_fn
@@ -182,7 +183,21 @@ def _attempts(ctx: W05Context, change_set: ChangeSet, run: _Run) -> GatewayResul
             why = str(exc.args[0]) if isinstance(exc, KeyError) and exc.args else str(exc)
             return _hold(ctx, run, action="error", reason=why, status="error", error=why)
         diff, digest = _analyze(ctx, run, old, staged)
-        report = _run_gates(ctx, run, staged, diff, digest)
+        index = manifest = None
+        if ctx.prepare_index is not None:
+            # chuẩn bị TRƯỚC khi công bố: vector của bản nháp đã đủ và khớp manifest thì mới được chuyển
+            try:
+                index = ctx.prepare_index(staged.snapshot_id)
+            except Exception as exc:        # noqa: BLE001 — mọi lỗi dựng chỉ mục: giữ, không công bố
+                return _hold(ctx, run, action="index_not_ready",
+                             reason=f"Chưa dựng được chỉ mục vector cho bản nháp: {type(exc).__name__}: {exc}")
+            manifest = build_manifest(index, staged.snapshot_id, parent=read_manifest(_manifests(ctx), staged.parent_id),
+                                      chunker=default_chunker())
+            errors = verify_manifest(manifest, index)
+            if errors:
+                return _hold(ctx, run, action="manifest_mismatch",
+                             reason="Chỉ mục vector không khớp manifest: " + "; ".join(errors))
+        report = _run_gates(ctx, run, staged, diff, digest, index)
         failed = [f for f in run.findings if not f.ok]
         seen_other = run.admin is not None and digest != run.admin.digest
         extra = {"digest_changed": True} if seen_other else {}
@@ -205,10 +220,19 @@ def _attempts(ctx: W05Context, change_set: ChangeSet, run: _Run) -> GatewayResul
             ctx.snapshots.discard(staged.snapshot_id, str(exc))
             continue
         _mark_applied(ctx, run, release, {**report, "override": override} if run.admin else report)
+        if manifest is not None:
+            try:
+                write_manifest(_manifests(ctx), manifest)
+            except Exception:               # noqa: BLE001 — bản phát hành đã tạo: không hoàn tác vì manifest
+                log.exception("Chưa ghi được manifest chỉ mục của snapshot %s", staged.snapshot_id)
         _notify(ctx, old, release, run.item_id)
         return GatewayResult("applied", ctx.ws.get(run.item_id), release, release.legal_snapshot_id,
                              list(run.findings), None)
     return _hold(ctx, run, action="stale", reason=_STALE, update=report)
+
+
+def _manifests(ctx: W05Context):
+    return ctx.snapshots.legal_dir / "manifests"
 
 
 def _served(ctx: W05Context) -> Release:
@@ -240,7 +264,7 @@ def _impact_summary(impact: dict) -> dict:
             "contracts": sorted(contracts, key=lambda c: c["contract_id"])}
 
 
-def _run_gates(ctx: W05Context, run: _Run, staged: Snapshot, diff: list[dict], digest: str) -> dict:
+def _run_gates(ctx: W05Context, run: _Run, staged: Snapshot, diff: list[dict], digest: str, index=None) -> dict:
     """Chạy HẾT các cổng vào `run.findings`, ghi báo cáo -> phần payload của mục (`gates`, `gate_report`)."""
     run.findings = found = []
     old = ctx.snapshots.store(staged.parent_id)
@@ -253,14 +277,14 @@ def _run_gates(ctx: W05Context, run: _Run, staged: Snapshot, diff: list[dict], d
     found.append(check_ops(old, new))
     found.append(check_source(old, new, changed | loaded))
     found.append(check_size(diff, new, old))
-    if ctx.prepare_index is None:
+    if index is None:
         base = cand = {}
         probes = {"passed": False, "regressed": [], "related_missed": [], "changed_docs": sorted(changed)}
     else:
         base = cached_base_probes(ctx, staged.parent_id)
-        cand = run_probes(ctx.prepare_index(staged.snapshot_id), ctx.probes, ctx.gates.probe_k)
+        cand = run_probes(index, ctx.probes, ctx.gates.probe_k)
         probes = probe_gate(base, cand, ctx.probes, changed)
-    if ctx.prepare_index is None:
+    if index is None:
         why = NO_INDEX_REASON
     elif probes["passed"]:
         why = f"Cổng truy xuất đạt ({len(ctx.probes)} câu)"

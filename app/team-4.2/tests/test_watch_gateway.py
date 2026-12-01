@@ -803,3 +803,47 @@ def test_open_context_recovers_interrupted_items(tmp_path):
         assert second.snapshots.gateway_bound                       # mở bối cảnh = gắn cổng
     finally:
         use_packs_root(None)
+
+
+# --- cổng truy xuất đóng khi không có chỉ mục (Đợt 3 Task 3/7) ---------------------------------
+
+def test_gateway_without_prepare_hook_holds_with_no_index_reason(ctx):
+    from rag.watch.gates import NO_INDEX_REASON
+    ctx.prepare_index = None
+    res = apply_change(ctx, ChangeSet("build", {}), source="cli:build", actor="tung")
+    assert res.status == "held"
+    assert any(f.gate == "probes" and not f.ok and f.reason == NO_INDEX_REASON for f in res.findings)
+
+
+def test_gateway_prepare_raising_never_applies(ctx):
+    def boom(sid):
+        raise RuntimeError("hết khóa API")
+
+    ctx.prepare_index = boom
+    before = _state(ctx)
+    res = apply_change(ctx, ChangeSet("build", {}), source="cli:build", actor="tung")
+    assert res.status in ("held", "error") and _state(ctx) == before
+
+
+def test_rollback_without_index_does_not_pass(ctx, tmp_path):
+    from rag.watch.gates import NO_INDEX_REASON
+    from rag.watch.monitor import rollback_and_verify
+    first = apply_change(ctx, ChangeSet("build", {}), source="cli:build", actor="tung")
+    assert first.status == "applied"
+    second = apply_change(ctx, _supplement(ctx, tmp_path), source="cli:supplement", actor="tung")
+    assert second.status == "applied"
+    ctx.prepare_index = None
+    out = rollback_and_verify(ctx, first.release.release_id, actor="tung", reason="thử")
+    assert out["probes"]["passed"] is False and out["probes"]["error"] == NO_INDEX_REASON
+
+
+def test_probe_cache_is_dense_named_and_ignores_old_bm25_cache(ctx):
+    from rag.watch.gates import cached_base_probes
+    sid = ctx.snapshots.current().snapshot_id
+    cache = ctx.w05_dir / "probe_cache"
+    cache.mkdir(parents=True, exist_ok=True)
+    old = cache / f"{sid}-{ctx.gates.version}.json"
+    old.write_text('{"doi-tuong": {"hit": false, "rank": null, "top": ["bm25-cu"]}}', encoding="utf-8")
+    out = cached_base_probes(ctx, sid)
+    assert "bm25-cu" not in out["doi-tuong"]["top"]
+    assert (cache / f"{sid}-{ctx.gates.version}-dense.json").is_file()

@@ -378,18 +378,6 @@ def _shared_legal_reranker(settings: Settings):
     return _legal_reranker
 
 
-def _prepare_legal_index(snapshots, snapshot_id: str):
-    """Chỉ mục dense đã dựng cho `snapshot_id` (dùng vector chung) — cho cổng truy xuất của W05."""
-    from rag.temporal import wiring
-
-    pipeline, settings = get_pipeline()
-    index = wiring.make_versioned_index(settings, pipeline.llm, snapshots.store(snapshot_id),
-                                        reranker=_shared_legal_reranker(settings), dense=_shared_legal_dense(settings),
-                                        snapshot_id=snapshot_id)
-    index.build()
-    return index
-
-
 def make_legal_runtime_factory(snapshots):
     """`make_runtime(snapshot_id)`: service + VersionedIndex (chỉ dense, vector dùng chung khóa theo nội dung, bộ tìm
     kiếm của pipeline chính -> rerank, lọc hiệu lực trước) + TemporalQA, tất cả từ CÙNG một snapshot.
@@ -507,11 +495,9 @@ def _configure_w05() -> None:
     def context_for(snapshots, **kw):
         """Bối cảnh W05 duy nhất của server, mở cùng kho luật (kho hợp đồng thật: cổng cần nó để tính ảnh hưởng). Dữ liệu
         W05 nằm cạnh kho luật (mặc định `DATA_DIR/w05`), nên không cần dựng RAG pipeline chỉ để mở kho luật."""
-        ctx = open_context(Path(snapshots.legal_dir).parent, llm_factory=lambda: contracts_api.CONFIG.llm_factory(),
+        return open_context(Path(snapshots.legal_dir).parent, llm_factory=lambda: contracts_api.CONFIG.llm_factory(),
                            contracts=contracts_api.store, snapshots=snapshots,
                            w05_dir=Path(os.environ["W05_DIR"]) if os.environ.get("W05_DIR") else None, **kw)
-        ctx.prepare_index = lambda sid: _prepare_legal_index(snapshots, sid)     # cổng truy xuất chỉ dense
-        return ctx
 
     legal_api.CONFIG.open_context = context_for
     w05_api.enable(data_dir=lambda: get_pipeline()[1].data_dir, snapshots=lambda: legal_api.get_backend().snapshots,

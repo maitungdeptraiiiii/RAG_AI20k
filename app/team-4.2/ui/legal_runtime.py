@@ -46,6 +46,12 @@ class LegalRuntime:
     release_id: str | None = None
     leases: int = 0
 
+    def bind_release(self, release_id: str | None) -> None:
+        """Gắn nhãn bản phát hành sau khi công bố (runtime được dựng trước khi có bản phát hành)."""
+        self.release_id = release_id
+        if hasattr(self.qa, "release_id"):
+            self.qa.release_id = release_id
+
 
 class RuntimeHolder:
     """Khởi tạo: dựng runtime cho snapshot đang công bố (lỗi -> `get()` trả None cho tới khi có runtime hợp lệ)."""
@@ -174,6 +180,8 @@ class WriteWorker:
         self._holder = holder
         self._make_runtime = make_runtime
         self._on_upload_done = on_upload_done
+        self._prepared: dict[str, LegalRuntime] = {}       # snapshot_id -> runtime đã dựng trước khi công bố
+        self._prepared_lock = threading.Lock()
         self._cond = threading.Condition()
         self._jobs: dict[str, Job] = {}
         self._queue: deque[tuple[Job, ChangeSet | None]] = deque()
@@ -194,6 +202,19 @@ class WriteWorker:
         if kind not in ("upload", "review"):
             raise ValueError(f"Loại việc ghi không hợp lệ: {kind}")
         return self._enqueue(kind, ref, actor, change_set)
+
+    def prepare(self, snapshot_id: str) -> VersionedIndex:
+        """Hook `W05Context.prepare_index`: dựng runtime (chỉ mục dense) cho snapshot, giữ lại để `_index` chuyển sang
+        đúng cái đã kiểm, không dựng lần hai. Ném khi dense lỗi."""
+        with self._prepared_lock:
+            rt = self._prepared.get(snapshot_id)
+        if rt is None:
+            rt = self._make_runtime(snapshot_id)
+            if rt.snapshot_id != snapshot_id or getattr(rt.index, "snapshot_id", None) != snapshot_id:
+                raise RuntimeError(f"Runtime dựng ra không khớp snapshot {snapshot_id}")
+            with self._prepared_lock:
+                self._prepared[snapshot_id] = rt
+        return rt.index
 
     def reindex(self, force: bool = False) -> Job:
         """Dựng chỉ mục cho snapshot published mới nhất (vd. sau `index_failed`). Không `force`: bỏ qua (`done`) nếu chat
@@ -272,6 +293,9 @@ class WriteWorker:
                 self._on_upload_done(replace(job))
             except BaseException:              # noqa: BLE001
                 log.exception("on_upload_done lỗi cho việc %s", job.job_id)
+        if job.kind != "reindex":               # bản nháp bị giữ / bản cha chỉ để đo cổng: không giữ lại bộ nhớ
+            with self._prepared_lock:
+                self._prepared.clear()
         try:
             self._snapshots.cleanup(in_use=self._holder.in_use())
         except BaseException:                  # noqa: BLE001
@@ -323,7 +347,14 @@ class WriteWorker:
         assert sid is not None
         self._update(job, state="indexing")
         try:
-            rt = self._make_runtime(sid)
+            with self._prepared_lock:
+                rt = self._prepared.pop(sid, None)
+            if rt is None:                      # khởi động / rollback / dựng lại: chưa qua bước chuẩn bị
+                rt = self._make_runtime(sid)
+            else:
+                release = self._ctx.releases.current()
+                if release.legal_snapshot_id == sid:
+                    rt.bind_release(release.release_id)
             if rt.snapshot_id != sid or getattr(rt.index, "snapshot_id", None) != sid:
                 raise RuntimeError(f"Runtime dựng ra không khớp snapshot {sid}")
         except BaseException as exc:           # noqa: BLE001 - kho đã công bố; chat giữ cặp cũ

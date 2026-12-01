@@ -14,7 +14,7 @@ services:
       NEO4J_USER: neo4j
       NEO4J_PASSWORD: ${NEO4J_PASSWORD:-team42-local}
       APP_PORT: ${APP_PORT:-8501}
-      # Tài khoản đầu tiên: không có giá trị mặc định (để trống = không tạo, xem docs/PHAN_QUYEN.md)
+      # Tài khoản đầu tiên: không có giá trị mặc định (để trống = không tạo, xem mục Tài khoản trong README.md)
       ADMIN_USERNAME: ${ADMIN_USERNAME:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       DEMO_USER_USERNAME: ${DEMO_USER_USERNAME:-}

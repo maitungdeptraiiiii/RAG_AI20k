@@ -28,6 +28,7 @@ from collections import OrderedDict
 from urllib.parse import quote
 from concurrent.futures import ThreadPoolExecutor
 import logging
+import os
 import threading
 from pathlib import Path
 import sys
@@ -1484,17 +1485,20 @@ routes = [
     *w05_api.routes,
 ]
 
+# CORS chỉ cho nguồn dev khai báo (Vite :5173); cùng nguồn (:8501) không cần CORS. Đổi bằng CORS_ORIGINS (phân tách dấu phẩy).
+_CORS_ORIGINS = [o.strip() for o in (os.environ.get("CORS_ORIGINS") or "http://127.0.0.1:5173,http://localhost:5173").split(",") if o.strip()]
+
 middleware = [
     Middleware(
         CORSMiddleware,
-        allow_origins=["*"],
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_origins=_CORS_ORIGINS,
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type"],
     ),
     w05_api.ready_middleware(),        # W05 tắt: ensure_ready không làm gì
 ]
 
-app = Starlette(debug=True, routes=routes, middleware=middleware)
+app = Starlette(debug=False, routes=routes, middleware=middleware)
 
 
 def bind_address(env) -> tuple[str, int]:

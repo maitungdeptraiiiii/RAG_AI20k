@@ -39,8 +39,9 @@ def _diff(chunks: list[dict], parent: dict | None) -> dict:
         new.setdefault(ident(c), set()).add(c["text_sha"])
     added = {i[0] for i in new if i not in old}
     changed = {i[0] for i, s in new.items() if i in old and s != old[i]}
-    child_active = {c["key"] for c in chunks if c["valid_to"] is None}
-    left = {c["article_id"] for c in pc if c["valid_to"] is None and c["key"] not in child_active}
+    # left_active: Điều đang hoạt động ở cha mà không còn bản nào hoạt động ở con (Điều chỉ bị sửa thì không tính)
+    left = ({c["article_id"] for c in pc if c["valid_to"] is None}
+            - {c["article_id"] for c in chunks if c["valid_to"] is None})
     return {"added": sorted(added), "changed": sorted(changed), "left_active": sorted(left)}
 
 
@@ -92,6 +93,14 @@ def read_manifest(dir: Path, snapshot_id: str) -> dict | None:
 
 def verify_manifest(manifest: dict, index: VersionedIndex) -> list[str]:
     errors: list[str] = []
+    need = ("schema", "counts", "embed_model", "dim", "chunker", "chunks")
+    absent = [k for k in need if k not in manifest]
+    if absent:
+        return [f"Manifest thiếu trường bắt buộc: {', '.join(absent)}"]
+    if manifest["schema"] != SCHEMA:
+        return [f"Manifest có schema {manifest['schema']}, chỉ hỗ trợ {SCHEMA}"]
+    if manifest["chunker"] != default_chunker():
+        errors.append(f"Chunker của manifest {manifest['chunker']} khác hiện tại {default_chunker()}")
     n = len(index.chunks)
     if n != manifest["counts"]["chunks"]:
         errors.append(f"Số chunk của chỉ mục ({n}) khác manifest ({manifest['counts']['chunks']})")
@@ -100,7 +109,12 @@ def verify_manifest(manifest: dict, index: VersionedIndex) -> list[str]:
         errors.append(f"Model/số chiều embedding khác manifest: manifest {manifest['embed_model']}/{manifest['dim']}, "
                       f"hiện tại {emb.model_id}/{emb.dim}")
     dense = index._state.dense
-    keys = sorted({c["key"] for c in manifest["chunks"]})
+    if any(not c.get("key") for c in manifest["chunks"]):
+        errors.append("Manifest có chunk không có khóa nội dung")
+    keys = sorted({c.get("key", "") for c in manifest["chunks"] if c.get("key")})
+    extra = set(index._state.by_key) ^ set(keys)
+    if extra:
+        errors.append(f"Tập khóa nội dung của chỉ mục lệch manifest ({len(extra)} khóa khác nhau)")
     present = dense.keys_present(keys) if dense is not None else set()
     missing = [k for k in keys if k not in present]
     if missing:

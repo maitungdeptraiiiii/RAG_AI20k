@@ -89,7 +89,11 @@
         </a>
         <h1 class="text-[15px] font-semibold truncate">Nạp tài liệu &amp; kiểm tra chất lượng</h1>
       </div>
-      <span id="ocr-badge" class="hidden sm:inline text-[12px] text-neutral-500"></span>
+      <div class="flex items-center gap-3 flex-shrink-0">
+        <span id="ocr-badge" class="hidden sm:inline text-[12px] text-neutral-500"></span>
+        <span id="who" class="text-[13px] text-neutral-600 truncate max-w-[10rem]"></span>
+        <button id="logout" type="button" class="text-[13px] text-neutral-600 border border-neutral-300 rounded-lg px-2 py-1 hover:bg-neutral-100 flex-shrink-0">Đăng xuất</button>
+      </div>
     </div>
   </header>
 
@@ -182,6 +186,20 @@
 
   <script>
     // ---------------------------------------------------------------- helpers
+
+    // ---------------------------------------------------------------- đăng nhập (tên người dùng, đăng xuất, 401 -> /login)
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (res.status === 401) { location.assign('/login?next=' + encodeURIComponent(location.pathname + location.search)); return; }
+        const me = await res.json();
+        document.getElementById('who').textContent = me.username || '';
+      } catch (e) { /* hiển thị trang không có tên người dùng */ }
+    })();
+    document.getElementById('logout').addEventListener('click', async () => {
+      try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) { /* vẫn về trang đăng nhập */ }
+      location.assign('/login');
+    });
     const $ = id => document.getElementById(id);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmtPct = v => v == null ? '—' : `${Number(v).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;

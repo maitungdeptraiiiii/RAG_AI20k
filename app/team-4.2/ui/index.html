@@ -30,6 +30,7 @@
   </script>
 
   <style>
+    [data-role][hidden] { display: none !important; }
     body {
       background-color: #ffffff;
       color: #0d0d0d;
@@ -263,6 +264,8 @@
           </svg>
           <span>New chat</span>
         </button>
+        <div data-role="admin" hidden class="space-y-0.5">
+          <button onclick="location.href='/admin'" class="w-full flex items-center space-x-3 px-2.5 py-1.5 text-[13.5px] text-neutral-800 hover:bg-[#ececec] rounded-lg transition-colors font-normal"><span class="w-4 h-4 flex-shrink-0 text-center text-neutral-600">&#9881;</span><span>Trang quản trị</span></button>
         <button onclick="location.href='/upload'" class="w-full flex items-center space-x-3 px-2.5 py-1.5 text-[13.5px] text-neutral-800 hover:bg-[#ececec] rounded-lg transition-colors font-normal">
           <svg class="w-4 h-4 text-neutral-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4v16m8-8H4" />
@@ -275,18 +278,21 @@
           </svg>
           <span>Duyệt kho luật</span>
         </button>
-        <button onclick="location.href='/contract-studio/'" class="w-full flex items-center space-x-3 px-2.5 py-1.5 text-[13.5px] text-neutral-800 hover:bg-[#ececec] rounded-lg transition-colors font-normal">
-          <svg class="w-4 h-4 text-neutral-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          <span>Soát hợp đồng</span>
-        </button>
         <button onclick="location.href='/thay-doi-luat'" class="w-full flex items-center space-x-3 px-2.5 py-1.5 text-[13.5px] text-neutral-800 hover:bg-[#ececec] rounded-lg transition-colors font-normal" title="Luật mới trên vbpl.vn → hợp đồng bị ảnh hưởng → phụ lục sửa đổi">
           <svg class="w-4 h-4 text-neutral-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
           <span>Thay đổi luật</span>
         </button>
+        </div>
+        <div data-role="user" hidden>
+        <button onclick="location.href='/contract-studio/'" class="w-full flex items-center space-x-3 px-2.5 py-1.5 text-[13.5px] text-neutral-800 hover:bg-[#ececec] rounded-lg transition-colors font-normal">
+          <svg class="w-4 h-4 text-neutral-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Soát hợp đồng</span>
+        </button>
+        </div>
       </div>
 
       <!-- Scrollable Area: Documents (6 Codes) + Recents (History) -->
@@ -323,13 +329,13 @@
 
       <!-- Sidebar Bottom: User Profile -->
       <div class="pt-2 border-t border-[#e5e5e5] flex-shrink-0">
-        <div class="flex items-center space-x-2.5 px-2 py-2 rounded-lg hover:bg-[#ececec] transition-colors cursor-pointer">
-          <div class="w-8 h-8 rounded-full bg-amber-700 text-white flex items-center justify-center font-semibold text-[12px] flex-shrink-0">
-            HQ
+        <div class="flex items-center space-x-2.5 px-2 py-2 rounded-lg">
+          <div id="who-avatar" class="w-8 h-8 rounded-full bg-amber-700 text-white flex items-center justify-center font-semibold text-[12px] flex-shrink-0"></div>
+          <div class="text-left leading-tight truncate flex-1 min-w-0">
+            <div id="who" class="text-[13.5px] font-medium text-neutral-900 truncate"></div>
+            <div id="who-role" class="text-[11px] text-neutral-500"></div>
           </div>
-          <div class="text-left leading-tight truncate">
-            <div class="text-[13.5px] font-medium text-neutral-900 truncate">Huy Lương Quang</div>
-          </div>
+          <button id="logout" type="button" class="text-[12px] text-neutral-600 border border-neutral-300 rounded-lg px-2 py-1 hover:bg-[#ececec] flex-shrink-0">Đăng xuất</button>
         </div>
       </div>
 
@@ -645,7 +651,7 @@
   </div>
 
   <!-- ==================== MODAL: NẠP TÀI LIỆU MỚI (Ingest) ==================== -->
-  <div id="ingest-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+  <div id="ingest-modal" data-role="admin" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-neutral-200 shadow-float max-w-lg w-full overflow-hidden">
       <div class="px-6 py-4 border-b border-neutral-100 flex items-center justify-between">
         <h3 class="text-[16px] font-semibold text-neutral-900">Nạp thêm văn bản vào kho tri thức</h3>
@@ -808,9 +814,69 @@
       }
     }
 
+    // ---- Đăng nhập: người dùng hiện tại, ẩn / hiện phần theo vai trò, đăng xuất ----
+    let currentUser = null;                     // {username, role}; null khi chưa biết
+    const isAdmin = () => !!currentUser && currentUser.role === 'admin';
+    const storageKey = (base) => base + ':' + (currentUser ? currentUser.username : '');
+
+    function loadScript(src) {
+      return new Promise((resolve) => {
+        const el = document.createElement('script');
+        el.src = src;
+        el.onload = el.onerror = () => resolve();     // thiếu script thì trang vẫn chạy (không có phần mở rộng)
+        document.body.appendChild(el);
+      });
+    }
+
+    async function initAuth() {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (res.status === 401) { location.assign('/login?next=' + encodeURIComponent(location.pathname + location.search)); return false; }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        currentUser = await res.json();
+      } catch (e) {
+        console.warn('Không xác định được người đăng nhập:', e);
+        return false;
+      }
+      document.querySelectorAll('[data-role]').forEach(el => { el.hidden = el.dataset.role !== currentUser.role; });
+      document.getElementById('who').textContent = currentUser.username;
+      document.getElementById('who-avatar').textContent = currentUser.username.slice(0, 2).toUpperCase();
+      document.getElementById('who-role').textContent = isAdmin() ? 'Quản trị viên' : 'Người dùng';
+      document.getElementById('logout').addEventListener('click', async () => {
+        try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) { /* vẫn về trang đăng nhập */ }
+        location.assign('/login');
+      });
+      // contract_qa.js chỉ mở cho User (Admin nhận 403 nên không nạp; trang vẫn chạy, chỉ thiếu phần đường đi pháp lý).
+      if (!isAdmin()) await loadScript('/contract_qa.js');
+      await loadScript('/contracts.js');
+      return true;
+    }
+
+    // Admin đánh dấu tài liệu thường "dùng cho User"
+    async function toggleUserVisible(input) {
+      const docId = input.dataset.docVisible;
+      const want = input.checked;
+      input.disabled = true;
+      try {
+        const res = await fetch('/api/admin/docs/' + encodeURIComponent(docId) + '/user-visible', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visible: want }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Lỗi server (' + res.status + ')');
+        const doc = allLoadedDocs.find(d => d.doc_id === docId);
+        if (doc) doc.user_visible = data.visible;
+      } catch (e) {
+        input.checked = !want;
+        alert('Không đổi được trạng thái dùng cho User: ' + e.message);
+      } finally {
+        input.disabled = false;
+      }
+    }
+
     // Initialize App
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       setChatInputPosition('hero');
+      if (!(await initAuth())) return;
       fetchAppInfo();
       loadSessionsFromStorage();
 
@@ -885,13 +951,14 @@
             <span class="truncate flex-1 text-[13px]">${escapeHtml(d.title)}</span>
             <span class="text-[10.5px] flex-shrink-0" style="color:${st[1]}">${st[0]}</span></div>`;
       }).join('') : '<div class="px-2.5 py-1 text-[12px] text-neutral-400 italic">Kho luật chưa sẵn sàng</div>';
-      container.innerHTML = head('Văn bản pháp luật') + legalHtml + head('Tài liệu thường') + (docs.length ? '' :
+      container.innerHTML = head('Văn bản pháp luật') + legalHtml + (isAdmin() ? head('Tài liệu thường') + (docs.length ? '' :
         '<div class="px-2.5 py-1 text-[12px] text-neutral-400 italic">Chưa có tài liệu</div>') + docs.map(d => {
         const cleanName = formatDocTitle(d.source);
         const isLink = isUrl(d.source);
         const href = isLink ? d.source : `/doc/${encodeURIComponent(d.source)}`;
         return `
-          <a href="${href}" target="_blank" rel="noopener noreferrer" class="w-full flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-neutral-700 hover:bg-[#ececec] hover:text-neutral-900 transition-colors text-left truncate group" title="${escapeHtml(d.source)} (${d.n_chunks} chunks)">
+        <div class="flex items-center">
+          <a href="${href}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-0 flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-neutral-700 hover:bg-[#ececec] hover:text-neutral-900 transition-colors text-left truncate group" title="${escapeHtml(d.source)} (${d.n_chunks} chunks)">
             ${isLink ? `
               <svg class="w-4 h-4 text-neutral-500 flex-shrink-0 group-hover:text-neutral-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
@@ -904,8 +971,13 @@
             <span class="truncate flex-1 text-[13px] font-normal">${escapeHtml(cleanName)}</span>
             <span class="text-[10.5px] text-neutral-400 font-normal flex-shrink-0">${d.n_chunks} chunks</span>
           </a>
+          <label class="flex items-center space-x-1 px-1 text-[10.5px] text-neutral-500 flex-shrink-0 cursor-pointer" title="Cho phép User dùng tài liệu này khi chat (Think)">
+            <input type="checkbox" data-doc-visible="${escapeHtml(d.doc_id)}" ${d.user_visible ? 'checked' : ''} onchange="toggleUserVisible(this)">
+            <span>Dùng cho User</span>
+          </label>
+        </div>
         `;
-      }).join('');
+      }).join('') : '');
     }
 
     function renderDocsModal(docs, filterCode = null) {
@@ -1995,7 +2067,7 @@
 
     function saveSessionsToStorage() {
       try {
-        localStorage.setItem('justice_chat_sessions_v1', JSON.stringify(chatSessions.slice(0, 30)));
+        localStorage.setItem(storageKey('justice_chat_sessions_v1'), JSON.stringify(chatSessions.slice(0, 30)));
       } catch (e) {
         console.warn('Lỗi lưu session vào localStorage:', e);
       }
@@ -2003,7 +2075,7 @@
 
     function loadSessionsFromStorage() {
       try {
-        const raw = localStorage.getItem('justice_chat_sessions_v1');
+        const raw = localStorage.getItem(storageKey('justice_chat_sessions_v1'));
         if (raw) {
           chatSessions = JSON.parse(raw);
           renderRecentsList();
@@ -2011,7 +2083,7 @@
         }
 
         // Backward compatibility migration from legacy 'legal_chatgpt_recents'
-        const legacyRaw = localStorage.getItem('legal_chatgpt_recents');
+        const legacyRaw = localStorage.getItem(storageKey('legal_chatgpt_recents'));
         if (legacyRaw) {
           const oldList = JSON.parse(legacyRaw);
           if (Array.isArray(oldList) && oldList.length > 0) {
@@ -2207,8 +2279,8 @@
     function clearRecents() {
       chatSessions = [];
       try { 
-        localStorage.removeItem('justice_chat_sessions_v1'); 
-        localStorage.removeItem('legal_chatgpt_recents');
+        localStorage.removeItem(storageKey('justice_chat_sessions_v1'));
+        localStorage.removeItem(storageKey('legal_chatgpt_recents'));
       } catch (e) {}
       resetToHero();
     }
@@ -2449,7 +2521,5 @@
         .replace(/'/g, '&#039;');
     }
   </script>
-  <script src="/contract_qa.js"></script>
-  <script src="/contracts.js"></script>
 </body>
 </html>

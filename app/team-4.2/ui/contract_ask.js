@@ -2,7 +2,6 @@
 (function () {
   'use strict';
   const API = '/api/contracts';
-  const KEYS = ['ctpage.saved', 'justice_saved_contracts_v1'];   // trang Hợp đồng + plugin chat
   const SAMPLES = ['Lúc thử việc tôi được trả bao nhiêu tiền mỗi tháng, có đúng luật không?',
     'Thời gian làm việc và làm thêm giờ trong hợp đồng quy định thế nào?',
     'Phụ lục sửa những điều khoản nào và có hiệu lực từ ngày nào?',
@@ -11,11 +10,6 @@
   const $ = id => document.getElementById(id);
   const day = iso => iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—';
   const state = { cards: [], active: null, convos: {}, draft: '' };
-
-  function storedIds(key) { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
-  function dropId(cid) {
-    KEYS.forEach(k => { try { localStorage.setItem(k, JSON.stringify(storedIds(k).filter(i => i !== cid))); } catch (e) { /* bỏ qua */ } });
-  }
 
   async function getJson(path) {
     const res = await fetch(API + path);
@@ -96,7 +90,7 @@
         redraw();
       });
       if (last.type === 'error') turn.error = last.error;
-      if (last.status === 404) { dropId(cid); notice('Hợp đồng này đã hết phiên — hãy nạp lại ở trang Soát hợp đồng.'); }
+      if (last.status === 404) { notice('Hợp đồng này đã hết phiên — hãy nạp lại ở trang Soát hợp đồng.'); }
     } catch (e) {
       turn.error = e.message;
     }
@@ -107,28 +101,19 @@
   // ------------------------------------------------------------------ nạp danh sách
   async function load() {
     const want = new URLSearchParams(location.search).get('cid');
-    const ids = [...new Set([...(want ? [want] : []), ...KEYS.flatMap(storedIds)])].slice(0, 50);
     try {
-      state.cards = ids.length ? (await getJson('?ids=' + ids.map(encodeURIComponent).join(','))).contracts : [];
+      state.cards = (await getJson('')).contracts;                       // luôn hỏi máy chủ: hợp đồng đã lưu của người đăng nhập
     } catch (e) {
       notice(e.message);
     }
-    state.cards.forEach(c => (c.replaces || []).forEach(old => {          // có phiên bản mới: đổi id đã lưu
-      KEYS.forEach(k => {
-        const kept = storedIds(k);
-        if (!kept.includes(old)) return;
-        try { localStorage.setItem(k, JSON.stringify([...new Set(kept.map(i => (i === old ? c.contract_id : i)))])); }
-        catch (e) { /* bỏ qua */ }
-      });
-    }));
-    const got = new Set(state.cards.flatMap(c => [c.contract_id, ...(c.replaces || [])]));
-    ids.filter(i => !got.has(i) && i !== want).forEach(dropId);          // id đã hết phiên
-    if (want && !got.has(want)) {                                        // hợp đồng nạp tạm: không có trong ?ids=
+    const byId = id => state.cards.find(c => c.contract_id === id || (c.replaces || []).includes(id));
+    if (want && !byId(want)) {                                           // hợp đồng nạp tạm (chưa lưu): không có trong danh sách
       try { state.cards.unshift(await getJson('/' + encodeURIComponent(want))); }
       catch (e) { notice(e.status === 404 ? 'Hợp đồng trên đường dẫn đã hết phiên — hãy nạp lại.' : e.message); }
     }
-    const first = (want && card(want)) || state.cards.find(c => c.concepts > 0);
-    if (want && card(want) && card(want).concepts <= 0) notice('Hợp đồng này chưa dựng đồ thị: hãy chạy Kiểm tra concept ở trang Soát hợp đồng.');
+    const wanted = want && byId(want);
+    const first = wanted || state.cards.find(c => c.concepts > 0);
+    if (wanted && wanted.concepts <= 0) notice('Hợp đồng này chưa dựng đồ thị: hãy chạy Kiểm tra concept ở trang Soát hợp đồng.');
     renderList();
     if (first && first.concepts > 0) select(first.contract_id); else renderChat();
   }

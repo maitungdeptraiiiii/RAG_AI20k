@@ -1,9 +1,10 @@
 // Phần 4 — đính kèm hợp đồng trong chat (spec 2026-11-11-contract-review-design.md).
 // Dùng các biến / hàm toàn cục của index.html: chatSessions, currentSessionId, saveSessionsToStorage,
-// renderRecentsList, setChatInputPosition, escapeHtml, scrollToBottom, toggleIngestModal.
+// renderRecentsList, setChatInputPosition, escapeHtml, scrollToBottom, toggleIngestModal, isAdmin.
+// Danh sách hợp đồng đã lưu luôn lấy từ máy chủ (GET /api/contracts trả hợp đồng của người đang đăng nhập);
+// trình duyệt không giữ danh sách id hợp đồng.
 (function () {
   const API = '/api/contracts';
-  const LS_SAVED = 'justice_saved_contracts_v1';
   const GONE = 'Hợp đồng này đã hết phiên — hãy đính kèm lại';
   const FACT = { found: ['Máy đọc được — chờ bạn xác nhận', '#475467'], conflict: ['Hợp đồng ghi nhiều giá trị khác nhau — hãy chọn', '#b42318'],
     missing: ['Không tìm thấy trong hợp đồng', '#8a5a00'], confirmed: ['Đã xác nhận', '#006300'],
@@ -11,9 +12,6 @@
 
   const state = { cards: {}, active: null, mode: 'free' };
   const esc = s => escapeHtml(String(s ?? ''));
-
-  function savedIds() { try { return JSON.parse(localStorage.getItem(LS_SAVED) || '[]'); } catch (e) { return []; } }
-  function setSavedIds(ids) { try { localStorage.setItem(LS_SAVED, JSON.stringify([...new Set(ids)].slice(0, 50))); } catch (e) { /* bỏ qua */ } }
 
   async function api(path, opts = {}) {
     const res = await fetch(API + path, opts);
@@ -65,10 +63,12 @@
     menu.id = 'ct-plus-menu';
     menu.className = 'fixed z-50 bg-white border border-neutral-200 rounded-xl shadow-lg py-1 text-[13.5px] w-64';
     menu.style.left = Math.max(8, Math.min(r.left, innerWidth - 270)) + 'px';
-    menu.style.top = Math.max(8, r.top - 104) + 'px';
-    menu.innerHTML = `
+    // Admin nạp tài liệu vào kho chung; User đính kèm hợp đồng của mình (mỗi vai trò chỉ thấy mục của mình).
+    const admin = typeof isAdmin === 'function' && isAdmin();
+    menu.style.top = Math.max(8, r.top - 56) + 'px';
+    menu.innerHTML = admin ? `
       <button type="button" data-a="ingest" class="w-full text-left px-3 py-2 hover:bg-neutral-100">Nạp tài liệu vào kho
-        <div class="text-[11.5px] text-neutral-500">Tài liệu được index để tra cứu chung</div></button>
+        <div class="text-[11.5px] text-neutral-500">Tài liệu được index để tra cứu chung</div></button>` : `
       <button type="button" data-a="contract" class="w-full text-left px-3 py-2 hover:bg-neutral-100">Đính kèm hợp đồng để soát
         <div class="text-[11.5px] text-neutral-500">Không đưa vào kho tra cứu</div></button>`;
     menu.addEventListener('click', e => {
@@ -112,11 +112,9 @@
 
   async function renderSavedList() {
     const el = document.getElementById('ct-saved');
-    const ids = savedIds();
-    if (!el || !ids.length) return;
+    if (!el) return;
     try {
-      const { contracts } = await api('?ids=' + encodeURIComponent(ids.join(',')));
-      setSavedIds(contracts.map(c => c.contract_id));
+      const { contracts } = await api('');
       el.innerHTML = contracts.length ? `<div class="text-[13px] font-medium mb-2">Hợp đồng đã lưu</div>` + contracts.map(c => `
         <div class="flex items-center justify-between gap-2 py-1 text-[13px]"><span class="truncate">${esc(c.filename)}</span>
           <button type="button" data-a="open" data-id="${esc(c.contract_id)}" class="text-blue-600 hover:underline flex-shrink-0">Mở</button></div>`).join('') : '';
@@ -150,7 +148,6 @@
 
   function addCard(card) {
     state.cards[card.contract_id] = card;
-    if (card.persist) setSavedIds([...savedIds(), card.contract_id]);
     ensureSession('Hợp đồng: ' + card.filename);
     const turn = { turnId: 'ct-' + Date.now(), kind: 'contract_card', contract_id: card.contract_id, filename: card.filename, timestamp: Date.now() };
     pushTurn(turn);
@@ -302,10 +299,9 @@
         if (state.cards[cid].verification.complete) state.editFacts = null;
         renderCardTurn(turn, state.cards[cid]);
       }
-      else if (a === 'save') { state.cards[cid] = await post(`/${cid}/save`); setSavedIds([...savedIds(), cid]); renderCardTurn(turn, state.cards[cid]); }
+      else if (a === 'save') { state.cards[cid] = await post(`/${cid}/save`); renderCardTurn(turn, state.cards[cid]); }
       else if (a === 'remove') {
         await fetch(`${API}/${cid}`, { method: 'DELETE' });
-        setSavedIds(savedIds().filter(x => x !== cid));
         delete state.cards[cid];
         renderCardTurn(turn, null);
         if (state.active === cid) setActive(null, 'free');

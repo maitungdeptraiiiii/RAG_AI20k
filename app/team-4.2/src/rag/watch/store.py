@@ -17,10 +17,15 @@ ItemKind = Literal["law_change", "source_error", "pack_change", "impact", "amend
 # Trạng thái kế tiếp hợp lệ. Sửa nội dung = chuyển về chính trạng thái nháp tương ứng (có payload).
 TRANSITIONS: dict[str, dict[str, set[str]]] = {
     "law_change": {
-        "detected": {"detected", "approved", "rejected"},
+        "detected": {"detected", "analyzing", "rejected"},
+        "analyzing": {"applied", "held"},
+        "held": {"held", "analyzing", "rejected"},
+        "applied": {"rolled_back"},
+        "rolled_back": set(), "rejected": set(),
+        # trạng thái của luồng duyệt tay cũ: giữ để đọc và khép các hàng đã có, không mục mới nào đi vào
         "approved": {"published", "blocked"},
         "blocked": {"detected", "rejected"},
-        "published": set(), "rejected": set(),
+        "published": {"rolled_back"},
     },
     "source_error": {"open": {"dismissed"}, "dismissed": set()},
     "pack_change": {

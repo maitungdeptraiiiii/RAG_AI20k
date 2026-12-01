@@ -92,15 +92,19 @@ def _load(cls: type[T], payload: str) -> T:
 
 
 class LegalStore:
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, create: bool = True) -> None:
+        """`create=False`: chỉ mở file đã có; file mất (kể cả sau khi đã mở) -> `sqlite3.OperationalError`, không bao
+        giờ tạo kho rỗng thay thế."""
         self.path = Path(path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._uri = None if create else self.path.absolute().as_uri() + "?mode=rw"
+        if create:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._conn() as conn:
             conn.executescript(_SCHEMA)
 
     @contextmanager
     def _conn(self) -> Iterator[sqlite3.Connection]:
-        conn = sqlite3.connect(self.path, timeout=30)
+        conn = sqlite3.connect(self._uri or self.path, uri=self._uri is not None, timeout=30)
         conn.execute("PRAGMA foreign_keys=ON")
         try:
             with conn:

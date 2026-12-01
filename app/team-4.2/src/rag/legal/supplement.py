@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 from rag.legal.models import LegalDocument
@@ -35,19 +36,30 @@ def _candidates(report_path: Path, present: set[str]) -> tuple[list[LegalDocumen
     return docs, skipped
 
 
+def _nothing(skipped: dict[str, str]) -> ValueError:
+    return ValueError("Không có văn bản nào để nạp: " + "; ".join(f"{k}: {v}" for k, v in skipped.items()))
+
+
+def supplement_change(report_path: Path) -> Callable[[LegalService], dict]:
+    """Hàm ghi kho: thêm các văn bản hợp lệ của báo cáo tải mà kho đang dựng chưa có; không có -> ValueError."""
+    def add(svc: LegalService) -> dict:
+        docs, skipped = _candidates(report_path, {d.document_key for d in svc.store.documents()})
+        if not docs:
+            raise _nothing(skipped)
+        for doc in docs:
+            svc.store.upsert_document(doc)
+        return {"imported": [d.document_key for d in docs], "skipped": skipped}
+    return add
+
+
 def import_supplement(manager: SnapshotManager, report_path: Path, *, actor: str) -> WriteResult[dict]:
     """Snapshot mới có thêm các văn bản hợp lệ của báo cáo tải. Không có văn bản nào để nạp -> ValueError (không tạo
     snapshot), thông báo nêu lý do từng văn bản."""
     present = {d.document_key for d in manager.store().documents()}
     docs, skipped = _candidates(report_path, present)
     if not docs:
-        raise ValueError("Không có văn bản nào để nạp: " + "; ".join(f"{k}: {v}" for k, v in skipped.items()))
-
-    def add(svc: LegalService) -> dict:
-        for doc in docs:
-            svc.store.upsert_document(doc)
-        return {"imported": [d.document_key for d in docs], "skipped": skipped}
-    return manager.write(f"supplement:{Path(report_path).parent.name}", actor, add)
+        raise _nothing(skipped)
+    return manager.write(f"supplement:{Path(report_path).parent.name}", actor, supplement_change(report_path))
 
 
-__all__ = ["import_supplement"]
+__all__ = ["import_supplement", "supplement_change"]

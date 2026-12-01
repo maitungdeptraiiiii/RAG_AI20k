@@ -1,6 +1,10 @@
 """W05 Task 2: dựng staging không công bố, công bố sau cổng, khôi phục thành snapshot mới, ghim snapshot."""
+import shutil
+import sqlite3
+
 import pytest
 
+from rag.legal import snapshots as snapshots_mod
 from rag.legal.snapshots import StaleStagingError
 from tests.w05_helpers import KEY, KEY2, add_second_law, doc_keys, make_manager
 
@@ -68,3 +72,71 @@ def test_cleanup_keeps_pinned(mgr):
 def test_write_still_publishes(mgr):
     res = mgr.write("cli:build", "tung", add_second_law)
     assert mgr.current().snapshot_id == res.snapshot.snapshot_id
+
+
+# --- race giữa `store()` và `cleanup` ----------------------------------------------------
+
+def _old_archived(mgr) -> str:
+    """Snapshot cũ nhất đã bị `cleanup` nén và dọn thư mục."""
+    first = mgr.current().snapshot_id
+    for i in range(4):
+        mgr.write(f"w{i}", "tung", add_second_law if i == 0 else lambda svc: None)
+    assert first in mgr.cleanup(keep=1)
+    assert not mgr.get(first).catalog_path.parent.exists()
+    return first
+
+
+def _cleanup_just_before_open(monkeypatch, folder, before=lambda: None):
+    """Giả lập `cleanup` của tiến trình khác dọn thư mục SAU bước kiểm tồn tại, ngay trước khi mở kho (một lần)."""
+    real = snapshots_mod.LegalStore
+    done = []
+
+    def racing(path, *args, **kwargs):
+        if not done:
+            done.append(True)
+            before()
+            shutil.rmtree(folder)
+        return real(path, *args, **kwargs)
+    monkeypatch.setattr(snapshots_mod, "LegalStore", racing)
+
+
+def test_store_never_creates_empty_catalog_when_cleanup_removes_folder(mgr, monkeypatch):
+    first = _old_archived(mgr)
+    assert doc_keys(mgr, first) == {KEY}                    # thư mục có lại từ archive, đúng bản gốc
+    folder = mgr.get(first).catalog_path.parent
+    assert folder.is_dir()
+    _cleanup_just_before_open(monkeypatch, folder)
+    assert doc_keys(mgr, first) == {KEY}                    # bị dọn đúng lúc mở -> giải nén lại, không tạo kho rỗng
+    monkeypatch.undo()
+    assert doc_keys(mgr, first) == {KEY}
+
+
+def test_open_store_does_not_recreate_removed_catalog(mgr):
+    first = _old_archived(mgr)
+    store = mgr.store(first)
+    mgr.get(first).catalog_path.unlink()                    # thư mục còn, file kho mất (dọn dở)
+    with pytest.raises(sqlite3.OperationalError):
+        store.documents()
+    assert not mgr.get(first).catalog_path.exists()
+    assert doc_keys(mgr, first) == {KEY}
+
+
+def test_store_unknown_dir_raises_not_empty(mgr):
+    first = _old_archived(mgr)
+    path = mgr.get(first).catalog_path
+    for f in mgr.archive_dir.glob(f"{first}.*"):
+        f.unlink()
+    with pytest.raises(FileNotFoundError):
+        mgr.store(first)
+    assert not path.exists()
+
+
+def test_store_removed_before_open_without_archive_raises(mgr, monkeypatch):
+    first = _old_archived(mgr)
+    mgr.store(first)
+    path = mgr.get(first).catalog_path
+    _cleanup_just_before_open(monkeypatch, path.parent,
+                              before=lambda: [f.unlink() for f in mgr.archive_dir.glob(f"{first}.*")])
+    with pytest.raises(FileNotFoundError):
+        mgr.store(first)
+    assert not path.exists()

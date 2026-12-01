@@ -201,7 +201,7 @@ def test_after_release_error_is_recorded_and_reprocessable(ctx, monkeypatch):
     run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", watched={K74})
     monkeypatch.setattr(impact_mod, "compute_impact", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("đứt")))
     it = approve_law_change(ctx, ctx.ws.list(kind="law_change")[0].item_id, actor="tung", note="ok")
-    assert it.state == "published"
+    assert it.state == "applied"
     rel = ctx.releases.current()
     assert rel.notes["after_release"]["ok"] is False and "đứt" in rel.notes["after_release"]["error"]
     assert ctx.ws.list(kind="pack_change") == []

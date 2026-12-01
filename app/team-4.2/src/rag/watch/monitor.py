@@ -12,7 +12,7 @@ from rag.watch.gates import run_probes
 
 # Trạng thái đang chờ NGƯỜI làm gì đó, theo loại mục.
 WAITING = {
-    "law_change": ("detected", "blocked"),
+    "law_change": ("detected", "held", "blocked"),     # `blocked`: hàng cũ
     "source_error": ("open",),
     "pack_change": ("proposed", "blocked"),
     "impact": ("action_needed", "missing_facts"),

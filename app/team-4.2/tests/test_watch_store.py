@@ -17,11 +17,11 @@ def store(tmp_path):
 def test_transition_writes_audit_atomically(store):
     it = store.create("law_change", "detected", "NĐ X", {"keys": ["nghi-dinh:1/2026/NĐ-CP"]}, actor="system",
                       dedupe_key="k1")
-    store.transition(it.item_id, "approved", actor="tung", action="approve", reason="ok")
+    store.transition(it.item_id, "analyzing", actor="tung", action="approve", reason="ok")
     rows = store.audit(it.item_id)
     assert [(r.action, r.from_state, r.to_state, r.actor) for r in rows] == [
-        ("create", None, "detected", "system"), ("approve", "detected", "approved", "tung")]
-    assert store.get(it.item_id).state == "approved"
+        ("create", None, "detected", "system"), ("approve", "detected", "analyzing", "tung")]
+    assert store.get(it.item_id).state == "analyzing"
 
 
 def test_reject_requires_reason(store):
@@ -35,7 +35,7 @@ def test_reject_requires_reason(store):
 def test_actor_required(store):
     it = store.create("law_change", "detected", "NĐ X", {}, actor="system")
     with pytest.raises(ValueError):
-        store.transition(it.item_id, "approved", actor="", action="approve")
+        store.transition(it.item_id, "analyzing", actor="", action="approve")
 
 
 def test_invalid_transition(store):
@@ -62,7 +62,7 @@ def test_edit_bumps_version_and_records_diff(store):
 
 def test_transition_without_payload_keeps_version(store):
     it = store.create("law_change", "detected", "NĐ X", {"a": 1}, actor="system")
-    it2 = store.transition(it.item_id, "approved", actor="tung", action="approve")
+    it2 = store.transition(it.item_id, "analyzing", actor="tung", action="approve")
     assert it2.content_version == 1 and store.audit(it.item_id)[-1].diff is None
 
 
@@ -76,9 +76,9 @@ def test_stale_version_rejected(store):
 def test_list_filters(store):
     a = store.create("law_change", "detected", "a", {}, actor="system")
     store.create("impact", "open", "b", {}, actor="system", contract_id="c1", release_id="r-0002")
-    store.transition(a.item_id, "approved", actor="tung", action="approve")
+    store.transition(a.item_id, "analyzing", actor="tung", action="approve")
     assert [i.title for i in store.list(kind="impact")] == ["b"]
-    assert [i.title for i in store.list(states={"approved"})] == ["a"]
+    assert [i.title for i in store.list(states={"analyzing"})] == ["a"]
     assert store.list(kind="impact")[0].contract_id == "c1"
 
 
@@ -160,7 +160,7 @@ def test_concurrent_transitions_only_one_wins(store, monkeypatch):
     """Review I2: duyệt và từ chối cùng lúc một mục -> chỉ một thao tác thành công, audit chỉ có một dòng chuyển."""
     it = store.create("law_change", "detected", "NĐ X", {}, actor="system")
     res = _race(store, monkeypatch, "_item",
-                lambda: store.transition(it.item_id, "approved", actor="tung", action="approve"),
+                lambda: store.transition(it.item_id, "analyzing", actor="tung", action="approve"),
                 lambda: store.transition(it.item_id, "rejected", actor="huy", action="reject", reason="r"))
     ok = [r for r in res.values() if not isinstance(r, Exception)]
     assert len(ok) == 1, res

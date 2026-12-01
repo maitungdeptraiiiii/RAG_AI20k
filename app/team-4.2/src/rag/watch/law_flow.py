@@ -1,7 +1,8 @@
 """Bước 2 W05 (spec §5.2): người duyệt sửa / duyệt / từ chối văn bản mới -> staging -> cổng truy xuất -> công bố.
 
-Staging dựng bằng `SnapshotManager.stage` (CURRENT không đổi); cổng trượt hoặc kho đổi giữa chừng -> `blocked`, bỏ
-staging; đạt -> `publish` + bản phát hành mới (cùng bộ gói) -> `ctx.on_published(cũ, mới)`."""
+Mục đi `detected`/`held` -> `analyzing` -> `applied` | `held`. Staging dựng bằng `SnapshotManager.stage` (CURRENT
+không đổi); cổng trượt hoặc kho đổi giữa chừng -> `held`, bỏ staging; đạt -> `publish` + bản phát hành mới (cùng bộ
+gói) -> `ctx.on_published(cũ, mới)`."""
 from __future__ import annotations
 
 import hashlib
@@ -46,8 +47,8 @@ def edit_law_change(ws: WorkflowStore, item_id: str, *, actor: str, edits: dict,
     item = ws.get(item_id)
     payload = dict(item.payload)
     payload["edits"] = {**(payload.get("edits") or {}), **edits}
-    return ws.transition(item_id, "detected", actor=actor, action="edit", payload=payload,
-                         expected_version=expected_version)
+    return ws.transition(item_id, "held" if item.state == "held" else "detected", actor=actor, action="edit",
+                         payload=payload, expected_version=expected_version)
 
 
 def reject_law_change(ws: WorkflowStore, item_id: str, *, actor: str, reason: str) -> Item:
@@ -119,7 +120,7 @@ def _approve_law_change_locked(ctx: W05Context, item_id: str, *, actor: str, not
     if not note.strip():
         raise ValueError("Ghi chú duyệt là bắt buộc")
     item = ctx.ws.get(item_id)
-    if item.state != "detected":
+    if item.state not in ("detected", "held"):
         raise ValueError(f"Mục đang ở trạng thái {item.state}, không duyệt được")
     if not item.payload.get("text_changed"):     # kho có thể đã đổi từ lúc phát hiện: tính lại xung đột / thao tác chờ
         from rag.watch.detect import Found, _op_preview
@@ -127,7 +128,7 @@ def _approve_law_change_locked(ctx: W05Context, item_id: str, *, actor: str, not
                                                  tuple(decode(DocumentRelation, r)
                                                        for r in item.payload.get("relations") or [])))
         if fresh != item.payload.get("op_preview"):
-            item = ctx.ws.transition(item_id, "detected", actor="system", action="refresh_preview",
+            item = ctx.ws.transition(item_id, item.state, actor="system", action="refresh_preview",
                                      payload={**item.payload, "op_preview": fresh},
                                      reason="Kho luật đã đổi từ lúc phát hiện: tính lại thao tác")
     known = {op["operation_id"] for op in item.payload.get("op_preview") or []}
@@ -140,21 +141,21 @@ def _approve_law_change_locked(ctx: W05Context, item_id: str, *, actor: str, not
                          + ", ".join(missing[:5]))
     from rag.watch import adopt_external
     adopt_external(ctx)
-    item = ctx.ws.transition(item_id, "approved", actor=actor, action="approve", reason=note)
+    item = ctx.ws.transition(item_id, "analyzing", actor=actor, action="approve", reason=note)
     old = ctx.releases.current()
     work: dict = {}
     try:
         result = _stage_gate_publish(ctx, item, old, actor, note, work)
-    except Exception as exc:                 # noqa: BLE001 — không để mục kẹt ở `approved` (review I1)
+    except Exception as exc:                 # noqa: BLE001 — không để mục kẹt ở `analyzing` (review I1)
         if work.get("staged") and not work.get("published"):
             ctx.snapshots.discard(work["staged"], f"lỗi khi duyệt {item_id}: {type(exc).__name__}")
         if work.get("published"):
             where = f"đã công bố snapshot {work['staged']} nhưng chưa tạo bản phát hành"
         else:
             where = "chưa công bố gì"
-        return ctx.ws.transition(item_id, "blocked", actor="system", action="error",
+        return ctx.ws.transition(item_id, "held", actor="system", action="error",
                                  reason=f"Lỗi khi duyệt ({where}): {type(exc).__name__}: {exc}")
-    if isinstance(result, Item):              # bị cổng chặn / kho đổi giữa chừng
+    if isinstance(result, Item):              # `held`: bị cổng chặn / kho đổi giữa chừng
         return result
     new, item = result
     ctx.on_published(old, new)
@@ -163,8 +164,8 @@ def _approve_law_change_locked(ctx: W05Context, item_id: str, *, actor: str, not
 
 
 def _stage_gate_publish(ctx: W05Context, item: Item, old, actor: str, note: str, work: dict):
-    """Dựng staging -> cổng truy xuất -> công bố -> bản phát hành. Trả Item (`blocked`) nếu bị chặn, không thì
-    (bản phát hành mới, mục `published`). `work` ghi tiến độ để người gọi dọn khi có lỗi."""
+    """Dựng staging -> cổng truy xuất -> công bố -> bản phát hành. Trả Item (`held`) nếu bị chặn, không thì
+    (bản phát hành mới, mục `applied`). `work` ghi tiến độ để người gọi dọn khi có lỗi."""
     item_id = item.item_id
     doc, relations, fn = _apply(item, actor, note, ctx.ws.now())
     staged = ctx.snapshots.stage(f"w05:{item_id}", actor, fn).snapshot
@@ -184,20 +185,20 @@ def _stage_gate_publish(ctx: W05Context, item: Item, old, actor: str, note: str,
         work.pop("staged")
         why = ("Cổng regression chặn: câu không liên quan bị đổi: " + (", ".join(probes["regressed"]) or "không")
                + "; câu liên quan không tìm ra: " + (", ".join(probes["related_missed"]) or "không"))
-        return ctx.ws.transition(item_id, "blocked", actor="system", action="gate_block", reason=why,
+        return ctx.ws.transition(item_id, "held", actor="system", action="gate_block", reason=why,
                                  payload={**item.payload, "gate_report": str(report_path)})
     try:
         ctx.snapshots.publish(staged.snapshot_id)
     except StaleStagingError as exc:
         ctx.snapshots.discard(staged.snapshot_id, str(exc))
         work.pop("staged")
-        return ctx.ws.transition(item_id, "blocked", actor="system", action="stale",
+        return ctx.ws.transition(item_id, "held", actor="system", action="stale",
                                  reason="Kho luật vừa đổi trong lúc dựng — hãy duyệt lại")
     work["published"] = True
     new = ctx.releases.create(legal_snapshot_id=staged.snapshot_id, pack_set_id=old.pack_set_id,
                               gate_report={"passed": True, "probes": {"cand": cand}, "report": str(report_path)},
                               reason=f"law:{item_id}", actor=actor)
-    item = ctx.ws.transition(item_id, "published", actor="system", action="publish",
+    item = ctx.ws.transition(item_id, "applied", actor="system", action="publish",
                              payload={**item.payload, "release_id": new.release_id, "gate_report": str(report_path)},
                              release_id=new.release_id)
     return new, item

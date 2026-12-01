@@ -278,17 +278,23 @@ class SnapshotManager:
         lại từ `archive/` (kiểm sha256); không còn catalog lẫn archive -> `FileNotFoundError` (thay vì một kho rỗng
         khiến chat trả lời "không có dữ liệu"); archive hỏng -> `FileNotFoundError`; id lạ -> `KeyError`."""
         snap = self.get(snapshot_id) if snapshot_id is not None else self.current()
-        if not snap.catalog_path.is_file():
-            if not self._archive_path(snap.snapshot_id).is_file():
-                with self._db() as c:
-                    removed = c.execute("SELECT removed_at FROM snapshots WHERE snapshot_id=?",
-                                        (snap.snapshot_id,)).fetchone()
-                if removed and removed[0]:
-                    raise FileNotFoundError(f"Snapshot {snap.snapshot_id} đã được dọn lúc {removed[0]} "
-                                            f"và không có archive")
-                raise FileNotFoundError(f"Snapshot {snap.snapshot_id} không còn file kho: {snap.catalog_path}")
-            self._unarchive(snap.snapshot_id)
-        return LegalStore(snap.catalog_path)
+        for _ in range(2):                      # `cleanup` không giữ khoá ghi: có thể dọn thư mục ngay trước khi mở
+            if not snap.catalog_path.is_file():
+                if not self._archive_path(snap.snapshot_id).is_file():
+                    with self._db() as c:
+                        removed = c.execute("SELECT removed_at FROM snapshots WHERE snapshot_id=?",
+                                            (snap.snapshot_id,)).fetchone()
+                    if removed and removed[0]:
+                        raise FileNotFoundError(f"Snapshot {snap.snapshot_id} đã được dọn lúc {removed[0]} "
+                                                f"và không có archive")
+                    raise FileNotFoundError(f"Snapshot {snap.snapshot_id} không còn file kho: {snap.catalog_path}")
+                self._unarchive(snap.snapshot_id)
+            try:
+                return LegalStore(snap.catalog_path, create=False)
+            except sqlite3.OperationalError:
+                if snap.catalog_path.is_file():
+                    raise                       # file còn: lỗi khác (đang bị khoá, hỏng), không phải do dọn
+        raise FileNotFoundError(f"Snapshot {snap.snapshot_id} bị dọn trong lúc đang mở: {snap.catalog_path}")
 
     def service(self, snapshot_id: str | None = None) -> LegalService:
         return self.service_factory(self.store(snapshot_id))
@@ -513,7 +519,7 @@ class SnapshotManager:
         if not changed:
             try:
                 cur = self.current()
-                changed = cur.reason == "bootstrap" and not LegalStore(cur.catalog_path).documents()
+                changed = cur.reason == "bootstrap" and not LegalStore(cur.catalog_path, create=False).documents()
             except Exception:                   # noqa: BLE001
                 changed = False
         if not changed:

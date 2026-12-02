@@ -30,6 +30,16 @@ def test_rebase_text_handles_json_escaped_plain_and_forward_slash_paths():
     assert present.rebase_text(two) == '"/app/data/team-4.2/legal/a.txt" và "/app/data/team-4.2/legal/b.txt"'
 
 
+def test_rebase_text_handles_relative_paths_without_drive_letter():
+    rel = BS.join(["data", "team-4.2", "legal", "raw", "luat_75", "abc.txt"])
+    esc = json.dumps({"p": rel})
+    assert present.rebase_text(rel) == "/app/data/team-4.2/legal/raw/luat_75/abc.txt"
+    assert json.loads(present.rebase_text(esc))["p"] == "/app/data/team-4.2/legal/raw/luat_75/abc.txt"
+    assert present.rebase_text("data/team-4.2/legal/x.txt") == "/app/data/team-4.2/legal/x.txt"
+    assert present.rebase_text("data/team-4.2") == "/app/data/team-4.2"
+    assert present.rebase_text("metadata" + BS + "team-4.2" + BS + "x") == "metadata" + BS + "team-4.2" + BS + "x"   # không phải thư mục data
+
+
 def _sqlite(path: Path, payload: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(path)

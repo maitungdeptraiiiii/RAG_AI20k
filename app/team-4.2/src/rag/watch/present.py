@@ -121,10 +121,10 @@ def prepare_rollback(root: Path, run_rollback: Callable[[Path], dict]) -> dict:
 
 _SEP = r"""(?:\\\\|[\\/])"""
 _NOQ = r"""[^"'\s]"""
+# Có ổ đĩa (đường dẫn tuyệt đối của máy nguồn) hoặc bắt đầu thẳng bằng `data` (đường dẫn tương đối theo thư mục chạy)
 _SRC_PATH = re.compile(
-    r"""[A-Za-z]:""" + _SEP + _NOQ + r"""*?data""" + _SEP + r"""team-4\.2""" + _SEP
-    + r"""(""" + _NOQ + r"""*)|[A-Za-z]:""" + _SEP + _NOQ + r"""*?data""" + _SEP
-    + r"""team-4\.2(?=["'\s]|$)""")
+    r"""(?:[A-Za-z]:""" + _SEP + _NOQ + r"""*?|(?<![\w.-]))data""" + _SEP + r"""team-4\.2"""
+    + r"""(?:""" + _SEP + r"""(""" + _NOQ + r"""*)|(?=["'\s]|$))""")
 _TEXT_SUFFIXES = {".json", ".md", ".txt", ".yaml", ".yml", ".jsonl"}
 _MAX_TEXT = 64 * 1024 * 1024
 

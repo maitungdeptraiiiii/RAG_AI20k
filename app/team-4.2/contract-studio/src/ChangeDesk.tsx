@@ -1,15 +1,14 @@
 // Trang "Thay đổi luật" (/thay-doi-luat, W05): trình bày demo luật mới → hợp đồng bị ảnh hưởng → phụ lục. Vào từ menu
 // trang chính; tông theo ui/review.html. Hàng chờ duyệt (văn bản luật, đề xuất gói luật, ảnh hưởng, phụ lục), cảnh báo,
-// bảng hợp đồng bị ảnh hưởng, bản phát hành + rollback, monitor; thanh kịch bản 9 bước. Mọi thao tác ghi người thực
+// bản phát hành (xem thay đổi) + rollback, monitor. Mọi thao tác ghi người thực
 // hiện; từ chối và rollback bắt buộc có lý do.
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, ArrowLeft, Download, MoreHorizontal, RefreshCw, RotateCcw, X } from "lucide-react";
 import * as api from "./live/w05";
 import { fetchMe, goToLogin, logoutAndLeave } from "./live/auth";
-import type { Action, Alert, AuditRow, DemoStep, DemoTab, Kind, W05Item, W05Release } from "./live/w05";
+import type { Action, Alert, AuditRow, DemoTab, Kind, W05Item, W05Release } from "./live/w05";
 import { BusyBar } from "./w05/BusyBar";
 import type { Busy } from "./w05/BusyBar";
-import { DemoRail, actionLabel } from "./w05/DemoRail";
 import { ReleaseChanges } from "./w05/ReleaseChanges";
 import { Badge, box, card, chip, danger, plain, primary, tabCls, vnd } from "./w05/ui";
 
@@ -29,8 +28,6 @@ export default function ChangeDesk() {
   const [actor, setActor] = useState("");
   const [role, setRole] = useState<"admin" | "user">("admin");
   const [items, setItems] = useState<W05Item[]>([]);
-  const [rels, setRels] = useState<W05Release[]>([]);
-  const [packBlocked, setPackBlocked] = useState(false);
   const [kind, setKind] = useState<Kind | "">("");
   const [showAll, setShowAll] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
@@ -45,23 +42,16 @@ export default function ChangeDesk() {
   }, []);
   useEffect(() => {
     let live = true;
-    Promise.all([api.listItems(), api.releases()])
-      .then(async ([all, rs]) => {
-        const its = all.filter((i) => KINDS.includes(i.kind));
-        const packs = its.filter((i) => i.kind === "pack_change");
-        const audits = await Promise.all(packs.map((p) => api.getItem(p.item_id).then((d) => d.audit).catch(() => [])));
+    api.listItems()
+      .then((all) => {
         if (!live) return;
-        setItems(its);
-        setRels(rs);
-        setPackBlocked(audits.some((a) => a.some((r) => r.to_state === "blocked")));
+        setItems(all.filter((i) => KINDS.includes(i.kind)));
         setOff(false);
       })
       .catch((e) => live && (String(e.message).includes(OFF) ? setOff(true) : setError(e.message)));
     return () => { live = false; };
   }, [tick]);
 
-  const steps = useMemo(() => api.demoSteps(items, rels, packBlocked), [items, rels, packBlocked]);
-  const next = api.nextStep(steps);
   const shown = useMemo(
     () => items.filter((i) => (!kind || i.kind === kind) && (showAll || api.waiting(i))).reverse(),
     [items, kind, showAll],
@@ -91,16 +81,6 @@ export default function ChangeDesk() {
     setKind("");
     if (it && !api.waiting(it)) setShowAll(true);
     setSelected(itemId);
-  }
-
-  function go(s: DemoStep) {
-    if (s.target.action && !s.done) {
-      const replay = s.target.action === "replay" ? true : "conflict";
-      run(s.target.action, () => api.detect(actor, replay));
-      return;
-    }
-    if (s.target.itemId) open(s.target.itemId);
-    else setTab(s.target.tab);
   }
 
   return (
@@ -162,8 +142,6 @@ export default function ChangeDesk() {
           </section>
         ) : (
           <>
-            <DemoRail steps={steps} busy={!!busy} onGo={go} />
-
             <nav className="flex gap-1">
               {TABS.map((t) => (
                 <button key={t.id} onClick={() => setTab(t.id)} className={tabCls(tab === t.id)}>
@@ -210,12 +188,6 @@ export default function ChangeDesk() {
                   ) : (
                     <div className={`${card} p-8 text-center`}>
                       <p className="text-[14px] font-medium">Chọn một mục ở bên trái để xem và duyệt</p>
-                      {next && (
-                        <>
-                          <p className="text-[13px] text-[#525252] mt-1.5 max-w-xl mx-auto">Bước tiếp theo — {next.label}: {next.hint}</p>
-                          <button className={`${primary} mt-4`} disabled={!!busy} onClick={() => go(next)}>{actionLabel(next)}</button>
-                        </>
-                      )}
                     </div>
                   )}
                 </section>

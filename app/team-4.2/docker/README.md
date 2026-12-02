@@ -126,6 +126,26 @@ container (cả trong bộ trình diễn) và kiểm đủ file gốc (exit 1 n�
 lần. Hợp đồng đã upload, `.env`, cache không vào image (`.dockerignore`). Không có `--present` thì image dựng demo W05 lúc
 khởi động như trước (cần khóa API, ~3 phút).
 
+## Đã kiểm chứng bản có dữ liệu trong image
+
+02/12/2026, image `0fb79b3` (7,6 GB trên đĩa; file `docker save | gzip` để gửi đi), chạy trên **volume sạch**, project
+compose riêng, không có khóa API thật:
+
+| Bước | Kết quả |
+|---|---|
+| `docker compose up -d` | Lên trong vài giây, entrypoint nhận "chế độ trình diễn W05"; không dựng demo lúc khởi động |
+| Đăng nhập `admin_demo` / `user_demo` | Cả hai vào được; `user_demo` bị chặn ở `/admin` |
+| Nút **Cập nhật luật** | 5 hợp đồng mẫu của `user_demo` được báo ảnh hưởng; đề xuất gói giữ lại chờ duyệt |
+| Duyệt gói, xem thay đổi bản phát hành | Gói labor 0.1 → 0.2, vùng I 4.960.000 → 5.310.000; r-0002 có nguồn vbpl.vn, 36 điều khoản thêm |
+| Nút **Rollback** về r-0001 | Tạo r-0004; danh sách hợp đồng bị ảnh hưởng về trống |
+| Chỉ mục chat ở cả ba trạng thái | Dựng được từ `legal/vector-v2` có sẵn **không gọi API** (thử bằng khóa Jina giả: nếu thiếu vector sẽ báo lỗi xác thực) |
+| Nhật ký container | Không có lỗi thiếu file |
+
+Chưa thử trong container (cần khóa thật, chạy trên máy nhận): chat hỏi đáp luật, tải và soát hợp đồng mới.
+
+Lỗi tìm ra trong lúc kiểm và đã sửa: dữ liệu có đường dẫn **tương đối** `data	eam-4.2\legalaw\...` (chạy được ở máy
+nguồn vì cùng thư mục làm việc) làm đồ thị luật báo `FileNotFoundError` trong container; giờ đóng gói đổi cả dạng này.
+
 ## Đã kiểm chứng
 
 01/12/2026, image `adc1e6b` (Windows 11 + Docker Desktop, máy ảo 7,5 GB RAM), thư mục chỉ có `docker-compose.yml` + `.env`

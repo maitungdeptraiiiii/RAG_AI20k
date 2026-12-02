@@ -201,63 +201,12 @@ export function diffLineKind(line: string): DiffLine {
   return "ctx";
 }
 
-// --- trình bày demo (trang /thay-doi-luat) -------------------------------------------------------------------
+// --- trang /thay-doi-luat -------------------------------------------------------------------
 export type DemoTab = "queue" | "alerts" | "impacts" | "releases" | "monitor";
-export type DemoStep = {
-  id: number;
-  label: string;
-  done: boolean;
-  skipped: boolean;
-  hint: string;
-  target: { tab: DemoTab; itemId?: string; action?: "replay" | "conflict" };
-};
-
 /** Văn bản luật GIẢ LẬP của kịch bản xung đột (demo.py ghi discovered_via = "demo"). */
 export const isDemoDoc = (it: Pick<W05Item, "kind" | "payload">): boolean =>
   it.kind === "law_change" && it.payload?.document?.discovered_via === "demo";
 
-const newest = <T extends { item_id: string }>(list: T[]): T | undefined =>
-  [...list].sort((a, b) => Number(b.item_id.split("-").pop()) - Number(a.item_id.split("-").pop()))[0];
-
-/** 9 bước kịch bản demo (spec 2026-12-01 §4.4), tính từ trạng thái server. `packBlocked`: đề xuất gói từng bị cổng chặn. */
-export function demoSteps(items: W05Item[], releases: Pick<W05Release, "reason">[], packBlocked: boolean): DemoStep[] {
-  const of = (kind: Kind) => items.filter((i) => i.kind === kind);
-  const laws = of("law_change").filter((i) => !isDemoDoc(i));
-  const demoLaws = of("law_change").filter(isDemoDoc);
-  const packs = of("pack_change");
-  const live = (i: W05Item) => i.state === "applied" || i.state === "published";   // `published`: dữ liệu cũ
-  const law = newest(laws.filter(live)) ?? newest(laws);
-  const pack = newest(packs.filter((i) => i.state !== "rejected")) ?? newest(packs);
-  const packPublished = packs.some((i) => i.state === "published");
-  const pendingDemo = demoLaws.find((i) => !live(i));
-  const q = (itemId?: string) => ({ tab: "queue" as DemoTab, itemId });
-  return [
-    { id: 1, label: "Phát hiện luật mới", done: laws.length > 0, skipped: false,
-      hint: "Bấm \"Phát lại NĐ 293 (demo)\": nguồn phát lại trả Nghị định 293/2025 về lương tối thiểu vùng.",
-      target: { tab: "queue", action: "replay" } },
-    { id: 2, label: "Áp dụng văn bản luật", done: laws.some(live), skipped: false,
-      hint: "Văn bản qua cổng thì tự áp dụng. Mở NĐ 293/2025 để xem ngày hiệu lực và quan hệ thay thế NĐ 74/2024; nếu mục \"Cần Admin xử lý\" thì xem lý do, ghi chú rồi Duyệt.",
-      target: q(law?.item_id) },
-    { id: 3, label: "AI đề xuất gói luật", done: packs.length > 0, skipped: false,
-      hint: "Sau khi văn bản được áp dụng, AI đọc bảng lương vùng và đề xuất kỳ mới cho gói luật lao động.",
-      target: q(pack?.item_id) },
-    { id: 4, label: "Thử cổng chặn", done: packBlocked, skipped: !packBlocked && packPublished,
-      hint: "Mở Gói luật, đổi \"Kỳ mới áp dụng từ\" sang năm 2025, Lưu rồi Duyệt: cổng rule sẽ chặn vì kết quả quá khứ bị đổi.",
-      target: q(pack?.item_id) },
-    { id: 5, label: "Duyệt gói luật", done: packPublished, skipped: false,
-      hint: "Sửa lại ngày 01/01/2026, Lưu và tự kiểm lại, rồi Duyệt. Hệ thống tự soát lại hợp đồng và báo cho chủ hợp đồng.",
-      target: q(pack?.item_id) },
-    { id: 6, label: "Hai văn bản xung đột", done: demoLaws.length >= 2 && !pendingDemo, skipped: false,
-      hint: demoLaws.length ? "Văn bản 998 tự áp dụng; 999 bị giữ vì xung đột → chọn \"Bỏ\" thao tác trùng, Lưu, rồi Duyệt (nếu nội dung khác bản đã xem thì xem lại rồi Duyệt lần nữa)."
-        : "Bấm \"Nạp 2 văn bản xung đột (demo)\": hai văn bản GIẢ LẬP cùng sửa một khoản của NĐ 293.",
-      target: demoLaws.length ? q(pendingDemo?.item_id) : { tab: "queue", action: "conflict" } },
-    { id: 7, label: "Rollback", done: releases.some((r) => r.reason.startsWith("rollback:")), skipped: false,
-      hint: "Tab Bản phát hành: nhập lý do, Rollback về r-0001 → hệ thống kiểm lại 22 câu truy xuất khớp bản đích.",
-      target: { tab: "releases" } },
-  ];
-}
-
-export const nextStep = (steps: DemoStep[]): DemoStep | null => steps.find((s) => !s.done && !s.skipped) ?? null;
 
 /** Mục trên server đã đổi (phiên bản nội dung / trạng thái) so với lần tải trước -> bỏ phần đang sửa dở trên trang.
  *  Tải lại sau một thao tác lỗi (mục không đổi) phải giữ nguyên chữ người dùng đang sửa. */

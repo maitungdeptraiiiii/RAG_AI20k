@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { allowedActions, waiting, demoSteps, nextStep, OUTCOME_LABEL, BUSY_HINT, isDemoDoc, serverChanged } from "./w05";
+import { allowedActions, waiting, OUTCOME_LABEL, BUSY_HINT, isDemoDoc, serverChanged } from "./w05";
 import { approve, approveDigest, heldMessage, NO_DIGEST, STATE_LABEL } from "./w05";
 
 const item = (kind: string, state: string) => ({ kind, state }) as any;
@@ -140,72 +140,6 @@ const mk = (kind: string, state: string, extra: Record<string, any> = {}) =>
   ({ item_id: `${kind}-${++seq}`, kind, state, title: kind, release_id: null, contract_id: null, payload: {},
     content_version: 1, created_at: "", updated_at: "", ...extra }) as any;
 const law = (state: string, via = "seed") => mk("law_change", state, { payload: { document: { discovered_via: via } } });
-const boot = [{ reason: "bootstrap" }];
-
-test("demoSteps: empty -> step 1 next with replay action", () => {
-  const steps = demoSteps([], boot, false);
-  assert.equal(steps.length, 7);
-  assert.equal(nextStep(steps)!.id, 1);
-  assert.equal(nextStep(steps)!.target.action, "replay");
-});
-
-test("demoSteps: law 293 published -> steps 1,2 done, next is 3", () => {
-  const steps = demoSteps([law("published")], boot, false);
-  assert.ok(steps[0].done && steps[1].done);
-  assert.equal(nextStep(steps)!.id, 3);
-});
-
-test("demoSteps: law auto applied -> steps 1,2 done; applied demo docs count for step 6", () => {
-  const steps = demoSteps([law("applied")], boot, false);
-  assert.ok(steps[0].done && steps[1].done);
-  assert.equal(nextStep(steps)!.id, 3);
-  assert.ok(demoSteps([law("applied", "demo"), law("applied", "demo")], boot, false)[5].done);
-  const held = law("held", "demo");
-  const one = demoSteps([law("applied", "demo"), held], boot, false);
-  assert.ok(!one[5].done);
-  assert.equal(one[5].target.itemId, held.item_id);
-});
-
-test("demoSteps: law held -> step 2 targets that item", () => {
-  const it = law("held");
-  const steps = demoSteps([it], boot, false);
-  assert.ok(steps[0].done && !steps[1].done);
-  assert.equal(nextStep(steps)!.target.itemId, it.item_id);
-});
-
-test("demoSteps: pack blocked once -> step 4 done", () => {
-  const steps = demoSteps([law("published"), mk("pack_change", "proposed")], boot, true);
-  assert.ok(steps[3].done && !steps[3].skipped);
-  assert.equal(nextStep(steps)!.id, 5);
-});
-
-test("demoSteps: pack published without block -> step 4 skipped, not next", () => {
-  const steps = demoSteps([law("published"), mk("pack_change", "published")], boot, false);
-  assert.ok(steps[3].skipped && !steps[3].done);
-  assert.ok(steps[4].done);
-  assert.equal(nextStep(steps)!.id, 6);                                  // bước kế: hai văn bản xung đột
-});
-
-test("demoSteps: demo docs do not count for step 1; both published -> step 6 done", () => {
-  const onlyDemo = demoSteps([law("published", "demo"), law("published", "demo")], boot, false);
-  assert.ok(!onlyDemo[0].done && onlyDemo[5].done);
-  const one = demoSteps([law("published", "demo"), law("detected", "demo")], boot, false);
-  assert.ok(!one[5].done);
-  assert.equal(demoSteps([], boot, false)[5].target.action, "conflict");
-});
-
-test("demoSteps: after rollback step 7 is done and targets releases; no contract steps on the Admin rail", () => {
-  const items = [law("published"), mk("pack_change", "published"), mk("impact", "stale"), mk("amendment", "published")];
-  const steps = demoSteps(items, [...boot, { reason: "rollback:r-0001: diễn tập" }], true);
-  assert.ok(steps[6].done);
-  assert.equal(steps[6].target.tab, "releases");
-  assert.ok(!steps.some((s) => /hợp đồng bị ảnh hưởng|phụ lục/i.test(s.label)));
-});
-
-test("demoSteps: pack published -> next is the conflict step", () => {
-  const steps = demoSteps([law("published"), mk("pack_change", "published")], boot, true);
-  assert.equal(nextStep(steps)!.id, 6);
-});
 
 test("isDemoDoc only for law_change discovered via demo", () => {
   assert.ok(isDemoDoc(law("detected", "demo")));

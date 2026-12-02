@@ -84,11 +84,12 @@ Sau đó mở `http://127.0.0.1:8501/login`. Thêm / đặt lại / khóa tài k
 | `W05_WATCH_EVERY_MIN` | kiểm nguồn tự động theo chu kỳ (phút) trong luồng nền |
 | `W05_REPLAY=1` | luồng nền dùng `W05_DIR/replay.json` thay vì vbpl.vn |
 
-Mở `http://127.0.0.1:8501/thay-doi-luat` (hoặc mục "Thay đổi luật" ở menu trái trang chính `http://127.0.0.1:8501/`;
-link cũ `/contract-studio/#w05` tự chuyển sang). Thanh **Kịch bản demo** ở đầu trang dẫn 9 bước: phát lại NĐ 293 →
-duyệt văn bản → AI đề xuất gói → thử cổng chặn → duyệt gói → hợp đồng bị ảnh hưởng → phụ lục → 2 văn bản xung đột
-(nút "Nạp 2 văn bản xung đột (demo)", không cần CLI) → rollback; mỗi bước tự đánh dấu theo dữ liệu server. Đăng nhập Admin
-trước (`/login`); tên người thực hiện lấy từ tài khoản đăng nhập.
+Đăng nhập Admin (`/login`), mở `http://127.0.0.1:8501/thay-doi-luat` (hoặc mục "Thay đổi luật" trên `/admin`; link cũ
+`/contract-studio/#w05` tự chuyển sang). Trang chỉ gồm phần luật: văn bản luật, gói luật, lỗi nguồn, bản phát hành (nút
+**Xem thay đổi**: văn bản mới + nguồn vbpl.vn, quan hệ thay thế / sửa đổi, điều khoản thêm / sửa / bỏ, cổng; giá trị gói cũ
+→ mới) + rollback, monitor. Nút **Kiểm nguồn vbpl.vn** chạy luồng thật. Phần hợp đồng (ảnh hưởng, bổ sung dữ kiện, phụ lục)
+thuộc chủ hợp đồng ở Contract Studio `#anh-huong`. Phát lại NĐ 293 / 2 văn bản xung đột: CLI
+`python -m rag.watch detect --replay <file>`. Tên người thực hiện lấy từ tài khoản đăng nhập.
 
 ### CLI
 

@@ -3,7 +3,7 @@
 // bản phát hành (xem thay đổi) + rollback, monitor. Mọi thao tác ghi người thực
 // hiện; từ chối và rollback bắt buộc có lý do.
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, ArrowLeft, Download, MoreHorizontal, RefreshCw, RotateCcw, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, Download, RefreshCw, RotateCcw, X } from "lucide-react";
 import * as api from "./live/w05";
 import { fetchMe, goToLogin, logoutAndLeave } from "./live/auth";
 import type { Action, Alert, AuditRow, DemoTab, Kind, W05Item, W05Release } from "./live/w05";
@@ -96,28 +96,10 @@ export default function ChangeDesk() {
           <div className="flex items-center gap-2 shrink-0">
             <span className="text-[13px] text-neutral-600" title="Người thực hiện thao tác">{actor}</span>
             <button className={plain} onClick={() => logoutAndLeave()}>Đăng xuất</button>
-            <button className={plain} disabled={!!busy || off} onClick={() => run("replay", () => api.detect(actor, true))}>
-              Phát lại NĐ 293 (demo)
+            <button className={primary} disabled={!!busy || off} onClick={() => run("detect", () => api.detect(actor, false))}
+              title="Tải văn bản mới của các luật đang theo dõi từ vbpl.vn; văn bản qua cổng thì tự áp dụng">
+              Kiểm nguồn vbpl.vn
             </button>
-            <button className={plain} disabled={!!busy || off} onClick={() => run("conflict", () => api.detect(actor, "conflict"))}>
-              Nạp 2 văn bản xung đột (demo)
-            </button>
-            <details className="relative">
-              <summary className={`${plain} list-none cursor-pointer [&::-webkit-details-marker]:hidden`}>
-                <MoreHorizontal size={14} /> Thêm
-              </summary>
-              <div className="absolute right-0 mt-1 w-64 bg-white border border-[#e5e5e5] rounded-xl shadow-lg p-1 z-30">
-                <button className="w-full text-left px-3 py-2 rounded-lg text-[12.5px] hover:bg-neutral-100 disabled:opacity-40"
-                  disabled={!!busy || off}
-                  onClick={(e) => {
-                    (e.currentTarget.closest("details") as HTMLDetailsElement).open = false;
-                    run("detect", () => api.detect(actor, false));
-                  }}>
-                  Kiểm nguồn vbpl.vn (dữ liệu thật)
-                  <span className="block text-[11px] text-[#737373]">Tải văn bản mới trên mạng — không dùng khi trình bày kịch bản demo</span>
-                </button>
-              </div>
-            </details>
           </div>
         </div>
       </header>

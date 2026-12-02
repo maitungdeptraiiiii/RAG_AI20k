@@ -69,7 +69,8 @@ def sync_legal_graph(manager, store: LegalGraphStore | None, *, release=None, ba
         if fp is not None and base_snapshot_id and base_snapshot_id != snapshot_id:
             base_fp = load_fingerprints(fp_dir, graph_build_id(base_snapshot_id))
         if base_fp is not None:
-            info = {"mode": "delta"} | store.publish_delta(build, graph_build_id(base_snapshot_id), graph_delta(base_fp, fp))
+            info = store.publish_delta(build, graph_build_id(base_snapshot_id), graph_delta(base_fp, fp))
+            info = {"mode": info.pop("fallback", "delta")} | info
         else:
             store.publish(build)
             info = {"mode": "full", "nodes_written": len(getattr(build, "nodes", ())), "nodes_cloned": 0}

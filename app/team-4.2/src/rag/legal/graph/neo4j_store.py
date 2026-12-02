@@ -44,6 +44,17 @@ def _batches(rows: list, size: int):
         yield rows[i:i + size]
 
 
+def paginate(page: Callable[[int], tuple[int, int]], batch: int) -> int:
+    """Chạy `page(skip) -> (số đọc, số tạo)` theo trang; dừng khi trang ĐỌC ngắn (không theo số tạo được). Trả tổng số tạo."""
+    skip = made = 0
+    while True:
+        read, created = page(skip)
+        made += created
+        if read < batch:
+            return made
+        skip += batch
+
+
 class LegalGraphStore:
     def __init__(self, config: GraphConfig, *, name: str = "legal"):
         """`name`: không gian tên của đồ thị (con trỏ LGMeta và thuộc tính `graph` trên nút); kiểm thử dùng tên
@@ -128,6 +139,10 @@ class LegalGraphStore:
         `base_build_id`. Kiểm đếm trước khi đổi con trỏ: lệch (vd. build cha không còn) -> xóa build dở, ném
         GraphUnavailable, con trỏ không đổi. Build cha không bị xóa."""
         self.ensure_schema()
+        if base_build_id == build.build_id or self._count_build(base_build_id)[0] == 0:
+            # build cha trùng build mới (xóa dở sẽ xóa luôn nó) hoặc đã bị dọn: không có gì để sao chép -> ghi đầy đủ
+            self.publish(build, batch=batch, before_switch=before_switch)
+            return {"nodes_written": len(build.nodes), "nodes_cloned": 0, "fallback": "full"}
         token = uuid.uuid4().hex
         if not self._acquire(token):
             raise GraphPublicationBusy(f'Graph {self.name} đang được công bố')
@@ -195,43 +210,41 @@ class LegalGraphStore:
 
     def _clone_nodes(self, label: str, base: str, bid: str, dropped: list, batch: int) -> int:
         """Sao chép phía máy chủ các nút `label` của build `base` không nằm trong `dropped`; trả số nút đã tạo."""
-        total, skip = 0, 0
         query = (f"MATCH (n:LGNode:{label} {{graph: $graph, build_id: $base}}) WHERE NOT n.node_id IN $dropped "
                  "WITH n ORDER BY id(n) SKIP $skip LIMIT $batch "
                  f"CREATE (m:LGNode:{label}) SET m = properties(n), m.build_id = $bid RETURN count(m) AS c")
-        while True:
+
+        def page(skip):
             def go():
                 with self._session() as s:
                     return s.execute_write(lambda t: t.run(
                         query, graph=self.name, base=base, bid=bid, dropped=dropped, skip=skip, batch=batch
                     ).single()["c"])
             n = self._guard(go)
-            total += n
-            if n < batch:
-                return total
-            skip += batch
+            return n, n
+        return paginate(page, batch)
 
     def _clone_edges(self, typ: str, base: str, bid: str, dropped: list, dropped_pairs: list, batch: int) -> int:
         """Sao chép cạnh `typ` của build `base`, bỏ cạnh chạm nút `dropped` hoặc có cặp [src, dst] trong `dropped_pairs`;
-        nối bằng `node_id` ở build mới (thiếu đầu mút thì bỏ qua, bước kiểm đếm sẽ bắt)."""
-        total, skip = 0, 0
+        nối bằng `node_id` ở build mới (thiếu đầu mút thì bỏ qua, bước kiểm đếm sẽ bắt). Phân trang theo số cạnh ĐỌC."""
         query = (f"MATCH (a:LGNode {{graph: $graph, build_id: $base}})-[e:{typ}]->(b:LGNode {{graph: $graph, build_id: $base}}) "
                  "WHERE NOT a.node_id IN $dropped AND NOT b.node_id IN $dropped AND NOT [a.node_id, b.node_id] IN $pairs "
                  "WITH a, b, e ORDER BY id(e) SKIP $skip LIMIT $batch "
-                 "MATCH (a2:LGNode {node_id: a.node_id, build_id: $bid, graph: $graph}) "
-                 "MATCH (b2:LGNode {node_id: b.node_id, build_id: $bid, graph: $graph}) "
-                 f"CREATE (a2)-[e2:{typ}]->(b2) SET e2 = properties(e) RETURN count(e2) AS c")
-        while True:
+                 "OPTIONAL MATCH (a2:LGNode {node_id: a.node_id, build_id: $bid, graph: $graph}) "
+                 "OPTIONAL MATCH (b2:LGNode {node_id: b.node_id, build_id: $bid, graph: $graph}) "
+                 "FOREACH (_ IN CASE WHEN a2 IS NULL OR b2 IS NULL THEN [] ELSE [1] END | "
+                 f"CREATE (a2)-[e2:{typ}]->(b2) SET e2 = properties(e)) "
+                 "RETURN count(e) AS read, sum(CASE WHEN a2 IS NULL OR b2 IS NULL THEN 0 ELSE 1 END) AS made")
+
+        def page(skip):
             def go():
                 with self._session() as s:
                     return s.execute_write(lambda t: t.run(
                         query, graph=self.name, base=base, bid=bid, dropped=dropped, pairs=dropped_pairs,
-                        skip=skip, batch=batch).single()["c"])
-            n = self._guard(go)
-            total += n
-            if n < batch:
-                return total
-            skip += batch
+                        skip=skip, batch=batch).single().data())
+            row = self._guard(go)
+            return row["read"], row["made"]
+        return paginate(page, batch)
 
     def _count_build(self, bid: str) -> tuple[int, int]:
         nodes = self.run("MATCH (n:LGNode {graph: $graph, build_id: $bid}) RETURN count(n) AS c",
@@ -242,17 +255,14 @@ class LegalGraphStore:
 
     def _publish_delta(self, build: LegalGraphBuild, base: str, delta, *, token: str, batch: int,
                        before_switch: Callable[[], None] | None) -> dict:
-        from rag.legal.graph.fingerprint import edge_key
+        from rag.legal.graph.fingerprint import edge_key, parse_edge_key
         bid = build.build_id
         current = self.current()
         if current and current["current_build"] == bid:
             return {"nodes_written": 0, "nodes_cloned": len(build.nodes)}
         dropped = sorted(delta.dropped_nodes)
         pairs: dict[str, set] = defaultdict(set)              # loại cạnh -> {(src, dst)} của cạnh bị bỏ
-        for key in delta.dropped_edges:
-            typ, rest = key.split("|", 1)
-            src_dst = rest.rsplit("|", 1)[0]
-            src, dst = src_dst.split("|", 1)
+        for typ, src, dst in map(parse_edge_key, delta.dropped_edges):
             pairs[typ].add((src, dst))
         new_nodes = [n for n in build.nodes if n.node_id in delta.new_nodes]
         for n in new_nodes:

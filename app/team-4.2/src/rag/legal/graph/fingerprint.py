@@ -19,6 +19,12 @@ def edge_key(typ: str, src: str, dst: str, props: dict) -> str:
     return f"{typ}|{src}|{dst}|{_sha(props)}"
 
 
+def parse_edge_key(key: str) -> tuple[str, str, str]:
+    """(loại, src, dst) của khóa cạnh `typ|src|dst|sha` (node_id do bản dựng sinh, không chứa "|")."""
+    typ, src, dst, _ = key.split("|")
+    return typ, src, dst
+
+
 def graph_fingerprints(build: LegalGraphBuild) -> dict:
     nodes = {n.node_id: _sha([n.label, {k: v for k, v in n.props.items() if k != "build_id"}]) for n in build.nodes}
     edges = {}
@@ -60,4 +66,4 @@ def load_fingerprints(directory: Path, build_id: str) -> dict | None:
         return None
 
 
-__all__ = ["GraphDelta", "edge_key", "graph_delta", "graph_fingerprints", "load_fingerprints", "save_fingerprints"]
+__all__ = ["GraphDelta", "edge_key", "graph_delta", "graph_fingerprints", "load_fingerprints", "parse_edge_key", "save_fingerprints"]

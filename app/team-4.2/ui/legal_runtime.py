@@ -15,11 +15,13 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 import uuid
 from collections import deque
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
+from datetime import datetime, timedelta, timezone
 from typing import Any, Literal
 
 from rag.legal.snapshots import Snapshot, SnapshotManager, WriteLockedError
@@ -53,6 +55,13 @@ class LegalRuntime:
             self.qa.release_id = release_id
 
 
+RETRY_S = 300.0                # nền của backoff thử lại dựng chỉ mục (đổi được qua WriteWorker(retry_s=))
+
+
+def backoff_delay(retry_s: float, attempts: int) -> float:
+    return retry_s * 2 ** min(attempts, 5)
+
+
 class RuntimeHolder:
     """Khởi tạo: dựng runtime cho snapshot đang công bố (lỗi -> `get()` trả None cho tới khi có runtime hợp lệ)."""
 
@@ -65,10 +74,58 @@ class RuntimeHolder:
         self._current: LegalRuntime | None = None
         self._current_snap: Snapshot | None = None
         self._leased: dict[int, LegalRuntime] = {}     # runtime còn lease > 0 (kể cả đã bị thay)
+        self._failure: dict[str, Any] | None = None     # lần dựng lỗi gần nhất (cho status); bảo vệ bởi _lock
         try:
-            self.offer(make_runtime(self.serving_snapshot_id()))
-        except Exception:                      # noqa: BLE001 - chat sẽ báo chưa sẵn sàng; "dựng lại chỉ mục" sửa được
+            sid = self.serving_snapshot_id()
+        except Exception:                      # noqa: BLE001
+            log.exception("Không đọc được snapshot đang công bố")
+            return
+        try:
+            self.offer(make_runtime(sid))
+        except Exception as exc:               # noqa: BLE001 - chat sẽ báo chưa sẵn sàng; "dựng lại chỉ mục" sửa được
             log.exception("Không dựng được chỉ mục cho snapshot đang công bố")
+            self.mark_failure(sid, f"{type(exc).__name__}: {exc}")
+
+    # --- trạng thái ----------------------------------------------------------------------
+
+    def mark_failure(self, snapshot_id: str, error: str) -> int:
+        """Ghi lần dựng lỗi; trả số lần lỗi liên tiếp."""
+        now = datetime.now(timezone.utc).isoformat()
+        with self._lock:
+            prev = self._failure
+            attempts = (prev["attempts"] if prev else 0) + 1
+            self._failure = {"snapshot_id": snapshot_id, "error": error, "attempts": attempts,
+                             "since": prev["since"] if prev else now, "next_retry_at": None}
+            return attempts
+
+    def set_next_retry(self, at: datetime | None) -> None:
+        with self._lock:
+            if self._failure is not None:
+                self._failure["next_retry_at"] = at.isoformat() if at else None
+
+    def mark_ok(self) -> None:
+        with self._lock:
+            self._failure = None
+
+    def status(self) -> dict[str, Any]:
+        try:
+            wanted = self.serving_snapshot_id()
+        except Exception:                      # noqa: BLE001 - đọc con trỏ lỗi: không biết bản cần phục vụ
+            wanted = None
+        with self._lock:
+            rt, fail = self._current, self._failure
+        serving = rt.snapshot_id if rt is not None else None
+        if rt is None:
+            state = "unavailable"
+        elif wanted is not None and wanted != serving:
+            state = "degraded"
+        else:
+            state = "ok"
+        shown = fail if fail is not None and state != "ok" else None
+        return {"state": state, "serving_snapshot": serving, "wanted_snapshot": wanted,
+                "error": shown["error"] if shown else None, "since": shown["since"] if shown else None,
+                "attempts": shown["attempts"] if shown else 0,
+                "next_retry_at": shown["next_retry_at"] if shown else None}
 
     def serving_snapshot_id(self) -> str:
         """Snapshot chat phải phục vụ: của bản phát hành hiện hành (không có release thì CURRENT). CURRENT có thể đi
@@ -174,7 +231,13 @@ class WriteWorker:
 
     def __init__(self, snapshots: SnapshotManager, holder: RuntimeHolder, *, ctx: W05Context,
                  make_runtime: Callable[[str], LegalRuntime],
-                 on_upload_done: Callable[[Job], None] | None = None) -> None:
+                 on_upload_done: Callable[[Job], None] | None = None,
+                 retry_s: float = RETRY_S, sleep: Callable[[float], None] = time.sleep,
+                 now: Callable[[], datetime] = lambda: datetime.now(timezone.utc)) -> None:
+        self._retry_s = retry_s
+        self._sleep = sleep
+        self._now = now
+        self._retry_pending = False
         self._snapshots = snapshots
         self._ctx = ctx
         self._holder = holder
@@ -359,10 +422,34 @@ class WriteWorker:
                 raise RuntimeError(f"Runtime dựng ra không khớp snapshot {sid}")
         except BaseException as exc:           # noqa: BLE001 - kho đã công bố; chat giữ cặp cũ
             self._update(job, state="index_failed", error=_describe(exc))
+            self._schedule_retry(sid, _describe(exc))
             return
         if not self._holder.offer(rt):
             log.info("Chỉ mục snapshot %s không được dùng: chat đang dùng snapshot mới hơn", sid)
+        self._holder.mark_ok()
         self._update(job, state="done")
+
+    def _schedule_retry(self, sid: str, error: str) -> None:
+        """Dựng lỗi: ghi trạng thái degraded và hẹn `reindex(force=True)` sau backoff. Tối đa 1 việc chờ; không bao
+        giờ dựng runtime kém hơn (chỉ gọi lại đúng `make_runtime`)."""
+        attempts = self._holder.mark_failure(sid, error)
+        with self._cond:
+            if self._retry_pending:
+                return
+            self._retry_pending = True
+        delay = backoff_delay(self._retry_s, attempts)
+        self._holder.set_next_retry(self._now() + timedelta(seconds=delay))
+
+        def wait_then_reindex() -> None:
+            try:
+                self._sleep(delay)
+            finally:
+                with self._cond:
+                    self._retry_pending = False
+            if self._holder.status()["state"] != "ok":
+                self.reindex(force=True)
+
+        threading.Thread(target=wait_then_reindex, name="legal-index-retry", daemon=True).start()
 
 
 __all__ = ["Job", "JobState", "LegalRuntime", "RuntimeHolder", "WriteWorker"]

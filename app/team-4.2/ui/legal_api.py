@@ -293,6 +293,9 @@ class LegalBackend:
         rt = self.holder.get() if self.holder is not None else None
         return {"current_snapshot_id": self.snapshots.current().snapshot_id,
                 "chat_snapshot_id": rt.snapshot_id if rt is not None else None,
+                "index_status": (self.holder.status() if self.holder is not None else
+                                 {"state": "unavailable", "serving_snapshot": None, "wanted_snapshot": None,
+                                  "error": None, "since": None, "attempts": 0, "next_retry_at": None}),
                 "legacy_warning": self.snapshots.legacy_catalog_warning()}
 
     # --- upload ----------------------------------------------------------------------------

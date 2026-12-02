@@ -18,6 +18,14 @@
     ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
     a.item { display: block; background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; padding: 16px; color: inherit; text-decoration: none; }
     a.item:hover { border-color: #a3a3a3; }
+    .stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 20px; }
+    .stat { background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; padding: 14px 16px; }
+    .stat .k { font-size: 12px; color: var(--ink-2); }
+    .stat .v { margin-top: 4px; font-size: 22px; font-weight: 600; }
+    .stat .s { margin-top: 2px; font-size: 12px; color: var(--ink-2); word-break: break-all; }
+    .stat.warn { border-color: #f59e0b; background: #fffbeb; }
+    .stat.bad { border-color: #ef4444; background: #fef2f2; }
+    h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
     .t { font-size: 14px; font-weight: 600; }
     .d { margin-top: 4px; font-size: 12.5px; color: var(--ink-2); }
   </style>
@@ -30,6 +38,9 @@
     </div>
   </header>
   <main>
+    <h2>Tình trạng hệ thống</h2>
+    <div class="stats" id="stats"><div class="stat"><div class="k">Đang tải…</div></div></div>
+    <h2>Việc cần làm</h2>
     <ul>
       <li><a class="item" href="/upload"><div class="t">Nạp tài liệu</div><div class="d">Tải văn bản luật lên, xác nhận và đưa vào kho luật.</div></a></li>
       <li><a class="item" href="/review"><div class="t">Duyệt kho luật</div><div class="d">Xử lý các mục cần duyệt của kho luật có phiên bản.</div></a></li>
@@ -45,6 +56,31 @@
         const me = await res.json();
         document.getElementById("who").textContent = me.username || "";
       } catch (_) { /* hiển thị trang không có tên người dùng */ }
+    })();
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const card = (k, v, sub, cls) => `<div class="stat ${cls || ""}"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ""}</div>`;
+    const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+    (async () => {
+      const [items, alerts, rels, st] = await Promise.allSettled([get("/api/w05/items"), get("/api/w05/alerts"), get("/api/w05/releases"), get("/api/legal/status")]);
+      const out = [];
+      if (items.status === "fulfilled") {
+        const held = items.value.filter((i) => i.state === "held").length;
+        out.push(card("Thay đổi luật chờ Admin", held, held ? "Bị giữ lại, cần xem" : "Không có mục nào bị giữ", held ? "warn" : ""));
+      } else out.push(card("Thay đổi luật chờ Admin", "—", "W05 chưa bật hoặc không đọc được"));
+      if (alerts.status === "fulfilled") {
+        const n = new Set(alerts.value.map((a) => a.contract_id)).size;
+        out.push(card("Hợp đồng đang có cảnh báo", n, alerts.value.length + " cảnh báo mở", n ? "warn" : ""));
+      }
+      if (rels.status === "fulfilled" && rels.value.length) {
+        const r = [...rels.value].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
+        out.push(card("Bản phát hành hiện hành", r.release_id, (r.reason || "") + " · " + String(r.created_at).slice(0, 16).replace("T", " ")));
+      }
+      if (st.status === "fulfilled") {
+        const idx = (st.value.index_status || {}).state;
+        const label = { ok: "Bình thường", degraded: "Đang phục vụ bản cũ", unavailable: "Chưa sẵn sàng" }[idx];
+        if (label) out.push(card("Chỉ mục luật", label, (st.value.index_status || {}).error || "", idx === "ok" ? "" : idx === "degraded" ? "warn" : "bad"));
+      }
+      document.getElementById("stats").innerHTML = out.join("") || card("Không đọc được số liệu", "—", "");
     })();
     document.getElementById("logout").addEventListener("click", async () => {
       try { await fetch("/api/auth/logout", { method: "POST" }); } catch (_) { /* vẫn về trang đăng nhập */ }

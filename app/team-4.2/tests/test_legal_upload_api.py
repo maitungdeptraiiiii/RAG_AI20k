@@ -107,6 +107,15 @@ def client_with_open_review(tmp_path, monkeypatch):
     legal_api.reset()
 
 
+def _chat_ready():
+    """Runtime đầu dựng ở luồng worker (không đồng bộ trong request): đợi nó xong rồi trả TemporalQA của chat."""
+    server.get_temporal_qa()
+    assert legal_api.get_backend().worker.wait_idle(120)
+    qa = server.get_temporal_qa()
+    assert qa is not None
+    return qa
+
+
 @pytest.fixture
 def slow_index(monkeypatch):
     """Chỉ mục của mọi snapshot mới chờ tới khi test mở cổng (snapshot đầu dựng ngay)."""
@@ -220,7 +229,7 @@ def test_full_upload_flow_over_http(client):
 
 
 def test_chat_uses_old_pair_until_index_ready(client, slow_index):
-    before = server.get_temporal_qa().index.snapshot_id
+    before = _chat_ready().index.snapshot_id
     job = submit_upload(client, TXT_43)
     assert server.get_temporal_qa().index.snapshot_id == before        # đang dựng chỉ mục
     slow_index.set()
@@ -335,7 +344,7 @@ def test_index_failure_before_publish_holds_and_keeps_old_pair(client, monkeypat
     from rag.temporal import wiring
 
     backend = legal_api.get_backend()
-    before = server.get_temporal_qa().index.snapshot_id
+    before = _chat_ready().index.snapshot_id
     release = backend.ctx.releases.current().release_id
     real = wiring.make_versioned_index
     fail = {"on": True}
@@ -362,7 +371,7 @@ def test_held_by_missing_index_then_admin_apply_reaches_release(client, monkeypa
     from rag.watch import apply_held
 
     backend = legal_api.get_backend()
-    server.get_temporal_qa()                 # runtime đầu dựng xong trước khi làm hỏng chỉ mục
+    _chat_ready()                            # runtime đầu dựng xong trước khi làm hỏng chỉ mục
     before_release = backend.ctx.releases.current().release_id
     real = wiring.make_versioned_index
     fail = {"on": True}
@@ -464,10 +473,10 @@ def test_first_runtime_is_dense_without_upgrade_job(legal_dir, monkeypatch):
     monkeypatch.setattr(legal_api.CONFIG, "make_runtime_for", _dense_factory(calls))
     backend = legal_api.LegalBackend(legal_dir)
     holder, worker = backend.runtime()
+    assert worker.wait_idle(60)
     rt = holder.get()
     assert rt is not None and rt.index.has_dense and rt.index.snapshot_id == rt.snapshot_id
-    assert worker.wait_idle(10)
-    assert calls == [rt.snapshot_id] and worker.jobs() == []
+    assert calls == [rt.snapshot_id] and [j.kind for j in worker.jobs()] == ["reindex"]   # chỉ việc dựng đầu, không upgrade
 
 
 def test_job_view_reports_finalizing_until_draft_updated(client, monkeypatch):

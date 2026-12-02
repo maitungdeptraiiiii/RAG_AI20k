@@ -43,6 +43,7 @@ def test_runtime_release_matches_current_release_after_gateway_apply(client):
 
 def test_holder_rejects_runtime_older_than_current_release(client):
     backend = legal_api.get_backend()
+    backend.runtime()[1].wait_idle(120)             # runtime đầu dựng ở luồng worker
     old = backend.runtime()[0].get()
     wait_job(client, submit(client, upload_to_step3(client, TXT_UPLOADED_V2)), "done")
     assert backend.worker.wait_idle(60)
@@ -66,7 +67,7 @@ def _move_current_without_release(backend):
 
 def test_holder_rejects_snapshot_newer_than_release(client):
     backend = legal_api.get_backend()
-    backend.runtime()
+    backend.runtime()[1].wait_idle(120)
     rel, moved = _move_current_without_release(backend)
     rt = backend.runtime()[0].get()
     cand = type(rt)(moved, rt.service, rt.index, rt.qa)

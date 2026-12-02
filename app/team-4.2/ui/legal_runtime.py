@@ -63,9 +63,11 @@ def backoff_delay(retry_s: float, attempts: int) -> float:
 
 
 class RuntimeHolder:
-    """Khởi tạo: dựng runtime cho snapshot đang công bố (lỗi -> `get()` trả None cho tới khi có runtime hợp lệ)."""
+    """Khởi tạo: dựng runtime cho snapshot đang công bố (lỗi -> `get()` trả None cho tới khi có runtime hợp lệ).
+    `build_now=False`: holder rỗng, người gọi xếp việc dựng vào hàng đợi worker (không embed đồng bộ trong request)."""
 
-    def __init__(self, snapshots: SnapshotManager, make_runtime: Callable[[str], LegalRuntime], *, releases=None) -> None:
+    def __init__(self, snapshots: SnapshotManager, make_runtime: Callable[[str], LegalRuntime], *, releases=None,
+                 build_now: bool = True) -> None:
         self._snapshots = snapshots
         self._make_runtime = make_runtime
         self._releases = releases
@@ -75,6 +77,8 @@ class RuntimeHolder:
         self._current_snap: Snapshot | None = None
         self._leased: dict[int, LegalRuntime] = {}     # runtime còn lease > 0 (kể cả đã bị thay)
         self._failure: dict[str, Any] | None = None     # lần dựng lỗi gần nhất (cho status); bảo vệ bởi _lock
+        if not build_now:
+            return
         try:
             sid = self.serving_snapshot_id()
         except Exception:                      # noqa: BLE001

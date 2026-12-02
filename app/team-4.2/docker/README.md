@@ -58,7 +58,7 @@ Chi tiết (vai trò, sở hữu hợp đồng, giới hạn đã biết): `app/
 | Biến | Bắt buộc | Thiếu thì |
 |---|---|---|
 | `OPENAI_API_KEY` | Có | Chat, đề xuất sửa gói luật, soạn phụ lục, trích dữ kiện hợp đồng báo lỗi |
-| `JINA_API_KEY` | Không | Chat luật chỉ dùng BM25 (tắt Dense) |
+| `JINA_API_KEY` | Có (hoặc embedder cấu hình khác) | Không còn chế độ BM25. Thiếu khóa và chưa có `legal/vector-v2` điền sẵn: chat luật báo chưa sẵn sàng và mọi thay đổi luật bị giữ `index_not_ready` (Admin không vượt được) |
 | `TYPESAFE_API_KEY` | Không | Không rerank |
 | `OPENROUTER_API_KEY` | Không | Tắt OCR ảnh / PDF scan (PDF có lớp chữ vẫn đọc được); tesseract trong image chỉ dùng chấm độ tin cậy OCR |
 | `NEO4J_PASSWORD` | Không | Dùng `team42-local`. Nếu tự đặt: **ít nhất 8 ký tự** (Neo4j từ chối mật khẩu ngắn). Mật khẩu chỉ áp dụng khi tạo dữ liệu lần đầu: đổi sau đó phải `docker compose down -v` |
@@ -109,7 +109,7 @@ container và kiểm đủ file gốc (exit 1 nếu thiếu). Hợp đồng đã
 | Image | 6,2 GB trên đĩa, ~1,7 GB tải về (torch CPU 2.15, model PII 1,1 GB, kho luật 0,7 GB) |
 | Lần đầu `docker compose up -d` | Sẵn sàng sau **196 s** (dựng demo W05, phát hiện `law_change-0001`, nạp đồ thị luật vào Neo4j); healthcheck đạt |
 | W05 trong container (`docker/verify_llm_steps.py`) | Duyệt văn bản luật (258 s, gồm cổng truy xuất) → AI đề xuất **đúng 4/4** mức lương vùng + ngày 2026-01-01 → duyệt gói → soát lại → AI soạn phụ lục, kiểm tra **đạt**; 21 lời gọi LLM, 0 lỗi |
-| Chat luật | Trả lời có trích dẫn (vd. Vùng I 5.310.000 đ/tháng, NĐ 293/2025). Câu hỏi ngay sau khi có snapshot mới dùng BM25; Dense (`hybrid`) có sau ~1 phút khi chỉ mục Dense của snapshot đó dựng xong (thiết kế sẵn của app) |
+| Chat luật | Trả lời có trích dẫn (vd. Vùng I 5.310.000 đ/tháng, NĐ 293/2025). Chỉ mục dense của snapshot mới được dựng TRƯỚC khi công bố nên không có giai đoạn BM25; cần `legal/vector-v2` đã điền (chạy `migrate`) và khóa embed, nếu không chat luật chưa dùng được |
 | Che PII bằng model (CPU) | Che đủ tên, CCCD, điện thoại, địa chỉ; lần đầu 10 s (nạp model), sau đó 0,06 s |
 | Đồ thị luật | `python -m rag.legal graph status`: đã dựng đúng snapshot đang dùng |
 | Khởi động lại | Lên lại vài giây, không dựng lại demo / đồ thị, dữ liệu còn đủ |

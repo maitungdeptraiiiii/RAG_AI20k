@@ -18,8 +18,8 @@ Cả đoạn từ duyệt văn bản luật: 227 giây, 21 lời gọi LLM, 0 l�
 |---|---|
 | Python 3.12 + [uv](https://docs.astral.sh/uv/) | `requires-python >= 3.12` |
 | Node ≥ 20 (đã thử 24.15) | chỉ cho Contract Studio |
-| `app/team-4.2/.env` | chép từ `.env.example`, điền khóa LLM (`OPENAI_API_KEY` hoặc khóa của model trong `LLM_MODEL`). Khóa embed (`JINA_API_KEY`) **không** cần cho W05 nếu đặt `LEGAL_DENSE=0` |
-| ~2 GB RAM trống cho server | bật `LEGAL_DENSE=0` để server không nạp chỉ mục Dense |
+| `app/team-4.2/.env` | chép từ `.env.example`, điền khóa LLM (`OPENAI_API_KEY` hoặc khóa của model trong `LLM_MODEL`). Khóa embed (`JINA_API_KEY`) **bắt buộc** (không còn chế độ BM25): thiếu khóa thì chat luật chưa dùng được và mọi thay đổi luật bị giữ `index_not_ready` |
+| ~2 GB RAM trống cho server | chỉ mục dense luôn được nạp (không còn `LEGAL_DENSE=0`) |
 
 ## 2. Cài môi trường
 
@@ -102,8 +102,9 @@ for p in missing[:5]:
     print("  thiếu:", p)
 ```
 
-Bundle **không** có `vector/` (chỉ mục Dense). W05 không cần nếu `LEGAL_DENSE=0`; chat / hỏi đáp luật thì cần dựng lại
-(`POST /api/legal/reindex`, cần khóa embed).
+Bundle **không** có `vector-v2/` (chỉ mục dense). Không còn chế độ BM25: phải chạy `python -m rag.index.vector_v2 migrate`
+(cần khóa embed) hoặc chép `legal/vector-v2` sang TRƯỚC khi dùng; thiếu thì chat luật báo chưa sẵn sàng và mọi thay đổi
+luật bị giữ `index_not_ready` (Admin không vượt được).
 
 ## 4. Dữ liệu demo W05
 
@@ -121,7 +122,7 @@ của người khác).
 PowerShell (dùng các đường dẫn script vừa in):
 
 ```powershell
-$env:LEGAL_DENSE='0'      # W05_ENABLED=1 chỉ cần nếu muốn bật lịch quét tự động
+# W05_ENABLED=1 chỉ cần nếu muốn bật lịch quét tự động; cần legal/vector-v2 đã điền (migrate) + khóa embed
 $env:W05_DIR='<out>\w05'; $env:W05_LEGAL_DIR='<out>\legal'; $env:W05_CONTRACTS_DIR='<out>\contracts'
 .venv/Scripts/python.exe ui/server.py                    # http://127.0.0.1:8501
 ```
@@ -169,7 +170,7 @@ Không chạy cả bộ test một lần trên máy ít RAM (máy người viế
 | Trang trống, không có mục | Chưa chạy `detect --replay`, hoặc chạy ở cửa sổ khác biến `W05_DIR` | Mục 5 |
 | `/contract-studio/` hoặc `/thay-doi-luat` 503 | Chưa `npm run build` | Dùng `npm run dev` hoặc build |
 | 37 test PII lỗi "bộ che chưa sẵn sàng" | `uv add` gỡ extra `pii` | `uv sync --inexact --extra pii` |
-| Server / test bị dừng giữa chừng | Hết RAM (Dense + model PII) | `LEGAL_DENSE=0`, chạy test theo nhóm |
+| Server / test bị dừng giữa chừng | Hết RAM (Dense + model PII) | chạy test theo nhóm (không còn `LEGAL_DENSE=0`) |
 | Log đầy `Couldn't connect to localhost:7687` khi duyệt | Không chạy Neo4j | Không chặn: bản phát hành vẫn tạo, ghi "đồ thị chưa cập nhật"; bật Neo4j rồi `python -m rag.legal graph build` nếu cần đồ thị |
 | Lệnh `export X=...` không chạy | PowerShell | `$env:X='...'` |
 

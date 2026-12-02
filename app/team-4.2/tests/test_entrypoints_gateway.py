@@ -170,6 +170,7 @@ def test_review_reviewer_falls_back_to_body_without_session(tmp_path, monkeypatc
 def test_manual_reindex_endpoint_forces(client, monkeypatch):
     from legal_runtime import WriteWorker
 
+    legal_api.get_backend().runtime()[1].wait_idle(120)      # việc dựng đầu (khởi động) xong trước khi thay reindex
     calls = []
     monkeypatch.setattr(WriteWorker, "reindex", lambda self, force=False: calls.append(force) or NS(job_id="j"))
     assert client.post("/api/legal/reindex").status_code == 202 and calls == [True]

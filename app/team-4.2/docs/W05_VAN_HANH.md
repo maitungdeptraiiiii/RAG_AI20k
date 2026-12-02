@@ -202,7 +202,10 @@ Mã: `src/rag/temporal/index.py`, `src/rag/temporal/wiring.py`, `src/rag/index/v
 - **Chỉ dense, không BM25.** Đường hỏi đáp luật không còn BM25 (không dựng, không nạp); bộ tìm là dense -> lọc hiệu lực
   trước khi xếp hạng -> rerank. `legacy_search` (đường tài liệu thường) vẫn dùng pipeline chính, còn BM25.
 - **`LEGAL_DENSE=0` bị bỏ.** Không còn chế độ chỉ BM25, nên lần khởi động đầu cần `legal/vector-v2` đã điền sẵn: chạy
-  `migrate` TRƯỚC khi bật server.
+  `migrate` TRƯỚC khi bật server. **Quên migrate (hoặc thiếu khóa embed):** chat luật báo chưa sẵn sàng
+  (`LEGAL_NOT_READY`, `/api/legal/status` báo `unavailable`) trong lúc runtime đầu embed cả kho ở luồng nền (tốn thời gian và
+  chi phí API), và mọi thay đổi luật (upload, review, crawl, CLI) bị giữ `index_not_ready` mà Admin không vượt được. Docker và
+  bundle máy khác phải mang theo `legal/vector-v2` hoặc chạy `migrate` với khóa embed.
 - **Vector khóa theo nội dung** ở `data/team-4.2/legal/vector-v2/` (uuid5 của model + sha256 văn bản được embed): các phiên
   bản cùng nội dung dùng chung một vector, đổi một Điều chỉ embed phần chữ mới. Thư mục `legal/vector` cũ KHÔNG bị xóa
   (xóa tay khi chắc chắn không quay lại).

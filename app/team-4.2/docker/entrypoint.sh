@@ -12,8 +12,7 @@ if [ -z "${ADMIN_USERNAME:-}" ] || [ -z "${ADMIN_PASSWORD:-}" ]; then
     warn "thiếu ADMIN_USERNAME hoặc ADMIN_PASSWORD — không ai đăng nhập được (chưa có tài khoản Admin) cho tới khi đặt trong .env (xem mục Tài khoản trong README.md cạnh docker-compose.yml)."
 fi
 if [ -z "${JINA_API_KEY:-}" ]; then
-    export LEGAL_DENSE=0
-    warn "thiếu JINA_API_KEY — tắt tìm kiếm Dense, chỉ dùng BM25."
+    warn "thiếu JINA_API_KEY — không có chế độ BM25: chat luật chỉ chạy nếu legal/vector-v2 đã điền sẵn (migrate) và mọi thay đổi luật bị giữ (index_not_ready, Admin không vượt được) vì không embed được."
 fi
 if [ -z "${TYPESAFE_API_KEY:-}" ]; then
     export RERANK_BACKEND=none

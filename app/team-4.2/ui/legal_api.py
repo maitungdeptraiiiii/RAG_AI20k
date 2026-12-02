@@ -210,16 +210,19 @@ class LegalBackend:
     # --- runtime + hàng đợi ghi ------------------------------------------------------------
 
     def runtime(self) -> tuple[RuntimeHolder, WriteWorker]:
-        """Dựng holder + worker lần đầu cần. Gọi ngoài event loop. Runtime đầu dựng đồng bộ (chỉ dense)."""
+        """Dựng holder + worker lần đầu cần. Gọi ngoài event loop. Runtime đầu dựng ở luồng worker (chỉ dense)."""
         with self._rt_lock:
             if self.worker is None:
                 if CONFIG.make_runtime_for is None:
                     raise RuntimeError("legal_api.CONFIG.make_runtime_for chưa được cấu hình")
                 make_runtime = CONFIG.make_runtime_for(self.snapshots)
-                holder = RuntimeHolder(self.snapshots, make_runtime, releases=self.ctx.releases)
+                # holder rỗng: runtime đầu có thể phải embed cả kho (chưa migrate) nên dựng ở luồng worker, không trong
+                # request và không giữ `_rt_lock`; tới lúc đó chat luật báo chưa sẵn sàng, status() báo unavailable
+                holder = RuntimeHolder(self.snapshots, make_runtime, releases=self.ctx.releases, build_now=False)
                 self.worker = WriteWorker(self.snapshots, holder, ctx=self.ctx, make_runtime=make_runtime,
                                           on_upload_done=self._on_upload_done)
                 self.holder = holder
+                self.worker.reindex()
                 self._index_retry_at = time.monotonic() + RETRY_S
             assert self.holder is not None
             return self.holder, self.worker

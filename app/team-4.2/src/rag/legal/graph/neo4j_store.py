@@ -44,6 +44,15 @@ def _batches(rows: list, size: int):
         yield rows[i:i + size]
 
 
+def clone_nodes_query(label: str) -> str:
+    """Cypher sao chép nút `label` của build `$base` sang build `$bid`. Gán MỘT lần với build_id mới ngay trong map:
+    `SET m = properties(n), m.build_id = $bid` làm nút mới thoáng có đủ (graph, build_id, node_id) của nút cha và Neo4j thật
+    báo ConstraintValidationFailed (chỉ lộ ra khi chạy trên Neo4j, store giả không thấy)."""
+    return (f"MATCH (n:LGNode:{label} {{graph: $graph, build_id: $base}}) WHERE NOT n.node_id IN $dropped "
+            "WITH n ORDER BY id(n) SKIP $skip LIMIT $batch "
+            f"CREATE (m:LGNode:{label}) SET m = n {{.*, build_id: $bid}} RETURN count(m) AS c")
+
+
 def paginate(page: Callable[[int], tuple[int, int]], batch: int) -> int:
     """Chạy `page(skip) -> (số đọc, số tạo)` theo trang; dừng khi trang ĐỌC ngắn (không theo số tạo được). Trả tổng số tạo."""
     skip = made = 0
@@ -210,9 +219,7 @@ class LegalGraphStore:
 
     def _clone_nodes(self, label: str, base: str, bid: str, dropped: list, batch: int) -> int:
         """Sao chép phía máy chủ các nút `label` của build `base` không nằm trong `dropped`; trả số nút đã tạo."""
-        query = (f"MATCH (n:LGNode:{label} {{graph: $graph, build_id: $base}}) WHERE NOT n.node_id IN $dropped "
-                 "WITH n ORDER BY id(n) SKIP $skip LIMIT $batch "
-                 f"CREATE (m:LGNode:{label}) SET m = properties(n), m.build_id = $bid RETURN count(m) AS c")
+        query = clone_nodes_query(label)
 
         def page(skip):
             def go():

@@ -227,3 +227,11 @@ def test_paginate_continues_when_page_read_full_but_created_less():
         return pages[skip]
     assert paginate(page, 3) == 3
     assert seen == [0, 3, 6]
+
+
+def test_clone_nodes_query_sets_new_build_id_in_one_assignment():
+    """Hồi quy (lộ ra trên Neo4j thật): không được tạo nút mới mang build_id của build cha dù chỉ trong chốc lát."""
+    from rag.legal.graph.neo4j_store import clone_nodes_query
+    q = clone_nodes_query("Provision")
+    assert "SET m = n {.*, build_id: $bid}" in q
+    assert "properties(n)" not in q

@@ -250,14 +250,15 @@ def test_corrupt_archive_is_not_used_and_original_is_not_deleted(tmp_path, mgr_w
         assert c.execute("SELECT removed_at FROM snapshots WHERE snapshot_id=?", (victim,)).fetchone()[0] is None
 
 
-def test_pinned_snapshot_is_never_archived(tmp_path, mgr_with_law):
+def test_pinned_snapshot_is_archived_but_never_deleted(tmp_path, mgr_with_law):
     boot = mgr_with_law.current().snapshot_id
     mgr_with_law.pin(boot, "t")
     for _ in range(2):
         mgr_with_law.write("cli:build", "t", lambda s: None)
-    assert boot not in mgr_with_law.cleanup(keep=1)
-    assert (tmp_path / "snapshots" / boot / "catalog.sqlite").is_file()
-    assert not (tmp_path / "archive" / f"{boot}.sqlite.gz").exists()
+    assert boot in mgr_with_law.cleanup(keep=1)
+    assert not (tmp_path / "snapshots" / boot).exists()
+    assert (tmp_path / "archive" / f"{boot}.sqlite.gz").is_file() and boot in mgr_with_law.pinned()
+    assert mgr_with_law.store(boot).document(KEY) is not None
 
 
 def test_snapshot_with_wal_side_file_is_skipped(tmp_path, mgr_with_law):

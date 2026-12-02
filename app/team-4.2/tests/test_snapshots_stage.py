@@ -58,15 +58,15 @@ def test_restore_creates_newer_copy(mgr):
     assert restored.reason == "rollback:test"
 
 
-def test_cleanup_keeps_pinned(mgr):
+def test_cleanup_archives_pinned_but_keeps_data(mgr):
     first = mgr.current().snapshot_id
     mgr.pin(first, "release:r-0001")
     assert first in mgr.pinned()
     for i in range(4):
         mgr.write(f"w{i}", "tung", lambda svc: None)
     removed = mgr.cleanup(keep=1)
-    assert first not in removed
-    assert KEY in doc_keys(mgr, first)
+    assert first in removed and first in mgr.pinned()
+    assert KEY in doc_keys(mgr, first)                  # đọc lại được (giải nén theo nhu cầu)
 
 
 def test_write_still_publishes(mgr):

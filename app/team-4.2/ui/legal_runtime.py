@@ -365,7 +365,9 @@ class WriteWorker:
             with self._prepared_lock:
                 self._prepared.clear()
         try:
-            self._snapshots.cleanup(in_use=self._holder.in_use())
+            in_use = self._holder.in_use()
+            in_use.add(self._holder.serving_snapshot_id())      # snapshot của release hiện hành: không nén (ghim ≠ giữ)
+            self._snapshots.cleanup(in_use=in_use)
         except BaseException:                  # noqa: BLE001
             log.exception("Dọn snapshot cũ lỗi")
 

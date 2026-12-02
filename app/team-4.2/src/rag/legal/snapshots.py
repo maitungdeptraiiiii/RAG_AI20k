@@ -740,9 +740,10 @@ class SnapshotManager:
 
     def cleanup(self, keep: int = 3, in_use: Collection[str] = ()) -> list[str]:
         """Snapshot `published` cũ hơn `keep` bản mới nhất được NÉN vào `archive/` (không bao giờ xoá dữ liệu đã công
-        bố), rồi dọn thư mục; staging `failed` cũ hơn 7 ngày bị xoá thật. Trừ snapshot đang công bố, `in_use` và
-        đã ghim. Dòng index được giữ (lịch sử), `removed_at` = thư mục đã dọn; `store()` giải nén lại khi cần."""
-        protected = {self.current().snapshot_id, *in_use, *self.pinned()}
+        bố), rồi dọn thư mục; staging `failed` cũ hơn 7 ngày bị xoá thật. Trừ snapshot đang công bố và `in_use`.
+        Snapshot đã ghim vẫn bị nén khi nằm ngoài `keep` (ghim = không bao giờ xoá dữ liệu, không phải giữ bản chưa
+        nén); ghim và dòng index được giữ, `removed_at` = thư mục đã dọn; `store()` giải nén lại khi cần."""
+        protected = {self.current().snapshot_id, *in_use}
         with self._db() as c:
             removed_ids = {r[0] for r in c.execute("SELECT snapshot_id FROM snapshots "
                                                    "WHERE removed_at IS NOT NULL").fetchall()}
@@ -767,6 +768,14 @@ class SnapshotManager:
                           (self.now().isoformat(), s.snapshot_id))
             removed.append(s.snapshot_id)
         return removed
+
+    def disk_usage(self) -> dict[str, int]:
+        """Dung lượng kho snapshot: bản đã giải nén (`snapshots/<id>/catalog.sqlite`) và bản nén (`archive/*.gz`)."""
+        unpacked = [p for p in self._snapshots_dir.glob("*/catalog.sqlite") if p.is_file()]
+        archived = [p for p in self.archive_dir.glob("*.sqlite.gz") if p.is_file()] if self.archive_dir.is_dir() else []
+        return {"unpacked_bytes": sum(p.stat().st_size for p in unpacked),
+                "archived_bytes": sum(p.stat().st_size for p in archived),
+                "n_unpacked": len(unpacked), "n_archived": len(archived)}
 
     # --- kiểm tra ----------------------------------------------------------------------
 

@@ -146,9 +146,40 @@ def switch(root: Path, which: str, *, lock, reset, environ=os.environ) -> dict:
     previous = state(root).get("run")
     with lock():
         st = activate(root, which, environ=environ)
+        st["carried"] = carry_contracts(Path(previous), Path(st["run"])) if which == "after" and previous else []
         reset()
     cleanup_runs(root, keep=[p for p in (st["run"], previous) if p])
     return st
+
+
+def carry_contracts(src_run: Path, dst_run: Path) -> list[str]:
+    """Hợp đồng User tải lên trong lúc trình diễn (có ở bản đang chạy, không có trong bản mẫu kế tiếp) đi theo sang bản
+    mới: cập nhật luật không làm mất hợp đồng vừa tải. Chép cả thư mục hợp đồng (file gốc, kết quả soát, chủ)."""
+    src, dst = Path(src_run) / "contracts", Path(dst_run) / "contracts"
+    if not src.is_dir():
+        return []
+    out = []
+    for folder in sorted(p for p in src.iterdir() if p.is_dir() and (p / "contract.json").is_file()):
+        if (dst / folder.name).exists():
+            continue
+        shutil.copytree(folder, dst / folder.name)
+        out.append(folder.name)
+    return out
+
+
+def refresh_impacts(ctx) -> list[str]:
+    """Tính ảnh hưởng của bản phát hành luật gần nhất cho hợp đồng chưa có mục ảnh hưởng (vd. hợp đồng vừa chép sang)
+    rồi soát lại các mục mới tạo (chỉ theo rule, không LLM). Hợp đồng đã có mục: không đổi. Trả mã các mục mới."""
+    from rag.watch.impact import compute_impact
+    from rag.watch.recheck import recheck_impact
+    law = next((r for r in reversed(ctx.releases.list()) if r.reason.startswith("law:") and r.parent_release_id), None)
+    if law is None:
+        return []
+    made = compute_impact(ctx, ctx.releases.get(law.parent_release_id), law)["items"]
+    current = ctx.releases.current().release_id
+    for iid in made:
+        recheck_impact(ctx, iid, release_id=current if current != law.release_id else None)
+    return made
 
 
 def cleanup_runs(root: Path, keep=None) -> int:
@@ -164,4 +195,4 @@ def cleanup_runs(root: Path, keep=None) -> int:
     return n
 
 
-__all__ = ["NAMES", "TEMPLATES", "activate", "cleanup_runs", "env_for", "new_run", "prepare", "state", "summary", "switch"]
+__all__ = ["NAMES", "TEMPLATES", "activate", "cleanup_runs", "env_for", "new_run", "carry_contracts", "prepare", "refresh_impacts", "state", "summary", "switch"]

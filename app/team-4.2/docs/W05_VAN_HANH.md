@@ -56,7 +56,17 @@ $env:W05_PRESENT_DIR='data/team-4.2/w05-present'; .venv/Scripts/python.exe ui/se
 ```
 
 `before/` = bản demo (6 hợp đồng lao động mẫu của `--owner`), `after/` = cùng bản đó sau khi đã chạy thật phát lại
-NĐ 293/2025 (`present.json`: tóm tắt + thời gian chạy thật). Server khởi động luôn ở bản "trước". Trên `/admin`, nút
+NĐ 293/2025: văn bản luật tự áp dụng qua cổng, **đề xuất cập nhật gói lương vùng giữ lại cho Admin duyệt tay**
+(`present.json`: tóm tắt + thời gian chạy thật). Hợp đồng User tải lên ở bản "trước" được chép sang bản "sau" và tính
+ảnh hưởng (chỉ rule). Luồng trình bày gợi ý:
+
+1. `user_demo`: hỏi chat "Lương tối thiểu vùng I hiện nay là bao nhiêu?" (trả lời theo NĐ 74/2024: 4.960.000).
+2. Contract Studio: tải `docs/demo/HDLD_mau_nhan_vien_kho_luong_5_trieu.txt`, bật "Lưu hợp đồng", soát, trả lời vùng
+   lương = Vùng I → lương 5.000.000 đạt.
+3. `admin_demo` (cửa sổ khác): `/admin` → **Cập nhật luật**; `/thay-doi-luat` → mục Gói luật chờ duyệt → ghi chú →
+   **Duyệt** (~20 giây, chạy thật).
+4. `user_demo`: dải báo / chuông "Luật mới ảnh hưởng" → hợp đồng vừa tải **Cần sửa** (Điều 4 lương 5.000.000 < 5.310.000);
+   hỏi lại câu ở bước 1 → trả lời theo NĐ 293/2025: 5.310.000 từ 01/01/2026. Server khởi động luôn ở bản "trước". Trên `/admin`, nút
 **Cập nhật luật** hiện các bước rồi chuyển server sang bản "sau" (chép bản mẫu ra `runs/NNN-after/`, snapshot dùng hard
 link); **Đặt lại** quay về bản "trước". Hai bản mẫu không bao giờ bị ghi. Sau khi chạy, User thấy hợp đồng bị ảnh hưởng
 ở trang chat, chuông Contract Studio và `/contract-studio/#anh-huong`. Không đặt `W05_PRESENT_DIR` = server bình thường.

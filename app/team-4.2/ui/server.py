@@ -511,8 +511,23 @@ def _present_switch(which: str) -> dict:
         contracts_api.reset()
 
     with _present_lock:              # đang có duyệt luật / gói / rollback trên bản hiện tại -> BusyError (409)
-        present.switch(_present_root(), which, lock=legal_api.get_backend().ctx.releases.lock, reset=reset)
-    return _present_status()
+        st = present.switch(_present_root(), which, lock=legal_api.get_backend().ctx.releases.lock, reset=reset)
+        if st["carried"]:            # hợp đồng User vừa tải lên: tính ảnh hưởng của luật mới cho chúng (chỉ rule)
+            present.refresh_impacts(legal_api.get_backend().ctx)
+    ready = _wait_chat_ready(90)     # câu hỏi đầu tiên sau cập nhật đã trả lời theo luật mới
+    return {**_present_status(), "carried": st["carried"], "chat_ready": ready}
+
+
+def _wait_chat_ready(timeout_s: float) -> bool:
+    """Dựng chỉ mục chat luật của bản phát hành hiện hành ngay (không đợi câu hỏi đầu tiên) và chờ tới khi phục vụ được."""
+    import time
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
+        holder = legal_api.chat_holder()
+        if holder is not None and holder.status().get("state") == "ok":
+            return True
+        time.sleep(1.0)
+    return False
 
 
 def _configure_w05() -> None:
@@ -544,6 +559,10 @@ def _configure_w05() -> None:
     contracts_api.CONFIG.release_id = w05_api.current_release_id
     contracts_api.CONFIG.legal_snapshot_id = lambda: legal_api.get_backend().ctx.releases.current().legal_snapshot_id
     contracts_api.CONFIG.prepare = w05_api.ensure_ready
+    if _present_root() is not None:
+        # sau khi đã trỏ kho luật / W05 sang bản trình diễn (chạy sớm hơn sẽ mở nhầm kho luật mặc định): dựng chỉ mục chat
+        # ngay, câu hỏi đầu tiên của buổi trình diễn không gặp "chưa sẵn sàng"
+        threading.Thread(target=lambda: _wait_chat_ready(300), name="present-warm-chat", daemon=True).start()
     if os.environ.get("W05_ENABLED") == "1" and os.environ.get("W05_WATCH_EVERY_MIN"):
         w05_api.CONFIG.cycle_minutes = int(float(os.environ["W05_WATCH_EVERY_MIN"]))
         w05_api.start_watcher(float(os.environ["W05_WATCH_EVERY_MIN"]), os.environ.get("W05_REPLAY") == "1")

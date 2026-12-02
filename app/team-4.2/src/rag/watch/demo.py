@@ -83,6 +83,16 @@ def _strip(catalog: Path, key: str) -> dict:
                 raise KeyError(key)
             rels = [json.loads(r[0]) for r in conn.execute("SELECT payload FROM relations WHERE source_key=?", (key,))]
             ops = [r[0] for r in conn.execute("SELECT operation_id FROM operations WHERE source_key=?", (key,))]
+            # thế giới TRƯỚC văn bản `key`: văn bản nó thay thế / bãi bỏ còn hiệu lực (vbpl hôm nay ghi "hết hiệu lực" vì
+            # chính `key`); phát lại `key` mang lại quan hệ + thao tác bãi bỏ, nên hiệu lực mới được dựng đúng sau đó
+            for rel in rels:
+                if rel.get("relation") not in ("THAY_THE", "BAI_BO"):
+                    continue
+                got = conn.execute("SELECT payload FROM documents WHERE document_key=?", (rel["target_key"],)).fetchone()
+                if got is not None:
+                    target = {**json.loads(got[0]), "vbpl_effective_to": None, "eff_status": "Còn hiệu lực"}
+                    conn.execute("UPDATE documents SET payload=? WHERE document_key=?",
+                                 (json.dumps(target, ensure_ascii=False), rel["target_key"]))
             conn.execute("DELETE FROM documents WHERE document_key=?", (key,))
             conn.execute("DELETE FROM relations WHERE source_key=? OR target_key=?", (key, key))
             conn.execute("DELETE FROM operations WHERE source_key=?", (key,))

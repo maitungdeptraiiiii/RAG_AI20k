@@ -20,7 +20,10 @@ def source(tmp_path):
     p74, c74 = write_text(legal / "raw", K74, (FIX / "nd74.txt").read_text(encoding="utf-8"))
     p293, c293 = write_text(legal / "raw", K293, (FIX / "nd293.txt").read_text(encoding="utf-8"))
     store = LegalStore(legal / "catalog.sqlite")
-    store.upsert_document(decree(K74, "74/2024/NĐ-CP", p74, c74, date(2024, 6, 30), date(2024, 7, 1)))
+    from dataclasses import replace as _replace
+    # vbpl.vn hôm nay ghi NĐ 74 hết hiệu lực từ 01/01/2026 (do NĐ 293 thay thế)
+    store.upsert_document(_replace(decree(K74, "74/2024/NĐ-CP", p74, c74, date(2024, 6, 30), date(2024, 7, 1)),
+                                   vbpl_effective_to=date(2026, 1, 1), eff_status="Hết hiệu lực toàn bộ"))
     store.upsert_document(decree(K293, "293/2025/NĐ-CP", p293, c293, date(2025, 11, 10), date(2026, 1, 1)))
     from rag.legal.models import DocumentRelation
     store.add_relation(DocumentRelation(K293, K74, "THAY_THE", "hết hiệu lực: 74/2024", "confirmed"))
@@ -61,3 +64,13 @@ def test_demo_setup_refuses_existing_output(source, tmp_path):
     (tmp_path / "demo" / "x").write_text("có dữ liệu", encoding="utf-8")
     with pytest.raises(FileExistsError):
         build_demo(source, tmp_path / "demo")
+
+
+def test_demo_baseline_is_the_world_before_the_replacing_decree(source, tmp_path):
+    """Bản nền chưa có NĐ 293 thì NĐ 74 còn hiệu lực hôm nay (chat trả lời được mức lương cũ); ngày hết hiệu lực vbpl
+    ghi do NĐ 293 không được giữ lại. Phát lại NĐ 293 vẫn mang quan hệ thay thế."""
+    build_demo(source, tmp_path / "demo")
+    store = SnapshotManager(tmp_path / "demo" / "legal").store()
+    d74 = store.document(K74)
+    assert d74.vbpl_effective_to is None and "Hết hiệu lực" not in (d74.eff_status or "")
+    assert any(v.provision_id.startswith(f"{K74}#d3") for v in store.provisions_as_of(K74, date(2026, 12, 2)))

@@ -28,17 +28,19 @@ def run_after(run: Path) -> dict:
     os.environ.setdefault("LAW_AUTO_APPLY", "1")
     ctx = _context()
     src, mode = _source(ctx, Path(os.environ["W05_DIR"]) / "replay.json")
+    # Văn bản luật tự áp dụng qua cổng; đề xuất cập nhật gói (AI đọc bảng lương mới) GIỮ LẠI cho Admin duyệt tay lúc
+    # trình diễn (duyệt gói chỉ chạy rule, ~20 giây): chứng minh có bước người duyệt.
+    import rag.watch.pack_change as pack_change
+    pack_change.auto_apply_enabled = lambda: False
     detection = run_detection(ctx.ws, ctx.snapshots, src, mode=mode, ctx=ctx)
-    # đề xuất gói chưa qua cổng tự áp dụng thì duyệt như Admin (kịch bản cần kỳ lương 2026 trong bộ gói)
-    from rag.watch.pack_change import approve_pack_change
-    for p in ctx.ws.list(kind="pack_change", states=("proposed",)):
-        approve_pack_change(ctx, p.item_id, actor="admin_demo", note="Chuẩn bị trình diễn: duyệt đề xuất gói")
     rel = ctx.releases.current()
     laws = [i for i in ctx.ws.list(kind="law_change")]
     impacts = ctx.ws.list(kind="impact", states=("open", "action_needed", "missing_facts", "info"))
     return {"detection": detection, "release": rel.release_id, "legal_snapshot": rel.legal_snapshot_id,
             "law": [{"item_id": i.item_id, "title": i.title, "state": i.state} for i in laws],
-            "impacted": [{"contract_id": i.contract_id, "state": i.state} for i in impacts]}
+            "impacted": [{"contract_id": i.contract_id, "state": i.state} for i in impacts],
+            "held": [{"item_id": i.item_id, "kind": i.kind, "title": i.title}
+                     for i in ctx.ws.list(states=("held", "proposed"))]}
 
 
 def main() -> int:
@@ -52,9 +54,8 @@ def main() -> int:
     from rag.watch import present
     info = present.prepare(args.out, args.legal_dir, args.owner, run_after)
     print(json.dumps(info, ensure_ascii=False, indent=2, default=str))
-    states = {x["state"] for x in info["impacted"]}
-    if not info["impacted"] or "action_needed" not in states:
-        print("CẢNH BÁO: bản 'sau' không có hợp đồng cần sửa — kiểm tra lại trước khi trình bày", file=sys.stderr)
+    if not info["impacted"] or not any(h["kind"] == "pack_change" for h in info["held"]):
+        print("CẢNH BÁO: bản 'sau' thiếu hợp đồng bị ảnh hưởng hoặc đề xuất gói chờ duyệt — kiểm tra lại", file=sys.stderr)
         return 1
     print(f"\nXong. Chạy server với W05_PRESENT_DIR={args.out}")
     return 0

@@ -105,3 +105,58 @@ def test_switch_keeps_previous_run_for_operations_still_finishing_on_it(root):
     c = Path(present.switch(root, "before", lock=nullcontext, reset=lambda: None, environ=env)["run"])
     assert not a.exists() and b.exists() and c.exists()
     assert env["W05_DIR"] == str((c / "w05").resolve())
+
+
+# --- hợp đồng User tải lên trong lúc trình diễn ---------------------------------------------------------------
+
+def test_switch_to_after_carries_contracts_uploaded_on_the_previous_run(root):
+    from contextlib import nullcontext
+    env = {}
+    before = Path(present.activate(root, "before", environ=env)["run"])
+    store = ContractStore(before / "contracts")
+    c = Contract("user-upload", "hd.txt", True, datetime(2026, 1, 1, tzinfo=timezone.utc), "x", [], 0)
+    store.add(c, original=b"x", suffix=".txt")
+    st = present.switch(root, "after", lock=nullcontext, reset=lambda: None, environ=env)
+    assert st["carried"] == ["user-upload"]
+    assert ContractStore(Path(st["run"]) / "contracts").get("user-upload").filename == "hd.txt"
+    assert not (root / "after" / "contracts" / "user-upload").exists()          # bản mẫu không bị ghi
+
+
+def test_switch_back_to_before_does_not_carry(root):
+    from contextlib import nullcontext
+    env = {}
+    after = Path(present.activate(root, "after", environ=env)["run"])
+    c = Contract("x-upload", "hd.txt", True, datetime(2026, 1, 1, tzinfo=timezone.utc), "x", [], 0)
+    ContractStore(after / "contracts").add(c, original=b"x", suffix=".txt")
+    st = present.switch(root, "before", lock=nullcontext, reset=lambda: None, environ=env)
+    assert st["carried"] == []
+
+
+def test_refresh_impacts_creates_impact_for_contract_added_after_the_law_release(tmp_path, monkeypatch):
+    import copy
+    from datetime import date
+    from rag.bridge.check import check_contract, report_json
+    from rag.rules.loader import use_packs_root
+    from rag.watch.demo import labor_contract
+    from tests.w05_chain import NOW, build_chain
+    from rag.watch.detect import ReplaySource, run_detection
+
+    monkeypatch.delenv("LAW_AUTO_APPLY", raising=False)
+    monkeypatch.setattr("rag.watch.pack_change.auto_apply_enabled", lambda: False)
+    ctx = build_chain(tmp_path)
+    try:
+        run_detection(ctx.ws, ctx.snapshots, ReplaySource(ctx.replay), mode="replay", ctx=ctx)
+        assert ctx.releases.current().reason.startswith("law:")
+        c = labor_contract("user-upload", "5.000.000 đồng/tháng", date(2025, 6, 1), 36)
+        base = ctx.releases.get(ctx.releases.current().parent_release_id)
+        rep = report_json(check_contract(None, copy.deepcopy(c), at=NOW, rules_only=True, day=c.sign_date,
+                                         user_facts={"wage_region": "I"}, document_kind="labor_contract"))
+        c.concept_check = {"checked_at": NOW.isoformat(), "facts_sig": "x", "user_facts": {"wage_region": "I"},
+                           "result": {"report": rep}, "release_id": base.release_id}
+        ctx.contracts().add(c, original=c.text.encode(), suffix=".txt")
+        made = present.refresh_impacts(ctx)
+        live = ctx.ws.list(kind="impact", contract_id="user-upload")
+        assert [i.item_id for i in live] == made and live[0].state in ("open", "info", "action_needed", "missing_facts")
+        assert present.refresh_impacts(ctx) == []                                  # chạy lại không tạo trùng
+    finally:
+        use_packs_root(None)

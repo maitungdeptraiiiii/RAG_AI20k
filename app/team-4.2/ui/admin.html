@@ -212,7 +212,7 @@
       <ol id="run-steps" class="px-6 py-4 space-y-2.5 text-[13px]"></ol>
       <div id="run-result" hidden class="mx-6 mb-4 rounded-xl border border-green-200 bg-green-50 text-green-900 px-4 py-3 text-[13px]"></div>
       <div class="px-6 py-3 border-t border-neutral-100 flex justify-end gap-2">
-        <a id="run-open" hidden href="/thay-doi-luat" class="text-[12.5px] border border-neutral-300 rounded-lg px-3 py-1.5 hover:bg-neutral-100">Mở Thay đổi luật</a>
+        <a id="run-open" hidden href="/thay-doi-luat" class="text-[12.5px] border border-neutral-300 rounded-lg px-3 py-1.5 hover:bg-neutral-100">Mở Thay đổi luật để duyệt</a>
         <button id="run-close" type="button" disabled class="text-[12.5px] font-medium bg-neutral-900 text-white rounded-lg px-3 py-1.5 hover:bg-black disabled:opacity-40">Đóng</button>
       </div>
     </div>
@@ -491,7 +491,7 @@
         ["Dựng phiên bản luật mới, cập nhật vector và đồ thị cho điều bị ảnh hưởng", 1700],
         ["Kiểm tra truy xuất (probe) và manifest chỉ mục", 1100],
         ["Phát hành bản mới " + (sum.release || ""), 800],
-        ["Đề xuất cập nhật gói luật theo giá trị mới", 1100],
+        ["AI đọc bảng lương mới, đề xuất cập nhật gói luật → giữ lại chờ Admin duyệt", 1300],
         ["Tìm hợp đồng bị ảnh hưởng: điều luật → khái niệm → điều khoản", 1300],
         ["Soát lại " + n + " hợp đồng theo luật mới", 1200],
       ];
@@ -536,14 +536,13 @@
         return;
       }
       demo = out;
-      const sum = out.summary || {}, imp = sum.impacted || [];
-      const by = (s) => imp.filter((x) => x.state === s).length;
+      const sum = out.summary || {}, imp = sum.impacted || [], held = sum.held || [];
       sub.textContent = "Hoàn tất — bản phát hành mới đang phục vụ";
       result.className = "mx-6 mb-4 rounded-xl border border-green-200 bg-green-50 text-green-900 px-4 py-3 text-[13px]";
       result.innerHTML = `<div class="font-semibold mb-1">Đã áp dụng ${esc(((sum.law || [])[0] || {}).title || "văn bản luật mới")}</div>
         <div>Bản phát hành: <b>${esc(sum.release || "")}</b></div>
-        <div>Hợp đồng bị ảnh hưởng: <b>${imp.length}</b> — ${by("action_needed")} cần sửa, ${by("missing_facts")} thiếu thông tin, ${by("info")} không bất lợi</div>
-        <div class="mt-1 text-green-800">Chủ hợp đồng sẽ thấy thông báo khi đăng nhập.</div>`;
+        <div>Hợp đồng chịu ảnh hưởng: <b>${imp.length + (out.carried || []).length}</b> — chủ hợp đồng được báo</div>
+        ${held.length ? `<div class="mt-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2"><b>${held.length} mục chờ Admin duyệt tay:</b> ${held.map((h) => esc(h.title)).join("; ")}</div>` : ""}`;
       result.hidden = false;
       document.getElementById("run-open").hidden = false;
     }

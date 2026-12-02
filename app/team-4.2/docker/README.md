@@ -143,8 +143,7 @@ compose riêng, không có khóa API thật:
 
 Chưa thử trong container (cần khóa thật, chạy trên máy nhận): chat hỏi đáp luật, tải và soát hợp đồng mới.
 
-Lỗi tìm ra trong lúc kiểm và đã sửa: dữ liệu có đường dẫn **tương đối** `data	eam-4.2\legalaw\...` (chạy được ở máy
-nguồn vì cùng thư mục làm việc) làm đồ thị luật báo `FileNotFoundError` trong container; giờ đóng gói đổi cả dạng này.
+Lỗi tìm ra trong lúc kiểm và đã sửa: dữ liệu có đường dẫn **tương đối** `data\team-4.2\legal\raw\...` (chạy được ở máy nguồn vì cùng thư mục làm việc) làm đồ thị luật báo `FileNotFoundError` trong container; giờ đóng gói đổi cả dạng này.
 
 ## Đã kiểm chứng
 

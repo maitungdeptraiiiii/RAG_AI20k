@@ -4,116 +4,318 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Quản trị — Just-ice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'] },
+      boxShadow: { subtle: 'rgba(0,0,0,0.05) 0px 1px 2px 0px' },
+    } } };
+  </script>
   <style>
-    :root { --surface: #ffffff; --page: #f7f7f8; --ink: #0d0d0d; --ink-2: #525252; --hairline: #e5e5e5; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-           background: var(--page); color: var(--ink); font-size: 14px; }
-    header { background: rgba(255,255,255,.95); border-bottom: 1px solid var(--hairline); }
-    .bar { max-width: 880px; margin: 0 auto; padding: 0 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    h1 { margin: 0; font-size: 15px; font-weight: 600; }
-    .who { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
-    button { border: 1px solid #d4d4d4; background: #fff; border-radius: 8px; padding: 5px 10px; font-size: 13px; cursor: pointer; }
-    main { max-width: 880px; margin: 0 auto; padding: 24px 16px; }
-    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-    a.item { display: block; background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; padding: 16px; color: inherit; text-decoration: none; }
-    a.item:hover { border-color: #a3a3a3; }
-    .stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 20px; }
-    .stat { background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; padding: 14px 16px; }
-    .stat .k { font-size: 12px; color: var(--ink-2); }
-    .stat .v { margin-top: 4px; font-size: 22px; font-weight: 600; }
-    .stat .s { margin-top: 2px; font-size: 12px; color: var(--ink-2); word-break: break-all; }
-    .stat.warn { border-color: #f59e0b; background: #fffbeb; }
-    .stat.bad { border-color: #ef4444; background: #fef2f2; }
-    .panel { background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; padding: 8px 16px; }
-    .row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--hairline); font-size: 13px; }
-    .row:last-child { border-bottom: 0; }
-    .row .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .muted { color: var(--ink-2); font-size: 12.5px; padding: 6px 0; }
-    .ingest { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 0 4px; border-top: 1px solid var(--hairline); }
-    .ingest input[type=url] { flex: 1; min-width: 180px; border: 1px solid #d4d4d4; border-radius: 8px; padding: 5px 8px; font-size: 13px; }
-    h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
-    .t { font-size: 14px; font-weight: 600; }
-    .d { margin-top: 4px; font-size: 12.5px; color: var(--ink-2); }
+    body { font-family: 'Inter', sans-serif; font-size: 14px; }
+    [hidden] { display: none !important; }
+    .nav-btn.active { background: rgba(255,255,255,.10); color: #fff; }
   </style>
 </head>
-<body>
-  <header>
-    <div class="bar">
-      <h1>Quản trị — Just-ice</h1>
-      <div class="who"><span id="who"></span><button id="logout" type="button">Đăng xuất</button></div>
+<body class="h-screen flex bg-[#f7f7f8] text-neutral-900 antialiased overflow-hidden">
+
+  <!-- ==================== SIDEBAR QUẢN TRỊ ==================== -->
+  <aside class="w-64 flex-shrink-0 bg-neutral-900 text-neutral-300 flex flex-col">
+    <div class="px-4 h-14 flex items-center gap-2.5 border-b border-white/10">
+      <div class="w-7 h-7 rounded-lg bg-amber-500 text-neutral-900 flex items-center justify-center font-bold text-[13px]">J</div>
+      <div class="leading-tight">
+        <div class="text-[14px] font-semibold text-white">Just-ice</div>
+        <div class="text-[10.5px] uppercase tracking-wider text-amber-400 font-semibold">Bảng quản trị</div>
+      </div>
     </div>
-  </header>
-  <main>
-    <h2>Tình trạng hệ thống</h2>
-    <div class="stats" id="stats"><div class="stat"><div class="k">Đang tải…</div></div></div>
-    <h2>Việc cần làm</h2>
-    <ul>
-      <li><a class="item" href="/upload"><div class="t">Nạp tài liệu</div><div class="d">Tải văn bản luật lên, xác nhận và đưa vào kho luật.</div></a></li>
-      <li><a class="item" href="/review"><div class="t">Duyệt kho luật</div><div class="d">Xử lý các mục cần duyệt của kho luật có phiên bản.</div></a></li>
-      <li><a class="item" href="/thay-doi-luat"><div class="t">Thay đổi luật</div><div class="d">Theo dõi thay đổi pháp luật và bản phát hành.</div></a></li>
-    </ul>
-    <h2 style="margin-top:24px">Kho luật</h2>
-    <div class="panel" id="legal-list"><div class="muted">Đang tải…</div></div>
-    <h2 style="margin-top:24px">Tài liệu thường</h2>
-    <div class="panel">
-      <div id="doc-list"><div class="muted">Đang tải…</div></div>
-      <form id="ingest" class="ingest">
-        <input type="file" id="ingest-file" multiple accept=".pdf,.docx,.txt,.md,.csv,.xlsx,.png,.jpg,.jpeg,.tif,.tiff,.webp">
-        <input type="url" id="ingest-url" placeholder="hoặc URL văn bản">
-        <button type="submit">Nạp tài liệu</button>
-      </form>
-      <div id="ingest-msg" class="muted"></div>
+
+    <nav class="flex-1 overflow-y-auto px-2 py-3 space-y-4 text-[13.5px]">
+      <div>
+        <div class="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Tổng quan</div>
+        <button data-tab="overview" class="nav-btn w-full flex items-center gap-3 px-2.5 py-1.5 rounded-lg hover:bg-white/5 hover:text-white">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h6v6H4zM14 5h6v4h-6zM14 13h6v6h-6zM4 15h6v4H4z"/></svg>
+          <span>Bảng điều khiển</span>
+        </button>
+        <button data-tab="releases" class="nav-btn w-full flex items-center gap-3 px-2.5 py-1.5 rounded-lg hover:bg-white/5 hover:text-white">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Bản phát hành</span>
+        </button>
+      </div>
+      <div>
+        <div class="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Dữ liệu</div>
+        <button data-tab="legal" class="nav-btn w-full flex items-center gap-3 px-2.5 py-1.5 rounded-lg hover:bg-white/5 hover:text-white">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.25v13m0-13C10.8 5.5 9.2 5 7.5 5S4.2 5.5 3 6.25v13C4.2 18.5 5.8 18 7.5 18s3.3.5 4.5 1.25m0-13C13.2 5.5 14.8 5 16.5 5s3.3.5 4.5 1.25v13C19.8 18.5 18.2 18 16.5 18s-3.3.5-4.5 1.25"/></svg>
+          <span class="flex-1 text-left">Kho luật</span><span id="nav-legal" class="text-[11px] text-neutral-500"></span>
+        </button>
+        <button data-tab="docs" class="nav-btn w-full flex items-center gap-3 px-2.5 py-1.5 rounded-lg hover:bg-white/5 hover:text-white">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span class="flex-1 text-left">Tài liệu thường</span><span id="nav-docs" class="text-[11px] text-neutral-500"></span>
+        </button>
+      </div>
+      <div>
+        <div class="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Công cụ</div>
+        <a href="/upload" class="w-full flex items-center gap-3 px-2.5 py-1.5 rounded-lg hover:bg-white/5 hover:text-white">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Nạp văn bản luật</span>
+        </a>
+        <a href="/review" class="w-full flex items-center gap-3 px-2.5 py-1.5 rounded-lg hover:bg-white/5 hover:text-white">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>
+          <span>Duyệt kho luật</span>
+        </a>
+        <a href="/thay-doi-luat" class="w-full flex items-center gap-3 px-2.5 py-1.5 rounded-lg hover:bg-white/5 hover:text-white">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span class="flex-1 text-left">Thay đổi luật</span><span id="nav-held" hidden class="min-w-5 h-5 px-1.5 rounded-full bg-amber-500 text-neutral-900 text-[11px] font-semibold leading-5 text-center"></span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="border-t border-white/10 p-2">
+      <div class="flex items-center gap-2.5 px-2 py-2">
+        <div id="avatar" class="w-8 h-8 rounded-full bg-amber-500 text-neutral-900 flex items-center justify-center font-semibold text-[12px] flex-shrink-0"></div>
+        <div class="flex-1 min-w-0 leading-tight">
+          <div id="who" class="text-[13.5px] font-medium text-white truncate"></div>
+          <div class="text-[11px] text-neutral-500">Quản trị viên</div>
+        </div>
+        <button id="logout" type="button" class="text-[12px] text-neutral-300 border border-white/15 rounded-lg px-2 py-1 hover:bg-white/10">Đăng xuất</button>
+      </div>
     </div>
-  </main>
+  </aside>
+
+  <!-- ==================== NỘI DUNG ==================== -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="h-14 flex-shrink-0 bg-white/90 backdrop-blur border-b border-neutral-200 px-6 flex items-center justify-between">
+      <div>
+        <h1 id="page-title" class="text-[15px] font-semibold">Bảng điều khiển</h1>
+        <p id="page-sub" class="text-[12px] text-neutral-500"></p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-0.5">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7l7-4z"/></svg>
+          Chế độ quản trị
+        </span>
+        <button id="refresh" type="button" class="text-[12.5px] text-neutral-700 border border-neutral-300 rounded-lg px-2.5 py-1 hover:bg-neutral-100">Làm mới</button>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto">
+      <div class="max-w-6xl mx-auto px-6 py-6">
+
+        <!-- Bảng điều khiển -->
+        <section data-panel="overview" class="space-y-6">
+          <div id="stats" class="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4"></div>
+          <div id="attention"></div>
+          <div class="grid gap-4 lg:grid-cols-3">
+            <div class="lg:col-span-2 bg-white border border-neutral-200 rounded-2xl shadow-subtle">
+              <div class="px-5 py-3.5 border-b border-neutral-100 flex items-center justify-between">
+                <h2 class="text-[14px] font-semibold">Bản phát hành gần đây</h2>
+                <button data-goto="releases" class="text-[12.5px] text-neutral-500 hover:text-neutral-900">Xem tất cả →</button>
+              </div>
+              <div id="recent-releases" class="divide-y divide-neutral-100"></div>
+            </div>
+            <div class="bg-white border border-neutral-200 rounded-2xl shadow-subtle">
+              <div class="px-5 py-3.5 border-b border-neutral-100"><h2 class="text-[14px] font-semibold">Thao tác nhanh</h2></div>
+              <div class="p-3 space-y-1">
+                <a href="/upload" class="block rounded-xl px-3 py-2.5 hover:bg-neutral-50">
+                  <div class="text-[13.5px] font-medium">Nạp văn bản luật</div>
+                  <div class="text-[12px] text-neutral-500">Tải văn bản lên, xác nhận, đưa vào kho luật.</div>
+                </a>
+                <a href="/review" class="block rounded-xl px-3 py-2.5 hover:bg-neutral-50">
+                  <div class="text-[13.5px] font-medium">Duyệt kho luật</div>
+                  <div class="text-[12px] text-neutral-500">Xử lý các mục cần duyệt của kho luật có phiên bản.</div>
+                </a>
+                <a href="/thay-doi-luat" class="block rounded-xl px-3 py-2.5 hover:bg-neutral-50">
+                  <div class="text-[13.5px] font-medium">Thay đổi luật</div>
+                  <div class="text-[12px] text-neutral-500">Mục bị giữ, hợp đồng bị ảnh hưởng, rollback.</div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bản phát hành -->
+        <section data-panel="releases" hidden>
+          <div class="bg-white border border-neutral-200 rounded-2xl shadow-subtle overflow-hidden">
+            <table class="w-full text-[13px]">
+              <thead class="bg-neutral-50 text-neutral-500 text-[11.5px] uppercase tracking-wide">
+                <tr><th class="text-left font-medium px-5 py-2.5">Mã</th><th class="text-left font-medium px-3 py-2.5">Snapshot luật</th><th class="text-left font-medium px-3 py-2.5">Lý do</th><th class="text-left font-medium px-3 py-2.5">Người thực hiện</th><th class="text-left font-medium px-5 py-2.5">Thời điểm</th></tr>
+              </thead>
+              <tbody id="release-rows" class="divide-y divide-neutral-100"></tbody>
+            </table>
+          </div>
+          <p class="mt-3 text-[12px] text-neutral-500">Rollback thực hiện ở trang <a class="underline" href="/thay-doi-luat">Thay đổi luật</a>.</p>
+        </section>
+
+        <!-- Kho luật -->
+        <section data-panel="legal" hidden>
+          <div class="bg-white border border-neutral-200 rounded-2xl shadow-subtle overflow-hidden">
+            <div class="px-5 py-3 border-b border-neutral-100 flex items-center gap-3">
+              <input id="legal-filter" type="search" placeholder="Lọc theo tên văn bản…" class="flex-1 text-[13px] border border-neutral-300 rounded-lg px-3 py-1.5 outline-none focus:border-neutral-500">
+              <a href="/upload" class="text-[12.5px] font-medium bg-neutral-900 text-white rounded-lg px-3 py-1.5 hover:bg-black">+ Nạp văn bản luật</a>
+            </div>
+            <table class="w-full text-[13px]">
+              <thead class="bg-neutral-50 text-neutral-500 text-[11.5px] uppercase tracking-wide">
+                <tr><th class="text-left font-medium px-5 py-2.5">Văn bản</th><th class="text-left font-medium px-5 py-2.5 w-44">Hiệu lực hôm nay</th></tr>
+              </thead>
+              <tbody id="legal-rows" class="divide-y divide-neutral-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Tài liệu thường -->
+        <section data-panel="docs" hidden class="space-y-4">
+          <form id="ingest" class="bg-white border border-neutral-200 rounded-2xl shadow-subtle p-5">
+            <h2 class="text-[14px] font-semibold">Nạp tài liệu thường</h2>
+            <p class="text-[12px] text-neutral-500 mt-0.5">File hoặc URL. Tài liệu mới chỉ Admin dùng được cho tới khi bật "Dùng cho User".</p>
+            <div class="mt-3 flex flex-wrap gap-2 items-center">
+              <input type="file" id="ingest-file" multiple accept=".pdf,.docx,.txt,.md,.csv,.xlsx,.png,.jpg,.jpeg,.tif,.tiff,.webp" class="text-[12.5px] text-neutral-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[12px] file:font-medium file:bg-neutral-100 hover:file:bg-neutral-200">
+              <input type="url" id="ingest-url" placeholder="hoặc URL văn bản" class="flex-1 min-w-[200px] text-[13px] border border-neutral-300 rounded-lg px-3 py-1.5 outline-none focus:border-neutral-500">
+              <button type="submit" id="ingest-btn" class="text-[12.5px] font-medium bg-neutral-900 text-white rounded-lg px-3 py-1.5 hover:bg-black disabled:opacity-50">Nạp và lập chỉ mục</button>
+            </div>
+            <div id="ingest-msg" class="mt-2 text-[12.5px]"></div>
+          </form>
+          <div class="bg-white border border-neutral-200 rounded-2xl shadow-subtle overflow-hidden">
+            <table class="w-full text-[13px]">
+              <thead class="bg-neutral-50 text-neutral-500 text-[11.5px] uppercase tracking-wide">
+                <tr><th class="text-left font-medium px-5 py-2.5">Tài liệu</th><th class="text-right font-medium px-3 py-2.5 w-24">Chunk</th><th class="text-center font-medium px-5 py-2.5 w-36">Dùng cho User</th></tr>
+              </thead>
+              <tbody id="doc-rows" class="divide-y divide-neutral-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
   <script>
-    (async () => {
-      try {
-        const res = await fetch("/api/auth/me");
-        if (res.status === 401) { location.assign("/login?next=" + encodeURIComponent("/admin")); return; }
-        const me = await res.json();
-        document.getElementById("who").textContent = me.username || "";
-      } catch (_) { /* hiển thị trang không có tên người dùng */ }
-    })();
-    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const card = (k, v, sub, cls) => `<div class="stat ${cls || ""}"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ""}</div>`;
-    const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
-    (async () => {
+    const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const get = async (u) => {
+      const r = await fetch(u);
+      if (r.status === 401) { location.assign("/login?next=" + encodeURIComponent("/admin")); throw new Error("401"); }
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    };
+    const when = (s) => String(s || "").slice(0, 16).replace("T", " ");
+    const empty = (cols, text) => `<tr><td colspan="${cols}" class="px-5 py-6 text-center text-neutral-400 text-[12.5px]">${esc(text)}</td></tr>`;
+    const LEGAL_STATUS = { in_force: ["Còn hiệu lực", "bg-green-50 text-green-800 border-green-200"], repealed: ["Hết hiệu lực", "bg-red-50 text-red-700 border-red-200"],
+      not_yet: ["Chưa có hiệu lực", "bg-amber-50 text-amber-800 border-amber-200"], amending: ["Luật sửa đổi", "bg-neutral-50 text-neutral-600 border-neutral-200"],
+      unknown: ["Chưa rõ", "bg-amber-50 text-amber-800 border-amber-200"] };
+    const REASON = { bootstrap: "Khởi tạo", rollback: "Rollback" };
+    const TITLES = { overview: ["Bảng điều khiển", "Tình trạng hệ thống và việc cần xử lý"], releases: ["Bản phát hành", "Lịch sử phiên bản kho luật + gói luật đã phục vụ"],
+      legal: ["Kho luật", "Văn bản pháp luật trong kho có phiên bản"], docs: ["Tài liệu thường", "Tài liệu ngoài kho luật và quyền dùng cho User"] };
+
+    // ---------- điều hướng giữa các mục ----------
+    function show(tab) {
+      if (!TITLES[tab]) tab = "overview";
+      document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== tab; });
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.getElementById("page-title").textContent = TITLES[tab][0];
+      document.getElementById("page-sub").textContent = TITLES[tab][1];
+      if (location.hash !== "#" + tab) history.replaceState(null, "", "#" + tab);
+    }
+    document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
+    document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => show(b.dataset.goto)));
+    show(location.hash.slice(1));
+
+    // ---------- bảng điều khiển ----------
+    const stat = (label, value, sub, tone, icon) => {
+      const tones = { ok: "text-green-700 bg-green-50", warn: "text-amber-700 bg-amber-50", bad: "text-red-700 bg-red-50", info: "text-neutral-700 bg-neutral-100" };
+      return `<div class="bg-white border border-neutral-200 rounded-2xl shadow-subtle p-5">
+        <div class="flex items-center justify-between"><span class="text-[12.5px] text-neutral-500">${esc(label)}</span>
+          <span class="w-8 h-8 rounded-lg flex items-center justify-center ${tones[tone] || tones.info}">${icon}</span></div>
+        <div class="mt-2 text-[24px] font-semibold tracking-tight truncate" title="${esc(value)}">${esc(value)}</div>
+        <div class="mt-0.5 text-[12px] text-neutral-500 truncate" title="${esc(sub)}">${esc(sub)}</div></div>`;
+    };
+    const I = {
+      held: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+      alert: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>',
+      rel: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
+      idx: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zm0 0v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+    };
+    const releaseRow = (r, current) => `<div class="px-5 py-3 flex items-center gap-3">
+        <span class="font-mono text-[12.5px] font-medium">${esc(r.release_id)}</span>
+        ${current ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-green-50 text-green-800 border border-green-200">Hiện hành</span>' : ""}
+        <span class="flex-1 text-[12.5px] text-neutral-600 truncate">${esc(REASON[r.reason] || r.reason)}</span>
+        <span class="text-[12px] text-neutral-400">${esc(r.actor)} · ${esc(when(r.created_at))}</span></div>`;
+
+    async function loadOverview() {
       const [items, alerts, rels, st] = await Promise.allSettled([get("/api/w05/items"), get("/api/w05/alerts"), get("/api/w05/releases"), get("/api/legal/status")]);
-      const out = [];
+      const cards = [], attention = [];
       if (items.status === "fulfilled") {
         const held = items.value.filter((i) => i.state === "held").length;
-        out.push(card("Thay đổi luật chờ Admin", held, held ? "Bị giữ lại, cần xem" : "Không có mục nào bị giữ", held ? "warn" : ""));
-      } else out.push(card("Thay đổi luật chờ Admin", "—", "W05 chưa bật hoặc không đọc được"));
+        cards.push(stat("Thay đổi luật bị giữ", held, held ? "Không qua cổng tự động, chờ Admin" : "Mọi thay đổi đã tự áp dụng", held ? "warn" : "ok", I.held));
+        const nav = document.getElementById("nav-held");
+        nav.hidden = !held; nav.textContent = held;
+        if (held) attention.push(`${held} thay đổi luật đang bị giữ chờ Admin xem — <a class="underline font-medium" href="/thay-doi-luat">mở Thay đổi luật</a>`);
+      } else cards.push(stat("Thay đổi luật bị giữ", "—", "W05 chưa bật hoặc không đọc được", "info", I.held));
       if (alerts.status === "fulfilled") {
         const n = new Set(alerts.value.map((a) => a.contract_id)).size;
-        out.push(card("Hợp đồng đang có cảnh báo", n, alerts.value.length + " cảnh báo mở", n ? "warn" : ""));
-      }
-      if (rels.status === "fulfilled" && rels.value.length) {
-        const r = [...rels.value].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
-        out.push(card("Bản phát hành hiện hành", r.release_id, (r.reason || "") + " · " + String(r.created_at).slice(0, 16).replace("T", " ")));
-      }
+        cards.push(stat("Hợp đồng có cảnh báo", n, `${alerts.value.length} cảnh báo đang mở`, n ? "warn" : "ok", I.alert));
+      } else cards.push(stat("Hợp đồng có cảnh báo", "—", "Không đọc được", "info", I.alert));
+      const list = rels.status === "fulfilled" ? [...rels.value].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))) : [];
+      releasesCache = list;
+      cards.push(list.length ? stat("Bản phát hành hiện hành", list[0].release_id, `${REASON[list[0].reason] || list[0].reason} · ${when(list[0].created_at)}`, "info", I.rel)
+                             : stat("Bản phát hành hiện hành", "—", "Chưa có bản phát hành", "info", I.rel));
       if (st.status === "fulfilled") {
-        const idx = (st.value.index_status || {}).state;
-        const label = { ok: "Bình thường", degraded: "Đang phục vụ bản cũ", unavailable: "Chưa sẵn sàng" }[idx];
-        if (label) out.push(card("Chỉ mục luật", label, (st.value.index_status || {}).error || "", idx === "ok" ? "" : idx === "degraded" ? "warn" : "bad"));
-      }
-      document.getElementById("stats").innerHTML = out.join("") || card("Không đọc được số liệu", "—", "");
-    })();
-    const STATUS = { in_force: "Đang hiệu lực", effective: "Đang hiệu lực", expired: "Hết hiệu lực", replaced: "Đã thay thế", pending: "Chưa hiệu lực", not_yet: "Chưa hiệu lực" };
+        const s = st.value.index_status || {};
+        const map = { ok: ["Bình thường", "ok"], degraded: ["Đang phục vụ bản cũ", "warn"], unavailable: ["Chưa sẵn sàng", "bad"] };
+        const [label, tone] = map[s.state] || ["Không rõ", "info"];
+        cards.push(stat("Chỉ mục luật", label, s.error || (s.serving_snapshot ? "Snapshot " + s.serving_snapshot : (s.state === "unavailable" ? "Đang dựng hoặc lỗi; chat luật tạm chưa dùng được" : "")), tone, I.idx));
+        if (s.state === "degraded") attention.push("Chỉ mục luật đang phục vụ bản cũ hơn bản phát hành hiện hành" + (s.error ? `: ${esc(s.error)}` : "."));
+        if (s.state === "unavailable") attention.push("Chỉ mục luật chưa sẵn sàng — User chưa hỏi đáp luật được." + (s.error ? ` Lỗi: ${esc(s.error)}` : ""));
+      } else cards.push(stat("Chỉ mục luật", "—", "Không đọc được", "info", I.idx));
+      document.getElementById("stats").innerHTML = cards.join("");
+      document.getElementById("attention").innerHTML = attention.length
+        ? `<div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-5 py-3.5 text-[13px]"><div class="font-semibold mb-1">Cần chú ý</div><ul class="list-disc pl-5 space-y-0.5">${attention.map((a) => `<li>${a}</li>`).join("")}</ul></div>`
+        : `<div class="bg-green-50 border border-green-200 text-green-900 rounded-2xl px-5 py-3 text-[13px]">Không có việc gì cần Admin xử lý lúc này.</div>`;
+      document.getElementById("recent-releases").innerHTML = list.length
+        ? list.slice(0, 5).map((r, i) => releaseRow(r, i === 0)).join("")
+        : '<div class="px-5 py-6 text-center text-neutral-400 text-[12.5px]">Chưa có bản phát hành.</div>';
+      document.getElementById("release-rows").innerHTML = list.length ? list.map((r, i) => `<tr class="hover:bg-neutral-50">
+          <td class="px-5 py-2.5 font-mono text-[12.5px]">${esc(r.release_id)} ${i === 0 ? '<span class="ml-1 font-sans text-[11px] px-2 py-0.5 rounded-full bg-green-50 text-green-800 border border-green-200">Hiện hành</span>' : ""}</td>
+          <td class="px-3 py-2.5 font-mono text-[12px] text-neutral-600">${esc(r.legal_snapshot_id)}</td>
+          <td class="px-3 py-2.5">${esc(REASON[r.reason] || r.reason)}</td>
+          <td class="px-3 py-2.5 text-neutral-600">${esc(r.actor)}</td>
+          <td class="px-5 py-2.5 text-neutral-500">${esc(when(r.created_at))}</td></tr>`).join("") : empty(5, "Chưa có bản phát hành.");
+    }
+    let releasesCache = [];
+
+    // ---------- kho luật + tài liệu thường ----------
+    let legalDocs = [];
+    function renderLegal() {
+      const q = document.getElementById("legal-filter").value.trim().toLowerCase();
+      const rows = legalDocs.filter((d) => !q || String(d.title).toLowerCase().includes(q));
+      document.getElementById("legal-rows").innerHTML = rows.length ? rows.map((d) => {
+        const [label, cls] = LEGAL_STATUS[d.status_today] || [d.status_today || "", "bg-neutral-50 text-neutral-600 border-neutral-200"];
+        const tip = d.replaced_by ? `Thay bởi ${d.replaced_by.title}` : (d.amends && d.amends.length ? "Sửa: " + d.amends.map((t) => t.title).join("; ") : "");
+        return `<tr class="hover:bg-neutral-50"><td class="px-5 py-2.5"><div>${esc(d.title)}</div>${tip ? `<div class="text-[11.5px] text-neutral-500">${esc(tip)}</div>` : ""}</td>
+          <td class="px-5 py-2.5"><span class="text-[11.5px] px-2 py-0.5 rounded-full border ${cls}">${esc(label)}</span></td></tr>`;
+      }).join("") : empty(2, legalDocs.length ? "Không có văn bản khớp bộ lọc." : "Kho luật chưa sẵn sàng.");
+    }
+    document.getElementById("legal-filter").addEventListener("input", renderLegal);
+
     async function loadInfo() {
       let d;
-      try { d = await get("/api/info"); } catch (e) { document.getElementById("doc-list").innerHTML = '<div class="muted">Không đọc được danh sách.</div>'; return; }
-      const legal = d.legal_docs || [];
-      document.getElementById("legal-list").innerHTML = legal.length
-        ? legal.map((x) => `<div class="row"><span class="n" title="${esc(x.title)}">${esc(x.title)}</span><span class="muted">${esc(STATUS[x.status_today] || x.status_today || "")}</span></div>`).join("")
-        : '<div class="muted">Kho luật chưa sẵn sàng.</div>';
+      try { d = await get("/api/info"); } catch (e) {
+        document.getElementById("doc-rows").innerHTML = empty(3, "Không đọc được danh sách.");
+        document.getElementById("legal-rows").innerHTML = empty(2, "Không đọc được danh sách.");
+        return;
+      }
+      legalDocs = d.legal_docs || [];
+      document.getElementById("nav-legal").textContent = legalDocs.length || "";
+      renderLegal();
       const docs = d.docs || [];
-      document.getElementById("doc-list").innerHTML = docs.length
-        ? docs.map((x) => `<div class="row"><a class="n" href="/doc/${encodeURIComponent(x.source)}" target="_blank" rel="noopener">${esc(x.source)}</a><span class="muted">${x.n_chunks} chunk</span><label class="muted"><input type="checkbox" data-id="${esc(x.doc_id)}" ${x.user_visible ? "checked" : ""}> Dùng cho User</label></div>`).join("")
-        : '<div class="muted">Chưa có tài liệu thường.</div>';
+      document.getElementById("nav-docs").textContent = docs.length || "";
+      document.getElementById("doc-rows").innerHTML = docs.length ? docs.map((x) => `<tr class="hover:bg-neutral-50">
+          <td class="px-5 py-2.5"><a class="hover:underline" href="/doc/${encodeURIComponent(x.source)}" target="_blank" rel="noopener">${esc(x.source)}</a></td>
+          <td class="px-3 py-2.5 text-right text-neutral-600">${esc(x.n_chunks)}</td>
+          <td class="px-5 py-2.5 text-center"><input type="checkbox" class="w-4 h-4 accent-neutral-900" data-id="${esc(x.doc_id)}" ${x.user_visible ? "checked" : ""}></td></tr>`).join("")
+        : empty(3, "Chưa có tài liệu thường.");
     }
-    document.getElementById("doc-list").addEventListener("change", async (ev) => {
+    document.getElementById("doc-rows").addEventListener("change", async (ev) => {
       const box = ev.target; if (!box.dataset.id) return;
       const want = box.checked; box.disabled = true;
       try {
@@ -123,26 +325,39 @@
     });
     document.getElementById("ingest").addEventListener("submit", async (ev) => {
       ev.preventDefault();
-      const msg = document.getElementById("ingest-msg"), fd = new FormData();
+      const msg = document.getElementById("ingest-msg"), btn = document.getElementById("ingest-btn"), fd = new FormData();
       const url = document.getElementById("ingest-url").value.trim(), files = document.getElementById("ingest-file").files;
-      if (!url && !files.length) { msg.textContent = "Chọn file hoặc nhập URL."; return; }
+      if (!url && !files.length) { msg.className = "mt-2 text-[12.5px] text-red-600"; msg.textContent = "Chọn file hoặc nhập URL."; return; }
       if (url) fd.append("url", url);
       for (const f of files) fd.append("files", f);
-      msg.textContent = "Đang nạp và lập chỉ mục…";
+      msg.className = "mt-2 text-[12.5px] text-neutral-600"; msg.textContent = "Đang nạp và lập chỉ mục…"; btn.disabled = true;
       try {
         const r = await fetch("/api/ingest", { method: "POST", body: fd });
         const j = await r.json();
         if (!r.ok) throw new Error(j.error || r.status);
         const bad = (j.results || []).filter((x) => x.error);
+        msg.className = "mt-2 text-[12.5px] " + (bad.length ? "text-red-600" : "text-green-700");
         msg.textContent = bad.length ? "Lỗi: " + bad.map((x) => x.source + " (" + x.error + ")").join(", ") : "Đã nạp xong.";
+        document.getElementById("ingest").reset();
         loadInfo();
-      } catch (e) { msg.textContent = "Lỗi: " + e.message; }
+      } catch (e) { msg.className = "mt-2 text-[12.5px] text-red-600"; msg.textContent = "Lỗi: " + e.message; } finally { btn.disabled = false; }
     });
-    loadInfo();
+
+    // ---------- người đăng nhập ----------
+    (async () => {
+      try {
+        const me = await get("/api/auth/me");
+        document.getElementById("who").textContent = me.username || "";
+        document.getElementById("avatar").textContent = (me.username || "?").slice(0, 2).toUpperCase();
+      } catch (_) { /* vẫn hiện trang */ }
+    })();
     document.getElementById("logout").addEventListener("click", async () => {
       try { await fetch("/api/auth/logout", { method: "POST" }); } catch (_) { /* vẫn về trang đăng nhập */ }
       location.assign("/login");
     });
+    const reload = () => { loadOverview(); loadInfo(); };
+    document.getElementById("refresh").addEventListener("click", reload);
+    reload();
   </script>
 </body>
 </html>

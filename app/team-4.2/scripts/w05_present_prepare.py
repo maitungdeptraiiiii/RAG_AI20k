@@ -43,15 +43,40 @@ def run_after(run: Path) -> dict:
                      for i in ctx.ws.list(states=("held", "proposed"))]}
 
 
+def run_rollback(run: Path) -> dict:
+    """Bước Admin duyệt đề xuất gói rồi rollback về bản đầu, CHẠY THẬT trên `run` (bản sao của 'after')."""
+    from rag.watch import present
+    from rag.watch.__main__ import _context
+    from rag.watch.monitor import rollback_and_verify
+    from rag.watch.pack_change import approve_pack_change
+
+    os.environ.update(present.env_for(run))
+    ctx = _context()
+    for p in ctx.ws.list(kind="pack_change", states=("proposed",)):
+        approve_pack_change(ctx, p.item_id, actor="admin_demo", note="Chuẩn bị trình diễn: duyệt đề xuất gói")
+    first = ctx.releases.list()[0].release_id
+    out = rollback_and_verify(ctx, first, actor="admin_demo", reason="Chạy sẵn khi chuẩn bị trình diễn")
+    return {"release": out["release"]["release_id"], "rolled_back_to": first,
+            "probes_passed": out["probes"].get("passed"), "probes_checked": out["probes"].get("checked")}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--legal-dir", type=Path, default=Path("data/team-4.2/legal"))
     ap.add_argument("--out", type=Path, default=Path("data/team-4.2/w05-present"))
-    ap.add_argument("--owner", required=True, help="tài khoản User nhận các hợp đồng mẫu")
+    ap.add_argument("--owner", help="tài khoản User nhận các hợp đồng mẫu (bắt buộc khi dựng từ đầu)")
+    ap.add_argument("--rollback-only", action="store_true",
+                    help="chỉ dựng bản rollback chạy sẵn từ bản 'after' đã có (~2-10 phút), không dựng lại từ đầu")
     args = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     from rag.watch import present
+    if args.rollback_only:
+        info = present.prepare_rollback(args.out, run_rollback)
+        print(json.dumps(info["rollback"], ensure_ascii=False, indent=2, default=str))
+        return 0 if info["rollback"].get("probes_passed") else 1
+    if not args.owner:
+        ap.error("--owner là bắt buộc khi dựng từ đầu")
     info = present.prepare(args.out, args.legal_dir, args.owner, run_after)
     print(json.dumps(info, ensure_ascii=False, indent=2, default=str))
     if not info["impacted"] or not any(h["kind"] == "pack_change" for h in info["held"]):

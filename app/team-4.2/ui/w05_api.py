@@ -30,7 +30,7 @@ from rag.watch.store import InvalidTransition, StaleItemError
 log = logging.getLogger(__name__)
 
 CONFIG = SimpleNamespace(context=None, watched=lambda: None, cycle_minutes=60, owner_of_contract=lambda cid: None,
-                         present_status=None, present_switch=None)   # chế độ trình diễn (server gán khi bật)
+                         present_status=None, present_switch=None, present_rollback=None)   # chế độ trình diễn (server gán khi bật)
 _CTX = None
 _CTX_LOCK = threading.Lock()
 _SEEN = None            # (release_id, legal_snapshot_id) server đã kích hoạt lần cuối
@@ -455,6 +455,19 @@ def demo_switch(which: str) -> dict:
     return CONFIG.present_switch(which)
 
 
+def demo_rollback(reason: str, actor: str) -> dict:
+    if CONFIG.present_rollback is None:
+        raise LookupError("Chưa bật chế độ trình diễn (W05_PRESENT_DIR)")
+    if not reason.strip():
+        raise ValueError("Rollback phải có lý do")
+    return CONFIG.present_rollback(reason.strip(), actor)
+
+
+async def h_demo_rollback(request: Request) -> Response:
+    body = await _body(request)
+    return await _call(demo_rollback, str(body.get("reason") or ""), body["actor"])
+
+
 async def h_demo(request: Request) -> Response:
     return await _call(demo_status)
 
@@ -503,5 +516,6 @@ routes = [
     Route("/api/w05/demo", h_demo, methods=["GET"]),
     Route("/api/w05/demo/play", h_demo_play, methods=["POST"]),
     Route("/api/w05/demo/reset", h_demo_reset, methods=["POST"]),
+    Route("/api/w05/demo/rollback", h_demo_rollback, methods=["POST"]),
     Route("/api/w05/monitor", h_monitor, methods=["GET"]),
 ]

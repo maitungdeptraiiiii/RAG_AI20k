@@ -737,6 +737,7 @@ POLICY: dict[str, Rule | _Public] = {
     "/api/w05/demo": Rule(_ADMIN),
     "/api/w05/demo/play": Rule(_ADMIN),
     "/api/w05/demo/reset": Rule(_ADMIN),
+    "/api/w05/demo/rollback": Rule(_ADMIN),
     "/api/w05/alerts/{alert_id:int}/close": Rule(_ADMIN),
     # chỉ User: trang và thao tác không gắn với một hợp đồng cụ thể
     "/contracts": Rule(_USER, page=True),

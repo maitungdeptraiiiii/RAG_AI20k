@@ -530,6 +530,24 @@ def _wait_chat_ready(timeout_s: float) -> bool:
     return False
 
 
+def _present_rollback(reason: str, actor: str) -> dict:
+    """Rollback trong chế độ trình diễn: chuyển sang bản đã chạy thật sẵn (rollback về bản đầu sau khi duyệt gói), rồi ghi
+    lý do + người bấm vào lịch sử của bản phát hành mới."""
+    from rag.watch import present
+    root = _present_root()
+    if present.state(root).get("state") != "after":
+        raise ValueError("Chế độ trình diễn: chỉ rollback được sau khi đã Cập nhật luật")
+    current = legal_api.get_backend().ctx.releases.current()
+    if not current.reason.startswith("pack:"):
+        raise ValueError("Chế độ trình diễn: hãy duyệt đề xuất gói luật trước, rồi mới rollback về trước khi cập nhật")
+    out = _present_switch("rolledback")
+    ctx = legal_api.get_backend().ctx
+    ctx.ws.log_event(f"release:{ctx.releases.current().release_id}", actor=actor, action="rollback",
+                     from_state=current.release_id, to_state=ctx.releases.current().release_id, reason=reason,
+                     diff={"target": "r-0001", "demo": "kết quả rollback chạy thật khi chuẩn bị trình diễn"})
+    return out
+
+
 def _configure_w05() -> None:
     import os
     from rag.watch import open_context
@@ -539,6 +557,7 @@ def _configure_w05() -> None:
         present.cleanup_runs(_present_root(), keep=Path(st["run"]))
         w05_api.CONFIG.present_status = _present_status
         w05_api.CONFIG.present_switch = _present_switch
+        w05_api.CONFIG.present_rollback = _present_rollback
     if os.environ.get("W05_LEGAL_DIR"):
         legal_api.CONFIG.legal_dir = lambda: Path(os.environ["W05_LEGAL_DIR"])
     if os.environ.get("W05_CONTRACTS_DIR"):

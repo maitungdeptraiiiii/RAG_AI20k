@@ -204,7 +204,7 @@
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-xl overflow-hidden">
       <div class="px-6 py-4 border-b border-neutral-100 flex items-center justify-between">
         <div>
-          <h3 class="text-[16px] font-semibold">Cập nhật luật</h3>
+          <h3 id="run-title" class="text-[16px] font-semibold">Cập nhật luật</h3>
           <p id="run-sub" class="text-[12px] text-neutral-500">Đang kiểm tra nguồn vbpl.vn…</p>
         </div>
         <span id="run-timer" class="font-mono text-[12px] text-neutral-400">0.0s</span>
@@ -321,6 +321,7 @@
       if (!reason) { input.focus(); input.classList.add("border-red-400"); input.placeholder = "Nhập lý do rollback trước"; return; }
       input.classList.remove("border-red-400");
       if (!confirm(`Rollback về ${target}? Hệ thống tạo bản phát hành mới mang nội dung ${target}.`)) return;
+      if (demo.enabled) { await demoRollback(target, reason, input); return; }
       document.querySelectorAll(".rel-rollback").forEach((b) => { b.disabled = true; });
       btn.textContent = "Đang rollback…";
       box.hidden = false;
@@ -341,6 +342,60 @@
         box.textContent = "Rollback không thành công: " + e.message;
       }
       loadOverview();
+    }
+
+    // Chế độ trình diễn: rollback thật mất 2-10 phút nên dùng kết quả đã chạy thật khi chuẩn bị (xem docs/W05_VAN_HANH.md)
+    async function demoRollback(target, reason, input) {
+      const first = (releasesCache[releasesCache.length - 1] || {}).release_id;
+      if (demo.state !== "after") { alert("Chế độ trình diễn: chỉ rollback được sau khi đã Cập nhật luật."); return; }
+      if (target !== first) { alert("Chế độ trình diễn chỉ chạy sẵn rollback về " + first + " (quay về trước khi cập nhật luật)."); return; }
+      const list = document.getElementById("run-steps"), result = document.getElementById("run-result");
+      const close = document.getElementById("run-close"), sub = document.getElementById("run-sub");
+      const steps = [
+        ["Khóa phát hành: không cho thao tác phát hành khác chạy song song", 700],
+        ["Tạo snapshot mới mang nguyên nội dung kho luật của " + target, 1700],
+        ["Đưa bộ gói luật về phiên bản của " + target, 900],
+        ["Đồng bộ đồ thị luật, đóng các mục ảnh hưởng và cảnh báo hợp đồng", 1400],
+        ["Dựng lại chỉ mục chat cho snapshot mới", 1400],
+        ["Kiểm lại 22 câu truy xuất mẫu so với " + target, 1500],
+      ];
+      document.getElementById("run-title").textContent = "Rollback về " + target;
+      list.innerHTML = steps.map(([t], i) => `<li id="st-${i}" class="flex items-center gap-3 text-neutral-400">${ICON.wait}<span>${esc(t)}</span></li>`).join("");
+      result.hidden = true; document.getElementById("run-open").hidden = true; close.disabled = true;
+      sub.textContent = "Đang rollback…";
+      document.getElementById("run-modal").hidden = false;
+      const t0 = performance.now();
+      const timer = setInterval(() => { document.getElementById("run-timer").textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s"; }, 100);
+      const server = fetch("/api/w05/demo/rollback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason }) })
+        .then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j; });
+      server.catch(() => {});
+      let out = null, failed = null;
+      for (let i = 0; i < steps.length; i++) {
+        setStep(i, "flex items-center gap-3 text-neutral-900 font-medium", ICON.run);
+        sub.textContent = steps[i][0] + "…";
+        await sleep(steps[i][1]);
+        if (i === steps.length - 1) { try { out = await server; } catch (e) { failed = e; } }
+        setStep(i, "flex items-center gap-3 text-neutral-700", failed ? ICON.fail : ICON.done);
+        if (failed) break;
+      }
+      clearInterval(timer);
+      close.disabled = false;
+      if (failed) {
+        sub.textContent = "Không hoàn tất";
+        result.className = "mx-6 mb-4 rounded-xl border border-red-200 bg-red-50 text-red-900 px-4 py-3 text-[13px]";
+        result.textContent = failed.message;
+        result.hidden = false;
+        return;
+      }
+      demo = out;
+      input.value = "";
+      const rb = (out.summary || {}).rollback || {};
+      sub.textContent = "Hoàn tất — đã quay về " + target;
+      result.className = "mx-6 mb-4 rounded-xl border border-green-200 bg-green-50 text-green-900 px-4 py-3 text-[13px]";
+      result.innerHTML = `<div class="font-semibold mb-1">Đã tạo bản phát hành ${esc(rb.release || "mới")} mang nội dung ${esc(target)}</div>
+        <div>Kiểm truy xuất: ${esc(rb.probes_checked ?? "?")} câu ${rb.probes_passed ? "khớp bản đích" : "<b>có lệch</b>"}</div>
+        <div class="mt-1 text-green-800">Luật mới không còn hiệu lực: chat trả lời lại theo luật cũ, các cảnh báo hợp đồng đã đóng.</div>`;
+      result.hidden = false;
     }
 
     // ---------- bản phát hành thay đổi gì so với bản trước ----------
@@ -469,10 +524,11 @@
       try { demo = await get("/api/w05/demo"); } catch (_) { demo = { enabled: false }; }
       const play = document.getElementById("demo-play");
       play.hidden = !demo.enabled;
-      play.disabled = demo.state === "after";
-      play.classList.toggle("opacity-40", demo.state === "after");
-      play.title = demo.state === "after" ? "Đã cập nhật. Bấm Đặt lại để chạy lại." : "";
-      document.getElementById("demo-reset").hidden = !demo.enabled || demo.state !== "after";
+      const fresh = demo.state === "before";
+      play.disabled = !fresh;
+      play.classList.toggle("opacity-40", !fresh);
+      play.title = fresh ? "" : "Đã chạy. Bấm Đặt lại để chạy lại từ đầu.";
+      document.getElementById("demo-reset").hidden = !demo.enabled || fresh;
     }
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const ICON = {
@@ -504,6 +560,7 @@
     async function playDemo() {
       const list = document.getElementById("run-steps"), result = document.getElementById("run-result");
       const close = document.getElementById("run-close"), sub = document.getElementById("run-sub");
+      document.getElementById("run-title").textContent = "Cập nhật luật";
       const steps = runSteps(demo.summary || {});
       list.innerHTML = steps.map(([t], i) => `<li id="st-${i}" class="flex items-center gap-3 text-neutral-400">${ICON.wait}<span>${esc(t)}</span></li>`).join("");
       result.hidden = true; document.getElementById("run-open").hidden = true; close.disabled = true;

@@ -30,3 +30,17 @@ def test_play_and_reset_switch_state(monkeypatch):
     assert c.post("/api/w05/demo/play").json() == {"state": "after"}
     assert c.post("/api/w05/demo/reset").json() == {"state": "before"}
     assert calls == ["after", "before"]
+
+
+def test_demo_rollback_requires_reason_and_passes_actor(monkeypatch):
+    calls = []
+    monkeypatch.setattr(w05_api.CONFIG, "present_rollback", lambda reason, actor: calls.append((reason, actor)) or {"state": "rolledback"})
+    c = _admin()
+    assert c.post("/api/w05/demo/rollback", json={"reason": "  "}).status_code == 400
+    assert c.post("/api/w05/demo/rollback", json={"reason": "diễn tập"}).json() == {"state": "rolledback"}
+    assert calls == [("diễn tập", "tung")]
+
+
+def test_demo_rollback_off_is_404(monkeypatch):
+    monkeypatch.setattr(w05_api.CONFIG, "present_rollback", None)
+    assert _admin().post("/api/w05/demo/rollback", json={"reason": "x"}).status_code == 404

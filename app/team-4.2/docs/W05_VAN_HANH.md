@@ -52,6 +52,7 @@ MỘT lần trước (server tắt, vì cần khóa kho vector):
 
 ```powershell
 .venv/Scripts/python.exe scripts/w05_present_prepare.py --owner user_demo      # ra data/team-4.2/w05-present
+.venv/Scripts/python.exe scripts/w05_present_prepare.py --rollback-only            # dựng sẵn bản rollback (~2 phút)
 $env:W05_PRESENT_DIR='data/team-4.2/w05-present'; .venv/Scripts/python.exe ui/server.py
 ```
 
@@ -68,7 +69,9 @@ NĐ 293/2025: văn bản luật tự áp dụng qua cổng, **đề xuất cập
 4. `user_demo`: dải báo / chuông "Luật mới ảnh hưởng" → hợp đồng vừa tải **Cần sửa** (Điều 4 lương 5.000.000 < 5.310.000);
    hỏi lại câu ở bước 1 → trả lời theo NĐ 293/2025: 5.310.000 từ 01/01/2026. Server khởi động luôn ở bản "trước". Trên `/admin`, nút
 **Cập nhật luật** hiện các bước rồi chuyển server sang bản "sau" (chép bản mẫu ra `runs/NNN-after/`, snapshot dùng hard
-link); **Đặt lại** quay về bản "trước". Hai bản mẫu không bao giờ bị ghi. Sau khi chạy, User thấy hợp đồng bị ảnh hưởng
+link); **Đặt lại** quay về bản "trước". **Rollback về r-0001** (sau khi đã duyệt gói) chuyển sang bản `rolledback/`, là kết quả
+rollback chạy thật khi chuẩn bị (rollback thật mất 2-10 phút: tạo snapshot, kiểm 22 câu truy xuất, đồng bộ đồ thị); lý do
+và người bấm vẫn được ghi vào lịch sử bản phát hành. Chế độ trình diễn chỉ chạy sẵn rollback về bản đầu. Hai bản mẫu không bao giờ bị ghi. Sau khi chạy, User thấy hợp đồng bị ảnh hưởng
 ở trang chat, chuông Contract Studio và `/contract-studio/#anh-huong`. Không đặt `W05_PRESENT_DIR` = server bình thường.
 
 ### Tài khoản (bắt buộc từ Đợt 1)

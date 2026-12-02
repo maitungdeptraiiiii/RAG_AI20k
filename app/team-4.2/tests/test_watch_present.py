@@ -160,3 +160,36 @@ def test_refresh_impacts_creates_impact_for_contract_added_after_the_law_release
         assert present.refresh_impacts(ctx) == []                                  # chạy lại không tạo trùng
     finally:
         use_packs_root(None)
+
+
+# --- rollback chạy sẵn ------------------------------------------------------------------------------------------
+
+def _fake_rollback(d: Path) -> dict:
+    (d / "w05" / "RELEASE").write_text("r-0004", encoding="utf-8")
+    return {"release": "r-0004", "rolled_back_to": "r-0001", "probes_passed": True}
+
+
+def test_prepare_rollback_builds_rolledback_template_from_after_without_touching_it(root):
+    info = present.prepare_rollback(root, _fake_rollback)
+    assert (root / "rolledback" / "w05" / "RELEASE").read_text(encoding="utf-8") == "r-0004"
+    assert (root / "after" / "w05" / "RELEASE").read_text(encoding="utf-8") == "r-0003"
+    assert info["rollback"]["rolled_back_to"] == "r-0001" and present.summary(root)["rollback"]["release"] == "r-0004"
+    with pytest.raises(FileExistsError):
+        present.prepare_rollback(root, _fake_rollback)
+
+
+def test_prepare_rollback_needs_the_after_template(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        present.prepare_rollback(tmp_path / "empty", _fake_rollback)
+
+
+def test_switch_to_rolledback_carries_uploaded_contracts(root):
+    from contextlib import nullcontext
+    present.prepare_rollback(root, _fake_rollback)
+    env = {}
+    after = Path(present.activate(root, "after", environ=env)["run"])
+    c = Contract("late-upload", "hd.txt", True, datetime(2026, 1, 1, tzinfo=timezone.utc), "x", [], 0)
+    ContractStore(after / "contracts").add(c, original=b"x", suffix=".txt")
+    st = present.switch(root, "rolledback", lock=nullcontext, reset=lambda: None, environ=env)
+    assert st["state"] == "rolledback" and st["carried"] == ["late-upload"]
+    assert (Path(st["run"]) / "w05" / "RELEASE").read_text(encoding="utf-8") == "r-0004"

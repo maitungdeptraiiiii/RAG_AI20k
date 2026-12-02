@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-TEMPLATES = ("before", "after")
+TEMPLATES = ("before", "after", "rolledback")
 # Tên hiển thị của hợp đồng mẫu (mã giữ nguyên để khớp kịch bản W05)
 NAMES = {
     "demo-low": "HĐLĐ nhân viên kho - lương 5 triệu.txt",
@@ -97,6 +97,23 @@ def prepare(root: Path, legal_src: Path, owner: str, run_after: Callable[[Path],
     return info
 
 
+def prepare_rollback(root: Path, run_rollback: Callable[[Path], dict]) -> dict:
+    """Dựng `rolledback/` từ `after/` (không đụng `after/`): `run_rollback(dir)` chạy THẬT bước Admin duyệt gói rồi
+    rollback về bản đầu (khoảng 2-10 phút), để lúc trình diễn nút Rollback chỉ phải chuyển sang bản này."""
+    root = Path(root)
+    if not (root / "after").is_dir():
+        raise FileNotFoundError(f"Chưa có bản 'after' trong {root}: chạy scripts/w05_present_prepare.py trước")
+    if (root / "rolledback").exists():
+        raise FileExistsError(f"{root / 'rolledback'} đã có — xóa trước khi chuẩn bị lại")
+    clone(root / "after", root / "rolledback")
+    t0 = datetime.now(timezone.utc)
+    result = run_rollback(root / "rolledback")
+    info = {**summary(root), "rollback": {**result, "real_seconds": round(
+        (datetime.now(timezone.utc) - t0).total_seconds(), 1)}}
+    (root / "present.json").write_text(json.dumps(info, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    return info
+
+
 def summary(root: Path) -> dict:
     p = Path(root) / "present.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
@@ -146,7 +163,8 @@ def switch(root: Path, which: str, *, lock, reset, environ=os.environ) -> dict:
     previous = state(root).get("run")
     with lock():
         st = activate(root, which, environ=environ)
-        st["carried"] = carry_contracts(Path(previous), Path(st["run"])) if which == "after" and previous else []
+        st["carried"] = (carry_contracts(Path(previous), Path(st["run"]))
+                         if which in ("after", "rolledback") and previous else [])
         reset()
     cleanup_runs(root, keep=[p for p in (st["run"], previous) if p])
     return st
@@ -195,4 +213,4 @@ def cleanup_runs(root: Path, keep=None) -> int:
     return n
 
 
-__all__ = ["NAMES", "TEMPLATES", "activate", "cleanup_runs", "env_for", "new_run", "carry_contracts", "prepare", "refresh_impacts", "state", "summary", "switch"]
+__all__ = ["NAMES", "TEMPLATES", "activate", "cleanup_runs", "env_for", "new_run", "carry_contracts", "prepare", "prepare_rollback", "refresh_impacts", "state", "summary", "switch"]

@@ -296,3 +296,26 @@ export const BUSY_HINT: Record<string, { doing: string; typical: string }> = {
   close: { doing: "Đang đóng cảnh báo", typical: "vài giây" },
   reprocess: { doing: "Đang chạy lại nối chuỗi sau phát hành", typical: "khoảng 1 phút" },
 };
+
+// Hợp đồng của người đăng nhập bị luật mới ảnh hưởng: điều luật đổi -> khái niệm neo vào -> điều khoản hợp đồng.
+export type LawChange = {
+  document_key: string; document_title: string | null; pid: string | null; provision: string;
+  change: string; change_label: string; effective_from: string | null;
+  source_key: string; source_title: string | null; via: "anchor" | "value_source";
+  anchor: string | null; anchor_label: string | null; law_value: string | null;
+};
+export type LawValues = Record<string, { value: unknown; unit?: string | null }> | null;
+export type ImpactConcept = {
+  concept_id: string; label: string; describe: string;
+  law_changes: LawChange[];
+  rules: { rule_key: string; rule_id: string; before: string | null; after: string | null;
+           law_before: LawValues; law_after: LawValues; missing_facts: string[] }[];
+  contract_clauses: { uid: string; label: string | null; quote: string }[];
+  facts_used: { name: string; value: unknown; unit: string | null; uid: string | null; label: string | null }[];
+};
+export type MyImpact = {
+  item_id: string; contract_id: string; filename: string; state: string; status_label: string;
+  release_id: string | null; updated_at: string; check_day: string | null;
+  questions: { fact?: string; question?: string }[]; concepts: ImpactConcept[];
+};
+export const myImpacts = (): Promise<MyImpact[]> => request("/api/w05/my-impacts");

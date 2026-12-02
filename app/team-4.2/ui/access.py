@@ -766,6 +766,7 @@ POLICY: dict[str, Rule | _Public] = {
     # W05: mục theo chủ (phụ lục thuộc User, mục luật / gói chỉ Admin); danh sách lọc ngay trong handler
     "/api/w05/items": Rule(_BOTH),
     "/api/w05/alerts": Rule(_BOTH),
+    "/api/w05/my-impacts": Rule(_BOTH),
     "/api/w05/items/{item_id}": Rule(_BOTH, owner="item"),
     "/api/w05/items/{item_id}/edit": Rule(_BOTH, owner="item"),
     "/api/w05/items/{item_id}/approve": Rule(_BOTH, owner="item"),

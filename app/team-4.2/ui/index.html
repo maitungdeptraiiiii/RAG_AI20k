@@ -30,7 +30,7 @@
   </script>
 
   <style>
-    [data-role][hidden] { display: none !important; }
+    [data-role][hidden], #impact-banner[hidden], #impact-count[hidden] { display: none !important; }
     body {
       background-color: #ffffff;
       color: #0d0d0d;
@@ -292,6 +292,13 @@
           </svg>
           <span>Soát hợp đồng</span>
         </button>
+        <button onclick="location.href='/contract-studio/#anh-huong'" class="w-full flex items-center space-x-3 px-2.5 py-1.5 text-[13.5px] text-neutral-800 hover:bg-[#ececec] rounded-lg transition-colors font-normal" title="Hợp đồng đã lưu bị luật mới ảnh hưởng">
+          <svg class="w-4 h-4 text-neutral-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" />
+          </svg>
+          <span class="flex-1 text-left">Luật mới ảnh hưởng</span>
+          <span id="impact-count" hidden class="min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-[11px] font-semibold leading-5 text-center"></span>
+        </button>
         </div>
       </div>
 
@@ -371,6 +378,10 @@
       </div>
     </header>
 
+    <div id="impact-banner" hidden class="mx-4 mt-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[13px] px-3 py-2 flex-shrink-0 flex items-center gap-2">
+      <span class="flex-1" id="impact-banner-text"></span>
+      <a href="/contract-studio/#anh-huong" class="underline font-medium">Xem hợp đồng bị ảnh hưởng</a>
+    </div>
     <div id="auth-error" role="alert" class="hidden mx-4 mt-2 rounded-lg bg-red-50 border border-red-200 text-red-800 text-[13px] px-3 py-2 flex-shrink-0"></div>
 
     <!-- Scrollable Chat / Conversation Container -->
@@ -856,9 +867,28 @@
       document.getElementById('who').textContent = currentUser.username;
       document.getElementById('who-avatar').textContent = currentUser.username.slice(0, 2).toUpperCase();
       document.getElementById('who-role').textContent = isAdmin() ? 'Quản trị viên' : 'Người dùng';
+      if (!isAdmin()) loadImpactNotice();
       await loadScript('/contract_qa.js');
       await loadScript('/contracts.js');
       return true;
+    }
+
+    // User: số hợp đồng của mình bị luật mới ảnh hưởng (huy hiệu ở sidebar + dải báo đầu trang). W05 tắt -> im lặng.
+    async function loadImpactNotice() {
+      try {
+        const res = await fetch('/api/w05/my-impacts');
+        if (!res.ok) return;
+        const list = await res.json();
+        if (!Array.isArray(list) || !list.length) return;
+        const urgent = list.filter(i => i.state === 'action_needed').length;
+        const badge = document.getElementById('impact-count');
+        badge.textContent = list.length; badge.hidden = false;
+        document.getElementById('impact-banner-text').textContent =
+          `Luật mới ảnh hưởng ${list.length} hợp đồng của bạn` + (urgent ? `, ${urgent} hợp đồng cần sửa.` : '.');
+        const banner = document.getElementById('impact-banner');
+        banner.hidden = false;
+        if (urgent) banner.className = banner.className.replace(/amber/g, 'red');
+      } catch (e) { /* không chặn trang chat */ }
     }
 
     // Admin đánh dấu tài liệu thường "dùng cho User"

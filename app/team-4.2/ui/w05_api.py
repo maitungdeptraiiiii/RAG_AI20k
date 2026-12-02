@@ -435,6 +435,15 @@ async def h_close_alert(request: Request) -> Response:
     return await _call(close_alert, int(request.path_params["alert_id"]), await _body(request))
 
 
+def my_impacts(viewer: access.Principal) -> list:
+    from rag.watch.user_view import impacts_for
+    return impacts_for(_ctx(), CONFIG.owner_of_contract, viewer.username, viewer.role)
+
+
+async def h_my_impacts(request: Request) -> Response:
+    return await _call(my_impacts, access.require_principal(request))
+
+
 async def h_monitor(request: Request) -> Response:
     return await _call(monitor)
 
@@ -457,5 +466,6 @@ routes = [
     Route("/api/w05/releases/{release_id}/reprocess", h_reprocess, methods=["POST"]),
     Route("/api/w05/alerts", h_alerts, methods=["GET"]),
     Route("/api/w05/alerts/{alert_id:int}/close", h_close_alert, methods=["POST"]),
+    Route("/api/w05/my-impacts", h_my_impacts, methods=["GET"]),
     Route("/api/w05/monitor", h_monitor, methods=["GET"]),
 ]

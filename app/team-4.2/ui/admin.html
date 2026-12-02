@@ -142,6 +142,11 @@
 
         <!-- Bản phát hành -->
         <section data-panel="releases" hidden>
+          <div class="bg-white border border-neutral-200 rounded-2xl shadow-subtle p-4 mb-4 flex flex-wrap items-center gap-3">
+            <input id="rb-reason" type="text" placeholder="Lý do rollback (bắt buộc)" class="flex-1 min-w-[260px] text-[13px] border border-neutral-300 rounded-lg px-3 py-1.5 outline-none focus:border-neutral-500">
+            <span class="text-[12px] text-neutral-500">Rollback tạo bản phát hành mới mang nội dung bản đích, rồi kiểm lại các câu truy xuất mẫu.</span>
+          </div>
+          <div id="rb-result" hidden class="mb-4 rounded-2xl border px-4 py-3 text-[13px]"></div>
           <div class="bg-white border border-neutral-200 rounded-2xl shadow-subtle overflow-hidden">
             <table class="w-full text-[13px]">
               <thead class="bg-neutral-50 text-neutral-500 text-[11.5px] uppercase tracking-wide">
@@ -150,7 +155,6 @@
               <tbody id="release-rows" class="divide-y divide-neutral-100"></tbody>
             </table>
           </div>
-          <p class="mt-3 text-[12px] text-neutral-500">Rollback thực hiện ở trang <a class="underline" href="/thay-doi-luat">Thay đổi luật</a>.</p>
         </section>
 
         <!-- Kho luật -->
@@ -304,10 +308,40 @@
           <td class="px-3 py-2.5">${esc(REASON[r.reason] || r.reason)}</td>
           <td class="px-3 py-2.5 text-neutral-600">${esc(r.actor)}</td>
           <td class="px-3 py-2.5 text-neutral-500">${esc(when(r.created_at))}</td>
-          <td class="px-5 py-2.5 text-right"><button class="rel-toggle text-[12.5px] border border-neutral-300 rounded-lg px-2.5 py-1 hover:bg-neutral-100" data-rel="${esc(r.release_id)}">Xem thay đổi</button></td></tr>
+          <td class="px-5 py-2.5 text-right whitespace-nowrap"><button class="rel-toggle text-[12.5px] border border-neutral-300 rounded-lg px-2.5 py-1 hover:bg-neutral-100" data-rel="${esc(r.release_id)}">Xem thay đổi</button>
+            ${i === 0 ? "" : `<button class="rel-rollback ml-1.5 text-[12.5px] border border-red-200 text-red-700 rounded-lg px-2.5 py-1 hover:bg-red-50" data-rel="${esc(r.release_id)}">Rollback về đây</button>`}</td></tr>
           <tr class="rel-detail" data-for="${esc(r.release_id)}" hidden><td colspan="6" class="px-5 py-4 bg-neutral-50"></td></tr>`).join("") : empty(6, "Chưa có bản phát hành.");
     }
     let releasesCache = [];
+
+    // ---------- rollback ----------
+    async function rollbackTo(btn) {
+      const target = btn.dataset.rel, input = document.getElementById("rb-reason"), box = document.getElementById("rb-result");
+      const reason = input.value.trim();
+      if (!reason) { input.focus(); input.classList.add("border-red-400"); input.placeholder = "Nhập lý do rollback trước"; return; }
+      input.classList.remove("border-red-400");
+      if (!confirm(`Rollback về ${target}? Hệ thống tạo bản phát hành mới mang nội dung ${target}.`)) return;
+      document.querySelectorAll(".rel-rollback").forEach((b) => { b.disabled = true; });
+      btn.textContent = "Đang rollback…";
+      box.hidden = false;
+      box.className = "mb-4 rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-[13px] text-neutral-600";
+      box.textContent = `Đang rollback về ${target} và kiểm lại truy xuất…`;
+      try {
+        const r = await fetch("/api/w05/releases/" + encodeURIComponent(target) + "/rollback", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || r.status);
+        const pr = j.probes || {};
+        box.className = "mb-4 rounded-2xl border px-4 py-3 text-[13px] " + (pr.passed ? "border-green-200 bg-green-50 text-green-900" : "border-red-200 bg-red-50 text-red-900");
+        box.innerHTML = `Đã tạo <b>${esc(j.release?.release_id || "")}</b> (nội dung ${esc(target)}). Kiểm truy xuất ${esc(pr.checked ?? "?")} câu: ` +
+          (pr.passed ? "khớp bản đích." : `<b>lệch ${esc((pr.diff || []).length)} câu</b> — xem lại trước khi tiếp tục.`);
+        input.value = "";
+      } catch (e) {
+        box.className = "mb-4 rounded-2xl border border-red-200 bg-red-50 text-red-900 px-4 py-3 text-[13px]";
+        box.textContent = "Rollback không thành công: " + e.message;
+      }
+      loadOverview();
+    }
 
     // ---------- bản phát hành thay đổi gì so với bản trước ----------
     const dmy = (s) => (s ? String(s).slice(0, 10).split("-").reverse().join("/") : "—");
@@ -345,6 +379,8 @@
       return h;
     }
     document.getElementById("release-rows").addEventListener("click", async (ev) => {
+      const rb = ev.target.closest(".rel-rollback");
+      if (rb) { rollbackTo(rb); return; }
       const btn = ev.target.closest(".rel-toggle"); if (!btn) return;
       const row = document.querySelector(`.rel-detail[data-for="${CSS.escape(btn.dataset.rel)}"]`);
       if (!row.hidden) { row.hidden = true; btn.textContent = "Xem thay đổi"; return; }

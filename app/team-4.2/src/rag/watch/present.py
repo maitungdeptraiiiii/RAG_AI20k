@@ -137,16 +137,31 @@ def activate(root: Path, which: str, *, environ=os.environ) -> dict:
     return st
 
 
-def cleanup_runs(root: Path, keep: Path | None = None) -> int:
-    """Xóa các bản chép cũ (lỗi xóa được bỏ qua: file còn mở bởi lần chạy trước)."""
+def switch(root: Path, which: str, *, lock, reset, environ=os.environ) -> dict:
+    """Chuyển server sang bản `which` khi không có thao tác phát hành nào đang chạy trên bản hiện tại.
+
+    `lock()`: khóa phát hành của bối cảnh đang mở (đang bận -> BusyError, không chuyển gì); `reset()`: bỏ kho đang mở.
+    Bản chép liền trước được giữ lại: thao tác đang chạy dở trên nó (vd. quét nguồn chưa tới bước áp dụng) ghi vào
+    một thư mục còn tồn tại, không tạo kho rỗng; các bản cũ hơn bị xóa."""
+    previous = state(root).get("run")
+    with lock():
+        st = activate(root, which, environ=environ)
+        reset()
+    cleanup_runs(root, keep=[p for p in (st["run"], previous) if p])
+    return st
+
+
+def cleanup_runs(root: Path, keep=None) -> int:
+    """Xóa các bản chép trừ `keep` (một đường dẫn hoặc danh sách); lỗi xóa được bỏ qua (file còn mở)."""
     runs = Path(root) / "runs"
+    kept = {Path(k).resolve() for k in ([keep] if isinstance(keep, (str, Path)) else keep or [])}
     n = 0
     for p in sorted(runs.iterdir()) if runs.is_dir() else []:
-        if keep is not None and p.resolve() == Path(keep).resolve():
+        if p.resolve() in kept:
             continue
         shutil.rmtree(p, ignore_errors=True)
         n += 0 if p.exists() else 1
     return n
 
 
-__all__ = ["NAMES", "TEMPLATES", "activate", "cleanup_runs", "env_for", "new_run", "prepare", "state", "summary"]
+__all__ = ["NAMES", "TEMPLATES", "activate", "cleanup_runs", "env_for", "new_run", "prepare", "state", "summary", "switch"]

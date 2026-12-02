@@ -505,11 +505,13 @@ def _present_switch(which: str) -> dict:
     """Chế độ trình diễn: chép bản mẫu (trước / sau cập nhật luật) ra thư mục mới, trỏ W05 sang đó và bỏ kho luật /
     kho hợp đồng đang mở để lần gọi sau mở lại trên bản chép (đồ thị, chỉ mục vector dùng chung, không đổi)."""
     from rag.watch import present
-    with _present_lock:
-        st = present.activate(_present_root(), which)
+
+    def reset() -> None:
         legal_api.reset()
         contracts_api.reset()
-        present.cleanup_runs(_present_root(), keep=Path(st["run"]))   # bản chép cũ: mỗi bản ~350 MB
+
+    with _present_lock:              # đang có duyệt luật / gói / rollback trên bản hiện tại -> BusyError (409)
+        present.switch(_present_root(), which, lock=legal_api.get_backend().ctx.releases.lock, reset=reset)
     return _present_status()
 
 

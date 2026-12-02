@@ -78,3 +78,30 @@ def test_snapshot_files_are_hard_linked_but_working_files_are_copied(root):
     assert not (root / "before" / "legal" / "catalog.sqlite").samefile(run / "legal" / "catalog.sqlite")
     (run / "legal" / "catalog.sqlite").write_bytes(b"changed")
     assert (root / "before" / "legal" / "catalog.sqlite").read_bytes() == b"work"
+
+
+def test_switch_is_refused_while_a_release_operation_holds_the_lock(root):
+    from contextlib import contextmanager
+    from rag.watch.store import BusyError
+    first = present.activate(root, "before", environ={})
+
+    @contextmanager
+    def busy():
+        raise BusyError("Đang có thao tác phát hành khác")
+        yield
+
+    resets = []
+    with pytest.raises(BusyError):
+        present.switch(root, "after", lock=busy, reset=lambda: resets.append(1), environ={})
+    assert resets == [] and present.state(root)["run"] == first["run"]
+    assert sorted(p.name for p in (root / "runs").iterdir()) == ["001-before"]
+
+
+def test_switch_keeps_previous_run_for_operations_still_finishing_on_it(root):
+    from contextlib import nullcontext
+    env = {}
+    a = Path(present.activate(root, "before", environ=env)["run"])
+    b = Path(present.switch(root, "after", lock=nullcontext, reset=lambda: None, environ=env)["run"])
+    c = Path(present.switch(root, "before", lock=nullcontext, reset=lambda: None, environ=env)["run"])
+    assert not a.exists() and b.exists() and c.exists()
+    assert env["W05_DIR"] == str((c / "w05").resolve())

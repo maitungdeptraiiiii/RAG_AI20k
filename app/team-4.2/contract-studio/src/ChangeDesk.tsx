@@ -3,7 +3,7 @@
 // bản phát hành (xem thay đổi) + rollback, monitor. Mọi thao tác ghi người thực
 // hiện; từ chối và rollback bắt buộc có lý do.
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, ArrowLeft, Download, RefreshCw, RotateCcw, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, Download, RefreshCw, X } from "lucide-react";
 import * as api from "./live/w05";
 import { fetchMe, goToLogin, logoutAndLeave } from "./live/auth";
 import type { Action, Alert, AuditRow, DemoTab, Kind, W05Item, W05Release } from "./live/w05";
@@ -549,22 +549,14 @@ function Alerts({ actor, run, tick, onOpen }: { actor: string; run: Run; tick: n
 
 function Releases({ actor, run, tick, busy }: { actor: string; run: Run; tick: number; busy: boolean }) {
   const [list, setList] = useState<W05Release[]>([]);
-  const [reason, setReason] = useState("");
-  const [result, setResult] = useState<any>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   useEffect(() => { api.releases().then(setList).catch(() => setList([])); }, [tick]);
   const current = list[list.length - 1]?.release_id;
   return (
     <main className="space-y-3">
-      <div className="flex items-center gap-2">
-        <input className={`${box} w-[28rem]`} placeholder="Lý do rollback (bắt buộc)" value={reason} onChange={(e) => setReason(e.target.value)} />
-        <span className="text-[12px] text-[#737373]">Rollback tạo bản phát hành mới mang nội dung bản đích, rồi kiểm lại 22 câu truy xuất.</span>
-      </div>
-      {result && (
-        <div className={`text-[13px] border rounded-xl px-3 py-2 ${result.probes.passed ? "bg-green-50 border-green-200 text-[#006300]" : "bg-red-50 border-red-200 text-[#b42318]"}`}>
-          Đã tạo {result.release.release_id}. Kiểm truy xuất {result.probes.checked} câu: {result.probes.passed ? "khớp bản đích" : `lệch ${result.probes.diff.length} câu`}.
-        </div>
-      )}
+      <p className="text-[12.5px] text-[#525252]">
+        Rollback thực hiện ở <a className="underline" href="/admin#releases">Trang quản trị › Bản phát hành</a>.
+      </p>
       <div className={`${card} overflow-hidden`}>
         <table className="w-full text-[12.5px]">
           <thead><tr className="text-left text-[#737373] border-b border-neutral-200"><th className="p-3 font-normal">Bản</th><th className="font-normal">Snapshot luật</th><th className="font-normal">Bộ gói</th><th className="font-normal">Lý do</th><th className="font-normal">Người</th><th className="font-normal">Lúc</th><th></th></tr></thead>
@@ -602,11 +594,7 @@ function Releases({ actor, run, tick, busy }: { actor: string; run: Run; tick: n
                   <button className={plain} onClick={() => setOpenId(openId === r.release_id ? null : r.release_id)}>
                     {openId === r.release_id ? "Ẩn thay đổi" : "Xem thay đổi"}
                   </button>
-                  {r.release_id !== current && (
-                  <button className={plain} disabled={busy || !reason.trim()}
-                    onClick={() => run("rollback", async () => setResult(await api.rollback(r.release_id, actor, reason)))}>
-                    <RotateCcw size={13} /> Rollback về đây
-                  </button>)}</td>
+</td>
               </tr>
               {openId === r.release_id && (
                 <tr className="border-b border-neutral-100"><td colSpan={7} className="p-3"><ReleaseChanges releaseId={r.release_id} /></td></tr>

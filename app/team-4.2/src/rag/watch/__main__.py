@@ -47,7 +47,8 @@ def _published_hook(ctx):
             store = open_store()
             if store is not None:
                 try:
-                    graph = sync_legal_graph(ctx.snapshots, store, release=new)
+                    graph = sync_legal_graph(ctx.snapshots, store, release=new,
+                                              base_snapshot_id=old.legal_snapshot_id)
                 finally:
                     store.close()
         except Exception as exc:  # noqa: BLE001 — đồ thị là phần phụ, không làm hỏng bản phát hành

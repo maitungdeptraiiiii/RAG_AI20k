@@ -224,3 +224,20 @@ def test_second_publisher_cannot_replace_a_build_in_progress(legal_store, graph_
         assert graph_store.current()['current_build'] == a.build_id
     finally:
         other.close()
+
+
+def test_publish_delta_equals_full_publish(legal_store, graph_store):
+    """Công bố delta (sao chép phía máy chủ) cho đúng số nút / cạnh như công bố đầy đủ, build cha còn nguyên."""
+    from rag.legal.graph.fingerprint import graph_delta, graph_fingerprints
+    graph_store.clear()
+    a = build_legal_graph(legal_store, "t-a")
+    b = build_legal_graph(legal_store, "t-b")
+    graph_store.publish(a)
+    info = graph_store.publish_delta(b, a.build_id, graph_delta(graph_fingerprints(a), graph_fingerprints(b)), batch=7)
+    assert graph_store.current()["current_build"] == b.build_id
+    assert info["nodes_written"] + info["nodes_cloned"] == len(b.nodes)
+    count = "MATCH (n:LGNode {graph: 'test-legal', build_id: $b}) RETURN count(n) AS c"
+    assert graph_store.run(count, b=b.build_id)[0]["c"] == len(b.nodes)
+    assert graph_store.run(count, b=a.build_id)[0]["c"] == len(a.nodes)
+    edges = "MATCH (:LGNode {graph: 'test-legal', build_id: $b})-[e]->() RETURN count(e) AS c"
+    assert graph_store.run(edges, b=b.build_id)[0]["c"] == len(b.edges)

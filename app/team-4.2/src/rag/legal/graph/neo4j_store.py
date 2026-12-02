@@ -96,10 +96,7 @@ class LegalGraphStore:
             if not self._guard(go):
                 return
 
-    def publish(self, build: LegalGraphBuild, *, batch: int = 2000,
-                before_switch: Callable[[], None] | None = None) -> None:
-        self.ensure_schema()
-        token = uuid.uuid4().hex
+    def _acquire(self, token: str) -> bool:
         def acquire():
             with self._session() as session:
                 return session.execute_write(lambda tx: list(tx.run(
@@ -108,13 +105,37 @@ class LegalGraphStore:
                     "WITH m WHERE m.publisher IS NULL OR m.lease_until < datetime() "
                     "SET m.publisher = $token, m.lease_until = datetime() + duration('PT10M') "
                     "RETURN m.id AS id", graph=self.name, token=token)))
-        if not self._guard(acquire):
+        return bool(self._guard(acquire))
+
+    def _release(self, token: str) -> None:
+        self._write("MATCH (m:LGMeta {id: $graph}) WHERE m.publisher = $token "
+                    "REMOVE m.publisher, m.lease_until", graph=self.name, token=token)
+
+    def publish(self, build: LegalGraphBuild, *, batch: int = 2000,
+                before_switch: Callable[[], None] | None = None) -> None:
+        self.ensure_schema()
+        token = uuid.uuid4().hex
+        if not self._acquire(token):
             raise GraphPublicationBusy(f'Graph {self.name} đang được công bố')
         try:
             self._publish(build, token=token, batch=batch, before_switch=before_switch)
         finally:
-            self._write("MATCH (m:LGMeta {id: $graph}) WHERE m.publisher = $token "
-                        "REMOVE m.publisher, m.lease_until", graph=self.name, token=token)
+            self._release(token)
+
+    def publish_delta(self, build: LegalGraphBuild, base_build_id: str, delta, *, batch: int = 2000,
+                      before_switch: Callable[[], None] | None = None) -> dict:
+        """Như `publish` nhưng chỉ ghi nút / cạnh đổi từ Python; phần còn lại sao chép phía máy chủ từ build cha
+        `base_build_id`. Kiểm đếm trước khi đổi con trỏ: lệch (vd. build cha không còn) -> xóa build dở, ném
+        GraphUnavailable, con trỏ không đổi. Build cha không bị xóa."""
+        self.ensure_schema()
+        token = uuid.uuid4().hex
+        if not self._acquire(token):
+            raise GraphPublicationBusy(f'Graph {self.name} đang được công bố')
+        try:
+            return self._publish_delta(build, base_build_id, delta, token=token, batch=batch,
+                                       before_switch=before_switch)
+        finally:
+            self._release(token)
 
     def _renew(self, token: str) -> None:
         def go():
@@ -145,23 +166,132 @@ class LegalGraphStore:
         for label, rows in by_label.items():
             for chunk in _batches(rows, batch):
                 self._renew(token)
-                self._write(f"UNWIND $rows AS r CREATE (n:LGNode:{label}) SET n = r.props, n.node_id = r.node_id, "
-                            "n.graph = $graph", rows=chunk, graph=self.name)
+                self._create_nodes(label, chunk)
         for typ, rows in by_type.items():
             for chunk in _batches(rows, batch):
                 self._renew(token)
-                self._write("UNWIND $rows AS r MATCH (a:LGNode {node_id: r.src, build_id: $bid, graph: $graph}) "
-                            "MATCH (b:LGNode {node_id: r.dst, build_id: $bid, graph: $graph}) "
-                            f"CREATE (a)-[e:{typ}]->(b) SET e = r.props", rows=chunk, bid=bid, graph=self.name)
+                self._create_edges(typ, chunk, bid)
         if before_switch:
             before_switch()
         self._renew(token)
-        self._write("MERGE (m:LGMeta {id: $graph}) SET m.current_build = $bid, m.snapshot_id = $sid, "
-                    "m.published_at = $at, m.n_nodes = $nn, m.n_edges = $ne",
-                    bid=bid, sid=build.snapshot_id, at=datetime.now(timezone.utc).isoformat(),
-                    nn=len(build.nodes), ne=len(build.edges), graph=self.name)
+        self._set_pointer(build)
         # Do not delete old builds here: in-flight pinned readers still need them.
         # clear() remains the explicit offline maintenance operation.
+
+    def _create_nodes(self, label: str, rows: list) -> None:
+        self._write(f"UNWIND $rows AS r CREATE (n:LGNode:{label}) SET n = r.props, n.node_id = r.node_id, "
+                    "n.graph = $graph", rows=rows, graph=self.name)
+
+    def _create_edges(self, typ: str, rows: list, bid: str) -> None:
+        self._write("UNWIND $rows AS r MATCH (a:LGNode {node_id: r.src, build_id: $bid, graph: $graph}) "
+                    "MATCH (b:LGNode {node_id: r.dst, build_id: $bid, graph: $graph}) "
+                    f"CREATE (a)-[e:{typ}]->(b) SET e = r.props", rows=rows, bid=bid, graph=self.name)
+
+    def _set_pointer(self, build: LegalGraphBuild) -> None:
+        self._write("MERGE (m:LGMeta {id: $graph}) SET m.current_build = $bid, m.snapshot_id = $sid, "
+                    "m.published_at = $at, m.n_nodes = $nn, m.n_edges = $ne",
+                    bid=build.build_id, sid=build.snapshot_id, at=datetime.now(timezone.utc).isoformat(),
+                    nn=len(build.nodes), ne=len(build.edges), graph=self.name)
+
+    def _clone_nodes(self, label: str, base: str, bid: str, dropped: list, batch: int) -> int:
+        """Sao chép phía máy chủ các nút `label` của build `base` không nằm trong `dropped`; trả số nút đã tạo."""
+        total, skip = 0, 0
+        query = (f"MATCH (n:LGNode:{label} {{graph: $graph, build_id: $base}}) WHERE NOT n.node_id IN $dropped "
+                 "WITH n ORDER BY id(n) SKIP $skip LIMIT $batch "
+                 f"CREATE (m:LGNode:{label}) SET m = properties(n), m.build_id = $bid RETURN count(m) AS c")
+        while True:
+            def go():
+                with self._session() as s:
+                    return s.execute_write(lambda t: t.run(
+                        query, graph=self.name, base=base, bid=bid, dropped=dropped, skip=skip, batch=batch
+                    ).single()["c"])
+            n = self._guard(go)
+            total += n
+            if n < batch:
+                return total
+            skip += batch
+
+    def _clone_edges(self, typ: str, base: str, bid: str, dropped: list, dropped_pairs: list, batch: int) -> int:
+        """Sao chép cạnh `typ` của build `base`, bỏ cạnh chạm nút `dropped` hoặc có cặp [src, dst] trong `dropped_pairs`;
+        nối bằng `node_id` ở build mới (thiếu đầu mút thì bỏ qua, bước kiểm đếm sẽ bắt)."""
+        total, skip = 0, 0
+        query = (f"MATCH (a:LGNode {{graph: $graph, build_id: $base}})-[e:{typ}]->(b:LGNode {{graph: $graph, build_id: $base}}) "
+                 "WHERE NOT a.node_id IN $dropped AND NOT b.node_id IN $dropped AND NOT [a.node_id, b.node_id] IN $pairs "
+                 "WITH a, b, e ORDER BY id(e) SKIP $skip LIMIT $batch "
+                 "MATCH (a2:LGNode {node_id: a.node_id, build_id: $bid, graph: $graph}) "
+                 "MATCH (b2:LGNode {node_id: b.node_id, build_id: $bid, graph: $graph}) "
+                 f"CREATE (a2)-[e2:{typ}]->(b2) SET e2 = properties(e) RETURN count(e2) AS c")
+        while True:
+            def go():
+                with self._session() as s:
+                    return s.execute_write(lambda t: t.run(
+                        query, graph=self.name, base=base, bid=bid, dropped=dropped, pairs=dropped_pairs,
+                        skip=skip, batch=batch).single()["c"])
+            n = self._guard(go)
+            total += n
+            if n < batch:
+                return total
+            skip += batch
+
+    def _count_build(self, bid: str) -> tuple[int, int]:
+        nodes = self.run("MATCH (n:LGNode {graph: $graph, build_id: $bid}) RETURN count(n) AS c",
+                         graph=self.name, bid=bid)[0]["c"]
+        edges = self.run("MATCH (:LGNode {graph: $graph, build_id: $bid})-[e]->() RETURN count(e) AS c",
+                         graph=self.name, bid=bid)[0]["c"]
+        return nodes, edges
+
+    def _publish_delta(self, build: LegalGraphBuild, base: str, delta, *, token: str, batch: int,
+                       before_switch: Callable[[], None] | None) -> dict:
+        from rag.legal.graph.fingerprint import edge_key
+        bid = build.build_id
+        current = self.current()
+        if current and current["current_build"] == bid:
+            return {"nodes_written": 0, "nodes_cloned": len(build.nodes)}
+        dropped = sorted(delta.dropped_nodes)
+        pairs: dict[str, set] = defaultdict(set)              # loại cạnh -> {(src, dst)} của cạnh bị bỏ
+        for key in delta.dropped_edges:
+            typ, rest = key.split("|", 1)
+            src_dst = rest.rsplit("|", 1)[0]
+            src, dst = src_dst.split("|", 1)
+            pairs[typ].add((src, dst))
+        new_nodes = [n for n in build.nodes if n.node_id in delta.new_nodes]
+        for n in new_nodes:
+            _check(n.label, _LABELS, "Nhãn nút")
+        by_type: dict[str, list] = defaultdict(list)
+        for e in build.edges:
+            _check(e.type, _TYPES, "Loại cạnh")
+            if (e.src in delta.new_nodes or e.dst in delta.new_nodes or (e.src, e.dst) in pairs[e.type]
+                    or edge_key(e.type, e.src, e.dst, e.props) in delta.new_edges):
+                by_type[e.type].append({"src": e.src, "dst": e.dst, "props": e.props})
+        self._delete_build("n.build_id = $bid", bid=bid)       # dọn phần dở dang của lần ghi trước bị ngắt
+        by_label: dict[str, list] = defaultdict(list)
+        for n in new_nodes:
+            by_label[n.label].append({"node_id": n.node_id, "props": n.props})
+        for label, rows in by_label.items():
+            for chunk in _batches(rows, batch):
+                self._renew(token)
+                self._create_nodes(label, chunk)
+        cloned = 0
+        for label in sorted(_LABELS):
+            self._renew(token)
+            cloned += self._clone_nodes(label, base, bid, dropped, batch)
+        for typ, rows in by_type.items():
+            for chunk in _batches(rows, batch):
+                self._renew(token)
+                self._create_edges(typ, chunk, bid)
+        for typ in sorted(_TYPES):
+            self._renew(token)
+            self._clone_edges(typ, base, bid, dropped, [list(p) for p in sorted(pairs.get(typ, ()))], batch)
+        got, want = self._count_build(bid), (len(build.nodes), len(build.edges))
+        if got != want:
+            self._delete_build("n.build_id = $bid", bid=bid)
+            raise GraphUnavailable(f"Công bố delta lệch số đếm nút/cạnh {got} != {want} (build cha {base} còn đủ không?); "
+                                   "con trỏ không đổi")
+        if before_switch:
+            before_switch()
+        self._renew(token)
+        self._set_pointer(build)
+        return {"nodes_written": len(new_nodes), "nodes_cloned": cloned}
 
     def current(self) -> dict | None:
         """Con trỏ đang công bố: current_build, snapshot_id, published_at, n_nodes, n_edges. None nếu chưa có."""

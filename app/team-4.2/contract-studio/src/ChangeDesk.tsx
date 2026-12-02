@@ -161,7 +161,19 @@ export default function ChangeDesk() {
                         </button>
                       </li>
                     ))}
-                    {!shown.length && <li className="text-[13px] text-[#525252] px-2 py-4">Không có mục nào đang chờ.</li>}
+                    {!shown.length && (
+                      <li className="text-[13px] text-[#525252] px-2 py-4 space-y-1.5">
+                        <div>Không có mục nào chờ Admin.</div>
+                        {!showAll && items.some((i) => !kind || i.kind === kind) && (
+                          <div className="text-[12.5px]">
+                            Văn bản luật qua đủ cổng tự động thì được áp dụng ngay, không cần duyệt.{" "}
+                            <button className="underline text-[#0d0d0d]" onClick={() => setShowAll(true)}>
+                              Xem {items.filter((i) => !kind || i.kind === kind).length} mục đã tự xử lý
+                            </button>
+                          </div>
+                        )}
+                      </li>
+                    )}
                   </ul>
                 </section>
                 <section>

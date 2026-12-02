@@ -45,6 +45,22 @@ Tạo: kho luật thiếu NĐ 293/2025, bộ gói thiếu kỳ lương vùng 202
 `w05/replay-conflict.json` (2 văn bản **giả lập, ghi rõ DEMO**), 6 hợp đồng lao động mẫu đã soát. Script in lệnh bật
 server.
 
+### Chế độ trình diễn (nút "Cập nhật luật" chạy trong ~10 giây)
+
+Chạy thật luồng cập nhật luật mất ~12 phút (embedding, LLM đề xuất gói, đồ thị, soát lại). Để thuyết trình, chạy thật
+MỘT lần trước (server tắt, vì cần khóa kho vector):
+
+```powershell
+.venv/Scripts/python.exe scripts/w05_present_prepare.py --owner user_demo      # ra data/team-4.2/w05-present
+$env:W05_PRESENT_DIR='data/team-4.2/w05-present'; .venv/Scripts/python.exe ui/server.py
+```
+
+`before/` = bản demo (6 hợp đồng lao động mẫu của `--owner`), `after/` = cùng bản đó sau khi đã chạy thật phát lại
+NĐ 293/2025 (`present.json`: tóm tắt + thời gian chạy thật). Server khởi động luôn ở bản "trước". Trên `/admin`, nút
+**Cập nhật luật** hiện các bước rồi chuyển server sang bản "sau" (chép bản mẫu ra `runs/NNN-after/`, snapshot dùng hard
+link); **Đặt lại** quay về bản "trước". Hai bản mẫu không bao giờ bị ghi. Sau khi chạy, User thấy hợp đồng bị ảnh hưởng
+ở trang chat, chuông Contract Studio và `/contract-studio/#anh-huong`. Không đặt `W05_PRESENT_DIR` = server bình thường.
+
 ### Tài khoản (bắt buộc từ Đợt 1)
 
 App có đăng nhập: trang `/thay-doi-luat` và mọi thao tác duyệt chỉ dành cho **Admin**; API chỉ trả cho User phụ lục và cảnh báo của hợp đồng mình. **Giao diện phụ lục cho User đến cùng hộp thông báo ở Đợt 5**; cho tới lúc đó demo đi theo chuỗi phát hiện → duyệt / áp dụng → hợp đồng bị ảnh hưởng → cảnh báo, và Admin chỉ xem phụ lục (nút tải về), không sửa / duyệt / xuất bản. Không có mật khẩu mặc định. Tạo tài khoản đầu tiên bằng cách đặt trong `.env` (hoặc môi trường) trước khi khởi động server:

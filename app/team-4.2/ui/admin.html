@@ -97,6 +97,11 @@
           Chế độ quản trị
         </span>
         <button id="refresh" type="button" class="text-[12.5px] text-neutral-700 border border-neutral-300 rounded-lg px-2.5 py-1 hover:bg-neutral-100">Làm mới</button>
+        <button id="demo-reset" type="button" hidden class="text-[12.5px] text-neutral-500 hover:text-neutral-900 underline" title="Đưa dữ liệu về trước khi cập nhật luật">Đặt lại</button>
+        <button id="demo-play" type="button" hidden class="inline-flex items-center gap-1.5 text-[12.5px] font-medium bg-neutral-900 text-white rounded-lg px-3 py-1.5 hover:bg-black">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Cập nhật luật
+        </button>
       </div>
     </header>
 
@@ -188,6 +193,25 @@
 
       </div>
     </main>
+  </div>
+
+  <!-- Cửa sổ chạy cập nhật luật -->
+  <div id="run-modal" hidden class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-neutral-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-[16px] font-semibold">Cập nhật luật</h3>
+          <p id="run-sub" class="text-[12px] text-neutral-500">Đang kiểm tra nguồn vbpl.vn…</p>
+        </div>
+        <span id="run-timer" class="font-mono text-[12px] text-neutral-400">0.0s</span>
+      </div>
+      <ol id="run-steps" class="px-6 py-4 space-y-2.5 text-[13px]"></ol>
+      <div id="run-result" hidden class="mx-6 mb-4 rounded-xl border border-green-200 bg-green-50 text-green-900 px-4 py-3 text-[13px]"></div>
+      <div class="px-6 py-3 border-t border-neutral-100 flex justify-end gap-2">
+        <a id="run-open" hidden href="/thay-doi-luat" class="text-[12.5px] border border-neutral-300 rounded-lg px-3 py-1.5 hover:bg-neutral-100">Mở Thay đổi luật</a>
+        <button id="run-close" type="button" disabled class="text-[12.5px] font-medium bg-neutral-900 text-white rounded-lg px-3 py-1.5 hover:bg-black disabled:opacity-40">Đóng</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -355,7 +379,105 @@
       try { await fetch("/api/auth/logout", { method: "POST" }); } catch (_) { /* vẫn về trang đăng nhập */ }
       location.assign("/login");
     });
-    const reload = () => { loadOverview(); loadInfo(); };
+    // ---------- cập nhật luật (chế độ trình diễn: kết quả đã chạy thật từ trước, hiện lại theo từng bước) ----------
+    let demo = { enabled: false };
+    async function loadDemo() {
+      try { demo = await get("/api/w05/demo"); } catch (_) { demo = { enabled: false }; }
+      const play = document.getElementById("demo-play");
+      play.hidden = !demo.enabled;
+      play.disabled = demo.state === "after";
+      play.classList.toggle("opacity-40", demo.state === "after");
+      play.title = demo.state === "after" ? "Đã cập nhật. Bấm Đặt lại để chạy lại." : "";
+      document.getElementById("demo-reset").hidden = !demo.enabled || demo.state !== "after";
+    }
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const ICON = {
+      wait: '<span class="w-4 h-4 rounded-full border border-neutral-300 inline-block shrink-0"></span>',
+      run: '<span class="w-4 h-4 rounded-full border-2 border-neutral-300 border-t-neutral-900 inline-block animate-spin shrink-0"></span>',
+      done: '<svg class="w-4 h-4 text-green-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
+      fail: '<svg class="w-4 h-4 text-red-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>',
+    };
+    function runSteps(sum) {
+      const law = ((sum.law || [])[0] || {}).title || "văn bản luật mới";
+      const n = (sum.impacted || []).length;
+      return [
+        ["Kết nối vbpl.vn, quét văn bản mới của các luật đang theo dõi", 1300],
+        ["Phát hiện: " + law, 1000],
+        ["Kiểm tra cổng tự động: nguồn, thao tác sửa đổi, kích thước thay đổi", 1200],
+        ["Dựng phiên bản luật mới, cập nhật vector và đồ thị cho điều bị ảnh hưởng", 1700],
+        ["Kiểm tra truy xuất (probe) và manifest chỉ mục", 1100],
+        ["Phát hành bản mới " + (sum.release || ""), 800],
+        ["Đề xuất cập nhật gói luật theo giá trị mới", 1100],
+        ["Tìm hợp đồng bị ảnh hưởng: điều luật → khái niệm → điều khoản", 1300],
+        ["Soát lại " + n + " hợp đồng theo luật mới", 1200],
+      ];
+    }
+    function setStep(i, cls, icon) {
+      const li = document.getElementById("st-" + i);
+      li.className = cls;
+      li.firstElementChild.outerHTML = icon;
+    }
+    async function playDemo() {
+      const list = document.getElementById("run-steps"), result = document.getElementById("run-result");
+      const close = document.getElementById("run-close"), sub = document.getElementById("run-sub");
+      const steps = runSteps(demo.summary || {});
+      list.innerHTML = steps.map(([t], i) => `<li id="st-${i}" class="flex items-center gap-3 text-neutral-400">${ICON.wait}<span>${esc(t)}</span></li>`).join("");
+      result.hidden = true; document.getElementById("run-open").hidden = true; close.disabled = true;
+      sub.textContent = "Đang kiểm tra nguồn vbpl.vn…";
+      document.getElementById("run-modal").hidden = false;
+      const t0 = performance.now();
+      const timer = setInterval(() => { document.getElementById("run-timer").textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s"; }, 100);
+      const server = fetch("/api/w05/demo/play", { method: "POST" }).then(async (r) => {
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || r.status);
+        return j;
+      });
+      server.catch(() => {});
+      let out = null, failed = null;
+      for (let i = 0; i < steps.length; i++) {
+        setStep(i, "flex items-center gap-3 text-neutral-900 font-medium", ICON.run);
+        sub.textContent = steps[i][0] + "…";
+        await sleep(steps[i][1]);
+        if (i === steps.length - 1) { try { out = await server; } catch (e) { failed = e; } }
+        setStep(i, "flex items-center gap-3 text-neutral-700", failed ? ICON.fail : ICON.done);
+        if (failed) break;
+      }
+      clearInterval(timer);
+      close.disabled = false;
+      if (failed) {
+        sub.textContent = "Không hoàn tất";
+        result.className = "mx-6 mb-4 rounded-xl border border-red-200 bg-red-50 text-red-900 px-4 py-3 text-[13px]";
+        result.textContent = "Lỗi: " + failed.message;
+        result.hidden = false;
+        return;
+      }
+      demo = out;
+      const sum = out.summary || {}, imp = sum.impacted || [];
+      const by = (s) => imp.filter((x) => x.state === s).length;
+      sub.textContent = "Hoàn tất — bản phát hành mới đang phục vụ";
+      result.className = "mx-6 mb-4 rounded-xl border border-green-200 bg-green-50 text-green-900 px-4 py-3 text-[13px]";
+      result.innerHTML = `<div class="font-semibold mb-1">Đã áp dụng ${esc(((sum.law || [])[0] || {}).title || "văn bản luật mới")}</div>
+        <div>Bản phát hành: <b>${esc(sum.release || "")}</b></div>
+        <div>Hợp đồng bị ảnh hưởng: <b>${imp.length}</b> — ${by("action_needed")} cần sửa, ${by("missing_facts")} thiếu thông tin, ${by("info")} không bất lợi</div>
+        <div class="mt-1 text-green-800">Chủ hợp đồng sẽ thấy thông báo khi đăng nhập.</div>`;
+      result.hidden = false;
+      document.getElementById("run-open").hidden = false;
+    }
+    document.getElementById("demo-play").addEventListener("click", playDemo);
+    document.getElementById("run-close").addEventListener("click", () => { document.getElementById("run-modal").hidden = true; reload(); });
+    document.getElementById("demo-reset").addEventListener("click", async () => {
+      if (!confirm("Đưa dữ liệu về trạng thái trước khi cập nhật luật?")) return;
+      const b = document.getElementById("demo-reset");
+      b.disabled = true; b.textContent = "Đang đặt lại…";
+      try {
+        const r = await fetch("/api/w05/demo/reset", { method: "POST" });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+      } catch (e) { alert("Không đặt lại được: " + e.message); }
+      b.disabled = false; b.textContent = "Đặt lại";
+      reload();
+    });
+
+    const reload = () => { loadOverview(); loadInfo(); loadDemo(); };
     document.getElementById("refresh").addEventListener("click", reload);
     reload();
   </script>

@@ -1,0 +1,152 @@
+"""Chế độ trình diễn W05: nút "Cập nhật luật" của Admin chạy trong vài giây bằng kết quả đã chạy thật từ trước.
+
+Bước chuẩn bị (`prepare`, chạy một lần trước buổi trình bày, server tắt) dựng hai bản dữ liệu mẫu trong `root`:
+- `before/`: bản demo W05 (kho luật thiếu NĐ 293/2025, bộ gói thiếu kỳ lương 2026, hợp đồng lao động mẫu của User);
+- `after/`: bản sao của `before/` rồi chạy THẬT luồng cập nhật luật (phát lại NĐ 293 qua cổng, tự áp dụng, đề xuất
+  gói, tính ảnh hưởng, soát lại hợp đồng). `present.json` ghi tóm tắt + thời gian chạy thật.
+
+Lúc trình diễn server không đọc / ghi hai bản mẫu: mỗi lần chuyển trạng thái chép bản mẫu sang `runs/NNN-<tên>/` rồi
+trỏ W05_DIR / W05_LEGAL_DIR / W05_CONTRACTS_DIR sang đó (`activate`). Đặt lại = chép lại `before/`."""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Callable
+
+TEMPLATES = ("before", "after")
+# Tên hiển thị của hợp đồng mẫu (mã giữ nguyên để khớp kịch bản W05)
+NAMES = {
+    "demo-low": "HĐLĐ nhân viên kho - lương 5 triệu.txt",
+    "demo-high": "HĐLĐ nhân viên bán hàng - lương 6 triệu.txt",
+    "demo-expired": "HĐLĐ thời vụ 2024 (đã hết hạn).txt",
+    "demo-noregion": "HĐLĐ nhân viên giao hàng - chưa ghi vùng.txt",
+    "demo-indefinite": "HĐLĐ không xác định thời hạn - lương 5 triệu.txt",
+    "demo-labor-6m": "HĐLĐ 6 tháng - lương 5 triệu.txt",
+}
+
+
+def _immutable(rel: Path) -> bool:
+    """File trong `legal/snapshots/<sid>/`: snapshot đã công bố không bao giờ bị ghi lại (lưu trữ = tạo file mới)."""
+    parts = rel.parts
+    return len(parts) >= 4 and parts[0] == "legal" and parts[1] == "snapshots"
+
+
+def clone(src: Path, dst: Path) -> dict:
+    """Chép `src` sang `dst` (chưa có): file snapshot bất biến dùng hard link (không tốn đĩa), còn lại chép thật."""
+    src, dst = Path(src), Path(dst)
+    linked = copied = 0
+    for f in sorted(src.rglob("*")):
+        rel = f.relative_to(src)
+        if "scratch" in rel.parts or not f.is_file():
+            continue
+        out = dst / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        if _immutable(rel):
+            try:
+                os.link(f, out)
+                linked += 1
+                continue
+            except OSError:
+                pass
+        shutil.copy2(f, out)
+        copied += 1
+    dst.mkdir(parents=True, exist_ok=True)
+    return {"linked": linked, "copied": copied}
+
+
+def env_for(run: Path) -> dict[str, str]:
+    run = Path(run).resolve()
+    return {"W05_DIR": str(run / "w05"), "W05_LEGAL_DIR": str(run / "legal"),
+            "W05_CONTRACTS_DIR": str(run / "contracts")}
+
+
+def _set_owner(root: Path, owner: str) -> list[str]:
+    from rag.contracts.store import ContractStore
+    store = ContractStore(root / "contracts")
+    done = []
+    for cid in store.ids():
+        c = store.get(cid)
+        c.owner_id = owner
+        c.filename = NAMES.get(cid, c.filename)
+        store.update(c)
+        done.append(cid)
+    return done
+
+
+def prepare(root: Path, legal_src: Path, owner: str, run_after: Callable[[Path], dict], *,
+            build: Callable[[Path, Path], dict] | None = None) -> dict:
+    """Dựng `before/` + `after/` trong `root` (phải trống). `run_after(dir)`: chạy luồng cập nhật luật thật trên `dir`
+    và trả tóm tắt (`law`, `release`, `impacted`...). `build`: dựng bản demo (mặc định `demo.build_demo`)."""
+    root = Path(root)
+    if root.exists() and any(root.iterdir()):
+        raise FileExistsError(f"{root} đã có dữ liệu — xóa trước khi chuẩn bị lại")
+    if build is None:
+        from rag.watch.demo import build_demo as build
+    base = build(Path(legal_src), root / "before")
+    contracts = _set_owner(root / "before", owner)
+    clone(root / "before", root / "after")
+    t0 = datetime.now(timezone.utc)
+    result = run_after(root / "after")
+    seconds = round((datetime.now(timezone.utc) - t0).total_seconds(), 1)
+    info = {"prepared_at": t0.isoformat(), "owner": owner, "contracts": contracts,
+            "before_release": base.get("release"), "real_seconds": seconds, **result}
+    (root / "present.json").write_text(json.dumps(info, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    return info
+
+
+def summary(root: Path) -> dict:
+    p = Path(root) / "present.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+
+
+def _state_file(root: Path) -> Path:
+    return Path(root) / "ACTIVE"
+
+
+def state(root: Path) -> dict:
+    p = _state_file(root)
+    return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+
+
+def new_run(root: Path, which: str) -> Path:
+    """Chép bản mẫu `which` sang `runs/NNN-which` (thư mục mới, server chưa mở gì trong đó)."""
+    if which not in TEMPLATES:
+        raise ValueError(f"Trạng thái trình diễn không hợp lệ: {which}")
+    root = Path(root)
+    src = root / which
+    if not src.is_dir():
+        raise FileNotFoundError(f"Chưa chuẩn bị bản {which} trong {root} (chạy scripts/w05_present_prepare.py)")
+    runs = root / "runs"
+    runs.mkdir(exist_ok=True)
+    n = 1 + max((int(p.name.split("-", 1)[0]) for p in runs.iterdir() if p.name.split("-", 1)[0].isdigit()),
+                default=0)
+    dst = runs / f"{n:03d}-{which}"
+    clone(src, dst)
+    return dst
+
+
+def activate(root: Path, which: str, *, environ=os.environ) -> dict:
+    """Chép bản mẫu và trỏ biến môi trường W05 sang bản chép; ghi trạng thái. Người gọi tự bỏ backend đang mở."""
+    run = new_run(root, which)
+    environ.update(env_for(run))
+    st = {"state": which, "run": str(run), "at": datetime.now(timezone.utc).isoformat()}
+    _state_file(root).write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
+    return st
+
+
+def cleanup_runs(root: Path, keep: Path | None = None) -> int:
+    """Xóa các bản chép cũ (lỗi xóa được bỏ qua: file còn mở bởi lần chạy trước)."""
+    runs = Path(root) / "runs"
+    n = 0
+    for p in sorted(runs.iterdir()) if runs.is_dir() else []:
+        if keep is not None and p.resolve() == Path(keep).resolve():
+            continue
+        shutil.rmtree(p, ignore_errors=True)
+        n += 0 if p.exists() else 1
+    return n
+
+
+__all__ = ["NAMES", "TEMPLATES", "activate", "cleanup_runs", "env_for", "new_run", "prepare", "state", "summary"]

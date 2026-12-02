@@ -29,7 +29,8 @@ from rag.watch.store import InvalidTransition, StaleItemError
 
 log = logging.getLogger(__name__)
 
-CONFIG = SimpleNamespace(context=None, watched=lambda: None, cycle_minutes=60, owner_of_contract=lambda cid: None)
+CONFIG = SimpleNamespace(context=None, watched=lambda: None, cycle_minutes=60, owner_of_contract=lambda cid: None,
+                         present_status=None, present_switch=None)   # chế độ trình diễn (server gán khi bật)
 _CTX = None
 _CTX_LOCK = threading.Lock()
 _SEEN = None            # (release_id, legal_snapshot_id) server đã kích hoạt lần cuối
@@ -435,6 +436,28 @@ async def h_close_alert(request: Request) -> Response:
     return await _call(close_alert, int(request.path_params["alert_id"]), await _body(request))
 
 
+def demo_status() -> dict:
+    return CONFIG.present_status() if CONFIG.present_status is not None else {"enabled": False}
+
+
+def demo_switch(which: str) -> dict:
+    if CONFIG.present_switch is None:
+        raise LookupError("Chưa bật chế độ trình diễn (W05_PRESENT_DIR)")
+    return CONFIG.present_switch(which)
+
+
+async def h_demo(request: Request) -> Response:
+    return await _call(demo_status)
+
+
+async def h_demo_play(request: Request) -> Response:
+    return await _call(demo_switch, "after")
+
+
+async def h_demo_reset(request: Request) -> Response:
+    return await _call(demo_switch, "before")
+
+
 def my_impacts(viewer: access.Principal) -> list:
     from rag.watch.user_view import impacts_for
     return impacts_for(_ctx(), CONFIG.owner_of_contract, viewer.username, viewer.role)
@@ -467,5 +490,8 @@ routes = [
     Route("/api/w05/alerts", h_alerts, methods=["GET"]),
     Route("/api/w05/alerts/{alert_id:int}/close", h_close_alert, methods=["POST"]),
     Route("/api/w05/my-impacts", h_my_impacts, methods=["GET"]),
+    Route("/api/w05/demo", h_demo, methods=["GET"]),
+    Route("/api/w05/demo/play", h_demo_play, methods=["POST"]),
+    Route("/api/w05/demo/reset", h_demo_reset, methods=["POST"]),
     Route("/api/w05/monitor", h_monitor, methods=["GET"]),
 ]

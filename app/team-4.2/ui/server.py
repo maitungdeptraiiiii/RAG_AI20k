@@ -487,9 +487,41 @@ def _contract_owner(cid: str) -> str | None:
 w05_api.CONFIG.owner_of_contract = _contract_owner
 
 
+_present_lock = threading.Lock()
+
+
+def _present_root() -> Path | None:
+    import os
+    return Path(os.environ["W05_PRESENT_DIR"]) if os.environ.get("W05_PRESENT_DIR") else None
+
+
+def _present_status() -> dict:
+    from rag.watch import present
+    root = _present_root()
+    return {"enabled": True, **present.state(root), "summary": present.summary(root)}
+
+
+def _present_switch(which: str) -> dict:
+    """Chế độ trình diễn: chép bản mẫu (trước / sau cập nhật luật) ra thư mục mới, trỏ W05 sang đó và bỏ kho luật /
+    kho hợp đồng đang mở để lần gọi sau mở lại trên bản chép (đồ thị, chỉ mục vector dùng chung, không đổi)."""
+    from rag.watch import present
+    with _present_lock:
+        st = present.activate(_present_root(), which)
+        legal_api.reset()
+        contracts_api.reset()
+        present.cleanup_runs(_present_root(), keep=Path(st["run"]))   # bản chép cũ: mỗi bản ~350 MB
+    return _present_status()
+
+
 def _configure_w05() -> None:
     import os
     from rag.watch import open_context
+    if _present_root() is not None:          # chế độ trình diễn: mỗi lần khởi động bắt đầu từ bản "trước"
+        from rag.watch import present
+        st = present.activate(_present_root(), "before")
+        present.cleanup_runs(_present_root(), keep=Path(st["run"]))
+        w05_api.CONFIG.present_status = _present_status
+        w05_api.CONFIG.present_switch = _present_switch
     if os.environ.get("W05_LEGAL_DIR"):
         legal_api.CONFIG.legal_dir = lambda: Path(os.environ["W05_LEGAL_DIR"])
     if os.environ.get("W05_CONTRACTS_DIR"):

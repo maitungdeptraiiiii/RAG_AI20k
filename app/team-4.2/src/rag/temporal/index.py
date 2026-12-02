@@ -107,7 +107,8 @@ class VersionedIndex:
     def has_dense(self) -> bool:
         return self._state.dense is not None
 
-    def build(self) -> int:
+    def collect(self) -> tuple[dict[str, VersionedChunk], dict[str, str], frozenset[str], list[Chunk]]:
+        """Đọc kho: chunk có phiên bản, build_id đã nạp, văn bản bị bỏ, các hàng để index. Không embed, không ghi."""
         chunks: dict[str, VersionedChunk] = {}
         builds: dict[str, str] = {}
         skipped: set[str] = set()
@@ -129,6 +130,10 @@ class VersionedIndex:
             for vc in export_chunks(self.store, doc.document_key):
                 chunks[vc.chunk_id] = vc
                 rows.append(Chunk(vc.chunk_id, doc.document_key, doc.title, None, None, vc.section, vc.text))
+        return chunks, builds, frozenset(skipped), rows
+
+    def build(self) -> int:
+        chunks, builds, skipped, rows = self.collect()
         dense = (self._state.dense if self._state.dense is not None
                  else self.dense if self.dense is not None
                  else VectorIndex.open_qdrant(self.vector_dir, self.embedder) if self.vector_dir is not None
@@ -139,7 +144,7 @@ class VersionedIndex:
         grouped: dict[str, list[str]] = {}
         for r in rows:
             grouped.setdefault(dense.key_fn(r), []).append(r.chunk_id)
-        self._state = _State(chunks, builds, frozenset(skipped), dense, {r.chunk_id: r for r in rows},
+        self._state = _State(chunks, builds, skipped, dense, {r.chunk_id: r for r in rows},
                              {key: tuple(ids) for key, ids in grouped.items()})
         return len(rows)
 

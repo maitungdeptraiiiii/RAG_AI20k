@@ -195,6 +195,41 @@ không truy vấn lại được (store báo đã dọn, không có archive). Vi
 - **Discovery:** từ chối ứng viên không còn xóa file text trong `raw/` (file có thể do văn bản khác dùng chung); file mồ
   côi có thể còn lại trong `raw/`.
 
+## 7b. Chỉ mục luật (Đợt 3)
+
+Mã: `src/rag/temporal/index.py`, `src/rag/temporal/wiring.py`, `src/rag/index/vector_v2.py`, `src/rag/index/manifest.py`.
+
+- **Chỉ dense, không BM25.** Đường hỏi đáp luật không còn BM25 (không dựng, không nạp); bộ tìm là dense -> lọc hiệu lực
+  trước khi xếp hạng -> rerank. `legacy_search` (đường tài liệu thường) vẫn dùng pipeline chính, còn BM25.
+- **`LEGAL_DENSE=0` bị bỏ.** Không còn chế độ chỉ BM25, nên lần khởi động đầu cần `legal/vector-v2` đã điền sẵn: chạy
+  `migrate` TRƯỚC khi bật server.
+- **Vector khóa theo nội dung** ở `data/team-4.2/legal/vector-v2/` (uuid5 của model + sha256 văn bản được embed): các phiên
+  bản cùng nội dung dùng chung một vector, đổi một Điều chỉ embed phần chữ mới. Thư mục `legal/vector` cũ KHÔNG bị xóa
+  (xóa tay khi chắc chắn không quay lại).
+- **Điền `vector-v2`:**
+
+```powershell
+$env:PYTHONPATH='src'
+.venv/Scripts/python.exe -m rag.index.vector_v2 migrate --dry-run   # chỉ đếm khóa thiếu; không gọi embedder, không cần khóa API
+.venv/Scripts/python.exe -m rag.index.vector_v2 migrate [--snapshot ID]   # build rồi kiểm manifest; cache embedding trả vector, chỉ phần chưa có mới gọi API
+```
+
+  Mặc định là snapshot của bản phát hành hiện hành. In: số chunk, số khóa duy nhất, số khóa đã có, số khóa cần embed
+  (dry-run: cận trên, cache embedding có thể phủ một phần). Đo bằng HashEmbedder (`tests/test_vector_v2_migration.py`):
+  sửa 1 Điều trong 20 luật thì lần build thứ hai chỉ embed đúng các khóa mới, tỉ lệ dùng lại khóa > 95%.
+- **Manifest** `legal/manifests/<snapshot_id>.json` (không chứa văn bản): danh sách chunk + khóa, diff so với snapshot cha;
+  còn nguyên khi thư mục snapshot đã nén. Chỉ kiểm dense (đủ 100% khóa).
+- **Chuẩn bị rồi mới chuyển.** Chỉ mục của snapshot nháp được dựng TRƯỚC cổng truy xuất (cổng nay cần dense của bản
+  nháp), rồi mới công bố. Mục bị giữ vì chỉ mục chưa dựng được cần **Admin áp dụng tay** (không tự áp dụng lại).
+- **`degraded`.** Holder runtime báo `degraded` khi không dựng được chỉ mục / không đọc được RELEASE và tự thử lại
+  (`next_retry_at`), không hạ xuống chế độ kém hơn. `index_status` hiện chỉ có qua `/api/legal/status` (Admin) tới Đợt 5.
+- **Nén snapshot:** snapshot bị bản phát hành ghim cũng được nén khi nằm ngoài 3 bản mới nhất (xem mục 7); vẫn đọc và rollback được.
+- **Cache probe cũ** (không có `method`) tự bị bỏ qua.
+- **Khóa Qdrant cục bộ:** CLI và server không dùng chung kho Qdrant cục bộ cùng lúc (khóa thư mục). Dừng server, hoặc dùng
+  Qdrant server, khi chạy CLI crawl/build/`migrate`.
+- **Đồ thị luật:** publish chỉ ghi phần bị ảnh hưởng (dấu vân tay + sao chép phía máy chủ). Cypher sao chép chưa chạy trên
+  Neo4j thật: chạy `test_publish_delta_equals_full_publish` với `NEO4J_TEST_URI` một lần.
+
 ## 8. Giới hạn đã biết
 
 Xem `reports/week-05/team-4.2/han_che/tung.md`.

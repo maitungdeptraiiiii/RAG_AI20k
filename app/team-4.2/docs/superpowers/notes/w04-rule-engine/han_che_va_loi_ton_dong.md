@@ -514,3 +514,19 @@ vi phạm -> đạt và `r5` đạt -> vi phạm; không khai dữ kiện thì `
 | U.9 | Xóa phiên bản giữa trả 400 (kế hoạch ghi 409); `GET /api/contracts?ids=` quét cả kho cho mỗi id; xóa bản mới nhất từ trang cũ thì trang đó không tự nhớ lại id bản trước | Còn |
 | U.10 | Khác người lao động: giao diện chỉ khóa nút khi chưa tick "cùng bên", không có thông báo riêng | Còn |
 | U.11 | Chưa thử giao diện bằng trình duyệt; chưa chạy thật với PDF/DOCX | Còn |
+
+## V — Đợt 3: chỉ mục luật dense-only, vector-v2 (02/12)
+
+| # | Hạn chế | Trạng thái |
+|---|---|---|
+| V.1 | Đồ thị luật vẫn dựng đầy đủ bằng Python; chỉ bước ghi mới theo delta. Cypher sao chép chưa chạy trên Neo4j thật (chạy `test_publish_delta_equals_full_publish` với `NEO4J_TEST_URI`) | Còn |
+| V.2 | Dense search chấm toàn bộ điểm của store rồi lọc (chưa lọc theo tập khóa trong Qdrant) | Còn |
+| V.3 | `legal/vector` cũ không tự xóa | Có chủ ý |
+| V.4 | `legacy_search` (đường tài liệu thường) còn BM25 | Có chủ ý |
+| V.5 | Mục bị giữ vì chỉ mục chưa dựng được không tự áp dụng lại; Admin áp dụng tay. Chưa có hook ⇒ giữ mục thay vì tự đạt | Có chủ ý |
+| V.6 | `LEGAL_DENSE=0` bị bỏ; lần khởi động đầu cần `vector-v2` điền sẵn (`migrate`) | Có chủ ý |
+| V.7 | CLI và server không dùng chung kho Qdrant cục bộ cùng lúc (khóa thư mục) | Còn |
+| V.8 | `index_status` (degraded) chỉ có qua `/api/legal/status` (Admin) tới Đợt 5; manifest không chứa văn bản, lưu ở `legal/manifests/`; chuẩn bị chỉ mục chạy trước cổng truy xuất | Có chủ ý |
+| V.9 | `migrate --dry-run` báo cận trên số khóa cần embed (không dò cache embedding vì khóa cache phụ thuộc từng embedder); số thật chỉ biết khi chạy | Còn |
+| V.10 | Chưa chạy `migrate` trên kho thật và chưa đo chi phí embedding thật (chỉ đo bằng HashEmbedder) | Còn |
+

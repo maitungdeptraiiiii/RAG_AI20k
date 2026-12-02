@@ -11,7 +11,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ui"))
 
 from rag.index.bm25_index import BM25Index
-from tests.test_legal_runtime import (Env, LegalRuntime, RuntimeHolder, WriteWorker, add_law, seed_legacy,
+from tests.test_legal_runtime import (Env, add_law_b, LegalRuntime, RuntimeHolder, WriteWorker, add_law, seed_legacy,
                                       HashEmbedder, VersionedIndex)
 
 RETRY = 300.0
@@ -180,3 +180,62 @@ def test_backend_status_reports_index_status(tmp_path):
     assert st["index_status"] == r.holder.status()
     fake.holder = None
     assert LegalBackend.status(fake)["index_status"]["state"] == "unavailable"
+
+
+def test_next_retry_at_kept_while_retry_pending(tmp_path):
+    r = Rig(tmp_path, fail_times=99)
+    r.gate.clear()
+    r.worker.reindex(force=True)
+    assert until(lambda: r.holder.status()["next_retry_at"] is not None)
+    first = r.holder.status()["next_retry_at"]
+    r.worker.reindex(force=True)
+    r.worker.wait_idle(10)
+    st = r.holder.status()
+    assert st["attempts"] == 2 and st["next_retry_at"] == first
+    r.gate.set()
+
+
+def test_rejected_offer_does_not_clear_failure(tmp_path):
+    r = Rig(tmp_path, fail_times=99)
+    r.gate.clear()
+    r.worker.reindex(force=True)
+    assert until(lambda: r.holder.status()["attempts"] == 1)
+    r.fail_left = 0
+    real_offer = r.holder.offer
+    r.holder.offer = lambda rt: False                # runtime bị từ chối (RELEASE đổi trong lúc dựng)
+    job = r.worker.reindex(force=True)
+    r.worker.wait_idle(10)
+    assert r.worker.job(job.job_id).state == "done"
+    st = r.holder.status()
+    assert st["state"] == "degraded" and st["attempts"] == 1 and st["error"]
+    r.holder.offer = real_offer
+    r.gate.set()
+
+
+def test_retry_builds_newest_release_snapshot(tmp_path):
+    r = Rig(tmp_path, fail_times=1)
+    r.gate.clear()
+    r.worker.reindex(force=True)
+    assert until(lambda: len(r.delays) == 1)
+    new2 = r.env.raw.write("upload:y", "An", lambda svc: add_law_b(svc)).snapshot.snapshot_id
+    r.releases.point(new2)
+    r.gate.set()
+    assert until(lambda: r.holder.get().snapshot_id == new2)
+    assert r.calls[-1] == new2 and r.holder.status()["state"] == "ok"
+
+
+def test_release_read_error_is_not_ok(tmp_path):
+    r = Rig(tmp_path)
+    r.releases.point(r.holder.get().snapshot_id)
+    r.releases.current = lambda: (_ for _ in ()).throw(OSError("khóa"))
+    st = r.holder.status()
+    assert st["state"] == "degraded" and "RELEASE" in st["error"]
+
+
+def test_failure_cleared_when_state_returns_ok(tmp_path):
+    r = Rig(tmp_path)
+    r.holder.mark_failure(r.new_sid, "x")
+    r.releases.point(r.holder.get().snapshot_id)
+    assert r.holder.status()["state"] == "ok"
+    r.releases.point(r.new_sid)
+    assert r.holder.status()["attempts"] == 0

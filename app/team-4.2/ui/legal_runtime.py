@@ -95,7 +95,8 @@ class RuntimeHolder:
             prev = self._failure
             attempts = (prev["attempts"] if prev else 0) + 1
             self._failure = {"snapshot_id": snapshot_id, "error": error, "attempts": attempts,
-                             "since": prev["since"] if prev else now, "next_retry_at": None}
+                             "since": prev["since"] if prev else now,
+                             "next_retry_at": prev["next_retry_at"] if prev else None}
             return attempts
 
     def set_next_retry(self, at: datetime | None) -> None:
@@ -108,22 +109,26 @@ class RuntimeHolder:
             self._failure = None
 
     def status(self) -> dict[str, Any]:
+        read_error = None
         try:
             wanted = self.serving_snapshot_id()
-        except Exception:                      # noqa: BLE001 - đọc con trỏ lỗi: không biết bản cần phục vụ
-            wanted = None
+        except Exception as exc:               # noqa: BLE001 - đọc con trỏ lỗi: không biết bản cần phục vụ
+            wanted, read_error = None, f"Không đọc được con trỏ RELEASE: {type(exc).__name__}: {exc}"
         with self._lock:
-            rt, fail = self._current, self._failure
-        serving = rt.snapshot_id if rt is not None else None
-        if rt is None:
-            state = "unavailable"
-        elif wanted is not None and wanted != serving:
-            state = "degraded"
-        else:
-            state = "ok"
-        shown = fail if fail is not None and state != "ok" else None
+            rt = self._current
+            serving = rt.snapshot_id if rt is not None else None
+            if rt is None:
+                state = "unavailable"
+            elif wanted is None or wanted != serving:
+                state = "degraded"
+            else:
+                state = "ok"
+                self._failure = None           # đã khớp RELEASE: lỗi cũ hết hiệu lực
+            fail = self._failure
+        shown = fail if state != "ok" else None
+        error = shown["error"] if shown else read_error
         return {"state": state, "serving_snapshot": serving, "wanted_snapshot": wanted,
-                "error": shown["error"] if shown else None, "since": shown["since"] if shown else None,
+                "error": error, "since": shown["since"] if shown else None,
                 "attempts": shown["attempts"] if shown else 0,
                 "next_retry_at": shown["next_retry_at"] if shown else None}
 
@@ -426,7 +431,8 @@ class WriteWorker:
             return
         if not self._holder.offer(rt):
             log.info("Chỉ mục snapshot %s không được dùng: chat đang dùng snapshot mới hơn", sid)
-        self._holder.mark_ok()
+        if self._holder.status()["state"] == "ok":     # offer bị từ chối (RELEASE đổi giữa chừng): giữ lỗi/attempts
+            self._holder.mark_ok()
         self._update(job, state="done")
 
     def _schedule_retry(self, sid: str, error: str) -> None:

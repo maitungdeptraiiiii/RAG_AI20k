@@ -87,6 +87,9 @@ def _open_store(settings, snapshot: str | None):
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):  # console Windows mặc định cp1252, không in được tiếng Việt
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(prog="python -m rag.index.vector_v2")
     sub = ap.add_subparsers(dest="cmd", required=True)
     m = sub.add_parser("migrate", help="điền legal/vector-v2 từ cache embedding")

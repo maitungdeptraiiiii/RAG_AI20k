@@ -196,3 +196,31 @@ def test_item_owner_resolver_contract(world):
     assert w05_api.item_owner(world.items["orphan_app"].item_id) == access.Owned(None, "amendment")
     with pytest.raises(KeyError):
         w05_api.item_owner("amendment-9999")
+
+
+def _impact(world, cid):
+    return world.chain.ws.create("impact", "missing_facts", "Ảnh hưởng", {"touches": [], "check_day": "2026-01-01"},
+                                 actor="system", contract_id=cid).item_id
+
+
+def test_contract_owner_reads_own_impact_and_may_answer_but_not_other_actions(world):
+    iid = _impact(world, "demo-low")
+    alice = world.c["alice"]
+    assert alice.get(f"/api/w05/items/{iid}").status_code == 200
+    for path in ("approve", "reject", "edit", "outline", "publish"):
+        assert alice.post(f"/api/w05/items/{iid}/{path}", json={}).status_code == 404, path
+    # thiếu câu trả lời: tới handler (400), không bị cổng chặn
+    assert alice.post(f"/api/w05/items/{iid}/answer", json={}).status_code == 400
+
+
+def test_user_cannot_answer_other_users_impact(world):
+    iid = _impact(world, "demo-high")
+    assert world.c["alice"].get(f"/api/w05/items/{iid}").status_code == 404
+    assert world.c["alice"].post(f"/api/w05/items/{iid}/answer", json={"answers": {"wage_region": "I"}}).status_code == 404
+
+
+def test_admin_cannot_answer_facts_of_users_contract(world):
+    iid = _impact(world, "demo-low")
+    r = world.c["admin"].post(f"/api/w05/items/{iid}/answer", json={"answers": {"wage_region": "I"}})
+    assert r.status_code == 403
+    assert world.c["admin"].get(f"/api/w05/items/{iid}").status_code == 200

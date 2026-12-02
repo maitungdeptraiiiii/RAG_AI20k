@@ -83,6 +83,7 @@ const WAITING: Record<Kind, string[]> = {
 /** Thao tác người xem được làm trên mục. Admin chỉ xem phụ lục (server trả 403 khi ghi), nên chỉ còn "tải về". */
 export const allowedActions = (it: Pick<W05Item, "kind" | "state">, role?: "admin" | "user"): Action[] => {
   const acts = ACTIONS[it.kind]?.[it.state] ?? [];
+  if (role === "admin" && it.kind === "impact") return [];        // dữ kiện hợp đồng do chủ hợp đồng bổ sung
   return it.kind === "amendment" && role === "admin" ? acts.filter((a) => a === "download") : acts;
 };
 export const waiting = (it: Pick<W05Item, "kind" | "state">): boolean => (WAITING[it.kind] ?? []).includes(it.state);
@@ -224,14 +225,11 @@ export function demoSteps(items: W05Item[], releases: Pick<W05Release, "reason">
   const laws = of("law_change").filter((i) => !isDemoDoc(i));
   const demoLaws = of("law_change").filter(isDemoDoc);
   const packs = of("pack_change");
-  const amends = of("amendment");
   const live = (i: W05Item) => i.state === "applied" || i.state === "published";   // `published`: dữ liệu cũ
   const law = newest(laws.filter(live)) ?? newest(laws);
   const pack = newest(packs.filter((i) => i.state !== "rejected")) ?? newest(packs);
   const packPublished = packs.some((i) => i.state === "published");
-  const openAmend = newest(amends.filter((i) => !["published", "rejected"].includes(i.state)));
   const pendingDemo = demoLaws.find((i) => !live(i));
-  const missing = of("impact").filter((i) => i.state === "missing_facts").length;
   const q = (itemId?: string) => ({ tab: "queue" as DemoTab, itemId });
   return [
     { id: 1, label: "Phát hiện luật mới", done: laws.length > 0, skipped: false,
@@ -247,20 +245,13 @@ export function demoSteps(items: W05Item[], releases: Pick<W05Release, "reason">
       hint: "Mở Gói luật, đổi \"Kỳ mới áp dụng từ\" sang năm 2025, Lưu rồi Duyệt: cổng rule sẽ chặn vì kết quả quá khứ bị đổi.",
       target: q(pack?.item_id) },
     { id: 5, label: "Duyệt gói luật", done: packPublished, skipped: false,
-      hint: "Sửa lại ngày 01/01/2026, Lưu và tự kiểm lại, rồi Duyệt: hệ thống soát lại các hợp đồng đang hiệu lực.",
+      hint: "Sửa lại ngày 01/01/2026, Lưu và tự kiểm lại, rồi Duyệt. Hệ thống tự soát lại hợp đồng và báo cho chủ hợp đồng.",
       target: q(pack?.item_id) },
-    { id: 6, label: "Hợp đồng bị ảnh hưởng", done: amends.length > 0, skipped: false,
-      hint: "Xem bảng hợp đồng: lương 5.000.000 thấp hơn mức vùng I mới → vi phạm." +
-        (missing ? ` Còn ${missing} hợp đồng thiếu dữ kiện: nhập vùng lương để soát lại.` : ""),
-      target: { tab: "impacts" } },
-    { id: 7, label: "Phụ lục sửa đổi", done: amends.some((i) => i.state === "published"), skipped: false,
-      hint: "Mở phụ lục: AI lập dàn ý → AI viết nháp → Kiểm tra (ghép phụ lục, chạy lại luật) → Duyệt → Xuất bản → Tải.",
-      target: q(openAmend?.item_id) },
-    { id: 8, label: "Hai văn bản xung đột", done: demoLaws.length >= 2 && !pendingDemo, skipped: false,
+    { id: 6, label: "Hai văn bản xung đột", done: demoLaws.length >= 2 && !pendingDemo, skipped: false,
       hint: demoLaws.length ? "Văn bản 998 tự áp dụng; 999 bị giữ vì xung đột → chọn \"Bỏ\" thao tác trùng, Lưu, rồi Duyệt (nếu nội dung khác bản đã xem thì xem lại rồi Duyệt lần nữa)."
         : "Bấm \"Nạp 2 văn bản xung đột (demo)\": hai văn bản GIẢ LẬP cùng sửa một khoản của NĐ 293.",
       target: demoLaws.length ? q(pendingDemo?.item_id) : { tab: "queue", action: "conflict" } },
-    { id: 9, label: "Rollback", done: releases.some((r) => r.reason.startsWith("rollback:")), skipped: false,
+    { id: 7, label: "Rollback", done: releases.some((r) => r.reason.startsWith("rollback:")), skipped: false,
       hint: "Tab Bản phát hành: nhập lý do, Rollback về r-0001 → hệ thống kiểm lại 22 câu truy xuất khớp bản đích.",
       target: { tab: "releases" } },
   ];
@@ -316,6 +307,34 @@ export type ImpactConcept = {
 export type MyImpact = {
   item_id: string; contract_id: string; filename: string; state: string; status_label: string;
   release_id: string | null; updated_at: string; check_day: string | null;
-  questions: { fact?: string; question?: string }[]; concepts: ImpactConcept[];
+  questions: { fact?: string; question?: string; options?: { value: string; label: string }[] }[];
+  concepts: ImpactConcept[];
 };
 export const myImpacts = (): Promise<MyImpact[]> => request("/api/w05/my-impacts");
+
+// Bản phát hành thay đổi gì so với bản trước (Admin): luật mới + nguồn, quan hệ, điều khoản, cổng; hoặc giá trị gói.
+export type ReleaseChanges = {
+  release: { release_id: string; legal_snapshot_id: string; pack_set_id: string; created_at: string; reason: string; actor: string };
+  parent: { release_id: string; legal_snapshot_id: string; pack_set_id: string; created_at: string } | null;
+  kind: "bootstrap" | "law" | "pack" | "rollback" | "other";
+  rolled_back_to: string | null;
+  legal_changed: boolean;
+  packs_changed: { pack_id: string; from: string | null; to: string }[];
+  contracts_affected: number | null;
+  law: null | {
+    title: string; document_key: string; doc_type: string; doc_number: string; issuer: string | null;
+    issued_on: string | null; effective_from: string | null; eff_status: string | null;
+    source: { name: string; url: string | null; verified: boolean | null; fetched_at: string | null };
+    relations: { relation: string; label: string; target_key: string; target_title: string; evidence: string | null }[];
+    operations: { type: string; label: string; target_key: string | null; target_title: string | null; provision: string; effective_from: string | null }[];
+    provisions: { added: number; changed: number; removed: number; total: number;
+      items: { provision_id: string; label: string; kind: string; kind_label: string; valid_from: string | null }[] };
+    gates: { gate: string; ok: boolean; reason: string }[];
+  };
+  pack: null | {
+    pack_id: string; concept_id: string; concept_label: string; law_value: string; effective_from: string | null;
+    source_key: string | null; values_before: Record<string, unknown> | null; before_from: string | null;
+    before_source: string | null; values_after: Record<string, unknown> | null; auto: boolean; label: string | null;
+  };
+};
+export const releaseChanges = (id: string): Promise<ReleaseChanges> => request(`/api/w05/releases/${enc(id)}/changes`);

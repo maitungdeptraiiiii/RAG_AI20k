@@ -75,7 +75,7 @@ test("amendment: Admin is read-only (download only); other kinds keep full actio
   assert.deepEqual(allowedActions(item("amendment", "published"), "admin"), ["download"]);
   assert.deepEqual(allowedActions(item("amendment", "approved"), "user"), ["edit", "publish"]);
   assert.deepEqual(allowedActions(item("law_change", "held"), "admin"), ["edit", "approve", "reject"]);
-  assert.deepEqual(allowedActions(item("impact", "missing_facts"), "admin"), ["answer"]);
+  assert.deepEqual(allowedActions(item("impact", "missing_facts"), "admin"), []);   // dữ kiện do chủ hợp đồng bổ sung
 });
 
 test("impact: missing facts can be answered; source_error can be dismissed", () => {
@@ -144,7 +144,7 @@ const boot = [{ reason: "bootstrap" }];
 
 test("demoSteps: empty -> step 1 next with replay action", () => {
   const steps = demoSteps([], boot, false);
-  assert.equal(steps.length, 9);
+  assert.equal(steps.length, 7);
   assert.equal(nextStep(steps)!.id, 1);
   assert.equal(nextStep(steps)!.target.action, "replay");
 });
@@ -155,15 +155,15 @@ test("demoSteps: law 293 published -> steps 1,2 done, next is 3", () => {
   assert.equal(nextStep(steps)!.id, 3);
 });
 
-test("demoSteps: law auto applied -> steps 1,2 done; applied demo docs count for step 8", () => {
+test("demoSteps: law auto applied -> steps 1,2 done; applied demo docs count for step 6", () => {
   const steps = demoSteps([law("applied")], boot, false);
   assert.ok(steps[0].done && steps[1].done);
   assert.equal(nextStep(steps)!.id, 3);
-  assert.ok(demoSteps([law("applied", "demo"), law("applied", "demo")], boot, false)[7].done);
+  assert.ok(demoSteps([law("applied", "demo"), law("applied", "demo")], boot, false)[5].done);
   const held = law("held", "demo");
   const one = demoSteps([law("applied", "demo"), held], boot, false);
-  assert.ok(!one[7].done);
-  assert.equal(one[7].target.itemId, held.item_id);
+  assert.ok(!one[5].done);
+  assert.equal(one[5].target.itemId, held.item_id);
 });
 
 test("demoSteps: law held -> step 2 targets that item", () => {
@@ -183,30 +183,28 @@ test("demoSteps: pack published without block -> step 4 skipped, not next", () =
   const steps = demoSteps([law("published"), mk("pack_change", "published")], boot, false);
   assert.ok(steps[3].skipped && !steps[3].done);
   assert.ok(steps[4].done);
-  assert.equal(nextStep(steps)!.id, 6);
+  assert.equal(nextStep(steps)!.id, 6);                                  // bước kế: hai văn bản xung đột
 });
 
-test("demoSteps: demo docs do not count for step 1; both published -> step 8 done", () => {
+test("demoSteps: demo docs do not count for step 1; both published -> step 6 done", () => {
   const onlyDemo = demoSteps([law("published", "demo"), law("published", "demo")], boot, false);
-  assert.ok(!onlyDemo[0].done && onlyDemo[7].done);
+  assert.ok(!onlyDemo[0].done && onlyDemo[5].done);
   const one = demoSteps([law("published", "demo"), law("detected", "demo")], boot, false);
-  assert.ok(!one[7].done);
-  assert.equal(demoSteps([], boot, false)[7].target.action, "conflict");
+  assert.ok(!one[5].done);
+  assert.equal(demoSteps([], boot, false)[5].target.action, "conflict");
 });
 
-test("demoSteps: after rollback (impacts stale, amendment published) steps 6,7,9 stay done", () => {
-  const items = [law("published"), mk("pack_change", "published"), mk("impact", "stale"),
-    mk("amendment", "published"), mk("amendment", "rejected")];
+test("demoSteps: after rollback step 7 is done and targets releases; no contract steps on the Admin rail", () => {
+  const items = [law("published"), mk("pack_change", "published"), mk("impact", "stale"), mk("amendment", "published")];
   const steps = demoSteps(items, [...boot, { reason: "rollback:r-0001: diễn tập" }], true);
-  assert.ok(steps[5].done && steps[6].done && steps[8].done);
-  assert.equal(steps[8].target.tab, "releases");
+  assert.ok(steps[6].done);
+  assert.equal(steps[6].target.tab, "releases");
+  assert.ok(!steps.some((s) => /hợp đồng bị ảnh hưởng|phụ lục/i.test(s.label)));
 });
 
-test("demoSteps: step 7 targets newest unpublished amendment", () => {
-  const a1 = mk("amendment", "brief"), a2 = mk("amendment", "draft");
-  const steps = demoSteps([law("published"), mk("pack_change", "published"), a1, a2], boot, true);
-  assert.equal(nextStep(steps)!.id, 7);
-  assert.equal(nextStep(steps)!.target.itemId, a2.item_id);
+test("demoSteps: pack published -> next is the conflict step", () => {
+  const steps = demoSteps([law("published"), mk("pack_change", "published")], boot, true);
+  assert.equal(nextStep(steps)!.id, 6);
 });
 
 test("isDemoDoc only for law_change discovered via demo", () => {

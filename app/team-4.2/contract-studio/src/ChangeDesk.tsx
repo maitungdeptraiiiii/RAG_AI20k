@@ -2,7 +2,7 @@
 // trang chính; tông theo ui/review.html. Hàng chờ duyệt (văn bản luật, đề xuất gói luật, ảnh hưởng, phụ lục), cảnh báo,
 // bảng hợp đồng bị ảnh hưởng, bản phát hành + rollback, monitor; thanh kịch bản 9 bước. Mọi thao tác ghi người thực
 // hiện; từ chối và rollback bắt buộc có lý do.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, ArrowLeft, Download, MoreHorizontal, RefreshCw, RotateCcw, X } from "lucide-react";
 import * as api from "./live/w05";
 import { fetchMe, goToLogin, logoutAndLeave } from "./live/auth";
@@ -10,14 +10,13 @@ import type { Action, Alert, AuditRow, DemoStep, DemoTab, Kind, W05Item, W05Rele
 import { BusyBar } from "./w05/BusyBar";
 import type { Busy } from "./w05/BusyBar";
 import { DemoRail, actionLabel } from "./w05/DemoRail";
-import { ImpactTable } from "./w05/ImpactTable";
+import { ReleaseChanges } from "./w05/ReleaseChanges";
 import { Badge, box, card, chip, danger, plain, primary, tabCls, vnd } from "./w05/ui";
 
-const KINDS: Kind[] = ["law_change", "pack_change", "impact", "amendment", "source_error"];
+// Admin chỉ lo luật thay đổi; ảnh hưởng, dữ kiện, phụ lục, cảnh báo của hợp đồng thuộc chủ hợp đồng (Contract Studio)
+const KINDS: Kind[] = ["law_change", "pack_change", "source_error"];
 const TABS: { id: DemoTab; label: string }[] = [
   { id: "queue", label: "Chờ duyệt" },
-  { id: "alerts", label: "Cảnh báo" },
-  { id: "impacts", label: "Hợp đồng bị ảnh hưởng" },
   { id: "releases", label: "Bản phát hành" },
   { id: "monitor", label: "Monitor" },
 ];
@@ -31,7 +30,6 @@ export default function ChangeDesk() {
   const [role, setRole] = useState<"admin" | "user">("admin");
   const [items, setItems] = useState<W05Item[]>([]);
   const [rels, setRels] = useState<W05Release[]>([]);
-  const [alertCount, setAlertCount] = useState(0);
   const [packBlocked, setPackBlocked] = useState(false);
   const [kind, setKind] = useState<Kind | "">("");
   const [showAll, setShowAll] = useState(false);
@@ -47,14 +45,14 @@ export default function ChangeDesk() {
   }, []);
   useEffect(() => {
     let live = true;
-    Promise.all([api.listItems(), api.releases(), api.alerts()])
-      .then(async ([its, rs, al]) => {
+    Promise.all([api.listItems(), api.releases()])
+      .then(async ([all, rs]) => {
+        const its = all.filter((i) => KINDS.includes(i.kind));
         const packs = its.filter((i) => i.kind === "pack_change");
         const audits = await Promise.all(packs.map((p) => api.getItem(p.item_id).then((d) => d.audit).catch(() => [])));
         if (!live) return;
         setItems(its);
         setRels(rs);
-        setAlertCount(al.length);
         setPackBlocked(audits.some((a) => a.some((r) => r.to_state === "blocked")));
         setOff(false);
       })
@@ -113,7 +111,7 @@ export default function ChangeDesk() {
             <a href="/admin" className="flex items-center gap-1.5 text-[13px] text-neutral-600 hover:text-black rounded-lg px-2 py-1 hover:bg-neutral-100 shrink-0">
               <ArrowLeft size={16} /> <span>Quay lại quản trị</span>
             </a>
-            <h1 className="text-[15px] font-semibold truncate">Thay đổi luật · luật mới → hợp đồng → phụ lục</h1>
+            <h1 className="text-[15px] font-semibold truncate">Thay đổi luật · nguồn vbpl.vn → cổng tự động → bản phát hành</h1>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <span className="text-[13px] text-neutral-600" title="Người thực hiện thao tác">{actor}</span>
@@ -170,9 +168,6 @@ export default function ChangeDesk() {
               {TABS.map((t) => (
                 <button key={t.id} onClick={() => setTab(t.id)} className={tabCls(tab === t.id)}>
                   {t.label}
-                  {t.id === "alerts" && alertCount > 0 && (
-                    <span className={`ml-1.5 inline-block rounded-full px-1.5 text-[10.5px] ${tab === t.id ? "bg-white text-[#b42318]" : "bg-red-50 text-[#b42318]"}`}>{alertCount}</span>
-                  )}
                 </button>
               ))}
             </nav>
@@ -225,11 +220,6 @@ export default function ChangeDesk() {
                   )}
                 </section>
               </main>
-            )}
-            {tab === "alerts" && <Alerts actor={actor} run={run} tick={tick} onOpen={open} />}
-            {tab === "impacts" && (
-              <ImpactTable items={items} showAll={showAll} setShowAll={setShowAll} busy={!!busy} onOpen={open}
-                onAnswer={(id, answers) => run("answer", () => api.answer(id, actor, answers))} />
             )}
             {tab === "releases" && <Releases actor={actor} run={run} tick={tick} busy={!!busy} />}
             {tab === "monitor" && <Monitor tick={tick} />}
@@ -607,6 +597,7 @@ function Releases({ actor, run, tick, busy }: { actor: string; run: Run; tick: n
   const [list, setList] = useState<W05Release[]>([]);
   const [reason, setReason] = useState("");
   const [result, setResult] = useState<any>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
   useEffect(() => { api.releases().then(setList).catch(() => setList([])); }, [tick]);
   const current = list[list.length - 1]?.release_id;
   return (
@@ -625,7 +616,8 @@ function Releases({ actor, run, tick, busy }: { actor: string; run: Run; tick: n
           <thead><tr className="text-left text-[#737373] border-b border-neutral-200"><th className="p-3 font-normal">Bản</th><th className="font-normal">Snapshot luật</th><th className="font-normal">Bộ gói</th><th className="font-normal">Lý do</th><th className="font-normal">Người</th><th className="font-normal">Lúc</th><th></th></tr></thead>
           <tbody>
             {[...list].reverse().map((r) => (
-              <tr key={r.release_id} className="border-b border-neutral-100 align-top">
+              <Fragment key={r.release_id}>
+              <tr className="border-b border-neutral-100 align-top">
                 <td className="p-3 font-medium whitespace-nowrap">{r.release_id}{r.release_id === current && <span className={`${chip} ml-1.5 text-[#006300] border-green-200`}>hiện hành</span>}</td>
                 <td className="py-3 pr-3">{r.legal_snapshot_id}</td>
                 <td className="py-3 pr-3">{r.pack_set_id}<div className="text-[#737373]">{Object.entries(r.packs).map(([k, v]) => `${k}@${v}`).join(" ")}</div></td>
@@ -652,12 +644,20 @@ function Releases({ actor, run, tick, busy }: { actor: string; run: Run; tick: n
                 </td>
                 <td className="py-3 pr-3">{r.actor}</td>
                 <td className="py-3 pr-3 whitespace-nowrap">{new Date(r.created_at).toLocaleString("vi-VN")}</td>
-                <td className="py-3 pr-3">{r.release_id !== current && (
+                <td className="py-3 pr-3 space-y-1.5">
+                  <button className={plain} onClick={() => setOpenId(openId === r.release_id ? null : r.release_id)}>
+                    {openId === r.release_id ? "Ẩn thay đổi" : "Xem thay đổi"}
+                  </button>
+                  {r.release_id !== current && (
                   <button className={plain} disabled={busy || !reason.trim()}
                     onClick={() => run("rollback", async () => setResult(await api.rollback(r.release_id, actor, reason)))}>
                     <RotateCcw size={13} /> Rollback về đây
                   </button>)}</td>
               </tr>
+              {openId === r.release_id && (
+                <tr className="border-b border-neutral-100"><td colSpan={7} className="p-3"><ReleaseChanges releaseId={r.release_id} /></td></tr>
+              )}
+              </Fragment>
             ))}
           </tbody>
         </table>

@@ -1,4 +1,4 @@
-// Thanh kịch bản demo: 9 bước tính từ trạng thái server (live/w05 demoSteps), bước kế tiếp nổi bật + gợi ý + nút.
+// Thanh kịch bản demo: 7 bước (phía luật) tính từ trạng thái server (live/w05 demoSteps), bước kế tiếp nổi bật + gợi ý + nút.
 import { Check } from "lucide-react";
 import { nextStep } from "../live/w05";
 import type { DemoStep } from "../live/w05";
@@ -53,7 +53,7 @@ export function DemoRail({ steps, busy, onGo }: { steps: DemoStep[]; busy: boole
             <button className={`${primary} shrink-0`} disabled={busy} onClick={() => onGo(next)}>{actionLabel(next)}</button>
           </>
         ) : (
-          <span className="text-[#006300]">Đã đi hết 9 bước kịch bản demo.</span>
+          <span className="text-[#006300]">Đã đi hết các bước kịch bản demo.</span>
         )}
       </div>
     </section>

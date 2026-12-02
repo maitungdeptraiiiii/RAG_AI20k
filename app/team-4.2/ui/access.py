@@ -657,6 +657,7 @@ PUBLIC: Final = _Public()      # cho qua, không cần đăng nhập (đăng nh�
 _OWNER_PARAM = {"cid": "cid", "did": "did", "item": "item_id"}
 _READ_METHODS = frozenset({"GET", "HEAD"})
 _AMENDMENT = "amendment"
+_IMPACT = "impact"
 
 # Thông điệp 404 khi không tìm thấy hoặc không phải chủ: cùng chữ với handler hiện có của từng loại,
 # nên người ngoài không phân biệt được "không tồn tại" với "của người khác".
@@ -667,6 +668,7 @@ NOT_FOUND = {
 }
 _FORBIDDEN = "Bạn không có quyền thực hiện thao tác này"
 _ADMIN_READ_ONLY = "Quản trị viên chỉ được xem phụ lục hợp đồng, không được sửa"
+_ADMIN_READ_ONLY_IMPACT = "Thông tin của hợp đồng do chủ hợp đồng bổ sung; quản trị viên chỉ được xem"
 _UNAUTHENTICATED = "Chưa đăng nhập"
 
 _BOTH = frozenset(ROLES)
@@ -728,6 +730,7 @@ POLICY: dict[str, Rule | _Public] = {
     "/api/page_image/{doc_id}/{page}": Rule(_ADMIN),
     "/api/w05/detect": Rule(_ADMIN),
     "/api/w05/releases": Rule(_ADMIN),
+    "/api/w05/releases/{release_id}/changes": Rule(_ADMIN),
     "/api/w05/releases/{release_id}/rollback": Rule(_ADMIN),
     "/api/w05/releases/{release_id}/reprocess": Rule(_ADMIN),
     "/api/w05/monitor": Rule(_ADMIN),
@@ -815,11 +818,18 @@ async def _decide(scope, rule: Rule, owners: Mapping[str, Callable[[str], Owned]
         owned = await run_in_threadpool(owners[rule.owner], value)
     except LookupError:  # KeyError cũng là LookupError
         return _not_found(rule.owner)
+    write = scope["method"] not in _READ_METHODS
     if principal.role == "admin":
-        if owned.kind == _AMENDMENT and scope["method"] not in _READ_METHODS:
+        if owned.kind == _AMENDMENT and write:
             return _err(_ADMIN_READ_ONLY, 403)
+        if owned.kind == _IMPACT and write:
+            return _err(_ADMIN_READ_ONLY_IMPACT, 403)
         return None
-    if owned.owner != principal.username or owned.kind not in (None, _AMENDMENT):
+    if owned.owner != principal.username:
+        return _not_found(rule.owner)
+    if owned.kind == _IMPACT:                   # chủ hợp đồng: xem và bổ sung dữ kiện, không thao tác nào khác
+        return None if not write or scope.get("path", "").endswith("/answer") else _not_found(rule.owner)
+    if owned.kind not in (None, _AMENDMENT):
         return _not_found(rule.owner)
     return None
 

@@ -145,7 +145,7 @@
           <div class="bg-white border border-neutral-200 rounded-2xl shadow-subtle overflow-hidden">
             <table class="w-full text-[13px]">
               <thead class="bg-neutral-50 text-neutral-500 text-[11.5px] uppercase tracking-wide">
-                <tr><th class="text-left font-medium px-5 py-2.5">Mã</th><th class="text-left font-medium px-3 py-2.5">Snapshot luật</th><th class="text-left font-medium px-3 py-2.5">Lý do</th><th class="text-left font-medium px-3 py-2.5">Người thực hiện</th><th class="text-left font-medium px-5 py-2.5">Thời điểm</th></tr>
+                <tr><th class="text-left font-medium px-5 py-2.5">Mã</th><th class="text-left font-medium px-3 py-2.5">Snapshot luật</th><th class="text-left font-medium px-3 py-2.5">Lý do</th><th class="text-left font-medium px-3 py-2.5">Người thực hiện</th><th class="text-left font-medium px-3 py-2.5">Thời điểm</th><th class="px-5 py-2.5"></th></tr>
               </thead>
               <tbody id="release-rows" class="divide-y divide-neutral-100"></tbody>
             </table>
@@ -259,7 +259,7 @@
       rel: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
       idx: '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zm0 0v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
     };
-    const releaseRow = (r, current) => `<div class="px-5 py-3 flex items-center gap-3">
+    const releaseRow = (r, current) => `<div class="px-5 py-3 flex items-center gap-3 cursor-pointer hover:bg-neutral-50" onclick="show('releases')">
         <span class="font-mono text-[12.5px] font-medium">${esc(r.release_id)}</span>
         ${current ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-green-50 text-green-800 border border-green-200">Hiện hành</span>' : ""}
         <span class="flex-1 text-[12.5px] text-neutral-600 truncate">${esc(REASON[r.reason] || r.reason)}</span>
@@ -303,9 +303,57 @@
           <td class="px-3 py-2.5 font-mono text-[12px] text-neutral-600">${esc(r.legal_snapshot_id)}</td>
           <td class="px-3 py-2.5">${esc(REASON[r.reason] || r.reason)}</td>
           <td class="px-3 py-2.5 text-neutral-600">${esc(r.actor)}</td>
-          <td class="px-5 py-2.5 text-neutral-500">${esc(when(r.created_at))}</td></tr>`).join("") : empty(5, "Chưa có bản phát hành.");
+          <td class="px-3 py-2.5 text-neutral-500">${esc(when(r.created_at))}</td>
+          <td class="px-5 py-2.5 text-right"><button class="rel-toggle text-[12.5px] border border-neutral-300 rounded-lg px-2.5 py-1 hover:bg-neutral-100" data-rel="${esc(r.release_id)}">Xem thay đổi</button></td></tr>
+          <tr class="rel-detail" data-for="${esc(r.release_id)}" hidden><td colspan="6" class="px-5 py-4 bg-neutral-50"></td></tr>`).join("") : empty(6, "Chưa có bản phát hành.");
     }
     let releasesCache = [];
+
+    // ---------- bản phát hành thay đổi gì so với bản trước ----------
+    const dmy = (s) => (s ? String(s).slice(0, 10).split("-").reverse().join("/") : "—");
+    const money = (v) => (typeof v === "number" ? v.toLocaleString("vi-VN") : esc(v ?? "—"));
+    const KIND_TXT = { bootstrap: "Bản khởi tạo", law: "Cập nhật văn bản luật", pack: "Cập nhật giá trị luật trong gói", rollback: "Rollback", other: "Khác" };
+    const PROV_CLS = { added: "text-green-700", changed: "text-amber-700", removed: "text-red-700" };
+    const sec = (title, body) => `<div class="mt-3"><div class="text-[11px] uppercase tracking-wide text-neutral-500 font-semibold mb-1">${esc(title)}</div>${body}</div>`;
+    function renderChanges(d) {
+      let h = `<div class="flex flex-wrap items-center gap-2"><span class="font-semibold text-[13.5px]">${esc(KIND_TXT[d.kind] || d.kind)}</span>
+        <span class="text-neutral-500 text-[12.5px]">${d.parent ? "so với " + esc(d.parent.release_id) : "bản đầu tiên"}${d.rolled_back_to ? " · quay về nội dung " + esc(d.rolled_back_to) : ""}${d.parent ? (d.legal_changed ? " · kho luật đổi" : " · kho luật giữ nguyên") : ""}</span>
+        ${d.contracts_affected !== null && d.contracts_affected !== undefined ? `<span class="ml-auto text-[12px] border border-neutral-300 bg-white rounded-full px-2.5 py-0.5">${esc(d.contracts_affected)} hợp đồng chịu ảnh hưởng — chủ hợp đồng được báo</span>` : ""}</div>`;
+      const L = d.law;
+      if (L) {
+        const src = L.source || {};
+        h += sec("Văn bản mới", `<div class="font-medium text-[13.5px]">${esc(L.title)}</div>
+          <div class="text-[12.5px] text-neutral-600">${esc(L.doc_type || "")} ${esc(L.doc_number || "")}${L.issuer ? " · " + esc(L.issuer) : ""} · ban hành ${dmy(L.issued_on)} · hiệu lực ${dmy(L.effective_from)}${L.eff_status ? " · " + esc(L.eff_status) : ""}</div>
+          <div class="text-[12.5px] text-neutral-600 mt-0.5">Nguồn: <b>${esc(src.name || "")}</b>${src.verified ? ' <span class="text-green-700">· đã kiểm văn bản nguồn</span>' : ""}${src.fetched_at ? " · tải lúc " + esc(when(src.fetched_at)) : ""}${src.url ? ` · <a class="underline" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">Xem trên vbpl.vn ↗</a>` : ""}</div>`);
+        const acts = (L.relations || []).map((r) => `<li><b>${esc(r.label)}</b> ${esc(r.target_title)}${r.evidence ? ` <span class="text-neutral-500">— “${esc(r.evidence)}”</span>` : ""}</li>`)
+          .concat((L.operations || []).map((o) => `<li>${esc(o.provision)} · ${esc(o.target_title || o.target_key || "")}: <b>${esc(o.label)}</b> từ ${dmy(o.effective_from)}</li>`));
+        if (acts.length) h += sec("Tác động lên văn bản đang có", `<ul class="text-[12.5px] space-y-0.5">${acts.join("")}</ul>`);
+        const P = L.provisions || { items: [] };
+        h += sec(`Điều khoản trong kho luật: ${P.added} thêm · ${P.changed} sửa · ${P.removed} bỏ`,
+          `<ul class="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-0.5 text-[12.5px]">${P.items.map((x) => `<li class="truncate" title="${esc(x.provision_id)}"><span class="${PROV_CLS[x.kind] || ""}">${esc(x.kind_label)}</span> ${esc(x.label)}${x.valid_from ? ` <span class="text-neutral-500">· từ ${dmy(x.valid_from)}</span>` : ""}</li>`).join("")}</ul>`);
+        if ((L.gates || []).length) h += sec("Các cổng tự động", `<ul class="text-[12.5px] space-y-0.5">${L.gates.map((g) => `<li><span class="${g.ok ? "text-green-700" : "text-red-700"}">${g.ok ? "✓" : "✗"}</span> ${esc(g.reason)}</li>`).join("")}</ul>`);
+      }
+      const K = d.pack;
+      if (K) {
+        const keys = Object.keys(Object.assign({}, K.values_before || {}, K.values_after || {}));
+        h += sec(`Gói ${K.pack_id}: ${K.concept_label}`, `<div class="text-[12.5px] text-neutral-600 mb-1.5">Giá trị “${esc(K.law_value)}” mới từ ${dmy(K.effective_from)} theo ${esc(K.source_key || "")}${K.auto ? " · " + esc(K.label || "tự động áp dụng") : ""}</div>
+          <table class="text-[12.5px] bg-white border border-neutral-200 rounded-lg"><thead><tr class="text-neutral-500"><th class="px-3 py-1 text-left font-normal">Mục</th><th class="px-3 py-1 text-right font-normal">Trước (từ ${dmy(K.before_from)})</th><th class="px-3 py-1 text-right font-normal">Mới (từ ${dmy(K.effective_from)})</th></tr></thead>
+          <tbody>${keys.map((k) => `<tr class="border-t border-neutral-100"><td class="px-3 py-1">${esc(k)}</td><td class="px-3 py-1 text-right text-neutral-500">${money((K.values_before || {})[k])}</td><td class="px-3 py-1 text-right font-semibold">${money((K.values_after || {})[k])}</td></tr>`).join("")}</tbody></table>`);
+      }
+      if ((d.packs_changed || []).length) h += sec("Phiên bản gói luật", d.packs_changed.map((p) => `<div class="text-[12.5px]">${esc(p.pack_id)}: ${esc(p.from ?? "—")} → <b>${esc(p.to)}</b></div>`).join(""));
+      if (d.kind === "bootstrap") h += `<div class="mt-2 text-[12.5px] text-neutral-600">Bản phát hành đầu tiên: kho luật và bộ gói ban đầu.</div>`;
+      return h;
+    }
+    document.getElementById("release-rows").addEventListener("click", async (ev) => {
+      const btn = ev.target.closest(".rel-toggle"); if (!btn) return;
+      const row = document.querySelector(`.rel-detail[data-for="${CSS.escape(btn.dataset.rel)}"]`);
+      if (!row.hidden) { row.hidden = true; btn.textContent = "Xem thay đổi"; return; }
+      row.hidden = false; btn.textContent = "Ẩn thay đổi";
+      const cell = row.firstElementChild;
+      cell.innerHTML = '<div class="text-[12.5px] text-neutral-500">Đang tải…</div>';
+      try { cell.innerHTML = renderChanges(await get("/api/w05/releases/" + encodeURIComponent(btn.dataset.rel) + "/changes")); }
+      catch (e) { cell.innerHTML = `<div class="text-[12.5px] text-red-700">Không tải được: ${esc(e.message)}</div>`; }
+    });
 
     // ---------- kho luật + tài liệu thường ----------
     let legalDocs = [];

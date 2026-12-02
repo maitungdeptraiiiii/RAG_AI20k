@@ -27,7 +27,7 @@ def provision_label(pid: str | None) -> str:
     if not pid:
         return "Toàn văn bản"
     try:
-        _, addr, _ = parse_provision_id(pid)
+        _, addr, kind = parse_provision_id(pid)
     except (ValueError, IndexError):
         return pid
     parts = [f"Điều {addr.article}"]
@@ -35,7 +35,8 @@ def provision_label(pid: str | None) -> str:
         parts.append(f"khoản {addr.clause}")
     if addr.point:
         parts.append(f"điểm {addr.point}")
-    return " ".join(parts)
+    suffix = {"article_title": " (tên điều)", "clause_lead_in": " (phần dẫn)"}.get(kind, "")
+    return " ".join(parts) + suffix
 
 
 def change_label(kind: str) -> str:

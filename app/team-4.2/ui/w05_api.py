@@ -419,6 +419,15 @@ async def h_releases(request: Request) -> Response:
     return await _call(list_releases)
 
 
+def release_changes(release_id: str) -> dict:
+    from rag.watch.release_notes import release_changes as notes
+    return notes(_ctx(), release_id)
+
+
+async def h_release_changes(request: Request) -> Response:
+    return await _call(release_changes, request.path_params["release_id"])
+
+
 async def h_rollback(request: Request) -> Response:
     return await _call(rollback, request.path_params["release_id"], await _body(request))
 
@@ -485,6 +494,7 @@ routes = [
     Route("/api/w05/items/{item_id}/download", h_download, methods=["GET"]),
     Route("/api/w05/detect", h_detect, methods=["POST"]),
     Route("/api/w05/releases", h_releases, methods=["GET"]),
+    Route("/api/w05/releases/{release_id}/changes", h_release_changes, methods=["GET"]),
     Route("/api/w05/releases/{release_id}/rollback", h_rollback, methods=["POST"]),
     Route("/api/w05/releases/{release_id}/reprocess", h_reprocess, methods=["POST"]),
     Route("/api/w05/alerts", h_alerts, methods=["GET"]),

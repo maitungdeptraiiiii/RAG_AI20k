@@ -3,7 +3,7 @@
 // Không kết luận vi phạm thay hệ thống: chỉ hiện trạng thái do bước soát lại (theo rule) ghi.
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, FileText, Lightbulb, RefreshCw } from "lucide-react";
-import { myImpacts } from "./live/w05";
+import { answer, myImpacts } from "./live/w05";
 import type { ImpactConcept, LawValues, MyImpact } from "./live/w05";
 
 const STATE_CLS: Record<string, string> = {
@@ -119,7 +119,56 @@ function Chain({ c }: { c: ImpactConcept }) {
   );
 }
 
-function ImpactCard({ it }: { it: MyImpact }) {
+/** Câu hỏi thiếu dữ kiện (vd. vùng lương): chủ hợp đồng trả lời, hệ thống soát lại theo luật mới ngay. */
+function Questions({ it, onDone }: { it: MyImpact; onDone: () => void }) {
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const qs = it.questions.filter((q) => q.fact);
+  const ready = qs.every((q) => (values[q.fact!] || "").trim());
+  async function submit() {
+    setBusy(true);
+    setError("");
+    try {
+      await answer(it.item_id, "", values);
+      onDone();
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="mt-2 bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-2">
+      {qs.map((q) => (
+        <div key={q.fact} className="text-[12.5px]">
+          <div className="font-medium text-amber-900 mb-1">{q.question || q.fact}</div>
+          {q.options?.length ? (
+            <div className="flex flex-wrap gap-1.5">
+              {q.options.map((o) => (
+                <button key={o.value} type="button" disabled={busy}
+                  onClick={() => setValues({ ...values, [q.fact!]: o.value })}
+                  className={`px-2.5 py-1 rounded border ${values[q.fact!] === o.value ? "bg-[#1E3A5F] text-white border-[#1E3A5F]" : "bg-white border-stone-300 hover:bg-stone-50"}`}>
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <input className="border border-stone-300 rounded px-2 py-1 bg-white w-64" value={values[q.fact!] || ""} disabled={busy}
+              onChange={(e) => setValues({ ...values, [q.fact!]: e.target.value })} />
+          )}
+        </div>
+      ))}
+      {error && <div className="text-[12px] text-red-700">Không soát lại được: {error}</div>}
+      <button disabled={busy || !ready} onClick={submit}
+        className="px-3 py-1.5 rounded bg-[#1E3A5F] text-white text-[12.5px] disabled:opacity-40">
+        {busy ? "Đang soát lại…" : "Trả lời và soát lại"}
+      </button>
+    </div>
+  );
+}
+
+function ImpactCard({ it, onChanged }: { it: MyImpact; onChanged: () => void }) {
   return (
     <article className="bg-stone-50 border border-stone-200 rounded-xl p-4">
       <header className="flex flex-wrap items-center gap-2">
@@ -135,11 +184,7 @@ function ImpactCard({ it }: { it: MyImpact }) {
         </a>
       </header>
       <p className="mt-1.5 text-[12.5px] text-stone-600">{STATE_HINT[it.state]}</p>
-      {it.questions.length > 0 && (
-        <ul className="mt-1 text-[12.5px] text-amber-800 list-disc pl-5">
-          {it.questions.map((q, i) => <li key={i}>{q.question || q.fact}</li>)}
-        </ul>
-      )}
+      {it.state === "missing_facts" && it.questions.length > 0 && <Questions it={it} onDone={onChanged} />}
       <div className="mt-3 space-y-3">
         {it.concepts.map((c) => <Chain key={c.concept_id} c={c} />)}
       </div>
@@ -188,7 +233,7 @@ export default function ImpactInbox({ onExit }: { onExit: () => void }) {
             <p className="text-[13px] text-stone-700">
               {list.length} hợp đồng bị ảnh hưởng{urgent ? <>, trong đó <b className="text-red-700">{urgent} cần sửa</b></> : null}.
             </p>
-            {list.map((it) => <ImpactCard key={it.item_id} it={it} />)}
+            {list.map((it) => <ImpactCard key={it.item_id} it={it} onChanged={() => setTick((t) => t + 1)} />)}
           </>
         )}
       </main>

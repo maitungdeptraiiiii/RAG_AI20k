@@ -331,3 +331,16 @@ def test_chapter_style_multi_target_amendment_confirmed(tmp_path):
     report = discover(NumberSearchClient([DECREE, amend]), store, [Seed("Nghị định", "95/2024/NĐ-CP")],
                       tmp_path / "raw", now=NOW)
     assert [(k, r) for k, r, _ in report.added] == [("nghi-dinh:54/2026/NĐ-CP", "SUA_DOI_BO_SUNG")]
+
+
+def test_empty_consolidated_text_is_not_a_source_error_but_empty_amendment_is(tmp_path):
+    """VBHN không dùng để dựng phiên bản: trang vbpl trống nội dung (chỉ có file đính kèm) không thành lỗi nguồn.
+    Văn bản sửa đổi trống nội dung vẫn là lỗi nguồn (`discovery.no_content`) để Admin biết."""
+    vbhn = {**vb("20", "Văn bản hợp nhất", "11/VBHN-VPQH", "Văn bản hợp nhất số 11/VBHN-VPQH Luật Doanh nghiệp",
+                 "2023-03-01", ""), "documentContent": {"content": ""}}
+    empty_amend = {**AMEND, "documentContent": {"content": ""}}
+    report = discover(FakeClient([ENTERPRISE, vbhn, empty_amend]), LegalStore(tmp_path / "c.sqlite"),
+                      [Seed("Luật", "59/2020/QH14")], tmp_path / "raw", now=NOW)
+    reasons = {t: r for t, r in report.rejected}
+    assert reasons[vbhn["title"]] == "discovery.consolidated_no_content"
+    assert reasons[AMEND["title"]] == "discovery.no_content"

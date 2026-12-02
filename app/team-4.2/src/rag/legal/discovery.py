@@ -239,7 +239,10 @@ def discover(client: Any, store: LegalStore, seeds: Sequence[Seed], raw_dir: Pat
             got = save_detail(client.detail(str(item.get("id"))), raw_dir, now=now,
                               discovered_via=f"{key} | keyword | {relation}")
             if got is None:
-                report.rejected.append((title, "discovery.no_content"))
+                # VBHN không dùng để dựng phiên bản (kho tự dựng từ văn bản gốc + văn bản sửa đổi); vbpl thường chỉ có
+                # file đính kèm cho VBHN -> ghi lý do riêng, không thành lỗi nguồn cho Admin
+                why = "discovery.consolidated_no_content" if relation == "HOP_NHAT" else "discovery.no_content"
+                report.rejected.append((title, why))
                 continue
             doc, text = got
             evidence = _confirm(relation, text, doc.document_key, doc.title, base)

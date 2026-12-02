@@ -300,10 +300,12 @@ def test_user_page_for_admin_redirects_home(tmp_path, monkeypatch):
         assert r.status_code == 302 and r.headers["location"] == "/", page
 
 
-def test_chat_page_open_to_both_roles(tmp_path, monkeypatch):
-    for role in ("user", "admin"):
-        c = login_client(server.app, role, tmp_path, monkeypatch)
-        assert c.get("/", follow_redirects=False).status_code == 200
+def test_chat_page_is_user_ui_admin_goes_to_console(tmp_path, monkeypatch):
+    c = login_client(server.app, "user", tmp_path, monkeypatch)
+    assert c.get("/", follow_redirects=False).status_code == 200
+    a = login_client(server.app, "admin", tmp_path, monkeypatch)
+    r = a.get("/", follow_redirects=False)
+    assert r.status_code == 302 and r.headers["location"] == "/admin"
 
 
 def test_admin_page_and_upload_open_to_admin(tmp_path, monkeypatch):

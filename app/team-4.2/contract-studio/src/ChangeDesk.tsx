@@ -110,8 +110,8 @@ export default function ChangeDesk() {
       <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-neutral-200">
         <div className="max-w-[1360px] mx-auto px-6 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <a href="/" className="flex items-center gap-1.5 text-[13px] text-neutral-600 hover:text-black rounded-lg px-2 py-1 hover:bg-neutral-100 shrink-0">
-              <ArrowLeft size={16} /> <span>Quay lại chat</span>
+            <a href="/admin" className="flex items-center gap-1.5 text-[13px] text-neutral-600 hover:text-black rounded-lg px-2 py-1 hover:bg-neutral-100 shrink-0">
+              <ArrowLeft size={16} /> <span>Quay lại quản trị</span>
             </a>
             <h1 className="text-[15px] font-semibold truncate">Thay đổi luật · luật mới → hợp đồng → phụ lục</h1>
           </div>

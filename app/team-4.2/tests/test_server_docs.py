@@ -146,8 +146,8 @@ def test_review_page_polls_jobs(client):
     assert "/api/legal/jobs/" in r.text and "Đang áp dụng quyết định…" in r.text and "document" in r.text
 
 
-def test_chat_page_has_contract_hooks_and_script(client):
-    page = client.get("/").text
+def test_chat_page_has_contract_hooks_and_script(client, user_client):
+    page = user_client.get("/").text
     assert 'id="contract-mode-bar"' in page and "/contracts.js" in page and "ContractUI.openPlusMenu" in page
     js = client.get("/contracts.js")
     assert js.status_code == 200 and "javascript" in js.headers["content-type"]

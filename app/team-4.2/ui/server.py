@@ -151,7 +151,10 @@ def get_agent_pipeline() -> AgentPipeline:
 
 
 async def handle_index(request: Request) -> HTMLResponse:
-    """Trả về file index.html."""
+    """Trả về file index.html (giao diện User). Admin có trang quản trị riêng nên được chuyển sang /admin."""
+    principal = access.principal_of(request)
+    if principal is not None and principal.role == "admin":
+        return RedirectResponse("/admin", status_code=302)
     if not HTML_PATH.exists():
         return HTMLResponse("<h1>index.html chưa được tạo</h1>", status_code=404)
     content = HTML_PATH.read_text(encoding="utf-8")

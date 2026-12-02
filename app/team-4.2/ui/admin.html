@@ -25,6 +25,13 @@
     .stat .s { margin-top: 2px; font-size: 12px; color: var(--ink-2); word-break: break-all; }
     .stat.warn { border-color: #f59e0b; background: #fffbeb; }
     .stat.bad { border-color: #ef4444; background: #fef2f2; }
+    .panel { background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px; padding: 8px 16px; }
+    .row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--hairline); font-size: 13px; }
+    .row:last-child { border-bottom: 0; }
+    .row .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .muted { color: var(--ink-2); font-size: 12.5px; padding: 6px 0; }
+    .ingest { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 0 4px; border-top: 1px solid var(--hairline); }
+    .ingest input[type=url] { flex: 1; min-width: 180px; border: 1px solid #d4d4d4; border-radius: 8px; padding: 5px 8px; font-size: 13px; }
     h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
     .t { font-size: 14px; font-weight: 600; }
     .d { margin-top: 4px; font-size: 12.5px; color: var(--ink-2); }
@@ -45,8 +52,19 @@
       <li><a class="item" href="/upload"><div class="t">Nạp tài liệu</div><div class="d">Tải văn bản luật lên, xác nhận và đưa vào kho luật.</div></a></li>
       <li><a class="item" href="/review"><div class="t">Duyệt kho luật</div><div class="d">Xử lý các mục cần duyệt của kho luật có phiên bản.</div></a></li>
       <li><a class="item" href="/thay-doi-luat"><div class="t">Thay đổi luật</div><div class="d">Theo dõi thay đổi pháp luật và bản phát hành.</div></a></li>
-      <li><a class="item" href="/"><div class="t">Trò chuyện thử luật</div><div class="d">Dùng giao diện chat để kiểm tra câu trả lời của kho luật.</div></a></li>
     </ul>
+    <h2 style="margin-top:24px">Kho luật</h2>
+    <div class="panel" id="legal-list"><div class="muted">Đang tải…</div></div>
+    <h2 style="margin-top:24px">Tài liệu thường</h2>
+    <div class="panel">
+      <div id="doc-list"><div class="muted">Đang tải…</div></div>
+      <form id="ingest" class="ingest">
+        <input type="file" id="ingest-file" multiple accept=".pdf,.docx,.txt,.md,.csv,.xlsx,.png,.jpg,.jpeg,.tif,.tiff,.webp">
+        <input type="url" id="ingest-url" placeholder="hoặc URL văn bản">
+        <button type="submit">Nạp tài liệu</button>
+      </form>
+      <div id="ingest-msg" class="muted"></div>
+    </div>
   </main>
   <script>
     (async () => {
@@ -82,6 +100,45 @@
       }
       document.getElementById("stats").innerHTML = out.join("") || card("Không đọc được số liệu", "—", "");
     })();
+    const STATUS = { in_force: "Đang hiệu lực", effective: "Đang hiệu lực", expired: "Hết hiệu lực", replaced: "Đã thay thế", pending: "Chưa hiệu lực", not_yet: "Chưa hiệu lực" };
+    async function loadInfo() {
+      let d;
+      try { d = await get("/api/info"); } catch (e) { document.getElementById("doc-list").innerHTML = '<div class="muted">Không đọc được danh sách.</div>'; return; }
+      const legal = d.legal_docs || [];
+      document.getElementById("legal-list").innerHTML = legal.length
+        ? legal.map((x) => `<div class="row"><span class="n" title="${esc(x.title)}">${esc(x.title)}</span><span class="muted">${esc(STATUS[x.status_today] || x.status_today || "")}</span></div>`).join("")
+        : '<div class="muted">Kho luật chưa sẵn sàng.</div>';
+      const docs = d.docs || [];
+      document.getElementById("doc-list").innerHTML = docs.length
+        ? docs.map((x) => `<div class="row"><a class="n" href="/doc/${encodeURIComponent(x.source)}" target="_blank" rel="noopener">${esc(x.source)}</a><span class="muted">${x.n_chunks} chunk</span><label class="muted"><input type="checkbox" data-id="${esc(x.doc_id)}" ${x.user_visible ? "checked" : ""}> Dùng cho User</label></div>`).join("")
+        : '<div class="muted">Chưa có tài liệu thường.</div>';
+    }
+    document.getElementById("doc-list").addEventListener("change", async (ev) => {
+      const box = ev.target; if (!box.dataset.id) return;
+      const want = box.checked; box.disabled = true;
+      try {
+        const r = await fetch("/api/admin/docs/" + encodeURIComponent(box.dataset.id) + "/user-visible", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ visible: want }) });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+      } catch (e) { box.checked = !want; alert("Không đổi được: " + e.message); } finally { box.disabled = false; }
+    });
+    document.getElementById("ingest").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const msg = document.getElementById("ingest-msg"), fd = new FormData();
+      const url = document.getElementById("ingest-url").value.trim(), files = document.getElementById("ingest-file").files;
+      if (!url && !files.length) { msg.textContent = "Chọn file hoặc nhập URL."; return; }
+      if (url) fd.append("url", url);
+      for (const f of files) fd.append("files", f);
+      msg.textContent = "Đang nạp và lập chỉ mục…";
+      try {
+        const r = await fetch("/api/ingest", { method: "POST", body: fd });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error || r.status);
+        const bad = (j.results || []).filter((x) => x.error);
+        msg.textContent = bad.length ? "Lỗi: " + bad.map((x) => x.source + " (" + x.error + ")").join(", ") : "Đã nạp xong.";
+        loadInfo();
+      } catch (e) { msg.textContent = "Lỗi: " + e.message; }
+    });
+    loadInfo();
     document.getElementById("logout").addEventListener("click", async () => {
       try { await fetch("/api/auth/logout", { method: "POST" }); } catch (_) { /* vẫn về trang đăng nhập */ }
       location.assign("/login");

@@ -133,16 +133,29 @@ def run_probes(index: VersionedIndex, probes: list[Probe], k: int) -> dict[str, 
     return out
 
 
-def cached_base_probes(ctx: W05Context, snapshot_id: str) -> dict:
-    """Kết quả bộ truy xuất cố định trên một snapshot đã công bố (nội dung không đổi nên lưu lại dùng tiếp)."""
+PROBE_METHOD = "dense-article-k4"
+
+
+def cached_base_probes(ctx: W05Context, snapshot_id: str, embedder_id: str | None = None) -> dict:
+    """Kết quả bộ truy xuất cố định trên một snapshot đã công bố (nội dung không đổi nên lưu lại dùng tiếp).
+    Cache ghi phương pháp + embedder; file không có `method` (bản cũ) hoặc lệch phương pháp / embedder (khi biết
+    `embedder_id`) bị bỏ qua và tính lại."""
     cache = ctx.w05_dir / "probe_cache" / f"{snapshot_id}-{ctx.gates.version}-dense.json"
     if cache.is_file():
-        return json.loads(cache.read_text(encoding="utf-8"))
+        try:
+            data = json.loads(cache.read_text(encoding="utf-8"))
+        except ValueError:
+            data = None
+        if (isinstance(data, dict) and data.get("method") == PROBE_METHOD and isinstance(data.get("results"), dict)
+                and (embedder_id is None or data.get("embedder") == embedder_id)):
+            return data["results"]
     if ctx.prepare_index is None:
         raise RuntimeError(NO_INDEX_REASON)
-    out = run_probes(ctx.prepare_index(snapshot_id), ctx.probes, ctx.gates.probe_k)
+    index = ctx.prepare_index(snapshot_id)
+    out = run_probes(index, ctx.probes, ctx.gates.probe_k)
     cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    cache.write_text(json.dumps({"method": PROBE_METHOD, "embedder": index.embedder.model_id, "results": out},
+                                ensure_ascii=False), encoding="utf-8")
     return out
 
 

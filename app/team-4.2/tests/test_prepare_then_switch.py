@@ -124,7 +124,18 @@ def test_no_prepare_hook_holds_law_change(ctx):
     before = _state(ctx)
     res = apply_change(ctx, _custom(ctx, "upload", add_second_law), source="upload", actor="an")
     assert res.status == "held" and _state(ctx) == before and _orphans(ctx) == []
-    assert any("Không có chỉ mục vector" in f.reason for f in res.findings if not f.ok)
+    assert "index_not_ready" in _actions(ctx, res.item.item_id)
+    assert any("Không có chỉ mục vector" in (a.reason or "") for a in ctx.ws.audit(res.item.item_id))
+
+
+def test_admin_apply_cannot_override_missing_index(ctx, tmp_path, monkeypatch):
+    from rag.watch import apply_held
+    from tests.test_watch_gateway import _held
+    item = _held(ctx, tmp_path, monkeypatch, _custom(ctx, "upload", add_second_law))
+    ctx.prepare_index = None
+    before = _state(ctx)
+    res = apply_held(ctx, item.item_id, actor="admin", digest=ctx.ws.get(item.item_id).payload["digest"], note="ok")
+    assert res.status == "held" and _state(ctx) == before and _orphans(ctx) == []
 
 
 def test_crash_between_prepare_and_publish_leaves_orphans_harmless(ctx):

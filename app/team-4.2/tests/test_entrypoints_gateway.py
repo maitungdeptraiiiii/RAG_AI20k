@@ -310,10 +310,34 @@ def test_cli_prepare_index_builds_dense_without_llm(tmp_path, monkeypatch):
     from rag.index.embedder import HashEmbedder
     from rag.temporal import wiring
     monkeypatch.undo()                      # dùng cli_prepare_index thật, không phải bản băm của fixture
+    from types import SimpleNamespace
     legal = tmp_path / "data" / "legal"
     seed(legal)
     monkeypatch.setattr(wiring, "legal_embedder", lambda settings: HashEmbedder(dim=16))
+    settings = SimpleNamespace(data_dir=tmp_path / "data")
     snaps = SnapshotManager(legal)
-    prepare = wiring.cli_prepare_index(object(), snaps)
+    prepare = wiring.cli_prepare_index(settings, snaps)
     index = prepare(snaps.current().snapshot_id)
     assert index.has_dense and index.snapshot_id == snaps.current().snapshot_id and len(index.chunks) > 0
+    assert (wiring.legal_vector_dir(settings)).is_dir()          # cùng đường dẫn với server
+
+
+def test_cli_prepare_index_lock_error_is_explained(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from rag.index.embedder import HashEmbedder
+    from rag.index.vector_index import VectorIndex
+    from rag.temporal import wiring
+    monkeypatch.undo()
+    legal = tmp_path / "data" / "legal"
+    seed(legal)
+    monkeypatch.setattr(wiring, "legal_embedder", lambda settings: HashEmbedder(dim=16))
+
+    def locked(*a, **kw):
+        raise RuntimeError("Storage folder is already accessed by another instance of Qdrant client")
+
+    monkeypatch.setattr(VectorIndex, "open_qdrant", staticmethod(locked))
+    snaps = SnapshotManager(legal)
+    prepare = wiring.cli_prepare_index(SimpleNamespace(data_dir=tmp_path / "data"), snaps)
+    with pytest.raises(RuntimeError, match="dừng server hoặc dùng Qdrant server"):
+        prepare(snaps.current().snapshot_id)

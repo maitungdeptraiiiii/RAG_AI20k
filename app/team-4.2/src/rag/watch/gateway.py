@@ -184,19 +184,21 @@ def _attempts(ctx: W05Context, change_set: ChangeSet, run: _Run) -> GatewayResul
             return _hold(ctx, run, action="error", reason=why, status="error", error=why)
         diff, digest = _analyze(ctx, run, old, staged)
         index = manifest = None
+        if ctx.prepare_index is None:       # không có chỉ mục thì không công bố, kể cả Admin áp dụng tay
+            return _hold_index(ctx, run, "index_not_ready", NO_INDEX_REASON)
         if ctx.prepare_index is not None:
             # chuẩn bị TRƯỚC khi công bố: vector của bản nháp đã đủ và khớp manifest thì mới được chuyển
             try:
                 index = ctx.prepare_index(staged.snapshot_id)
             except Exception as exc:        # noqa: BLE001 — mọi lỗi dựng chỉ mục: giữ, không công bố
-                return _hold(ctx, run, action="index_not_ready",
-                             reason=f"Chưa dựng được chỉ mục vector cho bản nháp: {type(exc).__name__}: {exc}")
+                return _hold_index(ctx, run, "index_not_ready",
+                                   f"Chưa dựng được chỉ mục vector cho bản nháp: {type(exc).__name__}: {exc}")
             manifest = build_manifest(index, staged.snapshot_id, parent=read_manifest(_manifests(ctx), staged.parent_id),
                                       chunker=default_chunker())
             errors = verify_manifest(manifest, index)
             if errors:
-                return _hold(ctx, run, action="manifest_mismatch",
-                             reason="Chỉ mục vector không khớp manifest: " + "; ".join(errors))
+                return _hold_index(ctx, run, "manifest_mismatch",
+                                   "Chỉ mục vector không khớp manifest: " + "; ".join(errors))
         report = _run_gates(ctx, run, staged, diff, digest, index)
         failed = [f for f in run.findings if not f.ok]
         seen_other = run.admin is not None and digest != run.admin.digest
@@ -281,7 +283,7 @@ def _run_gates(ctx: W05Context, run: _Run, staged: Snapshot, diff: list[dict], d
         base = cand = {}
         probes = {"passed": False, "regressed": [], "related_missed": [], "changed_docs": sorted(changed)}
     else:
-        base = cached_base_probes(ctx, staged.parent_id)
+        base = cached_base_probes(ctx, staged.parent_id, index.embedder.model_id)
         cand = run_probes(index, ctx.probes, ctx.gates.probe_k)
         probes = probe_gate(base, cand, ctx.probes, changed)
     if index is None:
@@ -334,6 +336,12 @@ def _hold(ctx: W05Context, run: _Run, *, action: str, reason: str, status: Liter
     _discard_staging(ctx, run.tag, reason)
     item = _move(ctx, run.item_id, "held", actor="system", action=action, reason=reason, update=update)
     return GatewayResult(status, item, None, None, list(run.findings), error)
+
+
+def _hold_index(ctx: W05Context, run: _Run, action: str, reason: str) -> GatewayResult:
+    """Giữ vì chỉ mục chưa dùng được; lý do vào `findings` để CLI / worker hiển thị như mọi cổng không đạt."""
+    run.findings = [GateFinding("index", False, reason, {})]
+    return _hold(ctx, run, action=action, reason=reason)
 
 
 # --- tiện ích ------------------------------------------------------------------------------

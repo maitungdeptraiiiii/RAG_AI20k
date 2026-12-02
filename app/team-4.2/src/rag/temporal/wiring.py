@@ -62,7 +62,7 @@ def make_versioned_index(settings: Settings, llm: Any, store: LegalStore, *, emb
 
 def cli_prepare_index(settings: Settings, snapshots: Any):
     """`W05Context.prepare_index` cho CLI (`rag.watch`, `rag.legal`): chỉ mục dense của snapshot nháp, vector khóa theo nội
-    dung ở `<kho luật>/vector-v2` (mở lười ở lần dùng đầu). Không gọi LLM (cổng chỉ cần dense). Không dựng được embedder
+    dung ở ``legal_vector_dir(settings)`` (mở lười ở lần dùng đầu). Không gọi LLM (cổng chỉ cần dense). Không dựng được embedder
     (thiếu khóa...) -> None: cổng truy xuất giữ mục thay đổi luật thay vì cho qua."""
     import logging
     import threading
@@ -80,8 +80,12 @@ def cli_prepare_index(settings: Settings, snapshots: Any):
 
         with lock:
             if not opened:
-                opened.append(VectorIndex.open_qdrant(Path(snapshots.legal_dir) / "vector-v2", embedder,
-                                                      key_fn=_legal_key_fn(embedder)))
+                try:
+                    opened.append(VectorIndex.open_qdrant(legal_vector_dir(settings), embedder,
+                                                          key_fn=_legal_key_fn(embedder)))
+                except Exception as exc:  # noqa: BLE001 — thường là Qdrant cục bộ đang bị tiến trình khác giữ khóa
+                    raise RuntimeError("Không mở được kho vector luật (có thể server đang giữ khóa): hãy dừng server "
+                                       f"hoặc dùng Qdrant server. Chi tiết: {type(exc).__name__}: {exc}") from exc
         index = VersionedIndex(snapshots.store(snapshot_id), dense=opened[0], snapshot_id=snapshot_id)
         index.build()
         return index

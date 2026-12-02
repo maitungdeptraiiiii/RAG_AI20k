@@ -1,6 +1,8 @@
 """W05 Đợt 2 Task 5: cổng duy nhất `apply_change` / `apply_held` / `reject_held`."""
 from datetime import date
 
+import json
+
 import pytest
 
 from rag.contracts.store import ContractStore
@@ -812,7 +814,7 @@ def test_gateway_without_prepare_hook_holds_with_no_index_reason(ctx):
     ctx.prepare_index = None
     res = apply_change(ctx, ChangeSet("build", {}), source="cli:build", actor="tung")
     assert res.status == "held"
-    assert any(f.gate == "probes" and not f.ok and f.reason == NO_INDEX_REASON for f in res.findings)
+    assert [a.reason for a in ctx.ws.audit(res.item.item_id) if a.action == "index_not_ready"] == [NO_INDEX_REASON]
 
 
 def test_gateway_prepare_raising_never_applies(ctx):
@@ -847,3 +849,32 @@ def test_probe_cache_is_dense_named_and_ignores_old_bm25_cache(ctx):
     out = cached_base_probes(ctx, sid)
     assert "bm25-cu" not in out["doi-tuong"]["top"]
     assert (cache / f"{sid}-{ctx.gates.version}-dense.json").is_file()
+
+
+def _cache_file(ctx, sid):
+    d = ctx.w05_dir / "probe_cache"
+    d.mkdir(parents=True, exist_ok=True)
+    return d / f"{sid}-{ctx.gates.version}-dense.json"
+
+
+def test_probe_cache_without_method_is_recomputed(ctx):
+    from rag.watch.gates import cached_base_probes
+    sid = ctx.snapshots.current().snapshot_id
+    _cache_file(ctx, sid).write_text('{"doi-tuong": {"hit": false, "rank": null, "top": ["hybrid-cu"]}}', encoding="utf-8")
+    out = cached_base_probes(ctx, sid, "hash-64")
+    assert "hybrid-cu" not in out["doi-tuong"]["top"]
+    data = json.loads(_cache_file(ctx, sid).read_text(encoding="utf-8"))
+    assert data["method"] == "dense-article-k4" and data["embedder"] == "hash-64" and "results" in data
+
+
+def test_probe_cache_other_embedder_is_recomputed(ctx):
+    from rag.watch.gates import cached_base_probes
+    sid = ctx.snapshots.current().snapshot_id
+    first = cached_base_probes(ctx, sid, "hash-64")
+    data = json.loads(_cache_file(ctx, sid).read_text(encoding="utf-8"))
+    data["results"] = {"doi-tuong": {"hit": False, "rank": None, "top": ["la"]}}
+    _cache_file(ctx, sid).write_text(json.dumps(data), encoding="utf-8")
+    assert cached_base_probes(ctx, sid, "hash-64")["doi-tuong"]["top"] == ["la"]       # cùng embedder: dùng cache
+    data["embedder"] = "model-khac"
+    _cache_file(ctx, sid).write_text(json.dumps(data), encoding="utf-8")
+    assert cached_base_probes(ctx, sid, "hash-64") == first

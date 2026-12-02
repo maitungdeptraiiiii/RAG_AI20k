@@ -356,6 +356,35 @@ def test_index_failure_before_publish_holds_and_keeps_old_pair(client, monkeypat
     assert server.get_temporal_qa().index.snapshot_id == before
 
 
+def test_held_by_missing_index_then_admin_apply_reaches_release(client, monkeypatch):
+    """Upload bị giữ vì chỉ mục chưa dựng: mục `held`; hết lỗi thì Admin áp dụng lại và bản nháp lên release."""
+    from rag.temporal import wiring
+    from rag.watch import apply_held
+
+    backend = legal_api.get_backend()
+    server.get_temporal_qa()                 # runtime đầu dựng xong trước khi làm hỏng chỉ mục
+    before_release = backend.ctx.releases.current().release_id
+    real = wiring.make_versioned_index
+    fail = {"on": True}
+
+    def maybe_fail(*args, **kw):
+        if fail["on"]:
+            raise RuntimeError("index boom")
+        return real(*args, **kw)
+
+    monkeypatch.setattr(wiring, "make_versioned_index", maybe_fail)
+    uid = upload_to_step3(client, TXT_UPLOADED_V2)
+    wait_job(client, submit(client, uid), "held")
+    item_id = client.get(f"/api/legal/uploads/{uid}").json()["gateway_item"]
+    item = backend.ctx.ws.get(item_id)
+    assert item.state == "held" and backend.ctx.releases.current().release_id == before_release
+    fail["on"] = False
+    res = apply_held(backend.ctx, item_id, actor="admin", digest=item.payload["digest"], note="đã dựng lại chỉ mục")
+    assert res.status == "applied", [f.reason for f in res.findings]
+    assert backend.ctx.releases.current().release_id != before_release
+    assert backend.ctx.ws.get(item_id).state == "applied"
+
+
 def test_pending_base_laws_grouped(client):
     wait_job(client, submit_upload(client, TXT_43), "done")
     groups = client.get("/api/legal/pending-base-laws").json()["laws"]

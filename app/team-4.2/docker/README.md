@@ -4,7 +4,26 @@ Một lệnh bật đủ app: **Contract Studio** (soát hợp đồng, hồ sơ
 bản, có chỉ mục Dense dựng sẵn), trang **W05** luật đổi → hợp đồng bị ảnh hưởng → phụ lục (có dữ liệu demo), **che PII
 bằng model** (BigMed-278M, chạy CPU), **đồ thị luật / hợp đồng** trong Neo4j.
 
-## Chạy
+## Chạy bằng file image (không cần mạng để lấy image, không cần Docker Hub)
+
+Người gửi tạo file `team42-images.tar` (xem "Tự build"). Máy nhận đã `git clone` mã nguồn và có Docker:
+
+```bash
+docker load -i team42-images.tar            # nạp image app (đã chứa kho luật + bộ trình diễn W05) và image Neo4j
+cd app/team-4.2/docker
+cp .env.example .env                        # điền OPENAI_API_KEY, JINA_API_KEY; đặt tài khoản (xem dưới)
+docker compose up -d                        # dùng image đã nạp, không tải gì từ Docker Hub
+```
+
+Để bộ demo hiển thị đúng tên hợp đồng mẫu, đặt trong `.env`: `ADMIN_USERNAME=admin_demo`, `DEMO_USER_USERNAME=user_demo`
+(mật khẩu tự chọn, tối thiểu 8 ký tự). Các hợp đồng mẫu thuộc tài khoản `user_demo`. Mở <http://localhost:8501/login>:
+`admin_demo` vào `/admin` (nút **Cập nhật luật**, **Rollback**), `user_demo` vào trang chat và Contract Studio.
+Lần đầu app mất 1-2 phút để dựng chỉ mục chat. Tập lại từ đầu: bấm **Đặt lại** trên `/admin`, hoặc `docker compose restart app`.
+
+Máy nhận **vẫn cần khóa API của họ** (chat, soát hợp đồng và embedding gọi OpenAI / Jina). Nếu thiếu `JINA_API_KEY`: chat luật
+chạy được trên kho vector có sẵn nhưng không embed được câu hỏi mới, nên không hỏi đáp được.
+
+## Chạy từ image trên Docker Hub (không cần mã nguồn)
 
 Cần [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows / macOS) hoặc Docker Engine + **Docker Compose ≥ 2.24** (`docker compose version`; bản cũ hơn không đọc được
 `env_file` tùy chọn trong file compose).
@@ -88,16 +107,24 @@ hưởng, AI đề xuất mức lương vùng mới kèm câu trích → duyệt
 duyệt → tải về. Mọi bước sửa / duyệt / từ chối đều ghi lịch sử (mục "Lịch sử" của từng mục); tab "Bản phát hành"
 có nút rollback về bản trước.
 
-## Tự build (người có mã nguồn)
+## Tự build và xuất file image (người có mã nguồn)
 
 ```powershell
 cd app/team-4.2
-.venv/Scripts/python.exe scripts/docker_prepare_data.py    # tạo data/docker-build/legal (kho di động, ~0,7 GB)
-docker compose -f docker/docker-compose.build.yml up -d --build
+# 1. Dữ liệu trình diễn (một lần; server phải tắt vì kho vector bị khóa): xem docs/W05_VAN_HANH.md
+.venv/Scripts/python.exe scripts/w05_present_prepare.py --owner user_demo          # ~12 phút, gọi API thật
+.venv/Scripts/python.exe scripts/w05_present_prepare.py --rollback-only            # ~2 phút
+# 2. Đóng gói dữ liệu cho image: data/docker-build/legal (kho luật di động) + present.tar (bộ trình diễn)
+.venv/Scripts/python.exe scripts/docker_prepare_data.py --present data/team-4.2/w05-present
+# 3. Build rồi xuất image + Neo4j ra một file
+docker compose -f docker/docker-compose.build.yml build
+docker save maitung123/team42-legal-app:latest neo4j:5.26.0-community -o team42-images.tar
 ```
 
 `docker_prepare_data.py` chỉ lấy snapshot đang công bố, đổi đường dẫn tuyệt đối của máy bạn thành đường dẫn trong
-container và kiểm đủ file gốc (exit 1 nếu thiếu). Hợp đồng đã upload, `.env`, cache không vào image (`.dockerignore`).
+container (cả trong bộ trình diễn) và kiểm đủ file gốc (exit 1 nếu thiếu). Snapshot dùng chung giữa các bản mẫu chỉ nằm một
+lần. Hợp đồng đã upload, `.env`, cache không vào image (`.dockerignore`). Không có `--present` thì image dựng demo W05 lúc
+khởi động như trước (cần khóa API, ~3 phút).
 
 ## Đã kiểm chứng
 

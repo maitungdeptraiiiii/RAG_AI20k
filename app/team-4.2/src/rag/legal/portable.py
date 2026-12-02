@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 MARK = "data/team-4.2/legal/"
-_COPY_DIRS = ("raw", "attachments", "supplements", "vector")
+_COPY_DIRS = ("raw", "attachments", "supplements", "vector-v2")      # `vector` cũ (BM25 / hybrid) không còn dùng
 
 
 def _rebase(value: str, target_root: str) -> str:

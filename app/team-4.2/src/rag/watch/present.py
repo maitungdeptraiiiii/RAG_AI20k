@@ -11,7 +11,10 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
+import sqlite3
+import tarfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
@@ -114,6 +117,104 @@ def prepare_rollback(root: Path, run_rollback: Callable[[Path], dict]) -> dict:
     return info
 
 
+# --- đóng gói sang máy khác (image Docker) ------------------------------------------------------------------------
+
+_SEP = r"""(?:\\\\|[\\/])"""
+_NOQ = r"""[^"'\s]"""
+_SRC_PATH = re.compile(
+    r"""[A-Za-z]:""" + _SEP + _NOQ + r"""*?data""" + _SEP + r"""team-4\.2""" + _SEP
+    + r"""(""" + _NOQ + r"""*)|[A-Za-z]:""" + _SEP + _NOQ + r"""*?data""" + _SEP
+    + r"""team-4\.2(?=["'\s]|$)""")
+_TEXT_SUFFIXES = {".json", ".md", ".txt", ".yaml", ".yml", ".jsonl"}
+_MAX_TEXT = 64 * 1024 * 1024
+
+
+def rebase_text(text: str, target_root: str = "/app/data/team-4.2") -> str:
+    """Đổi đường dẫn tuyệt đối của máy nguồn (ổ đĩa + ... + data/team-4.2 + đuôi; gạch ngược thường, gạch ngược đôi của
+    JSON hoặc gạch xuôi) thành `<target_root>/<đuôi>` với gạch xuôi."""
+    root = target_root.rstrip("/")
+
+    def repl(m: re.Match) -> str:
+        tail = m.group(1)
+        return root if tail is None else root + "/" + re.sub(r"\\\\|\\", "/", tail)
+
+    return _SRC_PATH.sub(repl, text)
+
+
+def _rebase_sqlite(path: Path, target_root: str) -> int:
+    """Đổi đường dẫn trong mọi cột chữ của file sqlite (tại chỗ), rồi VACUUM để không còn byte cũ. Không phải sqlite: bỏ."""
+    try:
+        con = sqlite3.connect(path)
+        con.create_function("rebase", 1, lambda v: rebase_text(v, target_root) if isinstance(v, str) else v)
+        n = 0
+        tables = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
+    except sqlite3.DatabaseError:
+        return 0
+    try:
+        with con:
+            for t in tables:
+                for col in [r[1] for r in con.execute(f'PRAGMA table_info("{t}")')]:
+                    n += con.execute(f'UPDATE "{t}" SET "{col}"=rebase("{col}") WHERE typeof("{col}")=\'text\' '
+                                     f'AND "{col}" LIKE \'%team-4.2%\'').rowcount
+        con.execute("VACUUM")
+    except sqlite3.DatabaseError:
+        return 0
+    finally:
+        con.close()
+    return n
+
+
+def export_portable(root: Path, tar_path: Path, *, tmp_dir: Path, target_root: str = "/app/data/team-4.2") -> dict:
+    """Gói `before/ after/ rolledback/` (+ present.json) của `root` vào một file tar để đưa vào image Docker.
+
+    Đổi đường dẫn tuyệt đối của máy nguồn sang `target_root` (trên bản chép tạm, nguồn không bị đổi). File snapshot bất
+    biến cùng một inode giữa các bản mẫu chỉ nằm một lần trong tar, các bản sau là hard link. Bỏ: `runs/`, `ACTIVE`,
+    kho làm việc `legal/catalog.sqlite` (chỉ dùng lúc dựng demo), thư mục `scratch`."""
+    root, tmp_dir = Path(root), Path(tmp_dir)
+    templates = [t for t in TEMPLATES if (root / t).is_dir()]
+    if "before" not in templates or "after" not in templates:
+        raise FileNotFoundError(f"Thiếu bản 'before' hoặc 'after' trong {root}")
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    seen: dict[tuple[int, int], str] = {}
+    linked = files = 0
+    with tarfile.open(tar_path, "w") as tar:
+        for tpl in templates:
+            for f in sorted((root / tpl).rglob("*")):
+                rel = f.relative_to(root / tpl)
+                if not f.is_file() or "scratch" in rel.parts or rel == Path("legal/catalog.sqlite"):
+                    continue
+                arc = f"w05-present/{tpl}/{rel.as_posix()}"
+                st = f.stat()
+                key = (st.st_dev, st.st_ino)
+                if _immutable(Path("legal") / rel if rel.parts[0] != "legal" else rel) and key in seen:
+                    link = tarfile.TarInfo(arc)
+                    link.type, link.linkname, link.mtime = tarfile.LNKTYPE, seen[key], int(st.st_mtime)
+                    tar.addfile(link)
+                    linked += 1
+                    continue
+                work = tmp_dir / ("x" + f.suffix)
+                shutil.copy2(f, work)
+                if f.suffix == ".sqlite":
+                    _rebase_sqlite(work, target_root)
+                elif f.suffix in _TEXT_SUFFIXES and st.st_size <= _MAX_TEXT:
+                    text = work.read_text(encoding="utf-8", errors="surrogateescape")
+                    new = rebase_text(text, target_root)
+                    if new != text:
+                        work.write_text(new, encoding="utf-8", errors="surrogateescape")
+                tar.add(work, arcname=arc)
+                work.unlink()
+                files += 1
+                if _immutable(rel):
+                    seen[key] = arc
+        info_file = root / "present.json"
+        if info_file.is_file():
+            work = tmp_dir / "x.json"
+            work.write_text(rebase_text(info_file.read_text(encoding="utf-8"), target_root), encoding="utf-8")
+            tar.add(work, arcname="w05-present/present.json")
+            work.unlink()
+    return {"templates": templates, "files": files, "linked": linked, "tar_bytes": Path(tar_path).stat().st_size}
+
+
 def summary(root: Path) -> dict:
     p = Path(root) / "present.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
@@ -213,4 +314,4 @@ def cleanup_runs(root: Path, keep=None) -> int:
     return n
 
 
-__all__ = ["NAMES", "TEMPLATES", "activate", "cleanup_runs", "env_for", "new_run", "carry_contracts", "prepare", "prepare_rollback", "refresh_impacts", "state", "summary", "switch"]
+__all__ = ["NAMES", "TEMPLATES", "activate", "cleanup_runs", "env_for", "new_run", "carry_contracts", "export_portable", "prepare", "prepare_rollback", "refresh_impacts", "rebase_text", "state", "summary", "switch"]

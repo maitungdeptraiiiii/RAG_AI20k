@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # Team 4.2 — app đầy đủ (Contract Studio, chat luật, W05, PII model). Build context: app/team-4.2
-#   .venv/Scripts/python.exe scripts/docker_prepare_data.py      # tạo data/docker-build/legal trước
+#   .venv/Scripts/python.exe scripts/docker_prepare_data.py --present data/team-4.2/w05-present   # tạo data/docker-build/ trước
 #   docker compose -f docker/docker-compose.build.yml build
 # Không chứa khóa API: mọi khóa truyền lúc chạy (docker/.env.example).
 
@@ -45,6 +45,10 @@ FROM base AS runtime
 WORKDIR /app
 COPY --from=model /models/pii-bigmed /app/models/pii-bigmed
 COPY data/docker-build/legal /app/data/team-4.2/legal
+# Bộ trình diễn W05 (before / after / rolledback, snapshot dùng chung là hard link trong tar): giải nén thẳng từ context,
+# không giữ bản sao tar trong image. Không có present.tar (build gọn) thì entrypoint tự dựng demo như trước.
+RUN --mount=type=bind,source=data/docker-build,target=/ctx \
+    if [ -f /ctx/present.tar ]; then tar -xf /ctx/present.tar -C /app/data/team-4.2; fi
 COPY data/docker-build/seeds.yaml /app/config/seeds.yaml
 COPY src ./src
 COPY ui ./ui

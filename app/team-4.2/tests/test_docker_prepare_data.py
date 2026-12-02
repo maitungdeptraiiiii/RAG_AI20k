@@ -38,8 +38,8 @@ def _store(root: Path) -> Path:
     (src / "supplements" / "sub").mkdir(parents=True)
     (src / "supplements" / "sub" / "report.json").write_text(
         json.dumps({"items": [{"path": f"{OLD}\\raw\\a\\1.txt"}]}), encoding="utf-8")
-    (src / "vector").mkdir()
-    (src / "vector" / "meta.json").write_text("{}", encoding="utf-8")
+    (src / "vector-v2").mkdir()
+    (src / "vector-v2" / "meta.json").write_text("{}", encoding="utf-8")
     (src / "attachments").mkdir()
     (src / "qa_log.sqlite").write_bytes(b"x")
     (src / "catalog.sqlite").write_bytes(b"legacy")
@@ -57,7 +57,7 @@ def test_prepare_keeps_current_snapshot_and_rebases_paths(tmp_path: Path):
     assert sorted(p.name for p in (out / "snapshots").iterdir()) == ["index.sqlite", "s2"]
     for gone in ("qa_log.sqlite", "uploads", "catalog.sqlite"):
         assert not (out / gone).exists()
-    assert (out / "vector" / "meta.json").exists() and (out / "attachments").is_dir()
+    assert (out / "vector-v2" / "meta.json").exists() and (out / "attachments").is_dir()
 
     removed = dict(sqlite3.connect(out / "snapshots" / "index.sqlite").execute(
         "select snapshot_id, removed_at is not null from snapshots"))

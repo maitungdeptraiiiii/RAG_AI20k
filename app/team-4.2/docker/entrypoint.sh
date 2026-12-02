@@ -23,7 +23,12 @@ if [ -z "${OPENROUTER_API_KEY:-}" ]; then
     warn "thiếu OPENROUTER_API_KEY — tắt OCR ảnh / PDF scan (PDF có chữ vẫn đọc được)."
 fi
 
-if [ ! -f "$DATA/.w05-demo-ready" ]; then
+if [ -d "$DATA/w05-present/before" ]; then
+    # Chế độ trình diễn: dữ liệu (trước / sau cập nhật luật / sau rollback) đã nằm sẵn trong image; mỗi lần khởi động
+    # bắt đầu từ bản "trước". Nút "Cập nhật luật" và "Rollback" trên /admin chuyển giữa các bản chạy sẵn.
+    export W05_PRESENT_DIR="$DATA/w05-present"
+    say "chế độ trình diễn W05 (dữ liệu có sẵn trong image)"
+elif [ ! -f "$DATA/.w05-demo-ready" ]; then
     say "lần đầu: dựng dữ liệu demo W05 (vài phút)..."
     rm -rf "$DATA/w05-demo"
     python scripts/w05_demo_setup.py --legal-dir "$DATA/legal" --out "$DATA/w05-demo"

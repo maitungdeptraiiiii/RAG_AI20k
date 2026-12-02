@@ -62,6 +62,19 @@ def _results(contract) -> dict[str, dict]:
     return {f"{r['concept_id']}/{r['rule_id']}": r for r in saved}
 
 
+def _fact_sources(contract) -> dict[str, str]:
+    """Tên dữ kiện -> uid điều khoản hợp đồng đã trích ra dữ kiện đó (thao tác dữ kiện đang hiệu lực trong oplog)."""
+    oplog = getattr(contract, "oplog", None)
+    if oplog is None:
+        return {}
+    out: dict[str, str] = {}
+    for op in oplog.active():
+        content = op.content or {}
+        if content.get("kind") == "fact" and content.get("name") and op.source_uid:
+            out[content["name"]] = op.source_uid
+    return out
+
+
 def impact_view(ctx: W05Context, item: Item, *, store=None, cache: dict | None = None) -> dict[str, Any]:
     cache = {} if cache is None else cache
     contract = ctx.contracts().get(item.contract_id)
@@ -70,7 +83,9 @@ def impact_view(ctx: W05Context, item: Item, *, store=None, cache: dict | None =
     saved = _results(contract)
     after = {f"{r['concept_id']}/{r['rule_id']}": r for r in item.payload.get("after_results") or []}
     diff = {d["rule_key"]: d for d in item.payload.get("diff") or []}
-    unit_label = {u.uid: u.label for u in getattr(contract, "units", None) or []}
+    units = {u.uid: u for u in getattr(contract, "units", None) or []}
+    unit_label = {uid: u.label for uid, u in units.items()}
+    fact_source = _fact_sources(contract)
 
     concepts: dict[str, dict] = {}
     for t in item.payload.get("touches") or []:
@@ -105,10 +120,16 @@ def impact_view(ctx: W05Context, item: Item, *, store=None, cache: dict | None =
                 if e.get("quote") and all(c["uid"] != e.get("uid") for c in entry["contract_clauses"]):
                     entry["contract_clauses"].append({"uid": e.get("uid"), "label": unit_label.get(e.get("uid")),
                                                       "quote": e["quote"]})
+        for res in (after.get(rkey), before_res):       # sau trích dẫn: trích dẫn của bước gắn nhãn được ưu tiên
             for name, v in ((res or {}).get("facts_used") or {}).items():
                 if isinstance(v, dict) and all(f["name"] != name for f in entry["facts_used"]):
+                    uid = v.get("uid") or fact_source.get(name)
                     entry["facts_used"].append({"name": name, "value": v.get("value"), "unit": v.get("unit"),
-                                                "uid": v.get("uid"), "label": unit_label.get(v.get("uid"))})
+                                                "uid": uid, "label": unit_label.get(uid)})
+                    # không có trích dẫn của bước gắn nhãn: điều khoản là nơi dữ kiện được trích ra
+                    if uid in units and all(c["uid"] != uid for c in entry["contract_clauses"]):
+                        entry["contract_clauses"].append({"uid": uid, "label": unit_label.get(uid), "fact": name,
+                                                          "quote": units[uid].text})
 
     return {"item_id": item.item_id, "contract_id": item.contract_id, "filename": contract.filename,
             "state": item.state, "status_label": STATUS_LABEL.get(item.state, item.state),

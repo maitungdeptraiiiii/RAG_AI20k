@@ -68,10 +68,13 @@ def test_user_sees_only_own_contract_with_law_concept_clause_chain(ctx):
     assert row["status_label"] == "Cần sửa hợp đồng"
 
 
-def test_without_cited_clause_user_still_sees_contract_facts_used(ctx):
+def test_without_cited_clause_clause_comes_from_where_the_fact_was_extracted(ctx):
+    """Soát chỉ theo rule không có trích dẫn: điều khoản lấy từ nguồn của dữ kiện (thao tác dữ kiện ghi đơn vị gốc)."""
     _apply_law(_as("tung", "admin"))
     concept = _as("alice").get("/api/w05/my-impacts").json()[0]["concepts"][0]
-    assert concept["contract_clauses"] == []
+    salary = [c for c in concept["contract_clauses"] if c.get("fact") == "base_salary_vnd"]
+    assert salary == [{"uid": "p0.d2", "label": "Điều 2", "fact": "base_salary_vnd",
+                       "quote": "Điều 2. Mức lương chính: 5.000.000 đồng/tháng."}]
     assert {f["name"] for f in concept["facts_used"]} >= {"base_salary_vnd"}
 
 

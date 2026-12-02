@@ -91,6 +91,8 @@ def test_temporal_agent_retriever_has_no_bm25_arm(no_bm25, law, monkeypatch):
     scope = factory(Q, ModelGateway(model, Budget(base.config)))
     assert scope.retrieval_mode == "dense"
     assert scope.retriever.arms["bm25"].search("điều kiện", 5) == []
+    hits = scope.retriever.arms["dense"].search("điều kiện làm chủ đầu tư", 5)
+    assert hits and all(h.chunk_id in scope.retriever._chunks for h in hits)      # dense khóa theo nội dung phải mở ra chunk_id
 
 
 def test_runtime_factory_has_no_bm25_fallback(no_bm25, monkeypatch, tmp_path):

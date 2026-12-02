@@ -878,3 +878,31 @@ def test_probe_cache_other_embedder_is_recomputed(ctx):
     data["embedder"] = "model-khac"
     _cache_file(ctx, sid).write_text(json.dumps(data), encoding="utf-8")
     assert cached_base_probes(ctx, sid, "hash-64") == first
+
+
+def _two_releases(ctx, tmp_path):
+    first = apply_change(ctx, ChangeSet("build", {}), source="cli:build", actor="tung")
+    second = apply_change(ctx, _supplement(ctx, tmp_path), source="cli:supplement", actor="tung")
+    assert first.status == second.status == "applied"
+    return first.release.release_id, second.release.release_id
+
+
+def _boom(sid):
+    raise RuntimeError("embedding sập")
+
+
+@pytest.mark.parametrize("cached", [True, False])
+def test_rollback_completes_when_embedding_fails(ctx, tmp_path, cached):
+    """Hạ tầng vector lỗi (trước hoặc sau khi RELEASE đổi): rollback vẫn xong, ghi verification passed=False + audit."""
+    from rag.watch.monitor import rollback_and_verify
+    target, bad = _two_releases(ctx, tmp_path)
+    if not cached:
+        for f in (ctx.w05_dir / "probe_cache").glob("*.json"):
+            f.unlink()
+    ctx.prepare_index = _boom
+    out = rollback_and_verify(ctx, target, actor="tung", reason="gỡ bản xấu")
+    new = ctx.releases.current()
+    assert out["release"]["release_id"] == new.release_id and new.release_id not in (target, bad)
+    assert out["probes"]["passed"] is False and "embedding sập" in out["probes"]["error"]
+    assert ctx.releases.get(new.release_id).notes["verification"]["passed"] is False
+    assert [a for a in ctx.ws.audit(f"release:{new.release_id}") if a.action == "rollback"]

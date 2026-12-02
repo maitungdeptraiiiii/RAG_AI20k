@@ -25,7 +25,7 @@ from rag.retrieve.hybrid import CorpusChangedError, HybridRetriever, RetrievalEr
 from rag.retrieve.merge import article_key, merge_by_article
 from rag.schema import Answer, Chunk, Citation, ContextBlock
 from rag.temporal.answer import ContextItem, TemporalAnswer, enforce
-from rag.temporal.index import ValidityFilteredArm
+from rag.temporal.index import KeyExpandingArm, ValidityFilteredArm
 from rag.temporal.qa import collect_rules
 from rag.temporal.status import versioned_status
 from rag.temporal.timeline import build_timeline
@@ -210,7 +210,9 @@ class TemporalScope:
                                        versioned_status(by_doc[meta["document_key"]]))
         allowed = set(rows)
         bm25 = ValidityFilteredArm(_EmptyArm(), allowed, "bm25")      # đường luật chỉ dense
-        dense = ValidityFilteredArm(pinned.dense or _EmptyArm(), allowed, "dense")
+        # dense khóa theo nội dung: mở khóa thành chunk_id của snapshot rồi mới lọc hiệu lực (như VersionedIndex)
+        dense = (KeyExpandingArm(pinned.dense, pinned.by_key, allowed) if pinned.dense is not None
+                 else ValidityFilteredArm(_EmptyArm(), allowed, "dense"))
         original_dense = baseline.retriever.arms["dense"]
         if pinned.dense is not None and isinstance(original_dense, HydeRetriever):
             dense = HydeRetriever(gateway, dense, include_query=original_dense.include_query, fallback=False)

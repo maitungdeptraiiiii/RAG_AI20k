@@ -20,6 +20,9 @@ services:
       DEMO_USER_USERNAME: ${DEMO_USER_USERNAME:-}
       DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-}
       SESSION_SECRET: ${SESSION_SECRET:-}
+      # Tắt model che PII (BigMed, chạy CPU, chậm khi tải hợp đồng); chỉ che bằng regex. Model vẫn nằm trong image.
+      # Bật lại: PII_BACKEND=hybrid trong docker/.env (cần xóa data/team-4.2/indexes/index_config.json để dựng lại chỉ mục)
+      PII_BACKEND: ${PII_BACKEND:-regex}
     ports:
       - "127.0.0.1:${APP_PORT:-8501}:8501"     # chỉ máy này; có đăng nhập nhưng chưa dùng HTTPS
     volumes:
